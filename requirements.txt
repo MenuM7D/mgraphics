@@ -1,0 +1,2 @@
+# Only what one frame needs. numpy, scipy and Pillow arrive with the audio and encode steps; faster-whisper with word timings.
+websocket-client==1.9.2

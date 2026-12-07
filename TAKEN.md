@@ -1,0 +1,30 @@
+# TAKEN: what came into this repo, when, and why
+
+Nothing enters this repo until a build needs it. One line per take: the date, what, why it was needed, what it
+made possible, and where it came from. If a take cannot be justified in one line, it is not needed yet.
+
+Never crosses, on any build, under any reason: character assets (poses, outfits, face patches, rigs), character
+config keys (pose, gaze, outfit), and character prose in docs or gate text.
+
+| # | date | what | why | what it made possible | source |
+|---|---|---|---|---|---|
+| 1 | 2026-12-07 | `engine/render.py`, `engine/engine.js`, `engine/engine.css`, `engine/effects.js`, `engine/moves.js`, `engine/template.html`, `engine/__init__.py` | a repo with no renderer cannot produce a frame | `python3 first_frame.py` renders 1080x1920 | m7d-character, commit 012c2de |
+| 2 | 2026-12-07 | `first_frame.py` | the smallest command that proves the renderer runs | the first commit has a proof, not a promise | written here |
+| 3 | 2026-12-07 | `projects/smoke/config.json` | one scene, one element: something to render | the proof has pixels | written here |
+| 4 | 2026-12-07 | `requirements.txt` (`websocket-client` only) | the renderer drives Chrome over CDP | `pip install -r requirements.txt` is enough for a frame | written here |
+
+## On the shelf, with the trigger that pulls each one in
+
+| what | the build event that takes it |
+|---|---|
+| `engine/kit.py` | the first scene that needs real element builders instead of hand-written html |
+| `engine/audio.py`, `engine/captions.py`, `engine/sync.py` | the first scene with spoken audio and captions |
+| `engine/sfx.py`, `engine/synth.py` | the first build that needs sound effects or a music bed |
+| `assets/fonts/` + `tools/setup.sh` | the first frame that needs a typeface the box does not have |
+| `tools/preflight_verdict.py`, `tools/audio_tail_check.py`, `tools/audio_complete_check.py` | the first full build: `make_video.py`'s gate step calls all three |
+| `tools/words_all.py` (+ faster-whisper) | the first build with word-synced captions or SFX |
+| `make_video.py` | the first build that has to go config to mp4 in one command |
+| `docs/EXPORT.md`, `docs/FPS.md` | the first encode |
+| `docs/MOTION_RULES.md` | the first real design decision, i.e. the first non-smoke scene |
+| `docs/STYLE_LOG.md` + the three seeded rows | the first build that has to prove it differs from the last three videos |
+| gate number one | the first build that fails something, and whatever it failed on |

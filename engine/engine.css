@@ -1,0 +1,30 @@
+/* Generic engine styles. Theme colours come from CSS variables set from config.theme (see engine.js applyTheme). */
+:root{--bg:#0a0e17;--fg:#e6edf3;--accent:#39ff88;--panel:#0f1522;--bar:#161d2e;--line:#263250;--tabdim:#7d8aa8;--ln:#4a5675;--status:#0b61d6;--glow1:rgba(0,229,255,.22);--glow2:rgba(255,45,150,.20);--gridc:rgba(120,160,255,.06);--symc:rgba(120,170,255,.16);--cap-font:'Noto Kufi Arabic'}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#root{position:absolute;inset:0;overflow:hidden;font-family:var(--cap-font);color:var(--fg);background:var(--bg)}
+.abs{position:absolute}
+.mono{font-family:'DejaVu Sans Mono','Ubuntu Mono',monospace}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--gridc) 1px,transparent 1px),linear-gradient(90deg,var(--gridc) 1px,transparent 1px);background-size:60px 60px}
+.cap{position:absolute;left:40px;right:40px;top:var(--cap-top,60px);height:190px;text-align:center;direction:rtl;font-size:50px;font-weight:900;line-height:1.4;display:flex;align-items:center;justify-content:center}
+.en{margin:0 10px;font-family:'DejaVu Sans Mono';color:var(--accent);text-shadow:0 0 24px var(--accent);font-weight:700;direction:ltr;display:inline-block}
+.chip{position:absolute;left:50%;top:var(--chip-top,calc(var(--cap-top,60px) + 202px));transform:translateX(-50%);white-space:nowrap;padding:8px 34px;border-radius:40px;border:2px solid;font-size:34px;direction:rtl;background:var(--bg);display:none}
+.win{position:absolute;border-radius:22px;background:var(--panel);border:2px solid var(--line);box-shadow:0 0 60px rgba(0,229,255,.12),0 30px 60px #0008;overflow:hidden}
+.bar{height:60px;background:var(--bar);display:flex;align-items:center;padding:0 22px;gap:12px;border-bottom:2px solid var(--line)}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-block}
+.tab{margin-left:18px;font-size:23px;padding:8px 18px;border-radius:10px;color:var(--tabdim)}
+.tab.on{background:var(--panel);color:#fff}
+.code{padding:20px 26px;font-size:30px;line-height:46px;white-space:pre;position:relative}
+.ln{color:var(--ln);display:inline-block;width:46px}
+.t{color:#ff7b72}.a{color:#79c0ff}.s{color:#a5d6ff}.k{color:#ffa657}.p{color:#d2a8ff}.c{color:#e6edf3}.cm{color:#6e7f9e}
+.cur{display:inline-block;width:16px;height:32px;background:var(--accent);vertical-align:middle;box-shadow:0 0 14px var(--accent)}
+.hl{position:absolute;left:0;right:0;height:46px;background:rgba(255,166,87,.16);border-left:5px solid #ffa657}
+.status{position:absolute;left:0;right:0;bottom:0;height:78px;background:var(--status);display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:26px;color:#fff;z-index:9}
+.prog{position:absolute;left:0;bottom:78px;height:8px;width:100%;background:var(--bar);z-index:9}.prog i{display:block;height:100%;background:linear-gradient(90deg,#00e5ff,#ff2d96)}
+.badge{position:absolute;padding:14px 30px;border-radius:18px;font-size:40px;font-weight:700;font-family:'DejaVu Sans Mono';border:3px solid}
+.sw{position:absolute;left:0;right:0;height:130px;border-radius:26px;background:var(--bar);border:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 36px;font-size:44px;font-weight:700}
+.sym{position:absolute;font-family:'DejaVu Sans Mono';color:var(--symc);font-weight:700}
+.glow1{position:absolute;left:-200px;top:-150px;width:700px;height:700px;background:radial-gradient(circle,var(--glow1),transparent 65%)}
+.glow2{position:absolute;right:-250px;top:900px;width:800px;height:800px;background:radial-gradient(circle,var(--glow2),transparent 65%)}
+
+.nochrome .prog,.nochrome .status{display:none!important}
