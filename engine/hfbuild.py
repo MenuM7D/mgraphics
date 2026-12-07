@@ -129,7 +129,47 @@ def scene_files(cfg, pdir):
 # comment early and killed the :root block that followed, so every variable fell back to black.)
 HEAD_LINKS = ('<link rel="stylesheet" href="../css/base.css">\n'
               '<link rel="stylesheet" href="../css/channel.css">\n'
-              '<script src="vendor/gsap.min.js"></script>\n')
+              '<script src="vendor/gsap.min.js"></script>\n'
+              '<script src="js/chain.js"></script>\n')
+
+
+# A chain declared by a composition is built by the channel, never by the scene. The composition keeps its timeline in
+# a local const, so window.__timelines[name] is the only handle left after its own script has run - and a scene that
+# declares a chain writes no animation code at all. Measured 2026-12-07: without this, a chain beat rendered as a still
+# frame while every metadata check passed (probe motion 0.27 peak, 0 of 77 frame pairs moving).
+CHAIN_BIND = r"""<script>
+(function () {
+  var name = "%s", built = false;
+  function go() {
+    if (built) return true;
+    if (!window.HF || !window.HF.chain) return false;
+    var spec = window.HF.chain.specFromDom();
+    if (!spec) return true;                       // this beat declares no chain
+    window.__timelines = window.__timelines || {};
+    var tl = window.__timelines[name];
+    if (!tl) { tl = window.__timelines[name] = gsap.timeline({ paused: true }); }
+    window.HF.chain.build(spec, tl);
+    tl.seek(0);
+    built = true;
+    return true;
+  }
+  if (go()) return;
+  // no requestAnimationFrame: the renderer refuses it in a composition, because it runs on wall-clock time instead
+  // of the timeline the capture seeks. These two events are enough - the bind script is the last thing in the body.
+  window.addEventListener("DOMContentLoaded", go);
+  window.addEventListener("load", go);
+})();
+</script>
+"""
+
+
+def compose(html, name, head, chain):
+    """The composition as the renderer sees it: channel wiring in the head, and - for a beat that declares a chain -
+    the binding that builds it, last in the body so the beat's own script has already registered its timeline."""
+    out = inject(html, head)
+    if chain:
+        out = out.replace("</body>", (CHAIN_BIND % name) + "</body>", 1)
+    return out
 
 
 def inject(html, head, attrs=""):
@@ -213,7 +253,7 @@ def build(cfg, pdir, build):
                         f" window.CHAIN_DUR = {cp['duration']};</script>\n")
         head = (HEAD_LINKS + chain_js +
                 f"<script>window.SCENE_DUR = {dur}; window.SCENE_START = {tl['starts'][i]};</script>\n")
-        (hf / "compositions" / f"{name}.html").write_text(inject(html, head), encoding="utf-8")
+        (hf / "compositions" / f"{name}.html").write_text(compose(html, name, head, bool(cp)), encoding="utf-8")
         hosts.append(f'  <div id="beat-{i + 1:02d}" class="beat-host" data-composition-id="beat-{i + 1:02d}"'
                      f' data-composition-src="compositions/{name}.html"'
                      f' data-start="{tl["starts"][i]}" data-duration="{round(dur + 0.04, 3)}"></div>')

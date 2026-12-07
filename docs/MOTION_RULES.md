@@ -141,7 +141,11 @@ A scene declares the chain as JSON and the build sizes the beat from it - the be
 </script>
 ```
 
-`hyperframes/js/chain.js` builds the timeline; `engine/chain.py` gives the beat its length in the timeline step.
+`hyperframes/js/chain.js` builds the timeline, and `engine/hfbuild.py` wires it: every composition loads chain.js and a
+beat that declares a block gets a binding appended after its own script, so the scene writes no animation code at all.
+`engine/chain.py` gives the beat its length in the timeline step. A declared chain that nobody builds is a still frame
+with every metadata check green - measured 2026-12-07 on this repo's own demo, which is why `tools/probe_render.py`
+now takes `--expect-motion T0:T1` and `tools/test_builder.py` asserts the wiring.
 Reactions: `tilt`, `knock`, `collapse`, `squash`. The contact shadow is part of the primitive, not decoration: it
 tightens as the object approaches and releases on the impact frame, which is what makes the fall read as weight.
 

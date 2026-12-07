@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: standing rules
         run: python3 tools/lint_config.py
+      - name: the builder wires a declared chain
+        run: python3 tools/test_builder.py
 
   probe:
     name: render probe
@@ -46,6 +48,17 @@ jobs:
         run: |
           if python3 tools/probe_render.py /tmp/bad.mp4; then
             echo "::error::the probe passed a 640x360 file with no audio"
+            exit 1
+          fi
+      - name: motion (a chain that was declared and never built renders as a still frame)
+        run: |
+          set -e
+          python3 tools/probe_render.py /tmp/good.mp4 --expect-motion 0:1.5
+          ffmpeg -v error -f lavfi -i color=c=gray:size=1080x1920:rate=60:duration=2 \
+                 -f lavfi -i sine=frequency=440:duration=2 -shortest \
+                 -c:v libx264 -pix_fmt yuv420p -c:a aac /tmp/frozen.mp4
+          if python3 tools/probe_render.py /tmp/frozen.mp4 --expect-motion 0:1.5; then
+            echo "::error::the probe found motion in a frozen file"
             exit 1
           fi
       - name: no produced file is committed

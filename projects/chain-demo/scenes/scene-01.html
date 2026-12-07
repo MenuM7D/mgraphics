@@ -34,6 +34,7 @@
     <div id="badge" class="clip" data-start="0" data-duration="{{DUR}}"><span>الشارة</span></div>
   </div>
 </div>
+<!-- The beat declares the chain and writes no animation code: the channel builds it from this block. -->
 <script type="application/json" id="chain">
 {"actor": "#badge",
  "shadow": "#badge-shadow",
@@ -41,14 +42,6 @@
  "targets": [{"el": "#card-m", "reaction": "tilt",     "delay": 0.06, "duration": 0.50},
              {"el": "#card-r", "reaction": "knock",    "delay": 0.26, "duration": 0.50},
              {"el": "#card-l", "reaction": "collapse", "delay": 0.34, "duration": 0.60}]}
-</script>
-<script>
-// The beat's length is the chain's: hfbuild read the same block and sized the beat from it.
-const tl = gsap.timeline({ paused: true });
-const plan = HF.chain.build(HF.chain.specFromDom(), tl);
-window.__timelines = window.__timelines || {};
-window.__timelines["scene-01"] = tl;
-tl.seek(0);
 </script>
 </body>
 </html>

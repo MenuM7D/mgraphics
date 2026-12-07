@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Render probe: a produced file has to match what the channel says it is.
 
-    python3 tools/probe_render.py <file.mp4> [--expect-duration S] [--max-mb N]
+    python3 tools/probe_render.py <file.mp4> [--expect-duration S] [--max-mb N] [--expect-motion T0:T1]
     python3 tools/probe_render.py --repo        probe every produced file that is committed (there are none by rule)
 
 Checks: 1080x1920, the declared frame rate, an audio track, the audio track as long as the container (a speed change
-shows up here), H.264/yuv420p, and the size cap. Exit 0 clean, 1 with the failures named.
+shows up here), H.264/yuv420p, and the size cap. With --expect-motion T0:T1 the pixels themselves have to change
+inside that window: a beat whose animation was declared and never built renders as a still frame, and every other
+check above passes on a still frame. Exit 0 clean, 1 with the failures named.
 """
 import json
 import subprocess
@@ -59,6 +61,36 @@ def probe(path, expect_duration=None, max_mb=40.0):
     return fails
 
 
+def frames_of(path, t0, dur, w=135, h=240):
+    """Decode a time window to small grey frames: enough to see motion, small enough to compare in pure Python."""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{t0}', '-t', f'{dur}', '-i', str(path),
+                        '-vf', f'scale={w}:{h},format=gray', '-f', 'rawvideo', '-'], capture_output=True)
+    size = w * h
+    return [r.stdout[i:i + size] for i in range(0, len(r.stdout) - size + 1, size)]
+
+
+def motion(path, window, threshold=0.35, min_pairs=3):
+    """Mean absolute frame-to-frame change inside a window, in grey levels per pixel. A declared chain that never got
+    built, a timeline that never registered, a composition that renders its first frame forever: all of them are
+    invisible to a metadata probe and all of them show up here as a flat line."""
+    t0, _, t1 = str(window).partition(':')
+    t0, t1 = float(t0), float(t1)
+    if t1 <= t0:
+        return [f'{path}: --expect-motion {window} is not a window (T0:T1)']
+    fr = frames_of(path, t0, round(t1 - t0, 3))
+    if len(fr) < 2:
+        return [f'{path}: --expect-motion {window}: ffmpeg returned {len(fr)} frame(s), cannot measure motion']
+    diffs = [sum(abs(a - b) for a, b in zip(f1, f2)) / len(f1) for f1, f2 in zip(fr, fr[1:])]
+    peak = max(diffs)
+    moving = sum(1 for d in diffs if d > threshold)
+    print(f'  motion {t0:g}-{t1:g} s: peak {peak:.2f}, {moving}/{len(diffs)} frame pairs moving '
+          f'(threshold {threshold:g})')
+    if moving < min_pairs:
+        return [f'{path}: no motion between {t0:g} and {t1:g} s (peak {peak:.2f}, {moving} of {len(diffs)} frame '
+                f'pairs over {threshold:g}) - the beat renders as a still frame']
+    return []
+
+
 def main():
     args = [a for a in sys.argv[1:]]
     expect = None
@@ -70,6 +102,11 @@ def main():
     if '--max-mb' in args:
         i = args.index('--max-mb')
         max_mb = float(args[i + 1])
+        del args[i:i + 2]
+    window = None
+    if '--expect-motion' in args:
+        i = args.index('--expect-motion')
+        window = args[i + 1]
         del args[i:i + 2]
     if '--repo' in args:
         out = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split()
@@ -83,6 +120,8 @@ def main():
     fails = []
     for p in args:
         fails += probe(p, expect, max_mb)
+        if window:
+            fails += motion(p, window)
     if fails:
         print(f'PROBE: {len(fails)} failure(s)')
         for f in fails:

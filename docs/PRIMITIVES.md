@@ -36,7 +36,9 @@ Something with weight falls onto something else and that thing answers. Declared
 </script>
 ```
 
-- `hyperframes/js/chain.js` builds the timeline. `engine/chain.py` gives the beat its length in the timeline step, so
+- `hyperframes/js/chain.js` builds the timeline. `engine/hfbuild.py` loads it in every composition and appends the
+  binding after the beat's own script, so the scene writes no animation code: declaring the block is the whole job.
+  `engine/chain.py` gives the beat its length in the timeline step, so
   the audio mix and the starts are computed with the chain in them.
 - Timings, all measured: the fall accelerates (gravity, settling on the last frame), the contact squash is 0.12 s, a
   reaction starts 0.06-0.6 s after the impact and takes 0.5-0.7 s, and the beat is fall + slowest reaction + settle.
