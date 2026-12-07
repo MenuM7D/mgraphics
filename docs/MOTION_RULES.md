@@ -108,9 +108,16 @@ when it happens to look right in one language.
   replaced by the beat's own length at build time, and `window.SCENE_DUR` carries the same number to the script.
 - One paused GSAP timeline per composition, registered on `window.__timelines["scene-NN"]`, then `tl.seek(0)`.
   Timelines added to the root timeline must not be paused.
-- Styles are linked, not inlined: the build writes `css/base.css` and `css/channel.css` and every composition links
-  them with `../css/...`. A mounted sub-composition resolves its own linked stylesheets - re-tested deliberately on
-  2026-12-07 with `../css/x.css`, `x.css` and `/css/x.css`, and all three applied. A beat does not link its own
-  extra CSS; it uses the channel variables.
+- Styles: the channel reaches every beat through `index.html`, which links `css/base.css` and `css/channel.css`. A
+  `<link>` on a composition itself is inert - measured three ways on 2026-12-07 (`../css/x.css`, `/css/x.css`,
+  `css/x.css`), none applied - so a beat never links extra CSS. Beat-local rules go in the beat's own `<style>`
+  block, which applies and stays inside its own composition. A beat uses the channel variables.
+- A `<link>` in a composition written in the `<template>` shape must sit **inside** the `<template>`; outside it,
+  mounting keeps only the template's content and nothing applies (lint: `subcomposition_style_outside_template`).
+  Our own composition shape is a plain document with the links injected into its `<head>`, where they do apply -
+  measured, not assumed: linked and inlined CSS rendered byte-identical mp4s.
+- **Namespace every selector per composition.** All mounted stylesheets share one scope and the last mounted one
+  wins for an identical selector, so a bare `.title` or `:root` in one beat can repaint every other beat in the film.
+  Shared channel rules are safe because they are identical; anything a beat adds is not.
 - Sizes and colours come from the channel variables (`--hero-px`, `--ink`, `--accent`), which come from
   `style.json`. A beat that hard-codes a hex or a font size has left the channel.
