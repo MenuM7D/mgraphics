@@ -8,6 +8,7 @@
   #a { top: 640px; }
   #b { top: 830px; }
   .bar { position: absolute; inset-inline-start: 0; top: 0; width: 18px; height: 100%; background: var(--accent); transform-origin: 50% 0%; }
+  .hair { position: absolute; inset-inline: 72px; top: 960px; height: 4px; background: var(--line); transform-origin: 0% 50%; }
 </style>
 </head>
 <body>
@@ -16,6 +17,7 @@
     <div id="bar" class="clip bar" data-start="0" data-duration="{{DUR}}"></div>
     <div id="a" class="clip stackline" data-start="0" data-duration="{{DUR}}"><span class="small">أول حاجة</span></div>
     <div id="b" class="clip stackline" data-start="0" data-duration="{{DUR}}"><span class="small accent">تاني حاجة</span></div>
+    <div id="hair" class="clip hair" data-start="0" data-duration="{{DUR}}"></div>
   </div>
 </div>
 <script>
@@ -23,6 +25,7 @@ const tl = gsap.timeline({ paused: true });
 tl.fromTo("#bar", { scaleY: 0 }, { scaleY: 1, duration: 0.34, ease: "power3.out" }, 0);
 tl.fromTo("#a", { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, 0.02);
 tl.fromTo("#b", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, 0.22);
+tl.fromTo("#hair", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 0.34);
 window.__timelines = window.__timelines || {};
 window.__timelines["scene-02"] = tl;
 tl.seek(0);

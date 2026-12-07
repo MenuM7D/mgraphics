@@ -162,20 +162,56 @@ def snapshot_times(tl):
     return [round(tl['starts'][i] + 0.34 * tl['durs'][i], 2) for i in range(len(tl['durs']))]
 
 
-def step_snapshots(hf, build, times, limits, label='snapshots'):
+def step_snapshots(hf, build, times, limits, label='snapshots', excuses=None, tl=None):
+    """Snapshot every beat and measure it. Mandatory: a beat that fails fails the build, unless that beat
+    itself carries a written empty_region_ok reason in config.json."""
+    excuses = excuses or {}
+    if tl is None:
+        tl = json.loads((build / 'timeline.json').read_text(encoding='utf-8'))
     snap = build / 'snapshots'
     if snap.exists(): shutil.rmtree(snap)
     r = subprocess.run([hf_bin(), 'snapshot', str(hf), '--at', ','.join(str(t) for t in times), '-o', str(snap)],
                        capture_output=True, text=True)
     if r.returncode:
         sys.exit('snapshot failed:\n' + (r.stdout or '') + (r.stderr or ''))
-    cmd = [sys.executable, str(ROOT / 'tools' / 'empty_region_check.py'), str(snap)]
-    if limits.get('max_share') is not None: cmd += ['--max-share', str(limits['max_share'])]
-    if limits.get('max_strip') is not None: cmd += ['--max-strip', str(limits['max_strip'])]
+    cmd = [sys.executable, str(ROOT / 'tools' / 'empty_region_check.py'), str(snap), '--json',
+           '--max-share', str(limits.get('max_share', 0.45)), '--max-strip', str(limits.get('max_strip', 96))]
     log(f'empty-region check ({label}):')
     c = subprocess.run(cmd, capture_output=True, text=True)
-    print(c.stdout.strip())
-    return c.returncode == 0, snap
+    try:
+        res = json.loads(c.stdout)
+    except Exception:
+        print(c.stdout, c.stderr)
+        sys.exit('empty-region check produced no measurement; refusing to render unmeasured')
+    print(f"{'frame':26s} {'beat':>5s} {'empty cols':>11s} {'left':>7s} {'right':>7s}")
+    failed = []
+    import re as _re
+    def beat_of(fn, tl):
+        m2 = _re.search(r'-at-([\d.]+)s', fn)
+        if not m2:
+            return 0
+        t = float(m2.group(1))
+        for i in range(len(tl['durs'])):
+            if tl['starts'][i] <= t < tl['starts'][i] + tl['durs'][i] + 1e-6:
+                return i + 1
+        return len(tl['durs'])
+    for i, f in enumerate(res['frames']):
+        beat = beat_of(f['file'], tl)
+        why = '; '.join(f['why'])
+        mark = ''
+        if why:
+            if excuses.get(beat):
+                mark = f'  declared: {excuses[beat][:60]}'
+            else:
+                failed.append(beat); mark = '  FAIL'
+        print(f"{f['file']:26s} {beat:5d} {100 * f['empty_share']:10.1f}% {f['left_strip']:6d}px {f['right_strip']:6d}px"
+              + (('  ' + why) if why else '') + mark)
+    if failed:
+        log(f'EMPTY REGION: beats {failed} have more dead columns or a wider dead edge strip than style.json allows '
+            f'(max {100 * limits.get("max_share", 0.45):.0f}% empty columns, {limits.get("max_strip", 96)} px strips). '
+            'Fill the frame, or declare it on that beat with empty_region_ok and a written reason.')
+        return False, snap
+    return True, snap
 
 
 def step_build(cfg, pdir, build):
@@ -191,10 +227,15 @@ def step_render(cfg, pdir, build, name, st, draft):
     fr = st.get('frame') or {}
     fps = int(fr.get('fps', cfg.get('fps', 60)))
     limits = ((st.get('checks') or {}).get('empty_region') or {})
-    ok, snap = step_snapshots(hf, build, snapshot_times(tl), limits)
+    excuses = {i + 1: str(sc.get('empty_region_ok')).strip() for i, sc in enumerate(cfg['scenes'])
+               if str(sc.get('empty_region_ok') or '').strip()}
+    for b, why in excuses.items():
+        if len(why) < 12:
+            sys.exit(f'beat {b}: empty_region_ok needs a real written reason (12+ chars), not {why!r}')
+    ok, snap = step_snapshots(hf, build, snapshot_times(tl), limits, excuses=excuses, tl=tl)
     if not ok:
-        sys.exit('EMPTY REGION: a snapshot has more dead columns or a wider dead edge strip than style.json allows '
-                 f'(see the table above, frames in {snap.relative_to(ROOT)}). Fix the beat; do not render past it.')
+        sys.exit(f'EMPTY REGION: the beats named above are outside the channel limits; frames are in {snap.relative_to(ROOT)}. '
+                 'Fix the beat; do not render past it.')
     out = pdir / 'out'; out.mkdir(exist_ok=True); mp4 = out / f'{name}.mp4'
     quality = 'draft' if draft else 'delivery'
     cmd = [hf_bin(), 'render', str(hf), '-f', str(fps), '-q', quality,
@@ -208,6 +249,20 @@ def step_render(cfg, pdir, build, name, st, draft):
     if r.returncode:
         sys.exit('render failed (hyperframes exit %d)' % r.returncode)
     return mp4
+
+
+def log_metric(pdir, name, met):
+    """Publish the number next to the film, in the style log, so the trend is visible video to video."""
+    line = (f"- `{name}`: cut / in-beat motion **{met['ratio']}x**, "
+            f"**{100 * (met['cut_share'] or 0):.1f}%** of all movement at the cuts "
+            f"({met['cuts']} cuts, {met['frames']} frames)")
+    p = ROOT / 'docs' / 'STYLE_LOG.md'
+    s = p.read_text(encoding='utf-8')
+    if '## Cut versus motion' not in s:
+        s = s.rstrip() + "\n\n## Cut versus motion\n\nMeasured on the exported file by `tools/cut_motion_check.py`. Published, not enforced.\n\n"
+    keep = [l for l in s.splitlines() if not l.startswith(f"- `{name}`:")]
+    s = "\n".join(keep).rstrip() + "\n" + line + "\n"
+    p.write_text(s, encoding='utf-8')
 
 
 def step_post(cfg, pdir, build, name, st):
@@ -235,6 +290,17 @@ def step_post(cfg, pdir, build, name, st):
     if a.get('codec_name') != 'aac': problems.append('no AAC audio stream in the file')
     total = json.loads((build / 'timeline.json').read_text(encoding='utf-8'))['total']
     if abs(got['duration'] - total) > 0.12: problems.append(f"duration {got['duration']} s is not the film's {total} s")
+    tl = json.loads((build / 'timeline.json').read_text(encoding='utf-8'))
+    cm = subprocess.run([sys.executable, str(ROOT / 'tools' / 'cut_motion_check.py'), str(mp4),
+                         '--fps', str(tl['fps']), '--beats', ','.join(str(x) for x in tl['starts'][1:]), '--json'],
+                        capture_output=True, text=True)
+    if cm.returncode == 0 and cm.stdout.strip():
+        met = json.loads(cm.stdout)
+        log(f"cut vs motion: {met['ratio']}x in-beat motion, {100 * (met['cut_share'] or 0):.1f}% of all movement at the cuts "
+            f"({met['cuts']} cuts, {met['frames']} frames)")
+        log_metric(pdir, name, met)
+    else:
+        log('cut vs motion: not measured (' + (cm.stderr or '').strip().splitlines()[-1] + ')')
     sys.path.insert(0, str(ROOT / 'tools')); import derived_hash
     log('derived record', derived_hash.write_record(pdir, mp4))
     exports = ROOT / 'out'; exports.mkdir(exist_ok=True); shutil.copyfile(mp4, exports / mp4.name)

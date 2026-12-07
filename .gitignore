@@ -4,3 +4,4 @@ projects/*/out/
 __pycache__/
 *.pyc
 .chrome*/
+chrome-headless-shell/

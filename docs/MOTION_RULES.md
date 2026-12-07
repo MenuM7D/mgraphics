@@ -1,66 +1,115 @@
-# Motion rules (from the eight reference films, Dec 7)
+# Motion rules
 
-**Where the numbers actually live:** `projects/_starter/style.json` is the channel file every build reads
-(fonts and sizes, palette, caption, effects, frame, export). If a rule here and a number there disagree, the style
-file wins and the rule is the explanation. These are findings, not preferences. Each one is stated with the measurement that justifies it and the film that
-proves it; the films and their frame-by-frame studies live in `studio/reference-films/` (`INDEX.md` is the way in).
-Read this before designing scenes for any motion-graphics video in this repo.
+**Two things decide whether a film works, and they come before everything else here.**
 
-## M1 · One dominant element per frame, at the scale the references actually use
+1. **The cut and the beat are the product.** Motion graphics lives on the cut and on the beat, not on
+   backgrounds. Every beat is 1.5-2.5 s and ends on a deliberate transition, and the film is judged on one
+   question: does the motion inside each beat earn that beat?
+2. **The background is an outcome, not a subject.** No beat is designed by choosing a backdrop. A beat is
+   designed by choosing what moves and what it does; whatever ends up behind it is what those moves left there.
 
-Measured across the eight: the hero type runs **6% to 16.5% of frame width** (03 paper-ink: 16.5%; 02 dark-glow:
-13.5%; 07 cream-dark: 6%), and where the hero is a product or an interface it fills **80-90% of frame width**
-(01 floating-ui, 06 app-walkthrough). Everything that is not the hero sits at 3-7% of width.
+Everything below serves those two sentences. Where a rule and a number in `projects/_starter/style.json`
+disagree, the style file wins and the rule is the explanation.
 
-The failed mcp_hub cut had no hero: its loudest element was a 28 px rail (2.6% of width) and its captions were
-40 px (3.7%), with screenshots at 430 px on a 1080 frame (40%). **Minimum for a hero: 6% of frame width for type,
-75% for a product or interface.** A frame that cannot name its hero in one sentence is not designed yet.
+**Where the numbers come from:** `projects/_starter/style.json` is the channel file every build reads (fonts and
+sizes, palette, captions, frame, export, checks), and every number in it traces to a study in
+`studio/reference-films/` that measured it. The studies are the evidence; this file is the argument.
 
-## M2 · Beat length 1.5-2.5 s, and the cut is the default transition
+## M1 · One dominant element per frame, at the scale the references use
 
-Measured: 04 red-black cuts 32 times in 55.5 s (**1.7 s** average beat); 06 app-walkthrough cuts 24 times in
-35.2 s (**1.5 s**). The two that barely cut pay for it with continuous motion: 01 moves the camera and slides
-cards for 16.8 s with one cut; 07 has **zero** cuts and keeps measured frame-to-frame motion at 5.3 against a set
-mean of about 20, i.e. it is five times calmer than everything else.
+The hero type runs **6% to 16.5% of frame width** (03 paper-ink 16.5%, 02 dark-glow 13.5%, 07 cream-dark 6%);
+where the hero is a product or an interface it fills **80-90% of frame width** (01 floating-ui, 06
+app-walkthrough). Everything that is not the hero sits at 3-7%.
 
-The failed cut ran 5-12 s per scene with no cut and no camera move, the slowest and stillest structure in the set.
-**A scene longer than 2.5 s needs a cut, a camera move or a new element arriving; silence in the frame is a defect.**
+**A frame that cannot name its hero in one sentence is not designed yet.**
+
+## M2 · Beat 1.5-2.5 s, cut as the default transition, motion must earn the beat
+
+04 red-black cuts 32 times in 55.5 s (**1.7 s** average); 06 app-walkthrough cuts 24 times in 35.2 s (**1.5 s**).
+The two films that barely cut pay for it with continuous motion: 01 moves the camera and slides cards for 16.8 s on
+one cut, and 07 has **zero** cuts with frame-to-frame motion measured at 5.3 against a set mean near 20.
+
+A long beat is allowed only when something inside it is moving the whole time, and the build says so: `beat.holds`
+in `style.json` names the beats that hold. The render step prints every beat length and flags the ones outside the
+range, so the argument happens with numbers.
 
 ## M3 · Continuity is carried by light, not by a set
 
 05 studio-3d puts a different object in every beat on an infinite floor and holds the film together with one light
 rig. 04 holds many photographs together with one grade. 03 holds three unrelated worlds together with one accent
-colour. None of the eight uses a single recurring room.
+colour. None of the eight uses a recurring room.
 
-The failed cut used one workshop wall and one bench for ten scenes, which is the one device the references do not
-use. **Fix the light (rig, direction, grade, accent) across beats, and let the place change.**
+**Fix the light across beats and let the place change.** A shared stage is not continuity, it is a template.
 
-## M4 · Depth is built explicitly in every beat
+## M4 · Depth is built by a named device, never by a painted wall
 
-Each of the eight builds depth with a named device: drop shadow per card (01, 08), a warm glow behind the type
-(02), a giant ghost word behind everything at 12% contrast (07), a 3D floor with a contact shadow (05), stacked
-screens at different scales (06). None of them relies on a flat painted wall.
+Each of the eight builds depth explicitly: a drop shadow per card (01, 08), a warm glow behind the type (02), a
+giant ghost word behind everything at 12% contrast (07), a 3D floor with a contact shadow (05), stacked screens at
+different scales (06). **"The background is a wall" is not a depth device.**
 
-**Every beat names its depth device. "The background is a wall" is not a depth device.**
-
-## M5 · No unfilled region in any frame
+## M5 · No unfilled region, and it is measured
 
 Ground share across the eight runs from **1% (02) to 69% (08)**, so the rule is not "no background". In every one
-of the eight, something crosses the frame edge in every beat, so the eye never has an empty area to rest on.
+of the eight, something crosses the frame edge in every beat.
 
-**A frame is full-bleed when its edges are occupied, not when its centre is.**
+This one is a number now, not an opinion. `tools/empty_region_check.py` runs on snapshots before every render:
+a pixel is content when its luminance Sobel is over 20, a column is empty when it holds fewer than 10 content
+pixels, and the tool reports the empty column share plus the widest empty strip at each edge. It caught a 26.5%
+empty-column frame with 99 px dead strips on both sides that looked fine to the eye; after the fix the same frames
+measured 0.0%. The check is mandatory: a beat outside the limits in `style.json` (`checks.empty_region`) fails the
+build. A beat that is legitimately sparser carries `empty_region_ok` with a written reason in `gen_config.py`, so
+the exception is visible in the config and argued in words, not hidden by turning the check off.
 
-## M6 · A different world per video, with its own intro and outro
+## M6 · Every named thing gets its real picture, not a drawn stand-in
 
-Eight videos, eight palettes, eight grounds, nothing reused; and none of them opens or closes on a fixed brand
-sting. For a video with no character there is nothing for a fixed sting to mean.
+The eight rely on external images and icons of the actual things being talked about: a real product, a real logo,
+a real interface, a real screenshot. A viewer recognises a product, a logo or a tool **by its real shape**; a
+substitute that merely represents it costs the recognition that makes the frame feel professional.
 
-**Every video invents its own world and its own opening and closing beat. No shared stage, no shared bookend.**
+- A named product, app, brand or tool appears as its real image, icon or screenshot. Never a hand-drawn
+  approximation of a logo, never a generic glyph standing in for a named app.
+- Sources, in order of preference: the brand's own press or media kit, the product's own site, the app's own
+  store listing, then a licensed icon set. A screenshot we took ourselves is the strongest source of all.
+- **A real image carries a licence, and that is not optional.** Every asset that ships in a film is recorded in
+  the project's `CREDITS.md` with its source URL, its licence and the attribution line the licence requires.
+  Assets whose licence forbids commercial use, or requires a link we cannot carry on a video, do not ship.
+- An icon from an icon set is fine for a generic idea ("a phone", "a chart"). It is not fine for a named product.
 
 ## M7 · Type discipline: two sizes far apart, never a middle size
 
-04 uses only two: headlines at 10-14% of frame width and small lines at 3.5-4.5%, with nothing between them. 02
-does the same at 13.5% and 4-5%. The gap is what makes the small type read as a whisper and the big type as a
-shout.
+04 uses only two: headlines at 10-14% of frame width and small lines at 3.5-4.5%, with nothing between them; 02
+does the same at 13.5% and 4-5%. **No third size competing with the hero.** If a label needs a middle size, it is
+not a label, it is a second hero.
 
-**No third size competing with the hero. If a label needs a middle size, it is not a label, it is a second hero.**
+## M8 · Motion is transform and opacity only
+
+The renderer captures frame by frame by seeking the timeline, and layout properties snap to whole pixels when it
+does: `letterSpacing`, `width`, `padding` and friends stutter under the capture even when they look smooth in a
+live browser. The renderer's own lint rejects them.
+
+**Animate `x`, `y`, `scale`, `scaleX`, `scaleY`, `rotation`, `opacity`, `clipPath` and `visibility`.** If a design
+needs letters to spread, split the text into per-character elements and move each one on `x`; never animate
+`letterSpacing`. No `Date.now()`, no `Math.random()`: every frame has to be the same frame on every render.
+
+## M9 · Right-to-left: logical properties only
+
+In an RTL composition `margin-left` and `padding-left` are **physical**. They silently clip or misplace content:
+the other agent lost the "C" off a Latin label that way inside an RTL composition.
+
+**Use `margin-inline`, `padding-inline`, `inset-inline` and `inset-inline-start/end` everywhere.** The channel
+stylesheet (`hyperframes/css/base.css`) already does; a beat that writes a physical side property is a bug even
+when it happens to look right in one language.
+
+## H · The HyperFrames contract (how a beat is written)
+
+- One beat is one HTML composition in `projects/<name>/scenes/scene-NN.html`, in beat order, with
+  `data-composition-id="scene-NN"` on its root.
+- Every timed element carries `class="clip"` plus `data-start` and `data-duration`; `{{DUR}}` in the file is
+  replaced by the beat's own length at build time, and `window.SCENE_DUR` carries the same number to the script.
+- One paused GSAP timeline per composition, registered on `window.__timelines["scene-NN"]`, then `tl.seek(0)`.
+  Timelines added to the root timeline must not be paused.
+- Styles are written inline into every composition by the build. A linked stylesheet inside a mounted
+  sub-composition does not resolve (measured Dec 7: every colour fell back to black), so beats use the variables
+  the build provides and never link their own CSS.
+- Sizes and colours come from the channel variables (`--hero-px`, `--ink`, `--accent`), which come from
+  `style.json`. A beat that hard-codes a hex or a font size has left the channel.

@@ -23,7 +23,9 @@ def scene(i, caption, **extra):
 
 SCENES = [
     scene(1, [[0, "العنوان الأول<br>سطرين بالكتير"]]),
-    scene(2, [[0, "النقطة التانية"]]),
+    scene(2, [[0, "النقطة التانية"]],
+          empty_region_ok="two short centred lines on the bare ground: the outer columns are empty by design, "
+                          "the edges are balanced and nothing is clipped"),
 ]
 
 cfg = {"name": NAME, "fps": 60, "lead": 0.2, "tail": 0.3,

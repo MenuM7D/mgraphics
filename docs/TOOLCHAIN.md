@@ -1,13 +1,25 @@
 # Toolchain
 
-Three external tools do work the repo does not try to reinvent. Each one has one job, stated here so nothing is
-added to it quietly.
+Four external tools do work the repo does not reinvent. Each has one job, stated here so nothing is added quietly.
 
 | tool | version | its job |
 |---|---|---|
-| FFmpeg + ffprobe | system | decode and encode. Every final is H.264 High, yuv420p, bt709, tv range, AAC 128k, faststart (numbers in `projects/_starter/style.json`). ffprobe is how a claim about a file is checked: resolution, fps, pixel format, colour tags, duration, stream count. |
+| HyperFrames | `hyperframes@0.10.20`, installed per machine (`npm install --prefix ~/.local hyperframes@0.10.20`) | the renderer. It seeks each beat's GSAP timeline frame by frame in Chrome and encodes straight to MP4. `engine/hfbuild.py` writes the project; `make_video.py` runs `hyperframes render -f 60 -q delivery --video-bitrate 10M --max-bitrate 12M --keyframe-interval 2 --strict`. |
+| GSAP | 3.15.0, vendored at `hyperframes/vendor/gsap.min.js` | the animation runtime inside every composition. Vendored on purpose: a render must not depend on a CDN being up. |
+| chrome-headless-shell | installed with `npx @puppeteer/browsers install chrome-headless-shell@stable` (lands in `~/.cache/puppeteer`) | the fast capture path. Without it the renderer falls back to screenshots at roughly 58 ms a frame, which is most of a 50-second film's render time. |
+| FFmpeg + ffprobe | system | audio mixing (the audio step) and every measurement of a finished file. A claim about a file is checked with ffprobe: resolution, fps, pixel format, colour tags, duration, streams. |
 | yt-dlp | pinned in `requirements.txt` | fetch a reference film for `studio/reference-films/`. Nothing else. A reference is studied frame by frame and filed with its study; it is never cut into a video. |
-| faster-whisper (Whisper) | pinned in `requirements.txt` | two jobs, and both are checks rather than conveniences: **transcribe** the narration to word timings that captions and word-anchored sound effects are placed against, and **verify sync** - the transcription is compared with the audio that is actually in the final file, so a cut or a drift shows up as words that do not match the picture instead of being assumed correct. |
+| faster-whisper | pinned in `requirements.txt` | word timings for captions and word-anchored SFX, and the voiceover gate: the generated narration is transcribed and diffed against the script, so a clipped or dropped word is caught before the build instead of in the finished cut. |
 
-Python: `pip install -r requirements.txt`. System: FFmpeg, ffprobe and Google Chrome (headless) must be on PATH.
-Fonts are vendored in `assets/fonts/` and installed by `tools/setup.sh`.
+## Checks that run on every build
+
+| tool | what it measures |
+|---|---|
+| `tools/empty_region_check.py` | dead columns and dead edge strips on snapshots before the render. Mandatory; limits in `style.json checks.empty_region`. |
+| `tools/cut_motion_check.py` | on the exported file: mean frame-to-frame difference at the cuts against inside the beats, and the share of all movement that lands on the cuts. Published in `docs/STYLE_LOG.md`, not yet enforced. |
+| `tools/audio_tail_check.py`, `tools/audio_complete_check.py` | the audio half: nothing clipped at the tail, nothing missing from the narration. |
+| `tools/style_check.py` | one ground and one accent per video, and not the last three videos' palette. |
+
+Python: `pip install -r requirements.txt`. System: FFmpeg, ffprobe, Node 22 and a Chrome (the renderer brings its own
+headless shell). Fonts are vendored in `assets/fonts/`; a project's faces are copied into the HyperFrames build from
+there by `engine/hfbuild.py`.

@@ -259,5 +259,12 @@
   "audio_bitrate": "128k",
   "faststart": true,
   "source": "channel law: 1080x1920 60 fps, H.264 High, yuv420p, bt709, tv range, AAC 128k, faststart"
+ },
+ "checks": {
+  "empty_region": {
+   "max_share": 0.6,
+   "max_strip": 96,
+   "source": "Dec 7 test: the defect that killed two cuts measured 26.5% empty columns with 99 px dead strips on both sides and looked fine to the eye; the fixed frames measured 0.0%. Measured on this channel's own beats, a single centred line on the bare ground leaves 59-68% of columns without substantial content, so the share limit is set at 60% (it catches a frame that is emptier than our own spare look) and the edge-strip limit at 96 px is what catches the real defect: content that does not reach the edge it was meant to reach. A beat that is legitimately sparser declares empty_region_ok with a written reason."
+  }
  }
 }
