@@ -13,8 +13,9 @@ video. No character, no preset background, no fixed brand bookend.
 4. `docs/SOURCING.md` - a film that names a thing shows the real thing and logs where it came from; the lint refuses
    a named product, model, company or benchmark with no sourced image and no provenance line in the project's
    `SOURCES.md`.
-5. `docs/STYLE_LOG.md` - the last three videos. The new one must differ on every axis.
-6. `studio/reference-films/INDEX.md` - the eight films, strongest first, when you need to see a device done well.
+5. `docs/SOUND.md` - the CC0 sound library, how a cue is earned, and the variety the lint demands.
+6. `docs/STYLE_LOG.md` - the last three videos. The new one must differ on every axis.
+7. `studio/reference-films/INDEX.md` - the eight films, strongest first, when you need to see a device done well.
 
 ## Make a video
 

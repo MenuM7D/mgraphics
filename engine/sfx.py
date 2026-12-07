@@ -15,9 +15,26 @@ from .synth import SR, _lp, _hp, _bp, _place, music_track
 from . import synth
 ROOT = Path(__file__).resolve().parent.parent
 _LIB = {}
+_OFFSET = {}                     # per-family rotation offset, set from the film name so two films do not pick alike
+
+
+def lib_files(cat):
+    """Every file in a family: the vendored library (assets/sfx/library/<cat>) and the older examples in assets/sfx/<cat>."""
+    return sorted(glob.glob(str(ROOT / 'assets' / 'sfx' / 'library' / cat / '*.ogg'))) + \
+        sorted(glob.glob(str(ROOT / 'assets' / 'sfx' / cat / '*.ogg')))
+
+
+def set_film(name):
+    """Seed the rotation from the film, so the same beat of two films does not get the same file."""
+    global _OFFSET
+    _OFFSET = {}
+    for cat in set(f.split('/')[-2] for f in glob.glob(str(ROOT / 'assets' / 'sfx' / 'library' / '*' / '*.ogg'))):
+        _OFFSET[cat] = sum(ord(c) for c in str(name) + cat) % 97
+
+
 def lib(cat):
     if cat not in _LIB:
-        fs = sorted(glob.glob(str(ROOT / 'assets' / 'sfx' / cat / '*.ogg'))); out = []
+        fs = lib_files(cat); out = []
         for f in fs:
             r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 's16le', '-ar', str(SR), '-ac', '1', '-'], capture_output=True)
             x = np.frombuffer(r.stdout, dtype=np.int16).astype(float) / 32768
@@ -25,10 +42,70 @@ def lib(cat):
         _LIB[cat] = out
     return _LIB[cat]
 _CNT = {}
+_PICKS = []                      # which file each cue actually used, so the variety is reported, not assumed
 def pick(cat, fallback=None):
     L = lib(cat)
     if not L: return fallback()
-    i = _CNT.get(cat, 0); _CNT[cat] = i + 1; return L[i % len(L)]
+    i = _CNT.get(cat, 0) + _OFFSET.get(cat, 0); _CNT[cat] = _CNT.get(cat, 0) + 1
+    f = lib_files(cat)[i % len(L)]
+    _PICKS.append(f"{cat}/{Path(f).name}")
+    return L[i % len(L)]
+
+
+# The families an interaction and a beat structure reach for, in the order a cue is planned.
+KIND_CAT = {'impact': 'impact', 'fall': 'fall', 'card': 'card', 'chip': 'chip', 'slide': 'slide',
+            'click': 'click', 'tick': 'tick', 'confirm': 'confirm', 'deny': 'deny',
+            'pop': 'pop', 'slam': 'slam', 'boom': 'boom', 'whoosh': 'swoosh', 'whoosh2': 'swoosh',
+            'sparkle': 'celebrate', 'riser': 'riser', 'ding': 'ding', 'downer': 'downer'}
+
+
+def cue_plan(cfg, pdir=None, durs=None):
+    """Every sound the film will place, from its structure alone: no build output needed, so the lint can check the
+    same plan the mix uses.
+
+    What earns a sound: a beat starting (a slide), an interaction's contact (an impact), the state it changes
+    (a confirm), the force passing on (a card), a caption line changing inside a beat (a tick), and the film's last
+    beat (a riser). Nothing is placed on a schedule for its own sake."""
+    from .interact import plan as interact_plan
+    pdir = Path(pdir or cfg.get('_pdir') or '.')
+    cues, t = [], 0.0
+    scenes = cfg.get('scenes') or []
+    for i, sc in enumerate(scenes):
+        comp = sc.get('comp')
+        dur = float((durs or [])[i]) if durs else 0.0
+        if i > 0:
+            cues.append({'t': round(t, 3), 'kind': 'slide', 'why': f'beat {i + 1} starts'})
+        if comp and (Path(pdir) / comp).exists():
+            ip = interact_plan((Path(pdir) / comp).read_text(encoding='utf-8'))
+            if ip:
+                contact = round(t + ip['fall'], 3)
+                cues.append({'t': contact, 'kind': 'impact', 'why': f'beat {i + 1} contact'})
+                cues.append({'t': round(contact + 0.05, 3), 'kind': 'confirm', 'why': f'beat {i + 1} state change'})
+                cues.append({'t': round(contact + 0.16, 3), 'kind': 'card', 'why': f'beat {i + 1} force passes on'})
+        for k, (sec, _html) in enumerate(sc.get('caption') or []):
+            if k:
+                cues.append({'t': round(t + float(sec), 3), 'kind': 'tick', 'why': f'beat {i + 1} caption {k + 1}'})
+        t += dur
+    if scenes and not cfg.get('no_final_riser'):
+        cues.append({'t': max(0.0, round(t - 0.6, 3)), 'kind': 'riser', 'why': 'the film ends'})
+    return cues
+
+
+def plan_ids(cfg, pdir=None):
+    """The same plan, with the file each cue will actually use, so variety can be measured instead of claimed."""
+    set_film(cfg.get('name') or Path(pdir).name)
+    seen = {}
+    out = []
+    for c in cue_plan(cfg, pdir):
+        cat = KIND_CAT.get(c['kind'], c['kind'])
+        fs = lib_files(cat)
+        if not fs:
+            out.append(dict(c, cat=cat, id=None))
+            continue
+        k = seen.get(cat, 0) + _OFFSET.get(cat, 0); seen[cat] = seen.get(cat, 0) + 1
+        f = fs[k % len(fs)]
+        out.append(dict(c, cat=cat, id=f"{cat}/{Path(f).name}"))
+    return out
 
 def word_time(build_dir, i, word, lead):
     p = Path(build_dir) / 'words' / f'a{i+1}.json'
@@ -42,7 +119,7 @@ def make(kind, cfg, seed, params=None):
     """One SFX sound for an event kind: library file if cfg sfx_source == 'library' and the category exists, else synth.
     params: per-event overrides from a scene sfx list (e.g. {"k":"ding","f":659.25,"d":0.55})."""
     P = (cfg.get('sfx_params') or {})
-    cat = {'pop': 'pop', 'slam': 'slam', 'boom': 'boom', 'whoosh': 'swoosh', 'whoosh2': 'swoosh', 'sparkle': 'celebrate', 'riser': 'riser', 'ding': 'ding', 'click': 'click', 'downer': 'downer'}[kind]
+    cat = KIND_CAT[kind]
     if cfg.get('sfx_source') == 'library' and lib(cat) and not params: return pick(cat, None)
     k = {'whoosh2': 'whoosh', 'whoosh': 'whoosh'}.get(kind, kind)
     p = dict({'whoosh2': {'up': False, 'd': .8}, 'whoosh': {'d': .6}, 'riser': {'d': .5}, 'pop': {'pitch': 560 + 110 * (seed % 4)}}.get(kind, {})); p.update(P.get(kind, P.get(k, {})))
@@ -52,9 +129,13 @@ def make(kind, cfg, seed, params=None):
 def sfx_track(cfg, tl, total, build_dir=None):
     buf = np.zeros(int(total * SR) + SR); ev = []
     st = tl['starts']
+    set_film(cfg.get('name') or '')
+    GAIN = {'impact': .9, 'fall': .5, 'confirm': .5, 'card': .45, 'chip': .5, 'tick': .32, 'slide': .5,
+            'click': .5, 'deny': .5, 'riser': .45}
+    for c in cue_plan(cfg, durs=tl.get('durs')):
+        ev.append((c['t'], c['kind'], GAIN.get(c['kind'], .5), {}))
     for i, sc in enumerate(cfg['scenes']):
         s0 = st[i]
-        if i > 0: ev.append((s0 - .12, 'whoosh', .5, {}))
         for e in sc.get('elements', []):
             at = e.get('at')
             if at is None: continue
@@ -69,7 +150,7 @@ def sfx_track(cfg, tl, total, build_dir=None):
             at = x.get('at')
             if at is None and 'word' in x: at = word_time(build_dir, i, x['word'], tl['lead'][i])
             if at is not None: ev.append((s0 + at + (tl['lead'][i] if (cfg.get('sfx_after_lead') and 'word' not in x) else 0), x['k'], x.get('g', .5), {k2: v for k2, v in x.items() if k2 not in ('at', 'word', 'k', 'g')}))
-        if i == len(cfg['scenes']) - 1 and not cfg.get('no_final_riser'): ev.append((s0 - .6, 'riser', .45, {}))
+        # the beat-start whoosh, the final riser and the interaction cues come from cue_plan above
     _s = [0]
     def get(k, p): _s[0] += 1; return make(k, cfg, _s[0], p)
     for at, k, g, p in ev: _place(buf, get(k, p), at, g)
@@ -117,5 +198,8 @@ def mix(cfg, build, tl, narration_wav):
     p = build / 'mix.wav'; w = wave.open(str(p), 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(x.tobytes()); w.close()
     (build / 'sfx_events.json').write_text(json.dumps(ev))
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(p), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', str(build / 'audio.m4a')], check=True)
-    log('mix: music' if m else 'mix: no music', f'{len(ev)} sfx events, peak {pk:.2f}')
+    used = sorted(set(_PICKS))
+    log('mix: music' if m else 'mix: no music',
+        f'{len(ev)} sfx events, {len(used)} distinct sounds, peak {pk:.2f}')
+    log('mix: sounds', ', '.join(used) if used else 'none')
 

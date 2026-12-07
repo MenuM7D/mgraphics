@@ -3,7 +3,7 @@
  "fps": 60,
  "lead": 0.15,
  "tail": 0.35,
- "sfx": false,
+ "sfx": true,
  "scenes": [
   {
    "audio": "audio/a1.wav",
@@ -47,5 +47,6 @@
     120
    ]
   }
- ]
+ ],
+ "sfx_source": "library"
 }

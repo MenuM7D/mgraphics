@@ -135,7 +135,31 @@ def lint_project(pdir, fails):
             fails.append(f'{name} beat {i}: an interaction needs consequence_region [x,y,w,h] so the consequence can be '
                          f'measured on the delivered file')
 
-    # 7. sourced imagery: a named thing shows a real image with a provenance line (docs/SOURCING.md)
+    # 7. sound variety: one sound id for the whole film is not a soundtrack (engine/sfx.py cue_plan)
+    try:
+        from engine.sfx import plan_ids
+        cues = [c for c in plan_ids(cfg, pdir) if c.get('id')]
+        if len(cues) >= 4:
+            ids = [c['id'] for c in cues]
+            distinct = len(set(ids))
+            top = max(ids.count(i) for i in ids) / len(ids)
+            fams = [c['cat'] for c in cues]
+            fam_top = max(fams.count(f) for f in fams) / len(fams)
+            if distinct < 4:
+                fails.append(f'{name}: {len(ids)} sound cues use only {distinct} distinct sounds; a film needs at least 4')
+            if fam_top > 0.6:
+                worst_fam = max(set(fams), key=fams.count)
+                fails.append(f'{name}: {100 * fam_top:.0f}% of the sound cues are the {worst_fam} family '
+                             f'({fams.count(worst_fam)} of {len(fams)}); one sound for the whole film is the failure '
+                             f'this rule exists for')
+            if top > 0.5:
+                worst = max(set(ids), key=ids.count)
+                fails.append(f'{name}: {worst} is {100 * top:.0f}% of all cues ({ids.count(worst)} of {len(ids)}); '
+                             f'one sound for the whole film is the failure this rule exists for')
+    except Exception as e:
+        fails.append(f'{name}: the sound-variety gate could not run ({e})')
+
+    # 8. sourced imagery: a named thing shows a real image with a provenance line (docs/SOURCING.md)
     try:
         src_fails, _rows, _total, _ok = sourcing.check_project(pdir, cfg)
         fails.extend(src_fails)

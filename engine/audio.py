@@ -21,6 +21,7 @@ def read_wav(p):
     return x, w.getframerate()
 
 def build(cfg, pdir, build):
+    cfg['_pdir'] = str(pdir)          # the cue planner reads the beats' compositions from here
     fps = cfg.get("fps", 20)
     sc = cfg["scenes"]
     wavs, durs, lead = [], [], []
