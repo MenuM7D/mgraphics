@@ -1,9 +1,9 @@
-# Learning library: eight motion-graphics references
+# Learning library: nine motion-graphics references
 
-Eight vertical shorts (576x1024) from different makers, studied frame by frame with ffmpeg: beats taken from
+Nine vertical shorts (576x1024) from different makers, studied frame by frame with ffmpeg: beats taken from
 scene-cut and motion-peak detection, colours sampled from the decoded frames, sharpness and grain measured per
 video, and every frame looked at. One folder per style, each with the source `video.mp4` and a `study.md`.
-Filed 2026-12-07. Nothing here is built into the video config yet.
+Filed 2026-12-07. The ninth was added the same day, on the owner's request. Nothing here is built into the video config yet.
 
 | # | slug | length | cuts | what it is |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@ Filed 2026-12-07. Nothing here is built into the video config yet.
 | 06 | dark-app-walkthrough | 35.2 s | 24 | a real interface filling the frame on a dark ground |
 | 07 | cream-dark-ghost-type | 32.9 s | 0 | cream and black alternating, a giant ghost word as the world |
 | 08 | light-brand-kinetic | 18.3 s | 2 | white ground, brand cards sliding, photo cut-outs, dotted path transitions |
+| 09 | cream-flat-ui-story | 33.1 s | 3 | cream paper, flat vector UI cards, entities that fall on each other |
 
 ## Synthesis: what the set has in common, and what we were getting wrong
 
@@ -112,3 +113,36 @@ type, the light or a slow push, not to the picture. A photograph that keeps movi
 person's likeness each need their own permission, and a film is not finished until every asset is recorded with its
 source, its licence and its attribution in the project's `CREDITS.md`. `docs/MOTION_RULES.md` M6 is the rule this
 paragraph proves.
+
+## The ninth film, and what it adds (2026-12-07)
+
+09 cream-flat-ui-story is a different genre from the first eight: a flat vector product explainer, cream paper ground,
+line-art UI cards, a caption under every card, and a story told by objects landing on each other. It adds three things
+the set did not have, and it contradicts two claims in the synthesis above.
+
+**What it adds.**
+
+- **Consequence instead of choreography.** The إنفيديا badge falls onto the كودكس and كلود cards, the middle card tilts
+  under it and the row collapses. Every motion is the effect of the one before it; nothing animates on its own
+  schedule. The beat ends when the consequence has settled, 0.5-0.7 s after the impact, and the caption extends with
+  it. `style.json` now carries this as `story`, with the measured delays.
+- **A handoff that is not a cut and not a dissolve.** The card layer shrinks to a point at frame centre and the next
+  card grows out of that point, 0.3-0.5 s. The ground never moves, so the fixation point is continuous and the viewer
+  never has to re-enter. Only 3 of its 21 beats are hard cuts, and those land at the instant the card layer is a dot.
+- **A persistent drawn ground.** Cream paper, a faint grid and outlined doodles (clouds, dots, squiggles) at the edges,
+  present before the first card and after the last, re-composed per beat and never animated on their own: over 33 s
+  there is not one frame where the border moves while the centre is still. That is how the film holds the viewer
+  without a set and without ambient motion.
+
+**Where it contradicts the synthesis.**
+
+- *"No video runs a separate caption band under a hero line."* 09 runs a caption under the card in every beat, at
+  4.3-6.1% of frame width. It is not adopted as a rule here: one film whose caption is the narration is not a
+  channel. The claim now has a recorded exception.
+- *"The cut is the default transition."* 09 hands off by shrink-and-grow in 21 beats with 3 cuts. Added as a second
+  allowed handoff, not as a replacement: a story film wants continuity, a beat film wants cuts.
+
+**What not to copy:** the third-party marks (the NVIDIA eye, the OpenAI knot, the Claude starburst) and the cartoon
+person. The film can use the marks because it is their ad; a brand logo is the one place we cannot use a drawn
+stand-in. The cartoon person is the kind of character-shaped content this channel does not make, and the film does not
+need it - the weight is carried by the objects.
