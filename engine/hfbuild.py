@@ -68,8 +68,20 @@ def channel_css(st):
     out.append(f"  --hero-px: {ts.get('hero_px', 132)}px; --small-px: {ts.get('small_px', 44)}px;")
     out.append(f"  --latin-px: {(fonts.get('latin') or {}).get('size_px', 44)}px;")
     cap = st.get("caption") or {}
+    # A caption colour is not a style choice, it is a contrast decision: the channel default is white because the
+    # channel ground is dark. On a light ground white captions vanish (seen on the cream chain demo), so when the
+    # ground is light and no colour was written down, the caption takes the palette's ink.
+    ink = cap.get("colour")
+    if not ink:
+        bg = pal["bg"].lstrip("#")
+        try:
+            r, g, b = (int(bg[i:i + 2], 16) for i in (0, 2, 4))
+            light = (0.299 * r + 0.587 * g + 0.114 * b) > 140
+        except (ValueError, IndexError):
+            light = False
+        ink = pal["fg"] if light else "#FFFFFF"
     out.append(f"  --caption-px: {(fonts.get('caption') or {}).get('size_px', 60)}px;"
-               f" --caption-top: {cap.get('top_px', 270)}px; --caption-ink: {cap.get('colour', '#FFFFFF')};")
+               f" --caption-top: {cap.get('top_px', 270)}px; --caption-ink: {ink};")
     out.append("}")
     used = {}
     for role in ("display", "caption", "small", "latin"):

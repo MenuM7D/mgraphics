@@ -236,10 +236,10 @@
   "align": "center",
   "dir": "rtl",
   "max_lines": 2,
-  "colour": "#FFFFFF",
   "latin_inside_arabic": true,
   "glossary_display_form": true,
-  "source": "06: captions fade in over 0.3 s and hold; the caption band sits above the interface so the UI is never covered"
+  "source": "06: captions fade in over 0.3 s and hold; the caption band sits above the interface so the UI is never covered",
+  "colour_source": "not written down: on a cream ground the build takes the palette ink, because the channel default of white is a contrast decision for a dark ground"
  },
  "effects": {
   "allowed": [
