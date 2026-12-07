@@ -1,7 +1,7 @@
 {
  "channel": "mesh3arf",
- "note": "Every number here is derived from the eight reference films, not chosen. Each carries the study that measured it, so a question about a size has a measurement for an answer. If a doc and this file disagree, this file wins and the doc explains why.",
- "derived_from": "studio/reference-films/ (8 films, 8 studies, INDEX.md)",
+ "note": "Every number here is derived from the reference films, not chosen. Each carries the study that measured it, so a question about a size has a measurement for an answer. If a doc and this file disagree, this file wins and the doc explains why.",
+ "derived_from": "studio/reference-films/ (9 films, 9 studies, INDEX.md)",
  "frame": {
   "w": 1080,
   "h": 1920,
@@ -76,7 +76,16 @@
    "source": "07 cream-dark: no cuts, worlds change by a full-frame dissolve of roughly 0.4 s"
   },
   "entry_ease_s": 0.4,
-  "entry_ease_source": "02: lines rise 20-30 px with a 0.4 s ease and hold; 01: cards enter with a 12-20 px upward slide"
+  "entry_ease_source": "02: lines rise 20-30 px with a 0.4 s ease and hold; 01: cards enter with a 12-20 px upward slide",
+  "shrink_grow_at_centre": {
+   "kind": "card layer shrinks to a point at frame centre, the next grows out of that point",
+   "duration_s": 0.45,
+   "range_s": [
+    0.3,
+    0.5
+   ],
+   "source": "09 cream-flat-ui-story: 0.3-0.5 s handoffs between cards, only 3 hard cuts in 33 s, and those land at the instant the card layer is a dot on cream. The ground does not move, so the fixation point is continuous and the viewer never re-enters a new place"
+  }
  },
  "depth_devices": {
   "allowed": [
@@ -84,12 +93,14 @@
    "glow behind the subject",
    "ghost word behind everything",
    "3D floor contact shadow",
-   "stacked screens at different scales"
+   "stacked screens at different scales",
+   "persistent drawn ground layer whose props change per beat"
   ],
   "source": "01 and 08: one soft drop shadow per card; 02: a warm radial glow behind the type; 07: a ghost word 3-4x frame width at low contrast; 05: a visible floor plane with a soft contact shadow; 06: stacked screens at different scales, each with a shadow",
   "banned": [
    "a flat painted wall with nothing in front of it"
-  ]
+  ],
+  "source_09": "persistent drawn ground layer whose props change per beat - 09 cream-flat-ui-story: cream paper, faint grid and outlined doodles are present before the first card and after the last, re-composed per beat and never animated on their own (0 frames in 33 s where the border moves while the centre is still)"
  },
  "palette": {
   "rule": "One ground and one accent per video, picked from the measured families below. The pick must not repeat the last three rows of docs/STYLE_LOG.md on either. The channel default below is what the starter uses until a video picks its own.",
@@ -141,6 +152,11 @@
     "hex": "#EAEAEA",
     "share": 0.015,
     "film": "03 paper-ink"
+   },
+   {
+    "hex": "#F9F5ED",
+    "share": 0.118,
+    "film": "09 cream-flat-ui-story"
    }
   ],
   "measured_accents": [
@@ -193,6 +209,16 @@
     "hex": "#35183E",
     "film": "08 light-brand-kinetic",
     "share": 0.019
+   },
+   {
+    "hex": "#76B900",
+    "film": "09 cream-flat-ui-story",
+    "share": 0.011
+   },
+   {
+    "hex": "#DE764F",
+    "film": "09 cream-flat-ui-story",
+    "share": 0.0025
    }
   ],
   "accent_share_source": "every accent in the set is under 2% of pixels: the accent is a small area of a large frame, never a field"
@@ -225,13 +251,17 @@
    "confetti",
    "echo trail",
    "cross-fade 0.2 s",
-   "particles"
+   "particles",
+   "in-place content swap in a held card",
+   "impact and consequence chain"
   ],
   "sources": {
    "echo trail": "03: the hero line arrives as three or four offset copies with decreasing opacity, reading as speed",
    "cross-fade 0.2 s": "05: words arrive one at a time, each replacing the last in the same position",
    "card slide and stack": "08: the card is the animation unit, the type inside it never animates on its own",
-   "particles": "02: the particles around the type are the motion, not the letters"
+   "particles": "02: the particles around the type are the motion, not the letters",
+   "in-place content swap in a held card": "09: the stepper advances 1-4 and the browser window changes state while the card itself never leaves the frame",
+   "impact and consequence chain": "09: the إنفيديا badge falls 0.44-0.73 s, lands on the كودكس and كلود cards, the middle card tilts at 1.32 and the row collapses by 2.0 s, the caption extending with it. Each motion is the effect of the one before"
   },
   "banned": [
    "yellow bar",
@@ -265,6 +295,37 @@
    "max_share": 0.6,
    "max_strip": 96,
    "source": "Dec 7 test: the defect that killed two cuts measured 26.5% empty columns with 99 px dead strips on both sides and looked fine to the eye; the fixed frames measured 0.0%. Measured on this channel's own beats, a single centred line on the bare ground leaves 59-68% of columns without substantial content, so the share limit is set at 60% (it catches a frame that is emptier than our own spare look) and the edge-strip limit at 96 px is what catches the real defect: content that does not reach the edge it was meant to reach. A beat that is legitimately sparser declares empty_region_ok with a written reason."
+  }
+ },
+ "story": {
+  "rule": "An element's motion must be the consequence of another element, and a beat ends when the consequence has settled, not when the impact happens.",
+  "chain": {
+   "impact_ease": "gravity: accelerate in, settle on the last frame, not an ease-out arrival",
+   "reaction_delay_s": [
+    0.06,
+    0.6
+   ],
+   "reaction_duration_s": [
+    0.5,
+    0.7
+   ],
+   "beat_end": "impact + reaction + 0.1 s",
+   "caption": "may change inside one beat, extending with the chain"
+  },
+  "needs": "a mass flag, a target relation and a reaction move; the generator today animates every element on its own schedule and has nothing that can collide",
+  "background": "the ground is a persistent world layer: present before the first beat, unchanged within a beat, props re-composed only at beat boundaries",
+  "source": "09 cream-flat-ui-story and the owner's words on it (2026-12-07): the effects and the background are what holds him, the scenes must not close the viewer out, and the elements interact with each other"
+ },
+ "contradictions": {
+  "caption_band": {
+   "stands": "no film in the first eight runs a separate caption band under a hero line; 06 is the one exception",
+   "new": "09 runs a caption line under the card in every beat, at 4.3-6.1% of frame width",
+   "decision": "not adopted as a rule: it is one film and the caption there is the narration of a story. Recorded so the next agent knows the claim has an exception"
+  },
+  "cut_as_default": {
+   "stands": "the cut is the default transition (04, 06, 05)",
+   "new": "09 hands off by shrinking the card layer to a point and growing the next out of it, with 3 hard cuts in 33 s",
+   "decision": "added as a second allowed handoff, not a replacement: it suits a story film, a cut still suits a beat film"
   }
  }
 }
