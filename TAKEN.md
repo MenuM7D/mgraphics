@@ -12,6 +12,9 @@ config keys (pose, gaze, outfit), and character prose in docs or gate text.
 | 2 | 2026-12-07 | `first_frame.py` | the smallest command that proves the renderer runs | the first commit has a proof, not a promise | written here |
 | 3 | 2026-12-07 | `projects/smoke/config.json` | one scene, one element: something to render | the proof has pixels | written here |
 | 4 | 2026-12-07 | `requirements.txt` (`websocket-client` only) | the renderer drives Chrome over CDP | `pip install -r requirements.txt` is enough for a frame | written here |
+| 5 | 2026-12-07 | `docs/MOTION_RULES.md` | the checklist cites it line by line; the rules are the standard, not a preference | the checklist has a source instead of an opinion | m7d-character @ 012c2de |
+| 6 | 2026-12-07 | `docs/BEAT_CHECKLIST.md` | the rules as a gate a beat passes before it is built | a beat can be measured instead of argued about | written here |
+| 7 | 2026-12-07 | `studio/reference-films/` (8 films, 8 studies, INDEX, README, 9.4 MB) | the measured evidence behind every rule; without it the rules are assertions | a new beat can be checked against the film that proved the number | m7d-character @ 012c2de |
 
 ## On the shelf, with the trigger that pulls each one in
 
@@ -25,6 +28,5 @@ config keys (pose, gaze, outfit), and character prose in docs or gate text.
 | `tools/words_all.py` (+ faster-whisper) | the first build with word-synced captions or SFX |
 | `make_video.py` | the first build that has to go config to mp4 in one command |
 | `docs/EXPORT.md`, `docs/FPS.md` | the first encode |
-| `docs/MOTION_RULES.md` | the first real design decision, i.e. the first non-smoke scene |
 | `docs/STYLE_LOG.md` + the three seeded rows | the first build that has to prove it differs from the last three videos |
 | gate number one | the first build that fails something, and whatever it failed on |
