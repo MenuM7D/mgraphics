@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+import sourcing  # noqa: E402  (the sourced-imagery gate, docs/SOURCING.md)
 URL = re.compile(r'(https?://|www\.|t\.me/|@[A-Za-z0-9_]{3,}\b)')
 SOURCE_WORDS = re.compile(r'(المصدر|مصدر\s*:|source\s*:|credit\s*:)', re.I)
 POSTER_PX = 90              # a font size at or above this in a beat is poster type, not a caption
@@ -115,6 +117,14 @@ def lint_project(pdir, fails):
             if need and have < 0.9 * need:
                 fails.append(f'{where}: the caption is shorter than the line it captions ({have} of {need} letters), '
                              f'so the tail of the line is missing')
+
+
+    # 6. sourced imagery: a named thing shows a real image with a provenance line (docs/SOURCING.md)
+    try:
+        src_fails, _rows, _total, _ok = sourcing.check_project(pdir, cfg)
+        fails.extend(src_fails)
+    except Exception as e:  # a broken checker must fail the gate, never pass it silently
+        fails.append(f'{name}: the sourcing gate could not run ({e})')
 
 
 def lint_repo(fails):

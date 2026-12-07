@@ -1,0 +1,31 @@
+# Latin words that need no sourced image: they are the language of the medium, not things the film talks about.
+# Everything else in Latin letters is a named thing and needs a real image and a provenance line (docs/SOURCING.md).
+# Add a word here only when the film says it as a unit of speech, never to silence the gate for a product.
+HTML
+CSS
+JS
+JSX
+JSON
+API
+APIs
+SDK
+URL
+UI
+UX
+AI
+GPU
+CPU
+RAM
+GB
+MB
+KB
+TB
+MP4
+MP3
+WAV
+PNG
+JPG
+SVG
+PDF
+FPS
+OK

@@ -10,8 +10,11 @@ video. No character, no preset background, no fixed brand bookend.
 3. `projects/_starter/style.json` - the channel numbers: fonts and sizes, palette, caption, effects, frame,
    export. Every build reads it. **If a rule in docs/ and a number in style.json disagree, style.json wins and the
    rule is the explanation.**
-4. `docs/STYLE_LOG.md` - the last three videos. The new one must differ on every axis.
-5. `studio/reference-films/INDEX.md` - the eight films, strongest first, when you need to see a device done well.
+4. `docs/SOURCING.md` - a film that names a thing shows the real thing and logs where it came from; the lint refuses
+   a named product, model, company or benchmark with no sourced image and no provenance line in the project's
+   `SOURCES.md`.
+5. `docs/STYLE_LOG.md` - the last three videos. The new one must differ on every axis.
+6. `studio/reference-films/INDEX.md` - the eight films, strongest first, when you need to see a device done well.
 
 ## Make a video
 
