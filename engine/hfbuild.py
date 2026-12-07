@@ -80,7 +80,7 @@ def channel_css(st):
             log(f"hf: no font file for {role} ({fam} {wt}) in assets/fonts, the composition falls back to a system face")
             continue
         used[role] = fam
-        out.append(f'@font-face {{ font-family: "{fam}"; src: url("assets/fonts/{file}") format("truetype");'
+        out.append(f'@font-face {{ font-family: "{fam}"; src: url("../assets/fonts/{file}") format("truetype");'
                    f" font-weight: {wt}; font-display: block; }}")
     out.append(":root {")
     for role, var in (("display", "--font-display"), ("caption", "--font-caption"),
