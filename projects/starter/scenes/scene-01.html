@@ -3,30 +3,37 @@
 <head>
 <meta charset="utf-8">
 <style>
-  /* Beat 1: one line arrives on the cut. The craft is in the arrival, not in a set behind it. */
-  .line { position: absolute; inset-inline: 72px; top: 690px; text-align: center; }
-  .line.latin { top: 900px; }
-  .rule { position: absolute; inset-inline: 72px; top: 990px; height: 8px;
-          background: var(--accent); transform-origin: 50% 50%; }
+  /* Beat 1: a chain. Something with weight falls onto the row and the row answers. The world behind it is the one
+     layer that never moves - it is in index.html, not here, so it survives every handoff in the film. */
+  .row { position: absolute; inset-inline: 60px; top: 800px; height: 460px; }
+  #card-a { inset-inline-start: 0; width: 330px; height: 460px; }
+  #card-b { inset-inline-start: 330px; width: 330px; height: 460px; }
+  #badge-shadow { inset-inline-start: 300px; top: 782px; width: 390px; height: 54px; }
+  #badge { inset-inline-start: 330px; top: 730px; width: 330px; height: 150px; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="scene-01" data-width="1080" data-height="1920">
   <div class="beat">
-    <div id="hero" class="clip line" data-start="0" data-duration="{{DUR}}"><span class="hero">استارتر</span></div>
-    <div id="rule" class="clip rule" data-start="0" data-duration="{{DUR}}"></div>
-    <div id="lat" class="clip line latin" data-start="0" data-duration="{{DUR}}"><span class="latin">starter</span></div>
+    <div class="row">
+      <div id="card-a" class="clip card" data-start="0" data-duration="{{DUR}}"><div class="label">كارت</div></div>
+      <div id="card-b" class="clip card" data-start="0" data-duration="{{DUR}}"><div class="label">كارت</div></div>
+    </div>
+    <div id="badge-shadow" class="clip shadow-ellipse" data-start="0" data-duration="{{DUR}}"></div>
+    <div id="badge" class="clip chip" data-start="0" data-duration="{{DUR}}"><span>الشارة</span></div>
   </div>
 </div>
+<script type="application/json" id="chain">
+{"actor": "#badge",
+ "shadow": "#badge-shadow",
+ "fall": {"from": -940, "duration": 0.45},
+ "targets": [{"el": "#card-b", "reaction": "tilt",     "delay": 0.08, "duration": 0.60},
+             {"el": "#card-a", "reaction": "collapse", "delay": 0.50, "duration": 0.90}]}
+</script>
 <script>
-// window.SCENE_DUR is injected by the build: the beat is as long as its narration.
+// The beat's length is the chain's, unless the narration is longer - then the narration is the floor.
 const tl = gsap.timeline({ paused: true });
-tl.fromTo("#hero", { clipPath: "inset(0% 0% 100% 0%)", y: 72 },
-                   { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.46, ease: "power4.out" }, 0.10);
-tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power3.out" }, 0.30);
-// letterSpacing is a layout property: it snaps to whole pixels under seek-by-frame capture, so it is held
-// static and the entrance is a transform (x) plus opacity.
-tl.fromTo("#lat", { opacity: 0, x: 46 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 0.36);
+HF.chain.build(HF.chain.specFromDom(), tl);
 window.__timelines = window.__timelines || {};
 window.__timelines["scene-01"] = tl;
 tl.seek(0);

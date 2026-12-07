@@ -3,29 +3,36 @@
 <head>
 <meta charset="utf-8">
 <style>
-  /* Beat 2: the cut lands on a hard edge and the second line enters from it. Two moves, no set. */
-  .stackline { position: absolute; inset-inline: 72px; text-align: center; }
-  #a { top: 640px; }
-  #b { top: 830px; }
-  .bar { position: absolute; inset-inline-start: 0; top: 0; width: 18px; height: 100%; background: var(--accent); transform-origin: 50% 0%; }
-  .hair { position: absolute; inset-inline: 72px; top: 960px; height: 4px; background: var(--line); transform-origin: 0% 50%; }
+  /* Beat 2: one card holds the frame and its content changes inside it - the in-place swap, not a new world. The
+     handoff into this beat (the previous card shrinking to a point, this one growing out of it) is added by the
+     build from the timeline, so a beat never writes its own transition. Everything below is positioned inside the
+     card, so moving the card moves the beat. */
+  #card { inset-inline-start: 90px; top: 700px; width: 900px; height: 560px; }
+  #note { position: absolute; inset-inline: 0; top: 150px; text-align: center;
+          font-family: var(--font-display); font-weight: 900; font-size: 120px; color: var(--ink); }
+  #rule { position: absolute; inset-inline-start: 80px; top: 360px; width: 740px; height: 10px;
+          background: var(--accent); transform-origin: 50% 50%; border-radius: 6px; }
+  #chip { position: absolute; inset-inline-start: 290px; top: 424px; width: 320px; height: 100px;
+          background: var(--accent); border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+  #chip span { font-family: var(--font-small); font-weight: 700; font-size: 44px; color: var(--ground); }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="scene-02" data-width="1080" data-height="1920">
   <div class="beat">
-    <div id="bar" class="clip bar" data-start="0" data-duration="{{DUR}}"></div>
-    <div id="a" class="clip stackline" data-start="0" data-duration="{{DUR}}"><span class="small">أول حاجة</span></div>
-    <div id="b" class="clip stackline" data-start="0" data-duration="{{DUR}}"><span class="small accent">تاني حاجة</span></div>
-    <div id="hair" class="clip hair" data-start="0" data-duration="{{DUR}}"></div>
+    <div id="card" class="clip card" data-start="0" data-duration="{{DUR}}">
+      <div id="note" class="clip" data-start="0" data-duration="{{DUR}}">جوه الكارت</div>
+      <div id="rule" class="clip" data-start="0" data-duration="{{DUR}}"></div>
+      <div id="chip" class="clip" data-start="0" data-duration="{{DUR}}"><span>خلص</span></div>
+    </div>
   </div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
-tl.fromTo("#bar", { scaleY: 0 }, { scaleY: 1, duration: 0.34, ease: "power3.out" }, 0);
-tl.fromTo("#a", { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, 0.02);
-tl.fromTo("#b", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, 0.22);
-tl.fromTo("#hair", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 0.34);
+// inside the held card: the line settles, the rule draws, then the chip arrives in place. Nothing else moves.
+tl.fromTo("#note", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, 0.10);
+tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.out" }, 0.34);
+tl.fromTo("#chip", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.30, ease: "power2.out" }, 0.62);
 window.__timelines = window.__timelines || {};
 window.__timelines["scene-02"] = tl;
 tl.seek(0);

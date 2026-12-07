@@ -50,8 +50,8 @@ def palette(st):
     channel default (the measured family from the reference films) stands."""
     pal = (st.get("palette") or {})
     pick = pal.get("pick") or pal.get("channel_default") or {}
-    return {"bg": pick.get("bg", "#140F0C"), "fg": pick.get("fg", "#EBE5DE"), "accent": pick.get("accent", "#814F2E"),
-            "panel": pick.get("panel", "#1B1410"), "line": pick.get("line", "#2A211B")}
+    return {"bg": pick.get("bg", "#F9F5ED"), "fg": pick.get("fg", "#1A2240"), "accent": pick.get("accent", "#DE764F"),
+            "panel": pick.get("panel", "#FFFFFF"), "line": pick.get("line", "#C9C2B4")}
 
 
 def channel_css(st):
@@ -219,6 +219,16 @@ def build(cfg, pdir, build):
                      f' data-start="{tl["starts"][i]}" data-duration="{round(dur + 0.04, 3)}"></div>')
 
     caps, tweens = captions_html(cfg, tl, st)
+    # The handoff, measured from film 09: the outgoing beat shrinks to a point at frame centre over the last 0.22 s of
+    # its own beat, and the next grows out of that point. The world layer does not move, so the fixation point and the
+    # world are continuous and the cut has nothing to break. Two beats, one handoff; the last beat simply ends.
+    HO, GROW = 0.22, 0.23
+    hrows = []
+    for i in range(1, len(tl["durs"])):
+        b0 = round(tl["starts"][i], 3)
+        hrows.append(f'  tl.to("#beat-{i:02d}", {{scale: 0.02, duration: {HO}, ease: "power2.in"}}, {round(b0 - HO, 3)});')
+        hrows.append(f'  tl.fromTo("#beat-{i + 1:02d}", {{scale: 0.02}}, {{scale: 1, duration: {GROW}, ease: "power2.out"}}, {b0});')
+    handoff = "\n".join(hrows)
     fps = int((st.get("frame") or {}).get("fps", cfg.get("fps", 60)))
     index = f"""<!doctype html>
 <html lang="ar" dir="rtl" data-resolution="portrait">
@@ -234,6 +244,16 @@ def build(cfg, pdir, build):
 <div id="root" data-composition-id="main" data-start="0" data-duration="{tl['total']}"
      data-width="{(st.get('frame') or {}).get('w', 1080)}" data-height="{(st.get('frame') or {}).get('h', 1920)}"
      data-fps="{fps}">
+<div class="world">
+  <div class="grid"></div>
+  <div class="cloud" style="width:150px;height:66px;right:78px;top:150px"></div>
+  <div class="cloud" style="width:110px;height:48px;left:64px;top:1180px"></div>
+  <div class="cloud" style="width:86px;height:38px;right:120px;bottom:196px"></div>
+  <div class="dot" style="width:14px;height:14px;left:96px;top:520px;background:rgba(26,34,64,0.22)"></div>
+  <div class="dot" style="width:10px;height:10px;left:140px;top:560px;background:rgba(26,34,64,0.16)"></div>
+  <div class="dot" style="width:12px;height:12px;right:104px;bottom:520px;background:rgba(222,118,79,0.45)"></div>
+  <div class="squiggle" style="width:96px;right:150px;top:1010px"></div>
+</div>
 {chr(10).join(hosts)}
 {caps}
   <audio id="track" class="clip" src="assets/audio.m4a" data-start="0" data-duration="{tl['total']}" data-track-index="9"></audio>
@@ -242,6 +262,7 @@ def build(cfg, pdir, build):
 window.__timelines = window.__timelines || {{}};
 const tl = gsap.timeline({{ paused: true }});
 {chr(10).join(tweens) if tweens else '  // no captions in this film'}
+{handoff}
 window.__timelines["main"] = tl;
 tl.seek(0);
 </script>

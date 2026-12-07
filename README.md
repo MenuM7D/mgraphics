@@ -40,3 +40,7 @@ A video lives in `projects/<name>/`: `gen_config.py` (the world and the scenes),
 
 The gates that exist here run and block the render. A check this repo does not have is named by the build, never
 silently passed.
+
+The starter builds in the cream world measured from the ninth reference film: a drawn ground that never
+moves, cards that hand off by shrinking to a point, and a chain primitive for things that fall on other
+things. The night ground is kept as `palette.dark_world`.

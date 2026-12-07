@@ -92,15 +92,16 @@
   ]
  },
  "palette": {
-  "rule": "One ground and one accent per video, picked from the measured families below. The pick must not repeat the last three rows of docs/STYLE_LOG.md on either. The channel default below is what the starter uses until a video picks its own.",
+  "rule": "One ground and one accent per video. The default is the cream world of film 09; palette.dark_world is the night alternative. A pick must not repeat the last three rows of docs/STYLE_LOG.md on either.",
   "channel_default": {
-   "bg": "#140F0C",
-   "fg": "#EBE5DE",
-   "accent": "#814F2E",
-   "panel": "#1B1410",
-   "line": "#2A211B"
+   "bg": "#F9F5ED",
+   "fg": "#1A2240",
+   "accent": "#DE764F",
+   "panel": "#FFFFFF",
+   "line": "#C9C2B4",
+   "grid_line": "rgba(26, 34, 64, 0.045)"
   },
-  "channel_default_source": "07 cream-dark: ink #140F0C is 14.4% of pixels (the largest dark ground share in the set), cream #EBE5DE 9.2%, clay accent #814F2E 1.0%",
+  "channel_default_source": "09 cream-flat-ui-story, and the owner's instruction to make that world the default (2026-12-07): cream paper #F9F5ED at 11.8% of pixels, ink navy #1A2240 at 7.2% (never black), warm orange #DE764F at 0.25% as the accent. The dark world is kept below as palette.dark_world",
   "measured_grounds": [
    {
     "hex": "#140F0C",
@@ -195,17 +196,27 @@
     "share": 0.019
    }
   ],
-  "accent_share_source": "every accent in the set is under 2% of pixels: the accent is a small area of a large frame, never a field"
+  "accent_share_source": "every accent in the set is under 2% of pixels: the accent is a small area of a large frame, never a field",
+  "dark_world": {
+   "bg": "#140F0C",
+   "fg": "#EBE5DE",
+   "accent": "#814F2E",
+   "panel": "#1B1410",
+   "line": "#2A211B",
+   "name": "the night ground",
+   "status": "kept as a named alternative, not the default",
+   "source": "07 cream-dark: ink #140F0C is 14.4% of pixels, cream #EBE5DE 9.2%, clay accent #814F2E 1.0%. Kept because the eight earlier films are still the evidence for how light and type behave on a dark ground, and a film may want a night world"
+  }
  },
  "caption": {
   "top_px": 270,
   "align": "center",
   "dir": "rtl",
   "max_lines": 2,
-  "colour": "#FFFFFF",
   "latin_inside_arabic": true,
   "glossary_display_form": true,
-  "source": "06: captions fade in over 0.3 s and hold; the caption band sits above the interface so the UI is never covered"
+  "source": "06: captions fade in over 0.3 s and hold; the caption band sits above the interface so the UI is never covered",
+  "colour_source": "not written down: the build takes the palette ink when the ground is light, because the white default is a contrast decision for a dark ground"
  },
  "effects": {
   "allowed": [

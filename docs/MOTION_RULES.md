@@ -148,3 +148,19 @@ tightens as the object approaches and releases on the impact frame, which is wha
 Two things this does not do yet, said plainly: the reactions are timed from geometry, not collision-tested, so a
 fast target can pass through its neighbour's corner; and the actor stops dead at contact instead of transferring
 momentum. `projects/chain-demo` is the one-beat proof.
+
+## M11 · The world stays, the card hands off
+
+The default world is the cream one measured from `studio/reference-films/09_cream-flat-ui-story`: cream paper, ink
+navy that is never black, one accent under 2% of pixels, and a drawn ground layer - a faint grid, outlined clouds,
+small dots, a squiggle - with something to read at the edges in every frame. That layer is in `index.html` and never
+animates. What holds a viewer is a world that does not change under them, not a background with a life of its own.
+
+`palette.dark_world` keeps the night ground as a named alternative: the eight earlier films are still the evidence for
+how light and type behave on dark, and a film may want it. It is not the default any more.
+
+The handoff between beats is the build's, not the beat's: over the last 0.22 s of a beat its layer shrinks to a point
+at frame centre, and the next grows out of that point over 0.23 s. The world does not move, so the fixation point and
+the world are continuous and the viewer never re-enters a place. A beat never writes its own transition, and there is
+no cut between beats in the default grammar.
+
