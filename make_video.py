@@ -104,6 +104,35 @@ def step_words(cfg, pdir, build):
                      '. Word-synced captions and SFX would land in the wrong place. Re-run this step; do not hand-edit the timings.')
 
 
+def voiceover_gate(cfg, pdir, build):
+    """The synthesiser is the one thing that can quietly eat a word. Transcribe what we are about to build and diff
+    it against the script we wrote, beat by beat, using the timings the words step already produced."""
+    import subprocess as sp
+    bad = []
+    for i in voiced(cfg, pdir):
+        wj = build / 'words' / f'a{i+1}.json'
+        sc = pdir / cfg['scenes'][i]['script']
+        if not (wj.exists() and sc.exists()):
+            continue
+        r = sp.run([sys.executable, str(ROOT / 'tools' / 'script_diff.py'), str(build / 'audio' / f'a{i+1}.wav'), str(sc),
+                    '--words', str(wj), '--json'], capture_output=True, text=True)
+        try:
+            res = json.loads(r.stdout)
+        except Exception:
+            bad.append(f'beat {i+1}: the voiceover diff produced no result'); continue
+        cover = res.get('coverage') or 0
+        log(f"voiceover beat {i+1}: {100 * cover:.1f}% of the script's letters heard"
+            + (f", longest dropped run {res['longest_dropped_run']}" if res.get('longest_dropped_run') else ""))
+        if cover < 0.80 or (res.get('longest_dropped_run') or 0) >= 2:
+            bad.append(f"beat {i+1}: script words missing from the narration "
+                       f"({', '.join(w['word'] for w in res.get('weak', [])[:6])})")
+    if bad:
+        sys.exit('VOICEOVER GATE: ' + '; '.join(bad) + '. Re-record or fix the script; do not build a cut around a '
+                 'word the synthesiser swallowed.')
+    if voiced(cfg, pdir):
+        log('voiceover gate: every script word is in the narration')
+
+
 def gates(cfg, pdir, build, skip):
     """Gates that are in this repo run and block the render. A gate whose tool is not here yet is named loudly and
     skipped, never silently passed."""
@@ -362,7 +391,9 @@ def main():
     if cfg.get('enforce_style') and errs: sys.exit('STYLE LOG: ' + '; '.join(errs) + ' -> change it (docs/STYLE_LOG.md)')
     for w in errs + warns: log('style warning:', w)
     if 'audio' in steps: step_audio(cfg, pdir, build)
-    if 'words' in steps: step_words(cfg, pdir, build)
+    if 'words' in steps:
+        step_words(cfg, pdir, build)
+        voiceover_gate(cfg, pdir, build)
     if 'build' in steps: step_build(cfg, pdir, build)
     if a.snapshots:
         hf = build / 'hf'

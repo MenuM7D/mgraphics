@@ -1,2 +1,7 @@
-# Only what one frame needs. numpy, scipy and Pillow arrive with the audio and encode steps; faster-whisper with word timings.
+# What one frame needs, pinned where the version matters.
+numpy            # audio analysis (engine/audio.py) and the frame checks
+scipy            # gaussian smoothing of the loudness envelope
+Pillow           # frame and sheet images, empty-region measurement
+faster-whisper==1.2.1   # CTranslate2 Whisper: word timings, and the voiceover gate (tools/script_diff.py)
 websocket-client==1.9.2
+# System tools, not pip: ffmpeg/ffprobe, node 22 + hyperframes@0.10.20 (see docs/TOOLCHAIN.md)
