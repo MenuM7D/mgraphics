@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  /* Beat 1: one line arrives on the cut. The craft is in the arrival, not in a set behind it. */
+  .line { position: absolute; inset-inline: 72px; top: 690px; text-align: center; }
+  .line.latin { top: 900px; }
+  .rule { position: absolute; inset-inline: calc(50% - 150px); top: 990px; height: 8px;
+          background: var(--accent); transform-origin: 50% 50%; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene-01" data-width="1080" data-height="1920">
+  <div class="beat">
+    <div id="hero" class="clip line" data-start="0" data-duration="{{DUR}}"><span class="hero">استارتر</span></div>
+    <div id="rule" class="clip rule" data-start="0" data-duration="{{DUR}}"></div>
+    <div id="lat" class="clip line latin" data-start="0" data-duration="{{DUR}}"><span class="latin">starter</span></div>
+  </div>
+</div>
+<script>
+// window.SCENE_DUR is injected by the build: the beat is as long as its narration.
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#hero", { clipPath: "inset(0% 0% 100% 0%)", y: 72 },
+                   { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.46, ease: "power4.out" }, 0.10);
+tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power3.out" }, 0.30);
+// letterSpacing is a layout property: it snaps to whole pixels under seek-by-frame capture, so it is held
+// static and the entrance is a transform (x) plus opacity.
+tl.fromTo("#lat", { opacity: 0, x: 46 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 0.36);
+window.__timelines = window.__timelines || {};
+window.__timelines["scene-01"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

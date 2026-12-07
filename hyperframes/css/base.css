@@ -1,0 +1,43 @@
+/* Frame and layout rules for every composition in this repo.
+   hfbuild.py copies this file next to a generated channel.css (palette, faces, type scale from style.json).
+   A composition links both and gets its palette through the variables channel.css sets. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: var(--frame-w, 1080px);
+  height: var(--frame-h, 1920px);
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The full-frame box. Every timed element sits inside one of these; a beat is one box.
+   A beat host in index.html is an empty div, so it needs the box explicitly or the mounted
+   composition has nothing to fill. */
+.beat-host { position: absolute; inset: 0; }
+.beat { position: absolute; inset: 0; overflow: hidden; }
+
+/* Logical properties only. In a right-to-left film margin-left and padding-left are physical: they
+   clip or misplace content silently (the "C" lost off a Latin label, Dec 7). Never write them here. */
+.beat, .row, .stack { padding-inline: var(--gutter, 72px); }
+.row { display: flex; align-items: center; justify-content: center; gap: var(--gap, 24px); }
+.stack { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* Type roles. Sizes come from style.json's measured scale; nothing in a beat picks its own size. */
+.hero { font-family: var(--font-display); font-weight: 900; font-size: var(--hero-px, 132px); line-height: 0.92; letter-spacing: -0.02em; }
+.small { font-family: var(--font-small); font-weight: 700; font-size: var(--small-px, 44px); line-height: 1.25; }
+.latin { font-family: var(--font-latin); font-weight: 700; font-size: var(--latin-px, 44px); letter-spacing: 0.14em; text-transform: uppercase; }
+.accent { color: var(--accent); }
+
+/* Caption band: above the content, never over it. */
+.cap {
+  position: absolute; inset-inline: 0; top: var(--caption-top, 270px);
+  text-align: center; font-family: var(--font-caption); font-weight: 900;
+  font-size: var(--caption-px, 60px); line-height: 1.2; color: var(--caption-ink, #fff);
+  padding-inline: var(--gutter, 72px);
+}
+.cap b { color: var(--accent); }
