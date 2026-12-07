@@ -18,6 +18,44 @@ from pathlib import Path
 
 MAX_WORDS = 6          # style.json max_words_per_phrase: a longer phrase is split inside its own window
 
+# Where a caption line may break. Only punctuation: a break at a space chosen by length cuts a spoken sentence in half
+# and drops what follows it, and a dropped tail is invisible to every metadata check (measured 2026-12-07 on the Ergo
+# build: a question beat shipped as "...الذكاء الاصطناعي بيبني" with the rest gone and no ؟).
+BREAK = ('؟', '!', '.', '…', ':', '،', ',', '؛', '?')
+# A second break is allowed in front of a word that opens a clause - never in front of any other word.
+CLAUSE_OPENERS = ('اللي', 'بدل', 'لكن', 'لأن', 'عشان', 'يعني', 'وده', 'وهو', 'إن')
+
+
+def _is_break(ch):
+    return ch in BREAK
+
+
+def chunk_line(text, max_chars=46, max_lines=3):
+    """Split a spoken line into caption chunks. Returns the chunks, in order; joined with a space they are the line.
+
+    A chunk ends at punctuation, always: the first break is the first sentence end that fills a line. Only when a
+    sentence would still run past max_lines does it take one more break, and only in front of a clause opener. A line
+    with no punctuation and no opener is returned as one long chunk rather than cut at a space, because a cut at a
+    space is the bug this function exists to prevent.
+    """
+    text = ' '.join(str(text).split())
+    if not text:
+        return []
+    words = text.split(' ')
+    limit = max(1, int(max_chars)) * max(1, int(max_lines))
+    chunks, cur = [], ''
+    for w in words:
+        cand = (cur + ' ' + w).strip()
+        if cur and (len(cand) > limit or len(cur) > limit / 2 and _is_break(cur[-1]) and len(cand) > max_chars):
+            # a chunk closes here: at punctuation, or (only if the sentence is already past its line budget) in front of
+            # a clause opener. Any other word joins the chunk it is in.
+            if _is_break(cur[-1]) or w.strip('.,،؛:') in CLAUSE_OPENERS or w in CLAUSE_OPENERS:
+                chunks.append(cur); cur = w; continue
+        cur = cand
+    if cur:
+        chunks.append(cur)
+    return chunks
+
 
 def wav_len(p):
     try:

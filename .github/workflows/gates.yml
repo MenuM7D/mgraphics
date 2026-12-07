@@ -23,6 +23,8 @@ jobs:
         run: python3 tools/lint_config.py
       - name: the builder wires a declared chain
         run: python3 tools/test_builder.py
+      - name: the caption chunker breaks only at punctuation
+        run: python3 tools/test_captions.py
 
   probe:
     name: render probe

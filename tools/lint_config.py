@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = re.compile(r'(https?://|www\.|t\.me/|@[A-Za-z0-9_]{3,}\b)')
 SOURCE_WORDS = re.compile(r'(المصدر|مصدر\s*:|source\s*:|credit\s*:)', re.I)
 POSTER_PX = 90              # a font size at or above this in a beat is poster type, not a caption
-BREAK_OK = ('؟', '،', '.', '!', ':', '…', '؛')
+BREAK_OK = ('؟', '،', '.', '!', ':', '…', '؛', '?', ',')
 SECRET_PATTERNS = [
     (re.compile(r'BEGIN [A-Z ]*PRIVATE KEY'), 'a private key'),
     (re.compile(r'AKIA[0-9A-Z]{16}'), 'an AWS access key id'),
@@ -97,6 +97,24 @@ def lint_project(pdir, fails):
                 t = line.strip()
                 if t and not t.endswith(BREAK_OK):
                     fails.append(f'{where}: {script}:{ln} breaks a sentence mid-phrase: ...{t[-24:]!r}')
+        # 5. a caption chunk ends at punctuation, and the captions cover the line they caption. A chunk that breaks at a
+        # space chosen by length cuts a spoken sentence and drops its tail, and every metadata check passes on the
+        # broken frames (measured 2026-12-07 on the Ergo build: a question beat shipped without its last half and no ؟).
+        plain_caps = []
+        for _, html in caps:
+            plain = ' '.join(re.sub(r'<[^>]+>', ' ', html or '').replace('&nbsp;', ' ').split())
+            if not plain:
+                continue
+            plain_caps.append(plain)
+            if not plain.endswith(BREAK_OK):
+                fails.append(f'{where}: caption chunk ends mid-phrase, not at punctuation: ...{plain[-28:]!r}')
+        if script and (pdir / script).exists() and plain_caps:
+            spoken = ' '.join((pdir / script).read_text(encoding='utf-8').split())
+            letters = lambda t: sum(1 for ch in t if ch.isalpha())  # noqa: E731
+            have, need = letters(' '.join(plain_caps)), letters(spoken)
+            if need and have < 0.9 * need:
+                fails.append(f'{where}: the caption is shorter than the line it captions ({have} of {need} letters), '
+                             f'so the tail of the line is missing')
 
 
 def lint_repo(fails):

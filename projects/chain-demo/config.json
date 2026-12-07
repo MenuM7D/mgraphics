@@ -8,7 +8,16 @@
   {
    "audio": "audio/a1.wav",
    "comp": "scenes/scene-01.html",
-   "caption": [[0, "الشارة بتقع"], [0.36, "الشارة وقعت على الكروت"]],
+   "caption": [
+    [
+     0,
+     "الشارة بتقع."
+    ],
+    [
+     0.36,
+     "الشارة وقعت على الكروت."
+    ]
+   ],
    "empty_region_ok": "one row of three cards on a bare cream ground: the top and bottom of the frame are empty by design, because the ground is the point of this beat - it must stay still under the fall"
   }
  ]
