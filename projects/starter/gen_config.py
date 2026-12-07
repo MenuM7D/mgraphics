@@ -22,7 +22,7 @@ THEME.update({"bg": STYLE["palette"]["bg"], "fg": STYLE["palette"]["fg"], "accen
               "capFont": f'{STYLE["fonts"]["caption"]["family"]},DejaVu Sans,sans-serif',
               "displayFont": f'{STYLE["fonts"]["display"]["family"]},{STYLE["fonts"]["caption"]["family"]},sans-serif',
               "capTop": f'{STYLE["caption"]["top_px"]}px', "capColor": STYLE["caption"]["colour"],
-              "nogrid": True, "noglow": True, "fade": 0})
+              "nogrid": True, "noglow": True, "nosyms": True, "fade": 0})
 
 CONCEPT = kit.concept(
     topic="a starter clip: the pipeline runs from config to mp4",
@@ -34,12 +34,14 @@ CONCEPT = kit.concept(
 
 THEME["bglayers"] = [
     kit.layer('<svg width="1080" height="1920"><defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1">'
-              '<stop offset="0" stop-color="#ffffff" stop-opacity=".10"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>'
-              '</linearGradient></defs><rect x="0" y="0" width="1080" height="900" fill="url(#k)"/></svg>',
-              "one cool key light from above, the line begins", t0=0),
-    kit.layer('<svg width="1080" height="1920"><rect x="0" y="1180" width="1080" height="4" fill="#e0a33e"/>'
-              '<circle cx="540" cy="1120" r="120" fill="#000" opacity=".45"/></svg>',
-              "the drawn line, the object and its contact shadow", t0=0.6),
+              '<stop offset="0" stop-color="#ffffff" stop-opacity=".09"/>'
+              '<stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>'
+              '<rect x="0" y="0" width="1080" height="1200" fill="url(#k)"/></svg>',
+              "one cool key light from above, the frame lit top to middle", t0=0),
+    kit.layer('<svg width="1080" height="1920">'
+              '<ellipse cx="540" cy="1206" rx="250" ry="18" fill="#000" opacity=".55"/>'
+              '<rect x="0" y="1188" width="1080" height="4" fill="#7fa7c9"/></svg>',
+              "the drawn line crosses the frame, the object sits on its contact shadow", t0=0.7),
 ]
 
 # 2) The music bed: generated in code (engine/synth.py). Mood, BPM and key are a per-video choice.
@@ -50,7 +52,8 @@ SCENES = [
      "set_detail": "dark table, one warm key, no room around it",
      "elements": [
          kit.big_title("استارتر", "starter", THEME["accent"], 0.2, sub_col=THEME["fg"]),
-         kit.card("خط واحد", THEME["accent"], 1.2, [300, 900, 480, 96]),
+         kit.pop_text('<div style="font-family:Cairo,Noto Kufi Arabic;font-weight:900;font-size:56px;color:#eef1f3;text-align:center">خط واحد</div>',
+                      0.9, [300, 918, 480, 84]),
      ]},
 ]
 

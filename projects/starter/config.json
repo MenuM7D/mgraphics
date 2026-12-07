@@ -30,10 +30,11 @@
   "capColor": "#FFFFFF",
   "nogrid": true,
   "noglow": true,
+  "nosyms": true,
   "bglayers": [
    {
-    "html": "<svg width=\"1080\" height=\"1920\"><defs><linearGradient id=\"k\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\".10\"/><stop offset=\"1\" stop-color=\"#ffffff\" stop-opacity=\"0\"/></linearGradient></defs><rect x=\"0\" y=\"0\" width=\"1080\" height=\"900\" fill=\"url(#k)\"/></svg>",
-    "label": "one cool key light from above, the line begins",
+    "html": "<svg width=\"1080\" height=\"1920\"><defs><linearGradient id=\"k\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\".09\"/><stop offset=\".55\" stop-color=\"#ffffff\" stop-opacity=\"0\"/></linearGradient></defs><rect x=\"0\" y=\"0\" width=\"1080\" height=\"1200\" fill=\"url(#k)\"/></svg>",
+    "label": "one cool key light from above, the frame lit top to middle",
     "t0": 0,
     "t1": null,
     "dur": 1.0,
@@ -45,9 +46,9 @@
     "css": ""
    },
    {
-    "html": "<svg width=\"1080\" height=\"1920\"><rect x=\"0\" y=\"1180\" width=\"1080\" height=\"4\" fill=\"#e0a33e\"/><circle cx=\"540\" cy=\"1120\" r=\"120\" fill=\"#000\" opacity=\".45\"/></svg>",
-    "label": "the drawn line, the object and its contact shadow",
-    "t0": 0.6,
+    "html": "<svg width=\"1080\" height=\"1920\"><ellipse cx=\"540\" cy=\"1206\" rx=\"250\" ry=\"18\" fill=\"#000\" opacity=\".55\"/><rect x=\"0\" y=\"1188\" width=\"1080\" height=\"4\" fill=\"#7fa7c9\"/></svg>",
+    "label": "the drawn line crosses the frame, the object sits on its contact shadow",
+    "t0": 0.7,
     "t1": null,
     "dur": 1.0,
     "fi": 0.6,
@@ -118,22 +119,23 @@
      "type": "html",
      "rect": [
       300,
-      900,
+      918,
       480,
-      96
+      84
      ],
      "show": [
-      1.2,
+      0.9,
       99
      ],
      "anim": "pop",
-     "at": 1.2,
+     "at": 0.9,
      "states": [
       {
        "from": 0,
-       "html": "<div style=\"display:inline-block;font-size:44px;font-weight:800;color:#7fa7c9;border:3px solid #7fa7c9;border-radius:18px;padding:10px 26px;background:rgba(3,12,36,.82);font-family:Noto Kufi Arabic,DejaVu Sans,sans-serif\">خط واحد</div>"
+       "html": "<div style=\"font-family:Cairo,Noto Kufi Arabic;font-weight:900;font-size:56px;color:#eef1f3;text-align:center\">خط واحد</div>"
       }
-     ]
+     ],
+     "style": "text-align:center"
     }
    ]
   }
