@@ -31,3 +31,4 @@ anywhere reachable, so it carries the documented `no-source:` note the structure
 
 Measured on the exported file by `tools/cut_motion_check.py`. Published, not enforced.
 - `starter`: cut / in-beat motion **4.5x**, **1.3%** of all movement at the cuts (1 cuts, 342 frames)
+- `chain-demo`: cut / in-beat motion **Nonex**, **0.0%** of all movement at the cuts (0 cuts, 82 frames)

@@ -121,3 +121,30 @@ when it happens to look right in one language.
   Shared channel rules are safe because they are identical; anything a beat adds is not.
 - Sizes and colours come from the channel variables (`--hero-px`, `--ink`, `--accent`), which come from
   `style.json`. A beat that hard-codes a hex or a font size has left the channel.
+
+## M10 · Consequence, not choreography
+
+An element's motion is the effect of another element's motion, and a beat ends when the consequence has settled.
+Elements that animate on their own schedules in the same frame are choreography, and it does not read as weight.
+
+Measured in `studio/reference-films/09_cream-flat-ui-story/study.md`: a badge falls 0.44-0.73 s and lands on a row of
+cards, the middle card tilts at 1.32 under it and the row collapses by 2.0 s, and the caption extends with the chain.
+The fall accelerates (gravity, settling on the last frame), the reaction starts 0.06-0.6 s after the impact and takes
+0.5-0.7 s, and the beat is as long as the chain: fall + slowest reaction + 0.12 s settle.
+
+A scene declares the chain as JSON and the build sizes the beat from it - the beat length is not written down first:
+
+```html
+<script type="application/json" id="chain">
+{"actor": "#badge", "shadow": "#badge-shadow", "fall": {"from": -820, "duration": 0.30},
+ "targets": [{"el": "#card-m", "reaction": "tilt", "delay": 0.06, "duration": 0.50}]}
+</script>
+```
+
+`hyperframes/js/chain.js` builds the timeline; `engine/chain.py` gives the beat its length in the timeline step.
+Reactions: `tilt`, `knock`, `collapse`, `squash`. The contact shadow is part of the primitive, not decoration: it
+tightens as the object approaches and releases on the impact frame, which is what makes the fall read as weight.
+
+Two things this does not do yet, said plainly: the reactions are timed from geometry, not collision-tested, so a
+fast target can pass through its neighbour's corner; and the actor stops dead at contact instead of transferring
+momentum. `projects/chain-demo` is the one-beat proof.

@@ -30,7 +30,19 @@ def build(cfg, pdir, build):
         to_wav(pdir / s["audio"], w)
         x, sr = read_wav(w)
         L = s.get("lead", cfg.get("lead", 0.3)); T = s.get("tail", cfg.get("tail", 0.5))
-        wavs.append(w); lead.append(L); durs.append(round(L + len(x) / sr + T, 2))
+        wavs.append(w); lead.append(L)
+        dur = round(L + len(x) / sr + T, 2)
+        # A beat that declares a chain is as long as the chain, not as long as its narration: the fall, the slowest
+        # reaction and the settle. Lengthen only - the narration is the floor.
+        comp = pdir / s.get("comp", "")
+        if s.get("comp") and comp.exists():
+            from engine.chain import plan as chain_plan
+            cp = chain_plan(comp.read_text(encoding="utf-8"))
+            if cp and cp["duration"] > dur:
+                log(f"chain: beat {i + 1} is {cp['duration']} s ({cp['fall']} s fall + {cp['slowest_reaction']} s "
+                    f"reaction + settle), not {dur} s of narration")
+                dur = cp["duration"]
+        durs.append(dur)
     starts = [round(sum(durs[:i]), 2) for i in range(len(durs))]
     total = round(sum(durs), 2)
     N = int(total * fps)

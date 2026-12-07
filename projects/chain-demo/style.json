@@ -1,0 +1,339 @@
+{
+ "channel": "mesh3arf",
+ "note": "Every number here is derived from the reference films, not chosen. Each carries the study that measured it, so a question about a size has a measurement for an answer. If a doc and this file disagree, this file wins and the doc explains why.",
+ "derived_from": "studio/reference-films/ (9 films, 9 studies, INDEX.md)",
+ "frame": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 60,
+  "source": "channel law, not a film measurement: 9:16 1080x1920 at 60 fps"
+ },
+ "fonts": {
+  "display": {
+   "family": "Cairo",
+   "weight": 900,
+   "size_px": 132,
+   "source": "type scale below; the display face is the channel's Arabic face"
+  },
+  "caption": {
+   "family": "Noto Kufi Arabic",
+   "weight": 900,
+   "size_px": 60,
+   "source": "06 app-walkthrough: caption lines 30-40 px of 576 = 5-7% of width; 60 px of 1080 = 5.6%"
+  },
+  "small": {
+   "family": "Noto Kufi Arabic",
+   "weight": 700,
+   "size_px": 44,
+   "source": "04 red-black: small lines 20-26 px of 576 = 3.5-4.5% of width; 44 px of 1080 = 4.1%"
+  },
+  "latin": {
+   "family": "DejaVu Sans Mono",
+   "weight": 700,
+   "size_px": 44,
+   "source": "same band as the small line; Latin technical words sit inside the Arabic line"
+  }
+ },
+ "type_scale": {
+  "hero_px": 132,
+  "hero_share_of_width": 0.122,
+  "hero_measured_range": [
+   0.06,
+   0.165
+  ],
+  "source": "eight films: hero type 6% of width in 07 cream-dark (34-40 px of 576), 9.5-12% in 05 (55-70 px), 10-14% in 04 (60-80 px), 10-15% in 01 and 08 (60-90 px), 13.5% in 02 (78 px cap), 16.5% in 03 (95 px cap). 132 px of 1080 = 12.2%, inside the band and above the 6% floor",
+  "small_px": 44,
+  "small_share_of_width": 0.041,
+  "hero_to_small_min_ratio": 2.5,
+  "middle_size_allowed": false,
+  "middle_size_source": "04 uses only 10-14% and 3.5-4.5% with nothing between; 02 the same at 13.5% and 4-5%",
+  "hero_product_px": 900,
+  "hero_product_share_of_width": 0.833,
+  "hero_product_source": "01 floating-ui and 06 app-walkthrough: where the hero is an interface it fills 80-90% of frame width (06's UI is drawn at its own scale and the frame is filled by it)"
+ },
+ "beat": {
+  "target_s": 1.7,
+  "range_s": [
+   1.5,
+   2.5
+  ],
+  "source": "04 red-black: 32 cuts in 55.5 s = 1.7 s average beat; 06 app-walkthrough: 24 cuts in 35.2 s = 1.5 s",
+  "no_cut_source": "01 holds 16.8 s on one cut with camera and card motion; 07 has zero cuts and measured frame-to-frame motion 5.3 against a set mean of ~20. Continuous motion pays for a long beat, stillness does not"
+ },
+ "transitions": {
+  "default": {
+   "kind": "cut",
+   "source": "04 (32 cuts), 06 (24 cuts), 05 (6 cuts in 24.5 s): the cut is the default grammar"
+  },
+  "match_cut": {
+   "kind": "match cut on the action",
+   "source": "04 cuts on the loudest beat; 05 changes the object, not the lighting"
+  },
+  "dissolve": {
+   "kind": "dissolve",
+   "duration_s": 0.4,
+   "use": "closing beat only",
+   "source": "07 cream-dark: no cuts, worlds change by a full-frame dissolve of roughly 0.4 s"
+  },
+  "entry_ease_s": 0.4,
+  "entry_ease_source": "02: lines rise 20-30 px with a 0.4 s ease and hold; 01: cards enter with a 12-20 px upward slide",
+  "shrink_grow_at_centre": {
+   "kind": "card layer shrinks to a point at frame centre, the next grows out of that point",
+   "duration_s": 0.45,
+   "range_s": [
+    0.3,
+    0.5
+   ],
+   "source": "09 cream-flat-ui-story: 0.3-0.5 s handoffs between cards, only 3 hard cuts in 33 s, and those land at the instant the card layer is a dot on cream. The ground does not move, so the fixation point is continuous and the viewer never re-enters a new place"
+  }
+ },
+ "depth_devices": {
+  "allowed": [
+   "drop shadow per card",
+   "glow behind the subject",
+   "ghost word behind everything",
+   "3D floor contact shadow",
+   "stacked screens at different scales",
+   "persistent drawn ground layer whose props change per beat"
+  ],
+  "source": "01 and 08: one soft drop shadow per card; 02: a warm radial glow behind the type; 07: a ghost word 3-4x frame width at low contrast; 05: a visible floor plane with a soft contact shadow; 06: stacked screens at different scales, each with a shadow",
+  "banned": [
+   "a flat painted wall with nothing in front of it"
+  ],
+  "source_09": "persistent drawn ground layer whose props change per beat - 09 cream-flat-ui-story: cream paper, faint grid and outlined doodles are present before the first card and after the last, re-composed per beat and never animated on their own (0 frames in 33 s where the border moves while the centre is still)"
+ },
+ "palette": {
+  "rule": "One ground and one accent per video, picked from the measured families below. The pick must not repeat the last three rows of docs/STYLE_LOG.md on either. The channel default below is what the starter uses until a video picks its own.",
+  "channel_default": {
+   "bg": "#140F0C",
+   "fg": "#EBE5DE",
+   "accent": "#814F2E",
+   "panel": "#1B1410",
+   "line": "#2A211B"
+  },
+  "channel_default_source": "07 cream-dark: ink #140F0C is 14.4% of pixels (the largest dark ground share in the set), cream #EBE5DE 9.2%, clay accent #814F2E 1.0%",
+  "measured_grounds": [
+   {
+    "hex": "#140F0C",
+    "share": 0.144,
+    "film": "07 cream-dark"
+   },
+   {
+    "hex": "#111111",
+    "share": 0.179,
+    "film": "06 app-walkthrough"
+   },
+   {
+    "hex": "#280000",
+    "share": 0.08,
+    "film": "05 studio-3d"
+   },
+   {
+    "hex": "#291C17",
+    "share": 0.012,
+    "film": "02 dark-glow"
+   },
+   {
+    "hex": "#EFEFEF",
+    "share": 0.692,
+    "film": "08 light-brand-kinetic"
+   },
+   {
+    "hex": "#FFFFFF",
+    "share": 0.075,
+    "film": "04 red-black"
+   },
+   {
+    "hex": "#CDCFCF",
+    "share": 0.054,
+    "film": "01 floating-ui"
+   },
+   {
+    "hex": "#EAEAEA",
+    "share": 0.015,
+    "film": "03 paper-ink"
+   },
+   {
+    "hex": "#F9F5ED",
+    "share": 0.118,
+    "film": "09 cream-flat-ui-story"
+   }
+  ],
+  "measured_accents": [
+   {
+    "hex": "#79CE6D",
+    "film": "01 floating-ui",
+    "share": 0.003
+   },
+   {
+    "hex": "#E8642A",
+    "film": "01 floating-ui",
+    "share": 0.001
+   },
+   {
+    "hex": "#F17931",
+    "film": "02 dark-glow",
+    "share": 0.008
+   },
+   {
+    "hex": "#008304",
+    "film": "03 paper-ink",
+    "share": 0.012
+   },
+   {
+    "hex": "#740D02",
+    "film": "04 red-black",
+    "share": 0.011
+   },
+   {
+    "hex": "#F28B56",
+    "film": "04 red-black",
+    "share": 0.008
+   },
+   {
+    "hex": "#800004",
+    "film": "05 studio-3d",
+    "share": 0.014
+   },
+   {
+    "hex": "#D1E6D1",
+    "film": "06 app-walkthrough",
+    "share": 0.006
+   },
+   {
+    "hex": "#814F2E",
+    "film": "07 cream-dark",
+    "share": 0.01
+   },
+   {
+    "hex": "#35183E",
+    "film": "08 light-brand-kinetic",
+    "share": 0.019
+   },
+   {
+    "hex": "#76B900",
+    "film": "09 cream-flat-ui-story",
+    "share": 0.011
+   },
+   {
+    "hex": "#DE764F",
+    "film": "09 cream-flat-ui-story",
+    "share": 0.0025
+   }
+  ],
+  "accent_share_source": "every accent in the set is under 2% of pixels: the accent is a small area of a large frame, never a field",
+  "pick": {
+   "bg": "#F9F5ED",
+   "fg": "#1A2240",
+   "accent": "#814F2E",
+   "panel": "#FFFFFF",
+   "line": "#C9C2B4",
+   "source": "09 cream-flat-ui-story measured ground #F9F5ED at 11.8% and ink #1A2240; the accent is the channel clay, not the film's brand green"
+  }
+ },
+ "caption": {
+  "top_px": 270,
+  "align": "center",
+  "dir": "rtl",
+  "max_lines": 2,
+  "colour": "#FFFFFF",
+  "latin_inside_arabic": true,
+  "glossary_display_form": true,
+  "source": "06: captions fade in over 0.3 s and hold; the caption band sits above the interface so the UI is never covered"
+ },
+ "effects": {
+  "allowed": [
+   "cut",
+   "match cut",
+   "dissolve 0.4 s",
+   "card slide and stack",
+   "pop 0.9 scale",
+   "slam",
+   "maskReveal",
+   "stagger",
+   "whipPan",
+   "slice",
+   "zoomThrough",
+   "shock",
+   "sweep",
+   "confetti",
+   "echo trail",
+   "cross-fade 0.2 s",
+   "particles",
+   "in-place content swap in a held card",
+   "impact and consequence chain"
+  ],
+  "sources": {
+   "echo trail": "03: the hero line arrives as three or four offset copies with decreasing opacity, reading as speed",
+   "cross-fade 0.2 s": "05: words arrive one at a time, each replacing the last in the same position",
+   "card slide and stack": "08: the card is the animation unit, the type inside it never animates on its own",
+   "particles": "02: the particles around the type are the motion, not the letters",
+   "in-place content swap in a held card": "09: the stepper advances 1-4 and the browser window changes state while the card itself never leaves the frame",
+   "impact and consequence chain": "09: the إنفيديا badge falls 0.44-0.73 s, lands on the كودكس and كلود cards, the middle card tilts at 1.32 and the row collapses by 2.0 s, the caption extending with it. Each motion is the effect of the one before"
+  },
+  "banned": [
+   "yellow bar",
+   "disclaimer strip",
+   "progress bar",
+   "empty box",
+   "third type size",
+   "per-letter typing on a headline"
+  ]
+ },
+ "export": {
+  "codec": "libx264",
+  "profile": "high",
+  "pix_fmt": "yuv420p",
+  "bitrate": "10M",
+  "maxrate": "12M",
+  "bufsize": "20M",
+  "preset": "medium",
+  "gop_seconds": 2,
+  "colorspace": "bt709",
+  "color_primaries": "bt709",
+  "color_trc": "bt709",
+  "color_range": "tv",
+  "audio_codec": "aac",
+  "audio_bitrate": "128k",
+  "faststart": true,
+  "source": "channel law: 1080x1920 60 fps, H.264 High, yuv420p, bt709, tv range, AAC 128k, faststart"
+ },
+ "checks": {
+  "empty_region": {
+   "max_share": 0.6,
+   "max_strip": 96,
+   "source": "Dec 7 test: the defect that killed two cuts measured 26.5% empty columns with 99 px dead strips on both sides and looked fine to the eye; the fixed frames measured 0.0%. Measured on this channel's own beats, a single centred line on the bare ground leaves 59-68% of columns without substantial content, so the share limit is set at 60% (it catches a frame that is emptier than our own spare look) and the edge-strip limit at 96 px is what catches the real defect: content that does not reach the edge it was meant to reach. A beat that is legitimately sparser declares empty_region_ok with a written reason."
+  }
+ },
+ "story": {
+  "rule": "An element's motion must be the consequence of another element, and a beat ends when the consequence has settled, not when the impact happens.",
+  "chain": {
+   "impact_ease": "gravity: accelerate in, settle on the last frame, not an ease-out arrival",
+   "reaction_delay_s": [
+    0.06,
+    0.6
+   ],
+   "reaction_duration_s": [
+    0.5,
+    0.7
+   ],
+   "beat_end": "impact + reaction + 0.1 s",
+   "caption": "may change inside one beat, extending with the chain"
+  },
+  "needs": "a mass flag, a target relation and a reaction move; the generator today animates every element on its own schedule and has nothing that can collide",
+  "background": "the ground is a persistent world layer: present before the first beat, unchanged within a beat, props re-composed only at beat boundaries",
+  "source": "09 cream-flat-ui-story and the owner's words on it (2026-12-07): the effects and the background are what holds him, the scenes must not close the viewer out, and the elements interact with each other"
+ },
+ "contradictions": {
+  "caption_band": {
+   "stands": "no film in the first eight runs a separate caption band under a hero line; 06 is the one exception",
+   "new": "09 runs a caption line under the card in every beat, at 4.3-6.1% of frame width",
+   "decision": "not adopted as a rule: it is one film and the caption there is the narration of a story. Recorded so the next agent knows the claim has an exception"
+  },
+  "cut_as_default": {
+   "stands": "the cut is the default transition (04, 06, 05)",
+   "new": "09 hands off by shrinking the card layer to a point and growing the next out of it, with 3 hard cuts in 33 s",
+   "decision": "added as a second allowed handoff, not a replacement: it suits a story film, a cut still suits a beat film"
+  }
+ }
+}

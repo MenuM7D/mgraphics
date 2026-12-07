@@ -26,6 +26,8 @@ SKEL = ROOT / "hyperframes"          # the renderer skeleton checked into the re
 WEIGHT_FILE = {900: "Black", 800: "ExtraBold", 700: "Bold", 600: "SemiBold", 500: "Medium", 400: "Regular"}
 
 
+from engine.chain import plan as chain_plan, spec_of as chain_spec
+
 def style_of(pdir):
     p = Path(pdir) / "style.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
@@ -107,10 +109,12 @@ def scene_files(cfg, pdir):
     return out
 
 
-# A mounted sub-composition DOES resolve its own linked stylesheets: re-tested deliberately on 2026-12-07 with
-# ../css/x.css, x.css and /css/x.css, and all three applied. (The failure that first looked like this was a CSS
-# comment containing "projects/*/style.json": its "*/" closed the comment early and killed the :root block that
-# followed, so every variable fell back to black. See docs/RENDER_NOTES.md.)
+# A <link> on a composition is INERT in this shape: measured 2026-12-07 with ../css/x.css, /css/x.css and
+# css/x.css, none applied, and no 404 was logged. The channel reaches the beats through index.html's own links, and
+# the injected links below exist only so a composition opened directly in a browser is styled. Beat-local CSS goes
+# in the beat's own <style>, which does apply and does not leak between beats. See docs/HYPERFRAMES_NOTES.md.
+# (The failure that once looked like this was a CSS comment containing "projects/*/style.json": its "*/" closed the
+# comment early and killed the :root block that followed, so every variable fell back to black.)
 HEAD_LINKS = ('<link rel="stylesheet" href="../css/base.css">\n'
               '<link rel="stylesheet" href="../css/channel.css">\n'
               '<script src="vendor/gsap.min.js"></script>\n')
@@ -160,12 +164,15 @@ def build(cfg, pdir, build):
     (hf / "compositions").mkdir(parents=True)
     (hf / "css").mkdir()
     (hf / "vendor").mkdir()
+    (hf / "js").mkdir()
     (hf / "assets" / "fonts").mkdir(parents=True)
 
     for f in ("hyperframes.json", "package.json"):
         shutil.copyfile(SKEL / f, hf / f)
     base_css = (SKEL / "css" / "base.css").read_text(encoding="utf-8")
     shutil.copyfile(SKEL / "vendor" / "gsap.min.js", hf / "vendor" / "gsap.min.js")
+    for f in sorted((SKEL / "js").glob("*.js")):
+        shutil.copyfile(f, hf / "js" / f.name)
     channel, used = channel_css(st)
     (hf / "css" / "base.css").write_text(base_css, encoding="utf-8")
     (hf / "css" / "channel.css").write_text(channel, encoding="utf-8")
@@ -187,7 +194,12 @@ def build(cfg, pdir, build):
         if f'data-composition-id="{name}"' not in html:
             raise SystemExit(f"hf: {src.name} must carry data-composition-id=\"{name}\" on its root element")
         dur = tl["durs"][i]
-        head = (HEAD_LINKS +
+        cp = chain_plan(html)
+        chain_js = ""
+        if cp:
+            chain_js = (f"<script>window.CHAIN_SPEC = {chain_spec(html)};"
+                        f" window.CHAIN_DUR = {cp['duration']};</script>\n")
+        head = (HEAD_LINKS + chain_js +
                 f"<script>window.SCENE_DUR = {dur}; window.SCENE_START = {tl['starts'][i]};</script>\n")
         (hf / "compositions" / f"{name}.html").write_text(inject(html, head), encoding="utf-8")
         hosts.append(f'  <div id="beat-{i + 1:02d}" class="beat-host" data-composition-id="beat-{i + 1:02d}"'
@@ -204,6 +216,7 @@ def build(cfg, pdir, build):
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/channel.css">
 <script src="vendor/gsap.min.js"></script>
+<script src="js/chain.js"></script>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{tl['total']}"
