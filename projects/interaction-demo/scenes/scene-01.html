@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  /* One beat, one interaction. The ground does nothing: the consequence is the only thing that moves. */
+  .row { position: absolute; inset-inline: 48px; top: 700px; height: 420px; }
+  .card { position: absolute; top: 0; width: 300px; height: 420px; background: var(--panel);
+          border: 3px solid var(--ink); border-radius: 28px;
+          box-shadow: 0 18px 34px rgba(26, 34, 64, 0.10); }
+  #card-r { inset-inline-start: 0; }
+  #card-m { inset-inline-start: 300px; }
+  #card-l { inset-inline-start: 600px; }
+  .label { position: absolute; inset-inline: 0; top: 300px; text-align: center;
+           font-family: var(--font-small); font-weight: 700; font-size: 40px; color: var(--ink); }
+  #chip-shadow { position: absolute; inset-inline-start: 330px; top: 682px; width: 300px; height: 52px;
+                 background: #1A2240; border-radius: 50%; filter: blur(14px); opacity: 0.12; }
+  #chip { position: absolute; inset-inline-start: 330px; top: 640px; width: 300px; height: 128px;
+          background: var(--ink); border-radius: 22px; display: flex; align-items: center; justify-content: center; }
+  #chip span { font-family: var(--font-display); font-weight: 900; font-size: 54px; color: var(--ground); }
+  /* The status sits outside the row, so it can only move if the consequence reaches it. */
+  #status { position: absolute; inset-inline-start: 390px; top: 1240px; width: 300px; height: 84px;
+            background: var(--panel); border: 3px solid var(--line); border-radius: 42px;
+            display: flex; align-items: center; justify-content: center; }
+  #status span { font-family: var(--font-small); font-weight: 700; font-size: 40px; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene-01" data-width="1080" data-height="1920">
+  <div class="beat">
+    <div class="row">
+      <div id="card-r" class="clip card" data-start="0" data-duration="{{DUR}}"><div class="label">كارت</div></div>
+      <div id="card-m" class="clip card" data-start="0" data-duration="{{DUR}}"><div class="label">كارت</div></div>
+      <div id="card-l" class="clip card" data-start="0" data-duration="{{DUR}}"><div class="label">كارت</div></div>
+    </div>
+    <div id="chip-shadow" class="clip" data-start="0" data-duration="{{DUR}}"></div>
+    <div id="chip" class="clip" data-start="0" data-duration="{{DUR}}"><span>شيب</span></div>
+    <div id="status" class="clip" data-start="0" data-duration="{{DUR}}"><span>جاهز</span></div>
+  </div>
+</div>
+<!-- What it hits, and what changes because of it. The scene writes no animation code. -->
+<script type="application/json" id="interaction">
+{"actor": "#chip",
+ "shadow": "#chip-shadow",
+ "mass": 1.0,
+ "fall": {"from": -760, "duration": 0.34},
+ "contact": "#card-m",
+ "consequence": {
+   "sink": 22,
+   "reflow": [{"el": "#status", "y": 22}],
+   "state": [{"el": "#status", "fill": "accent", "ink": "#FFFFFF", "duration": 0.20, "delay": 0.04}],
+   "then": [{"el": "#card-r", "topple": {"angle": 11, "delay": 0.34, "duration": 0.72}}]
+ }}
+</script>
+</body>
+</html>

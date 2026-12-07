@@ -1,0 +1,51 @@
+{
+ "name": "interaction-demo",
+ "fps": 60,
+ "lead": 0.15,
+ "tail": 0.35,
+ "sfx": false,
+ "scenes": [
+  {
+   "audio": "audio/a1.wav",
+   "comp": "scenes/scene-01.html",
+   "caption": [
+    [
+     0,
+     "الشيب نزل على الكارت."
+    ],
+    [
+     0.55,
+     "الكارت نزل، وحالته اتغيرت."
+    ]
+   ],
+   "empty_region_ok": "one row of three cards on a bare cream ground: the top and bottom of the frame are empty by design, because the ground must stay still under the fall",
+   "consequence_region": [
+    390,
+    1240,
+    300,
+    120
+   ]
+  },
+  {
+   "audio": "audio/a2.wav",
+   "comp": "scenes/scene-02.html",
+   "caption": [
+    [
+     0,
+     "البلوك وقع على اللوحة."
+    ],
+    [
+     0.6,
+     "اللوحة ضغطت، والخط اتحرك معاها."
+    ]
+   ],
+   "empty_region_ok": "one panel and one block on the same cream ground: the frame is deliberately bare above and below so the consequence is the only thing moving",
+   "consequence_region": [
+    200,
+    1160,
+    680,
+    120
+   ]
+  }
+ ]
+}

@@ -345,6 +345,31 @@ def step_post(cfg, pdir, build, name, st):
         log_metric(pdir, name, met)
     else:
         log('cut vs motion: not measured (' + (cm.stderr or '').strip().splitlines()[-1] + ')')
+    # An interaction declares what it hits and what changes. The delivered file has to show that change: the contact
+    # time comes from the interaction plan and the beat's start, and the beat names the region where the consequence
+    # reads. An interaction whose consequence never happens is choreography with a JSON file next to it.
+    sys.path.insert(0, str(ROOT / 'tools')); import probe_render
+    from engine.interact import plan as interact_plan
+    for i, sc in enumerate(cfg['scenes']):
+        comp = sc.get('comp')
+        if not comp or not (pdir / comp).exists():
+            continue
+        ip = interact_plan((pdir / comp).read_text(encoding='utf-8'))
+        if not ip:
+            continue
+        reg = sc.get('consequence_region')
+        if not reg:
+            problems.append(f'beat {i + 1}: an interaction needs consequence_region [x,y,w,h] so its consequence can be '
+                            f'measured on the delivered file')
+            continue
+        t0 = round(tl['starts'][i] + ip['fall'], 3)
+        t1 = round(t0 + ip['consequence'] + 0.12, 3)
+        region = ','.join(str(int(v)) for v in reg)
+        fails = probe_render.motion(mp4, f'{t0}:{t1}', region=region)
+        if fails:
+            problems += [f'beat {i + 1}: the interaction shows no consequence ({f.split(": ", 1)[-1]})' for f in fails]
+        else:
+            log(f"interaction: beat {i + 1} consequence moves in {reg} between {t0} and {t1} s")
     sys.path.insert(0, str(ROOT / 'tools')); import derived_hash
     log('derived record', derived_hash.write_record(pdir, mp4))
     exports = ROOT / 'out'; exports.mkdir(exist_ok=True); shutil.copyfile(mp4, exports / mp4.name)

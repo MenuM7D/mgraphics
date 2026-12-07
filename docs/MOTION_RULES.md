@@ -168,3 +168,11 @@ at frame centre, and the next grows out of that point over 0.23 s. The world doe
 the world are continuous and the viewer never re-enters a place. A beat never writes its own transition, and there is
 no cut between beats in the default grammar.
 
+## M12 · An interaction has a consequence that shows
+
+A thing that falls is not an interaction. An interaction is: this hits that, and because of it that changes in a way the
+viewer reads afterwards. The engine refuses the first kind (`engine/interact.py`), and the post step measures the
+second: the beat names the region where the consequence reads, and the delivered file has to move there after contact
+(`projects/interaction-demo`: peak 23.45 in beat 1, 16.10 in beat 2, 0.00 on an empty region). A reaction with no
+relation to the hit is what made the old chain read as random; film 09's argument, measured in its study, is that each
+element's motion is the effect of the one before it.

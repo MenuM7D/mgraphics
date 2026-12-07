@@ -51,6 +51,35 @@ Not done yet, said plainly: reactions are timed from geometry rather than collis
 through a neighbour's corner; the actor stops dead at contact instead of transferring momentum; and nothing breaks
 into pieces - `collapse` rotates the card as one piece.
 
+## 4 · The interaction
+
+The chain gave a beat a fall and a reaction, and it read as random, because nothing said what was hit or why anything
+moved. The interaction says both, and makes the consequence the point:
+
+```html
+<script type="application/json" id="interaction">
+{"actor": "#chip", "fall": {"from": -760, "duration": 0.34}, "contact": "#card-m",
+ "consequence": {"sink": 22,
+                 "reflow": [{"el": "#status", "y": 22}],
+                 "state":  [{"el": "#status", "fill": "accent", "ink": "#FFFFFF", "duration": 0.20}],
+                 "then":   [{"el": "#card-r", "topple": {"angle": 11, "delay": 0.34, "duration": 0.72}}]}}
+</script>
+```
+
+- `actor` falls with gravity and squashes on contact; `contact` is what it lands on.
+- `sink` is the thing that was hit giving under the weight and staying down. `reflow` carries whatever is attached to
+  it along, so nothing floats free of its container. `state` changes fill, ink, border or opacity and keeps the change.
+  `then` passes the force to what touches it next.
+- `engine/interact.py` refuses an interaction with no consequence, or one that names an element the composition does
+  not define, at build time. `engine/hfbuild.py` loads `hyperframes/js/interact.js` in every composition and appends the
+  binding, so the scene writes no animation code.
+- The beat's length is the fall plus the consequence plus the settle, and the audio step lengthens to it, never shortens.
+- **A consequence has to show on the file.** The beat names `consequence_region` in its config (`[x,y,w,h]`) and the post
+  step measures frame-to-frame change there between contact and the end of the consequence; a region that does not move
+  fails the render. `projects/interaction-demo` is the two-beat proof: beat 1 measures peak 23.45 (23 of 71 frame pairs),
+  beat 2 peak 16.10 (9 of 53), and the same measurement on an empty region reads 0.00.
+
+
 ## 4 · The handoff
 
 The transition between beats is the build's, not the beat's: over the last 0.22 s of a beat its layer shrinks to a

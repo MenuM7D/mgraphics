@@ -38,6 +38,12 @@ def build(cfg, pdir, build):
         if s.get("comp") and comp.exists():
             from engine.chain import plan as chain_plan
             cp = chain_plan(comp.read_text(encoding="utf-8"))
+            from engine.interact import plan as interact_plan
+            ip = interact_plan(comp.read_text(encoding="utf-8"))
+            if ip and ip["duration"] > (cp["duration"] if cp else 0) and ip["duration"] > dur:
+                log(f"interact: beat {i + 1} is {ip['duration']} s ({ip['fall']} s fall + "
+                    f"{ip['consequence']} s consequence + settle), not {dur} s of narration")
+                dur = ip["duration"]
             if cp and cp["duration"] > dur:
                 log(f"chain: beat {i + 1} is {cp['duration']} s ({cp['fall']} s fall + {cp['slowest_reaction']} s "
                     f"reaction + settle), not {dur} s of narration")

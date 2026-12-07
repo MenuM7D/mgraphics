@@ -27,6 +27,7 @@ WEIGHT_FILE = {900: "Black", 800: "ExtraBold", 700: "Bold", 600: "SemiBold", 500
 
 
 from engine.chain import plan as chain_plan, spec_of as chain_spec
+from engine.interact import plan as interact_plan, spec_of as interact_spec
 
 def style_of(pdir):
     p = Path(pdir) / "style.json"
@@ -130,7 +131,8 @@ def scene_files(cfg, pdir):
 HEAD_LINKS = ('<link rel="stylesheet" href="../css/base.css">\n'
               '<link rel="stylesheet" href="../css/channel.css">\n'
               '<script src="vendor/gsap.min.js"></script>\n'
-              '<script src="js/chain.js"></script>\n')
+              '<script src="js/chain.js"></script>\n'
+              '<script src="js/interact.js"></script>\n')
 
 
 # A chain declared by a composition is built by the channel, never by the scene. The composition keeps its timeline in
@@ -163,12 +165,38 @@ CHAIN_BIND = r"""<script>
 """
 
 
-def compose(html, name, head, chain):
+INTERACTION_BIND = r"""<script>
+(function () {
+  var name = "%s", built = false;
+  function go() {
+    if (built) return true;
+    if (!window.HF || !window.HF.interact) return false;
+    var spec = window.HF.interact.specFromDom();
+    if (!spec) return true;
+    window.__timelines = window.__timelines || {};
+    var tl = window.__timelines[name];
+    if (!tl) { tl = window.__timelines[name] = gsap.timeline({ paused: true }); }
+    window.HF.interact.build(spec, tl);
+    tl.seek(0);
+    built = true;
+    return true;
+  }
+  if (go()) return;
+  window.addEventListener("DOMContentLoaded", go);
+  window.addEventListener("load", go);
+})();
+</script>
+"""
+
+
+def compose(html, name, head, chain, interaction=False):
     """The composition as the renderer sees it: channel wiring in the head, and - for a beat that declares a chain -
     the binding that builds it, last in the body so the beat's own script has already registered its timeline."""
     out = inject(html, head)
     if chain:
         out = out.replace("</body>", (CHAIN_BIND % name) + "</body>", 1)
+    if interaction:
+        out = out.replace("</body>", (INTERACTION_BIND % name) + "</body>", 1)
     return out
 
 
@@ -247,13 +275,17 @@ def build(cfg, pdir, build):
             raise SystemExit(f"hf: {src.name} must carry data-composition-id=\"{name}\" on its root element")
         dur = tl["durs"][i]
         cp = chain_plan(html)
+        ip = interact_plan(html)
         chain_js = ""
         if cp:
             chain_js = (f"<script>window.CHAIN_SPEC = {chain_spec(html)};"
                         f" window.CHAIN_DUR = {cp['duration']};</script>\n")
+        if ip:
+            chain_js += (f"<script>window.INTERACTION_SPEC = {interact_spec(html)};"
+                         f" window.INTERACTION_DUR = {ip['duration']};</script>\n")
         head = (HEAD_LINKS + chain_js +
                 f"<script>window.SCENE_DUR = {dur}; window.SCENE_START = {tl['starts'][i]};</script>\n")
-        (hf / "compositions" / f"{name}.html").write_text(compose(html, name, head, bool(cp)), encoding="utf-8")
+        (hf / "compositions" / f"{name}.html").write_text(compose(html, name, head, bool(cp), bool(ip)), encoding="utf-8")
         hosts.append(f'  <div id="beat-{i + 1:02d}" class="beat-host" data-composition-id="beat-{i + 1:02d}"'
                      f' data-composition-src="compositions/{name}.html"'
                      f' data-start="{tl["starts"][i]}" data-duration="{round(dur + 0.04, 3)}"></div>')

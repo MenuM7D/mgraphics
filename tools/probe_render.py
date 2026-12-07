@@ -2,6 +2,7 @@
 """Render probe: a produced file has to match what the channel says it is.
 
     python3 tools/probe_render.py <file.mp4> [--expect-duration S] [--max-mb N] [--expect-motion T0:T1]
+                                    [--expect-motion-region X,Y,W,H]
     python3 tools/probe_render.py --repo        probe every produced file that is committed (there are none by rule)
 
 Checks: 1080x1920, the declared frame rate, an audio track, the audio track as long as the container (a speed change
@@ -61,15 +62,17 @@ def probe(path, expect_duration=None, max_mb=40.0):
     return fails
 
 
-def frames_of(path, t0, dur, w=135, h=240):
+def frames_of(path, t0, dur, w=135, h=240, crop=None):
     """Decode a time window to small grey frames: enough to see motion, small enough to compare in pure Python."""
+    vf = f'crop={crop},' if crop else ''
+    vf += f'scale={w}:{h},format=gray'
     r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{t0}', '-t', f'{dur}', '-i', str(path),
-                        '-vf', f'scale={w}:{h},format=gray', '-f', 'rawvideo', '-'], capture_output=True)
+                        '-vf', vf, '-f', 'rawvideo', '-'], capture_output=True)
     size = w * h
     return [r.stdout[i:i + size] for i in range(0, len(r.stdout) - size + 1, size)]
 
 
-def motion(path, window, threshold=0.35, min_pairs=3):
+def motion(path, window, threshold=0.35, min_pairs=3, region=None):
     """Mean absolute frame-to-frame change inside a window, in grey levels per pixel. A declared chain that never got
     built, a timeline that never registered, a composition that renders its first frame forever: all of them are
     invisible to a metadata probe and all of them show up here as a flat line."""
@@ -77,17 +80,25 @@ def motion(path, window, threshold=0.35, min_pairs=3):
     t0, t1 = float(t0), float(t1)
     if t1 <= t0:
         return [f'{path}: --expect-motion {window} is not a window (T0:T1)']
-    fr = frames_of(path, t0, round(t1 - t0, 3))
+    crop = None
+    if region:
+        try:
+            x, y, w, h = (int(v) for v in str(region).replace(':', ',').split(','))
+        except ValueError:
+            return [f'{path}: --expect-motion-region {region} is not X,Y,W,H']
+        crop = f'{w}:{h}:{x}:{y}'
+    fr = frames_of(path, t0, round(t1 - t0, 3), crop=crop)
     if len(fr) < 2:
         return [f'{path}: --expect-motion {window}: ffmpeg returned {len(fr)} frame(s), cannot measure motion']
     diffs = [sum(abs(a - b) for a, b in zip(f1, f2)) / len(f1) for f1, f2 in zip(fr, fr[1:])]
     peak = max(diffs)
     moving = sum(1 for d in diffs if d > threshold)
-    print(f'  motion {t0:g}-{t1:g} s: peak {peak:.2f}, {moving}/{len(diffs)} frame pairs moving '
+    where = f' in {region}' if region else ''
+    print(f'  motion{where} {t0:g}-{t1:g} s: peak {peak:.2f}, {moving}/{len(diffs)} frame pairs moving '
           f'(threshold {threshold:g})')
     if moving < min_pairs:
-        return [f'{path}: no motion between {t0:g} and {t1:g} s (peak {peak:.2f}, {moving} of {len(diffs)} frame '
-                f'pairs over {threshold:g}) - the beat renders as a still frame']
+        return [f'{path}: no motion{where} between {t0:g} and {t1:g} s (peak {peak:.2f}, {moving} of {len(diffs)} '
+                f'frame pairs over {threshold:g}) - the beat renders as a still frame']
     return []
 
 
@@ -104,9 +115,14 @@ def main():
         max_mb = float(args[i + 1])
         del args[i:i + 2]
     window = None
+    region = None
     if '--expect-motion' in args:
         i = args.index('--expect-motion')
         window = args[i + 1]
+        del args[i:i + 2]
+    if '--expect-motion-region' in args:
+        i = args.index('--expect-motion-region')
+        region = args[i + 1]
         del args[i:i + 2]
     if '--repo' in args:
         out = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split()
@@ -121,7 +137,7 @@ def main():
     for p in args:
         fails += probe(p, expect, max_mb)
         if window:
-            fails += motion(p, window)
+            fails += motion(p, window, region=region)
     if fails:
         print(f'PROBE: {len(fails)} failure(s)')
         for f in fails:

@@ -119,7 +119,23 @@ def lint_project(pdir, fails):
                              f'so the tail of the line is missing')
 
 
-    # 6. sourced imagery: a named thing shows a real image with a provenance line (docs/SOURCING.md)
+    # 6. an interaction declares a contact and a consequence, or it is choreography (engine/interact.py refuses it)
+    sys.path.insert(0, str(ROOT))
+    for i, scene in enumerate(cfg.get('scenes') or [], start=1):
+        comp = scene.get('comp')
+        if not comp or not (pdir / comp).exists():
+            continue
+        try:
+            from engine.interact import plan as interact_plan
+            ip = interact_plan((pdir / comp).read_text(encoding='utf-8'))
+        except SystemExit as e:
+            fails.append(f'{name} beat {i}: {e}')
+            continue
+        if ip and not scene.get('consequence_region'):
+            fails.append(f'{name} beat {i}: an interaction needs consequence_region [x,y,w,h] so the consequence can be '
+                         f'measured on the delivered file')
+
+    # 7. sourced imagery: a named thing shows a real image with a provenance line (docs/SOURCING.md)
     try:
         src_fails, _rows, _total, _ok = sourcing.check_project(pdir, cfg)
         fails.extend(src_fails)

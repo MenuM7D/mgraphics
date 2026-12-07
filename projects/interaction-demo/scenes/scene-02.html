@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  #panel { position: absolute; inset-inline: 120px; top: 820px; height: 320px; background: var(--panel);
+           border: 3px solid var(--ink); border-radius: 28px; }
+  #panel-label { position: absolute; inset-inline: 0; top: 110px; text-align: center;
+                 font-family: var(--font-small); font-weight: 700; font-size: 42px; color: var(--ink); }
+  #rule { position: absolute; inset-inline: 200px; top: 1180px; height: 10px; background: var(--accent);
+          border-radius: 5px; transform-origin: 50% 50%; }
+  #block { position: absolute; inset-inline: 340px; top: 700px; width: 400px; height: 120px;
+           background: var(--line); border-radius: 20px; }
+  #block span { display: block; text-align: center; line-height: 120px;
+                font-family: var(--font-display); font-weight: 900; font-size: 48px; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene-02" data-width="1080" data-height="1920">
+  <div class="beat">
+    <div id="panel" class="clip" data-start="0" data-duration="{{DUR}}"><div id="panel-label">اللوحة</div></div>
+    <div id="rule" class="clip" data-start="0" data-duration="{{DUR}}"></div>
+    <div id="block" class="clip" data-start="0" data-duration="{{DUR}}"><span>بلوك</span></div>
+  </div>
+</div>
+<script type="application/json" id="interaction">
+{"actor": "#block",
+ "fall": {"from": -880, "duration": 0.36},
+ "contact": "#panel",
+ "consequence": {
+   "sink": 34,
+   "reflow": [{"el": "#rule", "y": 34}],
+   "state": [{"el": "#block", "fill": "ink", "ink": "#FFFFFF", "duration": 0.22, "delay": 0.02},
+             {"el": "#rule", "opacity": 1, "duration": 0.30, "delay": 0.10}],
+   "then": [{"el": "#panel-label", "topple": {"angle": 0, "drop": 26, "delay": 0.18, "duration": 0.60}}]
+ }}
+</script>
+</body>
+</html>
