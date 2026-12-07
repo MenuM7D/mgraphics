@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Standing-rule lint for this repo: the rules a film may not break, checked before anything renders.
+
+    python3 tools/lint_config.py            check every project
+    python3 tools/lint_config.py --json     machine-readable
+
+Exit 0 when clean, 1 with every failure named. No dependencies beyond the standard library and git.
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+URL = re.compile(r'(https?://|www\.|t\.me/|@[A-Za-z0-9_]{3,}\b)')
+SOURCE_WORDS = re.compile(r'(المصدر|مصدر\s*:|source\s*:|credit\s*:)', re.I)
+POSTER_PX = 90              # a font size at or above this in a beat is poster type, not a caption
+BREAK_OK = ('؟', '،', '.', '!', ':', '…', '؛')
+SECRET_PATTERNS = [
+    (re.compile(r'BEGIN [A-Z ]*PRIVATE KEY'), 'a private key'),
+    (re.compile(r'AKIA[0-9A-Z]{16}'), 'an AWS access key id'),
+    (re.compile(r'sk-[A-Za-z0-9]{24,}'), 'an API secret key'),
+    (re.compile(r'gh[pousr]_[A-Za-z0-9]{30,}'), 'a GitHub token'),
+    (re.compile(r'xox[baprs]-[A-Za-z0-9-]{10,}'), 'a Slack token'),
+    (re.compile(r'(?i)\b(password|passwd|secret|api[_-]?key|token)\b\s*[:=]\s*["\'][^"\']{8,}["\']'),
+     'a hard-coded credential'),
+]
+SPEED = re.compile(r'(atempo|aspeed|rubberband|setpts=.*speed)', re.I)
+SKIP_SECRET_SCAN = {'.git', 'node_modules', 'build', 'out', '.venv', 'skills'}
+
+
+def tracked():
+    out = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True)
+    return [ROOT / p for p in out.stdout.splitlines() if p.strip()]
+
+
+def projects():
+    return sorted(p for p in (ROOT / 'projects').iterdir() if (p / 'config.json').exists()) if (ROOT / 'projects').exists() else []
+
+
+def declared_worlds(style):
+    pal = style.get('palette') or {}
+    grounds, accents = set(), set()
+    for key in ('channel_default', 'dark_world'):
+        w = pal.get(key) or {}
+        if w.get('bg'):
+            grounds.add(w['bg'].upper())
+        if w.get('accent'):
+            accents.add(w['accent'].upper())
+    for g in pal.get('measured_grounds') or []:
+        grounds.add(str(g.get('hex', '')).upper())
+    for a in pal.get('measured_accents') or []:
+        accents.add(str(a.get('hex', '')).upper())
+    return grounds, accents
+
+
+def lint_project(pdir, fails):
+    cfg = json.loads((pdir / 'config.json').read_text(encoding='utf-8'))
+    style = json.loads((pdir / 'style.json').read_text(encoding='utf-8')) if (pdir / 'style.json').exists() else {}
+    name = pdir.name
+
+    # 1. palette must be a declared world, not an invented one
+    pal = (style.get('palette') or {})
+    pick = pal.get('pick') or {}
+    if pick:
+        grounds, accents = declared_worlds(style)
+        if str(pick.get('bg', '')).upper() not in grounds:
+            fails.append(f'{name}: palette.pick bg {pick.get("bg")} is not a declared world ground')
+        if str(pick.get('accent', '')).upper() not in accents:
+            fails.append(f'{name}: palette.pick accent {pick.get("accent")} is not a declared world accent')
+
+    for i, scene in enumerate(cfg.get('scenes') or [], start=1):
+        where = f'{name} beat {i}'
+        caps = scene.get('caption') or []
+        # 2. a URL or a source credit never goes in frame text
+        for _, html in caps:
+            if URL.search(html or ''):
+                fails.append(f'{where}: caption carries a link or handle: {html!r}')
+            if SOURCE_WORDS.search(html or ''):
+                fails.append(f'{where}: caption carries a source credit: {html!r}')
+        # 3. poster type and captions do not share a beat
+        comp = scene.get('comp')
+        if comp and (pdir / comp).exists():
+            html = (pdir / comp).read_text(encoding='utf-8')
+            sizes = [float(x) for x in re.findall(r'font-size:\s*([0-9.]+)px', html)]
+            if caps and any(s >= POSTER_PX for s in sizes):
+                fails.append(f'{where}: poster type ({max(sizes):.0f} px) and a caption in the same beat')
+            for m in re.finditer(r'>([^<>{}]{2,})<', html):
+                text = m.group(1).strip()
+                if text and URL.search(text):
+                    fails.append(f'{where}: frame text carries a link: {text!r}')
+        # 4. a spoken sentence breaks only at ؟ ، or a full stop
+        script = scene.get('script')
+        if script and (pdir / script).exists():
+            for ln, line in enumerate((pdir / script).read_text(encoding='utf-8').splitlines(), start=1):
+                t = line.strip()
+                if t and not t.endswith(BREAK_OK):
+                    fails.append(f'{where}: {script}:{ln} breaks a sentence mid-phrase: ...{t[-24:]!r}')
+
+
+def lint_repo(fails):
+    files = tracked()
+    # 5. no produced video is committed
+    for f in files:
+        rel = f.relative_to(ROOT).as_posix()
+        if rel.startswith(('out/', 'projects/')) and rel.endswith(('.mp4', '.mov', '.m4a')):
+            fails.append(f'{rel}: a produced media file is committed; out/ and build/ belong outside the repo')
+        if f.suffix.lower() in ('.mp4', '.mov') and not rel.startswith('studio/reference-films/'):
+            fails.append(f'{rel}: a video outside studio/reference-films/ is committed')
+        try:
+            if f.stat().st_size > 8 * 1024 * 1024:
+                fails.append(f'{rel}: {f.stat().st_size / 1e6:.1f} MB is over the 8 MB file cap')
+        except OSError:
+            pass
+    # 6. no secret in a file, and no speed change in the pipeline
+    for f in files:
+        rel = f.relative_to(ROOT).as_posix()
+        if any(part in SKIP_SECRET_SCAN for part in f.parts):
+            continue
+        if rel.endswith(('.ttf', '.wav', '.mp4', '.png', '.jpg', '.jpeg', '.pdf')):
+            continue
+        try:
+            text = f.read_text(encoding='utf-8', errors='ignore')
+        except OSError:
+            continue
+        for pat, what in SECRET_PATTERNS:
+            if pat.search(text):
+                fails.append(f'{rel}: {what} in the file')
+        if rel in ('make_video.py',) or rel.startswith('engine/'):
+            for m in SPEED.finditer(text):
+                fails.append(f'{rel}: a speed change ({m.group(1)}) in the render path; the voice runs at natural speed')
+
+
+def main():
+    fails = []
+    for p in projects():
+        lint_project(p, fails)
+    lint_repo(fails)
+    if '--json' in sys.argv:
+        print(json.dumps({'ok': not fails, 'fails': fails}, ensure_ascii=False, indent=1))
+    elif fails:
+        print(f'LINT: {len(fails)} rule(s) broken')
+        for f in fails:
+            print('  ✗', f)
+    else:
+        print(f'lint ok: {len(projects())} project(s), {len(tracked())} tracked files, every standing rule holds')
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

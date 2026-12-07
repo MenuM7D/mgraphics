@@ -1,0 +1,48 @@
+name: gates
+
+# The standing rules, enforced on every push. Two gates:
+#   lint   - the film's config, script, style and the repo itself (no links in frame, no poster type with captions,
+#            no mid-phrase breaks, no invented palette, no produced file, no secret, no speed change)
+#   probe  - a produced file matches what the channel says it is, proved on a known-good and a known-bad sample
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: config lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: standing rules
+        run: python3 tools/lint_config.py
+
+  probe:
+    name: render probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: make a known-good and a known-bad sample
+        run: |
+          set -e
+          ffmpeg -v error -f lavfi -i testsrc2=size=1080x1920:rate=60:duration=2 \
+                 -f lavfi -i sine=frequency=440:duration=2 -shortest \
+                 -c:v libx264 -pix_fmt yuv420p -c:a aac /tmp/good.mp4
+          ffmpeg -v error -f lavfi -i testsrc2=size=640x360:rate=25:duration=2 \
+                 -c:v libx264 -pix_fmt yuv420p /tmp/bad.mp4
+      - name: the good sample passes
+        run: python3 tools/probe_render.py /tmp/good.mp4 --max-mb 40
+      - name: the bad sample is rejected (a probe that only passes is not a gate)
+        run: |
+          if python3 tools/probe_render.py /tmp/bad.mp4; then
+            echo "::error::the probe passed a 640x360 file with no audio"
+            exit 1
+          fi
+      - name: no produced file is committed
+        run: python3 tools/probe_render.py --repo

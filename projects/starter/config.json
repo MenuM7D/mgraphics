@@ -29,13 +29,9 @@
   {
    "audio": "audio/a2.wav",
    "script": "script/s2.txt",
-   "caption": [
-    [
-     0,
-     "النقطة التانية"
-    ]
-   ],
-   "comp": "scenes/scene-02.html"
+   "caption": [],
+   "comp": "scenes/scene-02.html",
+   "caption_note": "no caption in this beat: it carries poster type (the 120 px line in the card), and a beat holds one or the other"
   }
  ]
 }
