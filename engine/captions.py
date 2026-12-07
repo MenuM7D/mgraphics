@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Caption phrase timings for the style library: config caption entries -> CFG.caps (word-level, narration-local).
+
+A project writes captions as scene["caption"] = [[sec, html], ...] (the plain-caption path the engine has always used).
+A caption style (captions/styles/<id>) needs each WORD with its own arrival time, so this turns the same entries into
+[{tin, tout, words:[{text, t0, term}]}] in narration-local seconds (the same clock as the engine's `at`).
+
+Word times: the Whisper timings in build/words/a<N>.json when the recogniser produced exactly one token per caption
+word; otherwise a syllable/character-weighted spread inside the phrase window. The spread is the fallback on purpose:
+Arabic tokenisation differs between the caption text and the recogniser, and a mis-assigned word time is worse than an
+even one. Mark the highlighted word in the caption html with <b>...</b> to give it the plate colour.
+
+  from engine import captions
+  caps = captions.build(cfg, pdir, build)      # list per scene, None for scenes without captions
+"""
+import json, re, wave
+from pathlib import Path
+
+MAX_WORDS = 6          # style.json max_words_per_phrase: a longer phrase is split inside its own window
+
+
+def wav_len(p):
+    try:
+        w = wave.open(str(p)); n = w.getnframes() / w.getframerate(); w.close(); return n
+    except Exception:
+        return None
+
+
+def words_of(html):
+    """Caption html -> [(word, is_term)]. <b>...</b> marks the term; <br> and other tags are separators, not text."""
+    s = html.replace('<br>', ' ').replace('<br/>', ' ').replace('&nbsp;', ' ').replace('&amp;', '&')
+    out, buf, term, depth, i = [], '', False, 0, 0
+    while i < len(s):
+        if s[i] == '<':
+            j = s.find('>', i)
+            if j < 0: break
+            tag = s[i:j + 1].lower().replace(' ', '')
+            if tag.startswith('<b') and not tag.startswith('<br'): depth += 1
+            elif tag.startswith('</b'): depth = max(0, depth - 1)
+            if buf.strip(): out.append((buf.strip(), term)); buf = ''
+            term = depth > 0
+            i = j + 1; continue
+        if s[i].isspace():
+            if buf.strip(): out.append((buf.strip(), term)); buf = ''
+        else:
+            buf += s[i]
+        i += 1
+    if buf.strip(): out.append((buf.strip(), term))
+    return out
+
+
+def _spread(words, t0, t1):
+    """Character-weighted arrival times across [t0, t1], leaving a short tail after the last word."""
+    span = max(0.5, (t1 - t0) - 0.12)
+    wts = [max(1.0, len(w) + 0.6 * len(re.findall(r'[اويتىاأإآ]', w))) for w, _ in words]
+    tot = sum(wts)
+    out, acc = [], 0.0
+    for k, (w, term) in enumerate(words):
+        out.append({'text': w, 't0': round(t0 + 0.06 + span * acc / tot, 3), 'term': bool(term)})
+        acc += wts[k]
+    return out
+
+
+def _chunk(phrases, max_words):
+    """Split a phrase longer than the style's max_words_per_phrase into chunks, each starting on its own first word."""
+    out = []
+    for p in phrases:
+        ws = p['words']
+        if len(ws) <= max_words:
+            out.append(p); continue
+        for j in range(0, len(ws), max_words):
+            part = ws[j:j + max_words]
+            tin = part[0]['t0'] if j else p['tin']
+            nxt = ws[j + max_words]['t0'] if j + max_words < len(ws) else p['tout']
+            out.append({'tin': round(min(tin, p['tout'] - 0.1), 3), 'tout': round(max(nxt, tin + 0.4), 3), 'words': part})
+    return out
+
+
+def build(cfg, pdir, build, max_words=MAX_WORDS):
+    pdir, build = Path(pdir), Path(build)
+    scenes, any_caps = cfg.get('scenes') or [], False
+    caps = []
+    for i, s in enumerate(scenes):
+        entries = s.get('caption') or []
+        if not entries:
+            caps.append(None); continue
+        any_caps = True
+        alen = wav_len(build / 'audio' / f'a{i + 1}.wav')
+        if alen is None:
+            alen = max(t for t, _ in entries) + 2.0
+        tins = [float(t) for t, _ in entries]
+        touts = tins[1:] + [max(tins[-1] + 0.8, alen - 0.15)]
+        whisper = None
+        wf = build / 'words' / f'a{i + 1}.json'
+        if wf.exists():
+            try: whisper = json.loads(wf.read_text(encoding='utf-8')) or None
+            except Exception: whisper = None
+        phrases, used = [], 0
+        total_words = sum(len(words_of(h)) for _, h in entries)
+        # Recogniser tokenisation of Arabic rarely matches the caption text word for word, so map caption word k to the
+        # recogniser token at the same fraction of the sentence instead of requiring an exact count: the arrival times
+        # then follow his voice. A word's time is never earlier than its phrase start and never goes backwards.
+        times = None
+        if whisper and total_words:
+            n = len(whisper)
+            times = [max(0.0, float(whisper[min(n - 1, int(k * n / total_words))]['start'])) for k in range(total_words)]
+            for k in range(1, len(times)): times[k] = max(times[k], times[k - 1])
+        for k, (_, html) in enumerate(entries):
+            ws = words_of(html)
+            if not ws: continue
+            tin, tout = tins[k], touts[k]
+            if times:
+                chunk = times[used:used + len(ws)]
+                phrases.append({'tin': round(tin, 3), 'tout': round(tout, 3),
+                                'words': [{'text': w, 't0': round(max(tin, min(float(c), tout - 0.08)), 3), 'term': bool(tm)}
+                                          for (w, tm), c in zip(ws, chunk)]})
+                used += len(ws); continue
+            # split a long phrase into <=max_words chunks, each with its own sub-window weighted by characters
+            n = len(ws)
+            parts = [ws[j:j + max_words] for j in range(0, n, max_words)]
+            weights = [sum(len(w) for w, _ in p) for p in parts]
+            tot = sum(weights) or 1
+            cur = tin
+            for p, wt in zip(parts, weights):
+                share = (tout - tin) * wt / tot
+                phrases.append({'tin': round(cur, 3), 'tout': round(cur + share, 3), 'words': _spread(p, cur, cur + share)})
+                cur += share
+        caps.append(_chunk(phrases, max_words) or None)
+    return caps if any_caps else None

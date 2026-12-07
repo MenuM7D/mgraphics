@@ -1,6 +1,8 @@
 # Motion rules (from the eight reference films, Dec 7)
 
-These are findings, not preferences. Each one is stated with the measurement that justifies it and the film that
+**Where the numbers actually live:** `projects/_starter/style.json` is the channel file every build reads
+(fonts and sizes, palette, caption, effects, frame, export). If a rule here and a number there disagree, the style
+file wins and the rule is the explanation. These are findings, not preferences. Each one is stated with the measurement that justifies it and the film that
 proves it; the films and their frame-by-frame studies live in `studio/reference-films/` (`INDEX.md` is the way in).
 Read this before designing scenes for any motion-graphics video in this repo.
 

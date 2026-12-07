@@ -1,12 +1,38 @@
-# mesh3arf-motion (name awaiting confirmation)
+# mesh3arf-motion
 
-No-character motion graphics in Egyptian Arabic: 1080x1920 at 60 fps, one bespoke code-generated world per video.
+No-character motion graphics in Egyptian Arabic. 1080x1920, 60 fps, one bespoke code-generated world per video.
 
-First command, and the only one that works in the empty repo:
+## Make a video
 
-    python3 first_frame.py
+    python3 make_video.py projects/starter
 
-It renders projects/smoke at 1080x1920 and writes the frame to projects/smoke/build/frames/.
+That is the whole command. Point it at a project directory and it generates the config from that project's
+`gen_config.py` if it has to, then runs audio, build, render and encode. Output lands in
+`projects/<name>/out/<name>.mp4`.
 
-Nothing is carried over in bulk. What enters, when, and why is in `TAKEN.md`, with the trigger that will pull in
-each thing still on the shelf. Nothing character-shaped ever enters, in code, config keys, doc text or gate prose.
+A new video starts from the starter:
+
+    python3 tools/new_project.py my_video
+
+then put the narration in `projects/my_video/audio/a1.wav`, the words in `script/s1.txt`, edit the world and the
+scenes in `gen_config.py`, and run the same command on `projects/my_video`.
+
+## Before a beat is designed
+
+- `docs/BEAT_CHECKLIST.md` - twelve measured lines a beat has to pass before it enters a build.
+- `docs/MOTION_RULES.md` - why those numbers, with the film that proves each one.
+- `projects/_starter/style.json` - the channel numbers: fonts and sizes, palette, caption treatment, effect set,
+  frame, export. Every build reads it. If a rule and this file disagree, the file wins and the rule explains.
+
+## What is in here
+
+    engine/                 the renderer and the motion library
+    tools/                  the pipeline tools that exist so far
+    docs/                   the standard: rules, checklist, style log
+    projects/               one directory per video, plus _starter and the smoke project
+    studio/reference-films/ the eight studied films and their frame-by-frame studies
+
+## What is not here yet
+
+Gates arrive one at a time, each when a build trips on it, and `TAKEN.md` records every arrival with the reason.
+Nothing enters this repo without a build needing it.

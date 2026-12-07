@@ -3,6 +3,9 @@
 A beat enters a build only when every line passes. Measure on the frame at full size (1080 wide), not on a
 thumbnail. Each line comes from `docs/MOTION_RULES.md`, with the measurement that produced it in brackets.
 
+**The numbers live in `projects/_starter/style.json`** (fonts and sizes, palette, caption, effects, frame,
+export). If a line below and the style file disagree, the style file wins and the line explains why it exists.
+
 ## Per beat, before it is built
 
 | # | check | pass | fails |

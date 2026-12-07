@@ -1,0 +1,14 @@
+{
+  "video_type": "explainer",
+  "final": false,
+  "declares": {
+    "has_voiceover": true,
+    "voice_single_generation": true,
+    "has_cards": true,
+    "uses_real_assets": false,
+    "has_music": true
+  },
+  "reasons": {
+    "uses_real_assets": "FILL IN or delete this key if the declaration is true: why no real images (abstract subject, nothing usable found and what was tried)"
+  }
+}

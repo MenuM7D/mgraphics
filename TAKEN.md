@@ -15,6 +15,13 @@ config keys (pose, gaze, outfit), and character prose in docs or gate text.
 | 5 | 2026-12-07 | `docs/MOTION_RULES.md` | the checklist cites it line by line; the rules are the standard, not a preference | the checklist has a source instead of an opinion | m7d-character @ 012c2de |
 | 6 | 2026-12-07 | `docs/BEAT_CHECKLIST.md` | the rules as a gate a beat passes before it is built | a beat can be measured instead of argued about | written here |
 | 7 | 2026-12-07 | `studio/reference-films/` (8 films, 8 studies, INDEX, README, 9.4 MB) | the measured evidence behind every rule; without it the rules are assertions | a new beat can be checked against the film that proved the number | m7d-character @ 012c2de |
+| 8 | 2026-12-07 | `engine/kit.py`, `audio.py`, `captions.py`, `sync.py`, `sfx.py`, `synth.py`, `bookend.py`, `common.py` | the first real build needs element builders, a timeline from audio, captions, SFX and a music bed | `make_video.py` runs a project end to end | m7d-character @ 012c2de |
+| 9 | 2026-12-07 | `make_video.py` | one command from config to mp4 | `python3 make_video.py projects/starter` | m7d-character @ 012c2de, one change: a missing gate tool is named and skipped instead of crashing, and a project directory generates its own config |
+| 10 | 2026-12-07 | `tools/style_check.py` + `docs/STYLE_LOG.md` (3 carried rows) | `make_video.py` refuses a video that repeats the last three on palette or atmosphere | the first build is checked against the previous three videos | m7d-character @ 012c2de |
+| 11 | 2026-12-07 | `tools/words_all.py`, `tools/derived_hash.py`, `tools/audio_tail_check.py`, `tools/audio_complete_check.py`, `tools/new_project.py` | the pipeline calls them: word timings, the derived record, the two audio checks, project scaffolding | a project can be created and a build can finish | m7d-character @ 012c2de |
+| 12 | 2026-12-07 | `assets/fonts/` (11 faces + licences), `assets/sfx/` (34 cues) | type and sound cannot be invented per build | the starter renders Arabic type and a music bed | m7d-character @ 012c2de |
+| 13 | 2026-12-07 | `projects/_starter/` + `projects/_starter/style.json` | the shape a new video starts from, and the one file the whole channel's numbers live in | `tools/new_project.py` produces a project that builds | the starter, plus the channel style file (new here) |
+| 14 | 2026-12-07 | `projects/starter/` (the smoke project) | the proof: one command, one mp4, 1080x1920 60 fps | `python3 make_video.py projects/starter` | written here |
 
 ## On the shelf, with the trigger that pulls each one in
 
