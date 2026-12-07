@@ -20,6 +20,16 @@ overlap, never abut. The build gives captions and beat hosts an overlap of about
 comes back suspiciously cheap, the beat is probably not moving, which is the defect `tools/cut_motion_check.py`
 measures from the other end.
 
+**A CSS comment can silently kill every variable.** A comment containing `projects/*/style.json` ends at its own
+`*/`, and the rules after it - the `:root` block with the palette - are thrown away. The symptom is not a CSS error:
+every `var(--ink)` falls back to its initial value and the whole film renders black on black, which reads exactly
+like a stylesheet that failed to load. Check the variables, not the network tab.
+
+**Linked stylesheets in a mounted sub-composition do work.** Re-tested deliberately on 2026-12-07: a sub-composition
+mounted with `data-composition-src` linking `../css/x.css` (outside its own directory), `x.css` (beside it) and
+`/css/x.css` (absolute) all applied, and the rendered pixels carried the colours. The build links its two stylesheets
+rather than inlining them, and a render with linked CSS is byte-identical to the same render with inline CSS.
+
 **Fast capture does not engage on Linux.** `--experimental-fast-capture` is a macOS hardware-GPU path; on Linux the
 screenshot path is what runs, at roughly 58 ms a frame, and installing `chrome-headless-shell` does not change that.
 

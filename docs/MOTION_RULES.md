@@ -108,8 +108,9 @@ when it happens to look right in one language.
   replaced by the beat's own length at build time, and `window.SCENE_DUR` carries the same number to the script.
 - One paused GSAP timeline per composition, registered on `window.__timelines["scene-NN"]`, then `tl.seek(0)`.
   Timelines added to the root timeline must not be paused.
-- Styles are written inline into every composition by the build. A linked stylesheet inside a mounted
-  sub-composition does not resolve (measured Dec 7: every colour fell back to black), so beats use the variables
-  the build provides and never link their own CSS.
+- Styles are linked, not inlined: the build writes `css/base.css` and `css/channel.css` and every composition links
+  them with `../css/...`. A mounted sub-composition resolves its own linked stylesheets - re-tested deliberately on
+  2026-12-07 with `../css/x.css`, `x.css` and `/css/x.css`, and all three applied. A beat does not link its own
+  extra CSS; it uses the channel variables.
 - Sizes and colours come from the channel variables (`--hero-px`, `--ink`, `--accent`), which come from
   `style.json`. A beat that hard-codes a hex or a font size has left the channel.

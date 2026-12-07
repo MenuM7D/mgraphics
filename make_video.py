@@ -398,7 +398,10 @@ def main():
     if a.snapshots:
         hf = build / 'hf'
         times = [float(t) for t in a.snapshots.split(',')]
-        ok, snap = step_snapshots(hf, build, times, ((st.get('checks') or {}).get('empty_region') or {}), 'asked for')
+        exc = {i + 1: str(sc.get('empty_region_ok')).strip() for i, sc in enumerate(cfg['scenes'])
+               if str(sc.get('empty_region_ok') or '').strip()}
+        ok, snap = step_snapshots(hf, build, times, ((st.get('checks') or {}).get('empty_region') or {}),
+                                  'asked for', excuses=exc)
         log('frames in', snap.relative_to(ROOT))
         return
     if 'render' in steps:

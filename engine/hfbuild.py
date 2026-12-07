@@ -107,11 +107,13 @@ def scene_files(cfg, pdir):
     return out
 
 
-# A mounted sub-composition is inlined into index.html by the renderer, and a linked stylesheet inside it
-# resolves against the wrong document (measured Dec 7: palette variables arrived undefined and every colour
-# fell back to black). So the styles are written inline into every composition and index, and the only
-# external reference left is the vendored GSAP and the font files, both from the project root.
-GSAP_TAG = '<script src="vendor/gsap.min.js"></script>\n'
+# A mounted sub-composition DOES resolve its own linked stylesheets: re-tested deliberately on 2026-12-07 with
+# ../css/x.css, x.css and /css/x.css, and all three applied. (The failure that first looked like this was a CSS
+# comment containing "projects/*/style.json": its "*/" closed the comment early and killed the :root block that
+# followed, so every variable fell back to black. See docs/RENDER_NOTES.md.)
+HEAD_LINKS = ('<link rel="stylesheet" href="../css/base.css">\n'
+              '<link rel="stylesheet" href="../css/channel.css">\n'
+              '<script src="vendor/gsap.min.js"></script>\n')
 
 
 def inject(html, head, attrs=""):
@@ -165,8 +167,8 @@ def build(cfg, pdir, build):
     base_css = (SKEL / "css" / "base.css").read_text(encoding="utf-8")
     shutil.copyfile(SKEL / "vendor" / "gsap.min.js", hf / "vendor" / "gsap.min.js")
     channel, used = channel_css(st)
-    style_block = f"<style>\n{base_css}\n{channel}</style>\n"
-    (hf / "css" / "channel.css").write_text(channel, encoding="utf-8")   # kept for reading/debugging only
+    (hf / "css" / "base.css").write_text(base_css, encoding="utf-8")
+    (hf / "css" / "channel.css").write_text(channel, encoding="utf-8")
     for fam in used.values():
         for f in (ROOT / "assets" / "fonts").glob(fam.replace(" ", "") + "-*.ttf"):
             shutil.copyfile(f, hf / "assets" / "fonts" / f.name)
@@ -185,7 +187,7 @@ def build(cfg, pdir, build):
         if f'data-composition-id="{name}"' not in html:
             raise SystemExit(f"hf: {src.name} must carry data-composition-id=\"{name}\" on its root element")
         dur = tl["durs"][i]
-        head = (style_block + GSAP_TAG +
+        head = (HEAD_LINKS +
                 f"<script>window.SCENE_DUR = {dur}; window.SCENE_START = {tl['starts'][i]};</script>\n")
         (hf / "compositions" / f"{name}.html").write_text(inject(html, head), encoding="utf-8")
         hosts.append(f'  <div id="beat-{i + 1:02d}" class="beat-host" data-composition-id="beat-{i + 1:02d}"'
@@ -199,7 +201,9 @@ def build(cfg, pdir, build):
 <head>
 <meta charset="utf-8">
 <title>{cfg.get('name', pdir.name)}</title>
-{style_block}<script src="vendor/gsap.min.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/channel.css">
+<script src="vendor/gsap.min.js"></script>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{tl['total']}"
