@@ -50,5 +50,5 @@ then narration in `audio/a1.wav`, words in `script/s1.txt`, the world and scenes
 
 ## What is not in this repo yet
 
-The gates arrive one at a time, each when a build trips on it. `TAKEN.md` is the record: what came in, the date,
-the reason, and what is still on the shelf with the event that will pull it in.
+The gates that exist here run and block the render. There is no preflight table yet, and a check this repo does
+not have is named by the build, never silently passed.

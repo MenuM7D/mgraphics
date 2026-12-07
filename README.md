@@ -38,5 +38,5 @@ A video lives in `projects/<name>/`: `gen_config.py` (the world and the scenes),
 
 ## What is not here yet
 
-Gates arrive one at a time, each when a build trips on it, and `TAKEN.md` records every arrival with the reason.
-Nothing enters this repo without a build needing it.
+The gates that exist here run and block the render. A check this repo does not have is named by the build, never
+silently passed.

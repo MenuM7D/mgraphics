@@ -87,7 +87,7 @@ def step_words(cfg, pdir, build):
 
 def gates(cfg, pdir, build, skip):
     """Gates that are in this repo run and block the render. A gate whose tool is not here yet is named loudly and
-    skipped, never silently passed: this repo takes gates in one at a time, and TAKEN.md records each arrival."""
+    skipped, never silently passed."""
     checks = [('preflight pre_render', ['tools/preflight_verdict.py', 'tools/preflight.py'], 'preflight_verdict.py', 'pre_render'),
               ('audio tail', ['tools/audio_tail_check.py'], 'audio_tail_check.py', None),
               ('audio completeness', ['tools/audio_complete_check.py'], 'audio_complete_check.py', None)]
@@ -114,7 +114,7 @@ def gates(cfg, pdir, build, skip):
                 else:
                     problems.append(f'{label} check failed (tools/{entry})')
     if absent:
-        log('GATES NOT IN THIS REPO YET (see TAKEN.md), not checked:', ', '.join(absent))
+        log('GATES NOT IN THIS REPO, not checked:', ', '.join(absent))
     if problems and not skip: sys.exit('GATE: ' + '; '.join(problems) + '. Fix the config, or --skip-gates for a preview.')
     if problems: log('WARNING gates failed but skipped (preview only):', '; '.join(problems))
 
