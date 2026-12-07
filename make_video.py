@@ -219,6 +219,20 @@ def step_build(cfg, pdir, build):
     return hfbuild.build(cfg, pdir, build)
 
 
+def clear_stale_render_lock():
+    """HyperFrames serialises renders behind a lock file. A killed render leaves it behind and the next render
+    waits on it silently, so say it out loud and clear it when nothing is actually rendering."""
+    lock = Path.home() / '.cache' / 'hyperframes' / 'locks' / 'render.lock'
+    if not lock.exists():
+        return
+    live = subprocess.run(['pgrep', '-f', 'hyperframes.mjs render'], capture_output=True, text=True).stdout.strip()
+    if live:
+        log(f'render lock held by a live render (pids {live.replace(chr(10), " ")}) - this render will wait for it')
+        return
+    log(f'stale render lock found at {lock} with no render running: clearing it (a killed render left it)')
+    lock.unlink(missing_ok=True)
+
+
 def step_render(cfg, pdir, build, name, st, draft):
     """Snapshot and measure first, then render the whole film in one pass."""
     hf = build / 'hf'
@@ -238,6 +252,7 @@ def step_render(cfg, pdir, build, name, st, draft):
                  'Fix the beat; do not render past it.')
     out = pdir / 'out'; out.mkdir(exist_ok=True); mp4 = out / f'{name}.mp4'
     quality = 'draft' if draft else 'delivery'
+    clear_stale_render_lock()
     cmd = [hf_bin(), 'render', str(hf), '-f', str(fps), '-q', quality,
            '--video-bitrate', str(ex.get('bitrate', '12M')), '--max-bitrate', str(ex.get('maxrate', '12M')),
            '--keyframe-interval', str(ex.get('gop_seconds', 2)), '-o', str(mp4), '--strict']

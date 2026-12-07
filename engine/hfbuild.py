@@ -138,7 +138,7 @@ def captions_html(cfg, tl, st):
         for k, (sec, html) in enumerate(entries):
             t0 = round(starts[i] + lead[i] + float(sec), 3)
             nxt = entries[k + 1][0] if k + 1 < len(entries) else None
-            t1 = round(starts[i] + lead[i] + float(nxt), 3) if nxt is not None else round(starts[i] + durs[i], 3)
+            t1 = round(starts[i] + lead[i] + float(nxt) + 0.05, 3) if nxt is not None else round(starts[i] + durs[i], 3)
             if t1 <= t0:
                 continue
             rows.append(f'  <div id="cap-{i + 1}-{k + 1}" class="clip cap" data-start="{t0}" data-duration="{round(t1 - t0, 3)}"'
@@ -190,7 +190,7 @@ def build(cfg, pdir, build):
         (hf / "compositions" / f"{name}.html").write_text(inject(html, head), encoding="utf-8")
         hosts.append(f'  <div id="beat-{i + 1:02d}" class="beat-host" data-composition-id="beat-{i + 1:02d}"'
                      f' data-composition-src="compositions/{name}.html"'
-                     f' data-start="{tl["starts"][i]}" data-duration="{dur}"></div>')
+                     f' data-start="{tl["starts"][i]}" data-duration="{round(dur + 0.04, 3)}"></div>')
 
     caps, tweens = captions_html(cfg, tl, st)
     fps = int((st.get("frame") or {}).get("fps", cfg.get("fps", 60)))
