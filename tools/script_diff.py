@@ -22,13 +22,15 @@ import unicodedata
 
 AR_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
 
-
 def norm(word):
     w = unicodedata.normalize("NFKC", word)
     w = AR_DIACRITICS.sub("", w)
     w = re.sub(r"[إأآٱ]", "ا", w)
     w = w.replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
-    w = re.sub(r"[^\w\u0600-\u06FF]+", "", w)
+    # Arabic punctuation (، ؛ ؟ ٪ and friends) lives inside the Arabic block, so a blanket "keep the block" rule
+    # keeps the commas too and every word ends up unmatched by its own punctuation. Strip them explicitly.
+    w = re.sub(r"[\u060C\u061B\u061F\u066A-\u066D\u06D4\u0600-\u0605\u06DD\u06DE]", "", w)
+    w = re.sub(r"[^\w]+", "", w)
     return w.lower()
 
 
@@ -56,8 +58,10 @@ def diff(script_text, heard):
     spacing, so joins and splits cost nothing and a dropped or clipped word still shows up as unmatched characters.
     """
     script_words = [w for w in script_text.split() if norm(w)]
-    a = "".join(norm(w) for w in script_words)
-    b = "".join(norm(w["word"]) for w in heard)
+    a_words = [norm(w) for w in script_words]
+    b_words = [norm(w["word"]) for w in heard if norm(w["word"])]
+    a = "".join(a_words)
+    b = "".join(b_words)
     sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False)
     matched_chars = sum(i2 - i1 for tag, i1, i2, j1, j2 in sm.get_opcodes() if tag == "equal")
     # map each script character back to the word it came from, then judge each word by how much of it was matched
@@ -78,10 +82,8 @@ def diff(script_text, heard):
     for wi, w in enumerate(script_words):
         if tot[wi] and hit[wi] / tot[wi] < 0.7:
             weak.append({"word": w, "matched": round(hit[wi] / tot[wi], 2)})
-    # a run of consecutive script words that are each barely there is a dropped phrase, not an acronym
+    # a run of consecutive script words that are each barely there is a dropped phrase, not a spelling variant
     run = best = 0
-    for w in weak:
-        pass
     flags = [1 if (tot[i] and hit[i] / tot[i] < 0.4) else 0 for i in range(len(script_words))]
     for f in flags:
         run = run + 1 if f else 0
