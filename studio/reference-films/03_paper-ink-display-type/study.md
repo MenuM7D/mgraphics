@@ -43,3 +43,14 @@
 ## What this teaches us
 
 One colour accent, carried across three unrelated worlds, is enough to make a 15-second piece feel like one piece. And the type can be far larger than we have been setting it: 16% of frame width with a blur trail costs nothing and gives the frame its energy. The mixed-world structure also proves the owner's point from the other side: each beat can have its own world as long as the palette and the type hold the film together.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** photoreal 3D renders - a brain, a phone showing a colourful app screen, a suited figure cut by
+  the frame edge - plus a framed "Kinetic Typography" card and a daisy.
+- **Where and how big:** 25-45% of width, sitting under or beside the display type; the suited figure is cropped by
+  the frame edge rather than scaled down to fit.
+- **Framed or cut out:** the 3D objects are cut out with a soft shadow; the card is framed.
+- **How it enters:** the object drops in and settles with its shadow, then holds while the display type does the
+  moving. The imagery is the still thing in the beat.
+- **Licence:** original renders; the phone screen inside is a product screenshot and carries the usual terms.

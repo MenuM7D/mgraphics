@@ -44,3 +44,14 @@ Two-colour system: warm white and oxblood, nothing else.
 ## What this teaches us
 
 This is the closest reference to what we are trying to do, and it solves the set problem by not having one: each beat is a single object on an infinite studio floor, lit identically, and the *lighting* is what makes the beats one film. Our mistake was building one room and reusing it; theirs is one light rig and a new object per beat. The other thing worth stealing: the type is small and secondary here, and the piece still holds, because the object carries the meaning.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** photoreal 3D renders of recognisable objects: a dollar bill as a standing character, a hand
+  holding a magnifier, playing cards, a photographer with a softbox, a foot on a plinth, a printed eye card.
+- **Where and how big:** the object owns 30-55% of width, centred on an infinite floor.
+- **Framed or cut out:** cut out, with a contact shadow that ties it to the floor; the printed eye is framed as a
+  card.
+- **How it enters:** the object drops or rises into frame with the camera move, then holds while the light changes.
+- **Licence:** original renders, no third-party marks. The currency is a recognisable design and would need care in
+  a real film.

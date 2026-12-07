@@ -44,3 +44,16 @@
 ## What this teaches us
 
 Fast cutting is not a style choice on its own: it works here because every beat is a complete frame (product, ground, one line) and the grade is identical across them. If our scenes were cut this fast they would fall apart, because our frames depend on elements entering over time. The transferable part is the type contrast rule: only two sizes, far apart, and never a middle size competing with the hero.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** a real device photo, a real person's face partly covered by a red bar, a phone showing a real
+  store interface, a hand holding a red card, and a browser screenshot of a store page ("Khoyout") with product
+  listings and prices.
+- **Where and how big:** the product fills 40-60% of width, centred; the face is 100% wide and cropped by the frame;
+  the store screenshot runs 80-90% and is meant to be read.
+- **Framed or cut out:** devices and faces are cropped by the frame - full-bleed photographic, the only film here
+  that does that; the store page is framed as a window.
+- **How it enters:** a hard cut lands the image, then a slow push in; the store screenshot scrolls. The cut carries
+  the arrival and the motion carries the hold.
+- **Licence:** product photography, a person's likeness and a third-party store page - three separate permissions.

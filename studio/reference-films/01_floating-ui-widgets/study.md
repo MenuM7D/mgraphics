@@ -47,3 +47,15 @@ Neutral-dominant by design: the colour only ever appears inside a widget, never 
 ## What this teaches us
 
 The "no empty wall" rule has a second solution besides a painted set: let the objects *be* the background. If the cards are big enough to be cropped by the frame edge, there is no wall to fill, and the composition problem disappears. We were shrinking screenshots and UI into a card on a set; here the UI is the set, at 2-4x the scale we use, and the ground only exists as the gap between cards.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** a photographed Mercedes-Benz car inside a "Mercedes-Benz" card; real map tiles inside the maps
+  widget; and the OS widgets themselves (clock, calendar, activity rings, battery) which are drawn but reproduce a
+  real product's visual language rather than inventing a shape.
+- **Where and how big:** the car photo sits inside a card at 55-60% of frame width with its own label row and a
+  green charge bar; the map fills its card at about 40%; widgets run 25-40%.
+- **Framed or cut out:** framed, always. Nothing photographic is full-bleed in this film.
+- **How it enters:** the card grows from about 40% to full width with the photo already inside it. The car never
+  moves on its own; the card does.
+- **Licence:** brand-owned product photography. A film using this has to carry the source and the permission.

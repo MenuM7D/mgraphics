@@ -44,3 +44,14 @@
 ## What this teaches us
 
 A dark video does not need a lit set to have depth: a single warm radial glow behind the hero line, plus faint line-art on the ground, gives the frame a place without painting a room. It is cheap, it is portable to any subject, and it keeps the type at the top of the contrast order. The other lesson is scale discipline: one hero line at 13% of frame width, everything else at 4-5%, nothing in between competing.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** cards carrying real product photography and app screenshots - a person holding a phone in the
+  yellow card, product shots inside card thumbnails, a music-app screen inside a dark phone.
+- **Where and how big:** cards at 22-30% of width in a grid, or one card at 45-55% when it owns the beat; the
+  yellow card fills about 85% in its own beat.
+- **Framed or cut out:** always framed inside a rounded card with a shadow. No cut-outs.
+- **How it enters:** cards fly in from the sides or stack with a slight rotation, one or two per beat, and the card
+  that owns the beat grows. The imagery inside never animates separately from its card.
+- **Licence:** product photography and app screenshots; each asset needs its source and permission.

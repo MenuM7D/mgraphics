@@ -83,3 +83,32 @@ that is the most direct replacement for the shop wall.
 
 Third, if a third is allowed: **06_dark-app-walkthrough**, because a no-character explainer will keep needing a
 real interface on screen, and it is the only one that shows the scale at which that stays legible.
+
+## Real imagery: the second pass, and what the eight do in common
+
+The first pass measured type, palette and timing and did not measure imagery. Each `study.md` now carries a
+**Real imagery** section: what real imagery appears, where it sits and at what scale, whether it is cut out or
+framed, how it enters, and what its licence costs. Read from the eight together, one rule falls out.
+
+**Every film names real things and shows the real thing.** A Mercedes-Benz card with a photographed car (01), an
+Instagram profile with a real photo grid (06), a store page with real listings and prices (04), a person's
+photograph on a brand card (08), a phone running a real app screen (03, 06). The recognition is the point: a viewer
+knows a product, a logo or an interface by its real shape, and a drawn stand-in costs exactly the thing that makes
+the frame read as professional. None of the eight leans on drawn substitutes for named things.
+
+**Imagery is either the hero or a supporting object, never in between.** It runs 75-90% of frame width when the
+interface or product is the subject (06, 04's store page) and 15-55% when it supports the type (01, 02, 03, 05, 07,
+08). Nothing sits at 5%.
+
+**It is framed or cut out, almost never pasted.** Framed inside a card, a phone or a window in 01, 02, 03, 06 and 08;
+cut out with a contact shadow in 03, 05, 07 and 08. Only 04 crops a photograph full-bleed by the frame edge, and it
+pays for that by being the most photographic film in the set.
+
+**It arrives on the cut and then holds.** The imagery lands with the beat, and the motion afterwards belongs to the
+type, the light or a slow push, not to the picture. A photograph that keeps moving is the exception (04's push and
+06's scroll), not the pattern.
+
+**The licence is the cost of all of it.** Brand product photography, app screenshots, a third-party store page and a
+person's likeness each need their own permission, and a film is not finished until every asset is recorded with its
+source, its licence and its attribution in the project's `CREDITS.md`. `docs/MOTION_RULES.md` M6 is the rule this
+paragraph proves.

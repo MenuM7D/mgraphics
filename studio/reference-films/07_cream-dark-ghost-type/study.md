@@ -40,3 +40,14 @@
 ## What this teaches us
 
 A background does not have to be a place: a giant ghost word at 12% contrast does the job of a set, costs nothing, and cannot be "the same room as last time" because it is made of this video's own words. For a no-character explainer with no budget for a set, that is the cheapest full-bleed world available. The caution is that it only works with a very slow cut rhythm.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** photographic cut-outs - a collaged face and head, a daisy, a clock face - plus a 3D chess pawn
+  and a printed card.
+- **Where and how big:** cut-outs at 15-35% of width, placed on the ground beside the type. The ghost word is type,
+  not imagery, and is the largest thing in the frame.
+- **Framed or cut out:** cut out, hard-edged with a soft shadow, no frame.
+- **How it enters:** they arrive on the cut with the world change (this film changes worlds by dissolve) and then
+  drift slowly. Nothing pops.
+- **Licence:** stock-style photography and renders; source needed per asset.

@@ -41,3 +41,12 @@
 ## What this teaches us
 
 A personal-brand piece with no set and no character still fills the frame, because the cards are the composition and the ground is only 30% visible at any moment. The dotted path is the cheapest transition in the whole set and the most useful: one drawn line that connects two beats, which is exactly what our conductor/bus idea was reaching for, done at the scale of the whole frame instead of 41 px.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** brand cards carrying a real photograph of a person (John Sins), a wordmark lock-up ("the
+  allrounder"), a 3D emoji, and dashed path lines drawn between them.
+- **Where and how big:** the brand card at 30-45% of width, the emoji at about 20%.
+- **Framed or cut out:** the card is framed with rounded corners and a shadow; the emoji is cut out.
+- **How it enters:** cards slide along the dashed path and snap to its nodes; the emoji pops on the beat.
+- **Licence:** a real person's photograph and a brand's identity - permission for both.

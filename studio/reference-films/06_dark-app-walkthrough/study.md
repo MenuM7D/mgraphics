@@ -40,3 +40,14 @@
 ## What this teaches us
 
 UI imagery has to be big enough that its own type is legible: here the browser mock is 90% of the frame width and we can still read the panels. We were shrinking screenshots into 430 px cards on a 1080 frame, which is why our Drive beat failed twice. The dark ground also does the work our fascia was doing badly: it lets the screen glow without a set behind it.
+
+## Real imagery (second pass, 2026-12-07)
+
+- **What appears:** real app screenshots at full width - a dark media app, an audio player, a settings panel, a
+  profile page with real photos - and a real Instagram profile (@saker_hawk) with its photo grid.
+- **Where and how big:** 80-90% of width. The phone is the frame; the interface is the hero.
+- **Framed or cut out:** the screenshot is the object, in a phone shell or as a floating panel; the profile
+  screenshot goes full-bleed.
+- **How it enters:** panels slide and scale, screens change on the cut, and the profile screenshot slides up from
+  below. The imagery is the motion.
+- **Licence:** app screenshots and a real person's profile. Both need permission, and the profile needs consent.
