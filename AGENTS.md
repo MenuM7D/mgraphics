@@ -27,9 +27,8 @@ then narration in `audio/a1.wav`, words in `script/s1.txt`, the world and scenes
 
 - Write the concept first: the topic, the motif, the keywords, what the background does as the story moves. The
   background is generated in code from that brief, never chosen from a preset.
-- One dominant element per beat, at the scale in style.json: type at 122% of... no. Type at the hero size in
-  style.json (132 px, 12.2% of width), small type at 44 px (4.1%), nothing between them, product or interface at
-  833 px (83% of width).
+- One dominant element per beat, at the scale in style.json: hero type 132 px (12.2% of width), small type
+  44 px (4.1%), nothing between the two; a product or an interface at 833 px (83% of width).
 - Every beat names its depth device. Every frame is full to its edges. Nothing sits still for more than 2.5 s
   without a cut, a camera move or a new element.
 - One light across the film; the place may change, the light does not.
