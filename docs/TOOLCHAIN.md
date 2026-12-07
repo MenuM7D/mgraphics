@@ -29,7 +29,10 @@ letter names, and not transliterated.
 Two reasons. It is how the audience writes these words, so the voice saying them matches the frame they appear in.
 And it keeps the script comparable with a transcript: the same term comes back as the same characters.
 
-The voiceover gate is the proof of the convention rather than a rule argued about. `tools/script_diff.py` reports
+The voiceover gate is the proof of the convention rather than a rule argued about, and it has been proved: the
+same sentence synthesised from the Latin script came back with every term intact (`USB -C`, `MCP`, `AI`, 86.1% of
+the script's letters matched), while the older audio recorded from Arabic letter names came back as `يوز بيسي`,
+`mcb`, `الآي`, `المسيب` and fails the gate. Fixtures and numbers: `tests/voiceover/README.md`. `tools/script_diff.py` reports
 every Latin term in the script with what the transcription heard in its place, and the build fails when a term comes
 back as something else or as Arabic letter names - because either means the audio does not contain the term. If the
 voice mangles a term, the transcript shows it and the term gets fixed.
