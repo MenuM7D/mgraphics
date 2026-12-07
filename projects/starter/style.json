@@ -1,32 +1,263 @@
 {
-  "channel": "mesh3arf",
-  "note": "One file per channel: fonts and their sizes, palette, caption treatment, effect set, frame, export. Every build reads it. If a rule in docs/ disagrees with a number here, this file wins and the rule is the explanation.",
-  "frame": {"w": 1080, "h": 1920, "fps": 60},
-  "fonts": {
-    "display": {"family": "Cairo", "weight": 900, "size_px": 132},
-    "caption": {"family": "Noto Kufi Arabic", "weight": 900, "size_px": 50},
-    "small":   {"family": "Noto Kufi Arabic", "weight": 700, "size_px": 44},
-    "latin":   {"family": "DejaVu Sans Mono", "weight": 700, "size_px": 44}
+ "channel": "mesh3arf",
+ "note": "Every number here is derived from the eight reference films, not chosen. Each carries the study that measured it, so a question about a size has a measurement for an answer. If a doc and this file disagree, this file wins and the doc explains why.",
+ "derived_from": "studio/reference-films/ (8 films, 8 studies, INDEX.md)",
+ "frame": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 60,
+  "source": "channel law, not a film measurement: 9:16 1080x1920 at 60 fps"
+ },
+ "fonts": {
+  "display": {
+   "family": "Cairo",
+   "weight": 900,
+   "size_px": 132,
+   "source": "type scale below; the display face is the channel's Arabic face"
   },
-  "type_scale": {
-    "hero_px": 132,
-    "hero_share_of_width": 0.122,
-    "small_px": 44,
-    "small_share_of_width": 0.041,
-    "hero_to_small_min_ratio": 2.5,
-    "middle_size_allowed": false,
-    "hero_product_px": 900,
-    "hero_product_share_of_width": 0.833
+  "caption": {
+   "family": "Noto Kufi Arabic",
+   "weight": 900,
+   "size_px": 60,
+   "source": "06 app-walkthrough: caption lines 30-40 px of 576 = 5-7% of width; 60 px of 1080 = 5.6%"
   },
-  "palette": {"bg": "#14171a", "fg": "#eef1f3", "accent": "#7fa7c9", "panel": "#1c2024", "line": "#2c3238"},
-  "caption": {"top_px": 270, "align": "center", "dir": "rtl", "max_lines": 2, "colour": "#FFFFFF",
-              "latin_inside_arabic": true, "glossary_display_form": true},
-  "effects": {
-    "allowed": ["pop", "slam", "maskReveal", "stagger", "whipPan", "slice", "zoomThrough", "shock", "sweep", "confetti"],
-    "banned": ["yellow bar", "disclaimer strip", "progress bar", "empty box", "third type size"]
+  "small": {
+   "family": "Noto Kufi Arabic",
+   "weight": 700,
+   "size_px": 44,
+   "source": "04 red-black: small lines 20-26 px of 576 = 3.5-4.5% of width; 44 px of 1080 = 4.1%"
   },
-  "export": {"codec": "libx264", "profile": "high", "pix_fmt": "yuv420p", "bitrate": "10M", "maxrate": "12M",
-             "bufsize": "20M", "preset": "medium", "gop_seconds": 2, "colorspace": "bt709",
-             "color_primaries": "bt709", "color_trc": "bt709", "color_range": "tv",
-             "audio_codec": "aac", "audio_bitrate": "128k", "faststart": true}
+  "latin": {
+   "family": "DejaVu Sans Mono",
+   "weight": 700,
+   "size_px": 44,
+   "source": "same band as the small line; Latin technical words sit inside the Arabic line"
+  }
+ },
+ "type_scale": {
+  "hero_px": 132,
+  "hero_share_of_width": 0.122,
+  "hero_measured_range": [
+   0.06,
+   0.165
+  ],
+  "source": "eight films: hero type 6% of width in 07 cream-dark (34-40 px of 576), 9.5-12% in 05 (55-70 px), 10-14% in 04 (60-80 px), 10-15% in 01 and 08 (60-90 px), 13.5% in 02 (78 px cap), 16.5% in 03 (95 px cap). 132 px of 1080 = 12.2%, inside the band and above the 6% floor",
+  "small_px": 44,
+  "small_share_of_width": 0.041,
+  "hero_to_small_min_ratio": 2.5,
+  "middle_size_allowed": false,
+  "middle_size_source": "04 uses only 10-14% and 3.5-4.5% with nothing between; 02 the same at 13.5% and 4-5%",
+  "hero_product_px": 900,
+  "hero_product_share_of_width": 0.833,
+  "hero_product_source": "01 floating-ui and 06 app-walkthrough: where the hero is an interface it fills 80-90% of frame width (06's UI is drawn at its own scale and the frame is filled by it)"
+ },
+ "beat": {
+  "target_s": 1.7,
+  "range_s": [
+   1.5,
+   2.5
+  ],
+  "source": "04 red-black: 32 cuts in 55.5 s = 1.7 s average beat; 06 app-walkthrough: 24 cuts in 35.2 s = 1.5 s",
+  "no_cut_source": "01 holds 16.8 s on one cut with camera and card motion; 07 has zero cuts and measured frame-to-frame motion 5.3 against a set mean of ~20. Continuous motion pays for a long beat, stillness does not"
+ },
+ "transitions": {
+  "default": {
+   "kind": "cut",
+   "source": "04 (32 cuts), 06 (24 cuts), 05 (6 cuts in 24.5 s): the cut is the default grammar"
+  },
+  "match_cut": {
+   "kind": "match cut on the action",
+   "source": "04 cuts on the loudest beat; 05 changes the object, not the lighting"
+  },
+  "dissolve": {
+   "kind": "dissolve",
+   "duration_s": 0.4,
+   "use": "closing beat only",
+   "source": "07 cream-dark: no cuts, worlds change by a full-frame dissolve of roughly 0.4 s"
+  },
+  "entry_ease_s": 0.4,
+  "entry_ease_source": "02: lines rise 20-30 px with a 0.4 s ease and hold; 01: cards enter with a 12-20 px upward slide"
+ },
+ "depth_devices": {
+  "allowed": [
+   "drop shadow per card",
+   "glow behind the subject",
+   "ghost word behind everything",
+   "3D floor contact shadow",
+   "stacked screens at different scales"
+  ],
+  "source": "01 and 08: one soft drop shadow per card; 02: a warm radial glow behind the type; 07: a ghost word 3-4x frame width at low contrast; 05: a visible floor plane with a soft contact shadow; 06: stacked screens at different scales, each with a shadow",
+  "banned": [
+   "a flat painted wall with nothing in front of it"
+  ]
+ },
+ "palette": {
+  "rule": "One ground and one accent per video, picked from the measured families below. The pick must not repeat the last three rows of docs/STYLE_LOG.md on either. The channel default below is what the starter uses until a video picks its own.",
+  "channel_default": {
+   "bg": "#140F0C",
+   "fg": "#EBE5DE",
+   "accent": "#814F2E",
+   "panel": "#1B1410",
+   "line": "#2A211B"
+  },
+  "channel_default_source": "07 cream-dark: ink #140F0C is 14.4% of pixels (the largest dark ground share in the set), cream #EBE5DE 9.2%, clay accent #814F2E 1.0%",
+  "measured_grounds": [
+   {
+    "hex": "#140F0C",
+    "share": 0.144,
+    "film": "07 cream-dark"
+   },
+   {
+    "hex": "#111111",
+    "share": 0.179,
+    "film": "06 app-walkthrough"
+   },
+   {
+    "hex": "#280000",
+    "share": 0.08,
+    "film": "05 studio-3d"
+   },
+   {
+    "hex": "#291C17",
+    "share": 0.012,
+    "film": "02 dark-glow"
+   },
+   {
+    "hex": "#EFEFEF",
+    "share": 0.692,
+    "film": "08 light-brand-kinetic"
+   },
+   {
+    "hex": "#FFFFFF",
+    "share": 0.075,
+    "film": "04 red-black"
+   },
+   {
+    "hex": "#CDCFCF",
+    "share": 0.054,
+    "film": "01 floating-ui"
+   },
+   {
+    "hex": "#EAEAEA",
+    "share": 0.015,
+    "film": "03 paper-ink"
+   }
+  ],
+  "measured_accents": [
+   {
+    "hex": "#79CE6D",
+    "film": "01 floating-ui",
+    "share": 0.003
+   },
+   {
+    "hex": "#E8642A",
+    "film": "01 floating-ui",
+    "share": 0.001
+   },
+   {
+    "hex": "#F17931",
+    "film": "02 dark-glow",
+    "share": 0.008
+   },
+   {
+    "hex": "#008304",
+    "film": "03 paper-ink",
+    "share": 0.012
+   },
+   {
+    "hex": "#740D02",
+    "film": "04 red-black",
+    "share": 0.011
+   },
+   {
+    "hex": "#F28B56",
+    "film": "04 red-black",
+    "share": 0.008
+   },
+   {
+    "hex": "#800004",
+    "film": "05 studio-3d",
+    "share": 0.014
+   },
+   {
+    "hex": "#D1E6D1",
+    "film": "06 app-walkthrough",
+    "share": 0.006
+   },
+   {
+    "hex": "#814F2E",
+    "film": "07 cream-dark",
+    "share": 0.01
+   },
+   {
+    "hex": "#35183E",
+    "film": "08 light-brand-kinetic",
+    "share": 0.019
+   }
+  ],
+  "accent_share_source": "every accent in the set is under 2% of pixels: the accent is a small area of a large frame, never a field"
+ },
+ "caption": {
+  "top_px": 270,
+  "align": "center",
+  "dir": "rtl",
+  "max_lines": 2,
+  "colour": "#FFFFFF",
+  "latin_inside_arabic": true,
+  "glossary_display_form": true,
+  "source": "06: captions fade in over 0.3 s and hold; the caption band sits above the interface so the UI is never covered"
+ },
+ "effects": {
+  "allowed": [
+   "cut",
+   "match cut",
+   "dissolve 0.4 s",
+   "card slide and stack",
+   "pop 0.9 scale",
+   "slam",
+   "maskReveal",
+   "stagger",
+   "whipPan",
+   "slice",
+   "zoomThrough",
+   "shock",
+   "sweep",
+   "confetti",
+   "echo trail",
+   "cross-fade 0.2 s",
+   "particles"
+  ],
+  "sources": {
+   "echo trail": "03: the hero line arrives as three or four offset copies with decreasing opacity, reading as speed",
+   "cross-fade 0.2 s": "05: words arrive one at a time, each replacing the last in the same position",
+   "card slide and stack": "08: the card is the animation unit, the type inside it never animates on its own",
+   "particles": "02: the particles around the type are the motion, not the letters"
+  },
+  "banned": [
+   "yellow bar",
+   "disclaimer strip",
+   "progress bar",
+   "empty box",
+   "third type size",
+   "per-letter typing on a headline"
+  ]
+ },
+ "export": {
+  "codec": "libx264",
+  "profile": "high",
+  "pix_fmt": "yuv420p",
+  "bitrate": "10M",
+  "maxrate": "12M",
+  "bufsize": "20M",
+  "preset": "medium",
+  "gop_seconds": 2,
+  "colorspace": "bt709",
+  "color_primaries": "bt709",
+  "color_trc": "bt709",
+  "color_range": "tv",
+  "audio_codec": "aac",
+  "audio_bitrate": "128k",
+  "faststart": true,
+  "source": "channel law: 1080x1920 60 fps, H.264 High, yuv420p, bt709, tv range, AAC 128k, faststart"
+ }
 }

@@ -183,6 +183,8 @@ def step_encode(cfg, pdir, build, name):
     subprocess.run(cmd, check=True)
     log(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,bit_rate,color_space,color_primaries,color_transfer,color_range', '-of', 'csv=p=0', str(mp4)], capture_output=True, text=True).stdout.strip())
     sys.path.insert(0, str(ROOT / 'tools')); import derived_hash; log('derived record', derived_hash.write_record(pdir, mp4))
+    exports = ROOT / 'out'; exports.mkdir(exist_ok=True); shutil.copyfile(mp4, exports / mp4.name)
+    log('export:', exports / mp4.name)
     mb = mp4.stat().st_size / 1e6; log(f'{mp4} {mb:.1f} MB (no size target for finals; agent-to-main transfer: split in 14 MB parts, see docs/EXPORT.md)')
 
 def step_sheet(build, pdir, name, fps):

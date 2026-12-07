@@ -27,10 +27,14 @@ scenes in `gen_config.py`, and run the same command on `projects/my_video`.
 ## What is in here
 
     engine/                 the renderer and the motion library
-    tools/                  the pipeline tools that exist so far
-    docs/                   the standard: rules, checklist, style log
-    projects/               one directory per video, plus _starter and the smoke project
-    studio/reference-films/ the eight studied films and their frame-by-frame studies
+    tools/                  the pipeline tools
+    docs/                   the standard: rules, checklist, style log, toolchain
+    projects/               one directory per video, plus _starter and the starter smoke project
+    studio/reference-films/ the eight studied films, their frame-by-frame studies, INDEX
+    out/                    exports: every finished mp4 is copied here
+
+A video lives in `projects/<name>/`: `gen_config.py` (the world and the scenes), `style.json` (the channel file),
+`audio/`, `script/`, `build/` (generated), `out/` (the encode).
 
 ## What is not here yet
 

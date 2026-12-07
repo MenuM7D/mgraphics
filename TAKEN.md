@@ -22,6 +22,7 @@ config keys (pose, gaze, outfit), and character prose in docs or gate text.
 | 12 | 2026-12-07 | `assets/fonts/` (11 faces + licences), `assets/sfx/` (34 cues) | type and sound cannot be invented per build | the starter renders Arabic type and a music bed | m7d-character @ 012c2de |
 | 13 | 2026-12-07 | `projects/_starter/` + `projects/_starter/style.json` | the shape a new video starts from, and the one file the whole channel's numbers live in | `tools/new_project.py` produces a project that builds | the starter, plus the channel style file (new here) |
 | 14 | 2026-12-07 | `projects/starter/` (the smoke project) | the proof: one command, one mp4, 1080x1920 60 fps | `python3 make_video.py projects/starter` | written here |
+| 15 | 2026-12-07 | `docs/TOOLCHAIN.md` | FFmpeg, yt-dlp and Whisper each need one stated job, Whisper's being transcribing and proving sync | nobody adds a fourth tool quietly | written here |
 
 ## On the shelf, with the trigger that pulls each one in
 
@@ -37,3 +38,11 @@ config keys (pose, gaze, outfit), and character prose in docs or gate text.
 | `docs/EXPORT.md`, `docs/FPS.md` | the first encode |
 | `docs/STYLE_LOG.md` + the three seeded rows | the first build that has to prove it differs from the last three videos |
 | gate number one | the first build that fails something, and whatever it failed on |
+
+## Derived, not chosen
+
+`projects/_starter/style.json` is the channel file, and every number in it carries the study that measured it:
+type scale from the eight films' hero and small sizes as a share of frame width, beat length from 04's 32 cuts in
+55.5 s and 06's 24 in 35.2 s, the transition grammar from 04, 05, 06 and 07, the depth devices from 01, 02, 05, 06,
+07 and 08, and the palette from the hex values sampled in all eight studies with their pixel shares. A question
+about a size has a measurement for an answer.

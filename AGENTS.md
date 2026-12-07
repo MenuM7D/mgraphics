@@ -34,6 +34,14 @@ then narration in `audio/a1.wav`, words in `script/s1.txt`, the world and scenes
 - One light across the film; the place may change, the light does not.
 - Nothing on screen without a reason in the script.
 
+## Where things live
+
+    projects/<name>/gen_config.py   the world and the scenes for one video
+    projects/<name>/style.json      the channel file: fonts, sizes, palette, caption, effects, frame, export
+    projects/<name>/out/            the encode; every finished mp4 is also copied to out/ at the repo root
+    studio/reference-films/         the living library of studied films
+    docs/                           rules, checklist, style log, toolchain
+
 ## Hard stops
 
 - No publish without the owner's word. No push without his word.

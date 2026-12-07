@@ -17,8 +17,8 @@ STYLE = json.loads((HERE.parent / "_starter" / "style.json").read_text(encoding=
 
 # 1) The world: one light, one material story, generated in code. Never a preset and never last video's set.
 THEME = kit.theme("clean_light")
-THEME.update({"bg": STYLE["palette"]["bg"], "fg": STYLE["palette"]["fg"], "accent": STYLE["palette"]["accent"],
-              "panel": STYLE["palette"]["panel"], "line": STYLE["palette"]["line"],
+THEME.update({"bg": STYLE["palette"]["channel_default"]["bg"], "fg": STYLE["palette"]["channel_default"]["fg"], "accent": STYLE["palette"]["channel_default"]["accent"],
+              "panel": STYLE["palette"]["channel_default"]["panel"], "line": STYLE["palette"]["channel_default"]["line"],
               "capFont": f'{STYLE["fonts"]["caption"]["family"]},DejaVu Sans,sans-serif',
               "displayFont": f'{STYLE["fonts"]["display"]["family"]},{STYLE["fonts"]["caption"]["family"]},sans-serif',
               "capTop": f'{STYLE["caption"]["top_px"]}px', "capColor": STYLE["caption"]["colour"],
