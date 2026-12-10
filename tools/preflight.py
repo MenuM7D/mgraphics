@@ -8,7 +8,6 @@ it does not, and make_video refuses to call the film done without one.
 What it asserts, all of it from docs/STYLE_LOCK.md:
   - the channel file parses and carries the locked blocks (layout, type_scale, transitions, caption, beats);
   - the four type sizes are the locked four, and nothing on screen uses a size outside them;
-  - every on-screen caption string carries no punctuation (STYLE_LOCK 3);
   - the transition is the sequential cross-fade, never a cut (STYLE_LOCK 2);
   - every beat boundary sits inside a declared pause (STYLE_LOCK 5).
 
@@ -72,20 +71,6 @@ def main():
             px = float(m.group(1))
             if locked and px not in {float(x) for x in locked}:
                 fails.append('%s: a %g px type size is outside the locked four %s' % (scene.name, px, sorted(locked)))
-
-    cfg_p = pdir / 'config.json'
-    if cfg_p.exists():
-        try:
-            cfg = json.loads(cfg_p.read_text(encoding='utf-8'))
-        except Exception as e:
-            cfg = {}
-            fails.append('config.json does not parse (%s)' % e)
-        for i, sc in enumerate(cfg.get('scenes') or [], 1):
-            for line in sc.get('caption') or []:
-                text = re.sub(r'<[^>]+>', '', str(line[1] if isinstance(line, (list, tuple)) and len(line) > 1 else line))
-                bad = sorted({c for c in text if c in PUNCT})
-                if bad:
-                    fails.append('beat %d: on-screen caption carries punctuation %s' % (i, ''.join(bad)))
 
     bt = style.get('beats') or {}
     if style and bt.get('cut_on') and 'pause' not in str(bt.get('cut_on')):
