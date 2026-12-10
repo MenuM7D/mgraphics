@@ -5,11 +5,12 @@
 <style>
   /* Beat 1: a chain. Something with weight falls onto the row and the row answers. The world behind it is the one
      layer that never moves - it is in index.html, not here, so it survives every handoff in the film. */
-  .row { position: absolute; inset-inline: 60px; top: 800px; height: 460px; }
-  #card-a { inset-inline-start: 0; width: 330px; height: 460px; }
-  #card-b { inset-inline-start: 330px; width: 330px; height: 460px; }
-  #badge-shadow { inset-inline-start: 300px; top: 782px; width: 390px; height: 54px; }
-  #badge { inset-inline-start: 330px; top: 730px; width: 330px; height: 150px; }
+  /* Locked bands (docs/STYLE_LOCK.md 1): the card sits at y700-1083, 728 px wide, right inset 176. */
+  .row { position: absolute; inset-inline: 176px; top: 700px; height: 383px; }
+  #card-a { inset-inline-start: 0; width: 364px; height: 383px; }
+  #card-b { inset-inline-start: 364px; width: 364px; height: 383px; }
+  #badge-shadow { inset-inline-start: 380px; top: 682px; width: 300px; height: 44px; }
+  #badge { inset-inline-start: 400px; top: 630px; width: 240px; height: 120px; }
 </style>
 </head>
 <body>

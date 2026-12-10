@@ -1,7 +1,7 @@
 """The chain primitive, build side: read a scene's chain block and say how long the beat has to be.
 
 A chain beat is not given a duration. It is the fall plus the slowest reaction plus the settle, and the numbers are
-the ones measured in studio/reference-films/09_cream-flat-ui-story/study.md. The runtime half of the same primitive
+the ones measured on the ninth reference film's study, which is not in this repository. The runtime half of the same primitive
 is hyperframes/js/chain.js; if the two disagree, the scene still renders and this file's log line is where it shows.
 
     {"actor": "#badge",

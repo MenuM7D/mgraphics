@@ -174,8 +174,8 @@ def lint_repo(fails):
         rel = f.relative_to(ROOT).as_posix()
         if rel.startswith(('out/', 'projects/')) and rel.endswith(('.mp4', '.mov', '.m4a')):
             fails.append(f'{rel}: a produced media file is committed; out/ and build/ belong outside the repo')
-        if f.suffix.lower() in ('.mp4', '.mov') and not rel.startswith('studio/reference-films/'):
-            fails.append(f'{rel}: a video outside studio/reference-films/ is committed')
+        if f.suffix.lower() in ('.mp4', '.mov'):
+            fails.append(f'{rel}: a video is committed; no produced file belongs in this repository')
         try:
             if f.stat().st_size > 8 * 1024 * 1024:
                 fails.append(f'{rel}: {f.stat().st_size / 1e6:.1f} MB is over the 8 MB file cap')

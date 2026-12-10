@@ -32,7 +32,6 @@ scenes in `gen_config.py`, and run the same command on `projects/my_video`.
     tools/                  the pipeline tools
     docs/                   the standard: rules, checklist, style log, toolchain
     projects/               one directory per video, plus _starter and the starter smoke project
-    studio/reference-films/ the eight studied films, their frame-by-frame studies, INDEX
     out/                    exports: every finished mp4 is copied here
 
 A video lives in `projects/<name>/`: `gen_config.py` (the world and the scenes), `style.json` (the channel file),

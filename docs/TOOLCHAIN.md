@@ -8,7 +8,7 @@ Four external tools do work the repo does not reinvent. Each has one job, stated
 | GSAP | 3.15.0, vendored at `hyperframes/vendor/gsap.min.js` | the animation runtime inside every composition. Vendored on purpose: a render must not depend on a CDN being up. |
 | chrome-headless-shell | installed with `npx @puppeteer/browsers install chrome-headless-shell@stable` (lands in `~/.cache/puppeteer`) | the fast capture path. Without it the renderer falls back to screenshots at roughly 58 ms a frame, which is most of a 50-second film's render time. |
 | FFmpeg + ffprobe | system | audio mixing (the audio step) and every measurement of a finished file. A claim about a file is checked with ffprobe: resolution, fps, pixel format, colour tags, duration, streams. |
-| yt-dlp | pinned in `requirements.txt` | fetch a reference film for `studio/reference-films/`. Nothing else. A reference is studied frame by frame and filed with its study; it is never cut into a video. |
+| yt-dlp | pinned in `requirements.txt` | fetch a reference clip to study. Nothing else. A reference is studied frame by frame and its numbers are written into the style; it is never cut into a video and it is never committed here. |
 | faster-whisper | pinned in `requirements.txt` | word timings for captions and word-anchored SFX, and the voiceover gate: the generated narration is transcribed and diffed against the script, so a clipped or dropped word is caught before the build instead of in the finished cut. Latin terms are reported one by one with what the transcript heard for each. |
 
 ## Checks that run on every build

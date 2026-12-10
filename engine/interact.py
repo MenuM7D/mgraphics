@@ -2,7 +2,7 @@
 
 The chain primitive (engine/chain.py) let an element fall and neighbours react, and it read as random because a
 reaction was declared without a relation: nothing said the card was hit, so nothing said why it moved. Film 09's
-argument, measured in studio/reference-films/09_cream-flat-ui-story/study.md, is that each element's motion is the
+argument, measured on the ninth reference film's study, is that each element's motion is the
 effect of the one before it: the badge falls (0.30 s, gravity), lands on the row, the middle card gives under it, the
 row collapses, and the caption narrates the consequence as it happens.
 

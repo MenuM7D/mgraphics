@@ -2,7 +2,7 @@
 
 The four things a beat is built from. Each is one mechanism with the numbers it was measured at, so a beat declares
 what happens and the build decides how long it takes. Provenance for every number is
-`studio/reference-films/09_cream-flat-ui-story/study.md` unless it says otherwise.
+the study of the ninth reference film, unless it says otherwise. That study is not in this repository.
 
 ## 1 · The world
 

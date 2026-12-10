@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - name: the dependency the standing rules import
+        run: python3 -m pip install --quiet numpy
       - name: standing rules
         run: python3 tools/lint_config.py
       - name: the builder wires a declared chain

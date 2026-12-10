@@ -7,14 +7,16 @@
      handoff into this beat (the previous card shrinking to a point, this one growing out of it) is added by the
      build from the timeline, so a beat never writes its own transition. Everything below is positioned inside the
      card, so moving the card moves the beat. */
-  #card { inset-inline-start: 90px; top: 700px; width: 900px; height: 560px; }
-  #note { position: absolute; inset-inline: 0; top: 150px; text-align: center;
-          font-family: var(--font-display); font-weight: 900; font-size: 120px; color: var(--ink); }
-  #rule { position: absolute; inset-inline-start: 80px; top: 360px; width: 740px; height: 10px;
+  /* Locked bands (docs/STYLE_LOCK.md 1): card 728 x 383 at y700, right inset 176. */
+  #card { inset-inline-start: 176px; top: 700px; width: 728px; height: 383px; border-radius: 38px; }
+  /* Locked type (docs/STYLE_LOCK.md 4): the loudest line is 85 px in a 760 px box, right inset 209. */
+  #note { position: absolute; inset-inline-start: 209px; width: 760px; top: 412px; text-align: start;
+          font-family: var(--font-display); font-weight: 900; font-size: 85px; line-height: 113px; color: var(--ink); }
+  #rule { position: absolute; inset-inline-start: 209px; top: 640px; width: 660px; height: 10px;
           background: var(--accent); transform-origin: 50% 50%; border-radius: 6px; }
-  #chip { position: absolute; inset-inline-start: 290px; top: 424px; width: 320px; height: 100px;
+  #chip { position: absolute; inset-inline-start: 500px; top: 780px; width: 300px; height: 96px;
           background: var(--accent); border-radius: 20px; display: flex; align-items: center; justify-content: center; }
-  #chip span { font-family: var(--font-small); font-weight: 700; font-size: 44px; color: var(--ground); }
+  #chip span { font-family: var(--font-small); font-weight: 700; font-size: 30px; color: var(--ground); }
 </style>
 </head>
 <body>

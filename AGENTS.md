@@ -17,7 +17,6 @@ video. No character, no preset background, no fixed brand bookend.
    `SOURCES.md`.
 5. `docs/SFX_REGISTRY.md` - one row per SFX placement with its source, licence and event. `docs/SOUND.md` still governs a film that carries designed sound, but audio design is open and is not a style rule.
 6. `docs/STYLE_LOG.md` - the last three videos, as a record. The layout, type and transitions are locked now, so a new film differs in content and motif, not in grammar.
-7. `studio/reference-films/INDEX.md` - the eight films, strongest first, when you need to see a device done well.
 
 ## Make a video
 
