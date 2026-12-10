@@ -24,10 +24,8 @@ def scene(i, caption, **extra):
 
 
 SCENES = [
-    scene(1, [[0, "العنوان الأول<br>سطرين بالكتير."]]),
-    scene(2, [],      # no caption: this beat carries poster type, and a beat holds one or the other
-          empty_region_ok="two short centred lines on the bare ground: the outer columns are empty by design, "
-                          "the edges are balanced and nothing is clipped"),
+    scene(1, [[0, "العنوان الأول."]], empty_region_ok="the locked ground: the card band is 728 px wide on a 1080 px frame, so 176 px of measured gradient sits at each side by design, and the headline box is inset 209 px from the right edge - the ground is the frame here, not dead space"),
+    scene(2, [[0, "النقطة التانية."]], empty_region_ok="the locked ground: the card band is 728 px wide on a 1080 px frame, so 176 px of measured gradient sits at each side by design, and the headline box is inset 209 px from the right edge - the ground is the frame here, not dead space"),
 ]
 
 cfg = {"name": NAME, "fps": 60, "lead": 0.2, "tail": 0.3,

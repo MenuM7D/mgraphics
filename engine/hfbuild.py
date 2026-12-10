@@ -90,7 +90,21 @@ def channel_css(st):
         a, b, c = pal["ground_stops"]
         out.append(f"  --ground-from: {a}; --ground-mid: {b}; --ground-to: {c};"
                    f" --ground-angle: {pal['ground_angle'] or 168}deg;")
-    out.append(f"  --hero-px: {ts.get('hero_px', 132)}px; --small-px: {ts.get('small_px', 44)}px;")
+    lay = st.get("layout") or {}
+    hl = lay.get("headline") or {}
+    pill = lay.get("caption_pill") or {}
+    # STYLE_LOCK 1: the headline band is line 1 at y412, 85 px on 113 px leading, in a 760 px box inset 209 from the
+    # right edge. The lock has no larger hero line, so --hero-px is gone: the loudest thing on the frame is this.
+    out.append(f"  --headline-px: {hl.get('size_px', ts.get('headline_px', 85))}px;"
+               f" --headline-leading: {hl.get('line_height_px', 113)}px;"
+               f" --headline-top: {hl.get('line1_top_px', 412)}px;"
+               f" --headline-width: {hl.get('width_px', 760)}px;"
+               f" --headline-inset: {hl.get('right_inset_px', 209)}px;"
+               f" --small-px: {ts.get('small_px', ts.get('handle_px', 44))}px;")
+    # the caption pill, measured on every beat of the approved film
+    out.append(f"  --caption-top: {pill.get('top_px', 1372)}px; --pill-h: {pill.get('height_px', 97)}px;"
+               f" --pill-radius: {pill.get('radius_px', 48.5)}px; --pill-max-w: {pill.get('max_width_px', 660)}px;"
+               f" --pill-pad: {pill.get('padding_px', 41)}px;")
     out.append(f"  --latin-px: {(fonts.get('latin') or {}).get('size_px', 44)}px;")
     cap = st.get("caption") or {}
     # A caption colour is not a style choice, it is a contrast decision: the channel default is white because the
@@ -105,8 +119,11 @@ def channel_css(st):
         except (ValueError, IndexError):
             light = False
         ink = pal["fg"] if light else "#FFFFFF"
-    out.append(f"  --caption-px: {(fonts.get('caption') or {}).get('size_px', 60)}px;"
-               f" --caption-top: {cap.get('top_px', 270)}px; --caption-ink: {ink};")
+    cols = cap.get("colours") or {}
+    out.append(f"  --caption-px: {ts.get('caption_px', (fonts.get('caption') or {}).get('size_px', 45))}px;"
+               f" --caption-ink: {cols.get('spoken') or ink};"
+               f" --caption-current: {cols.get('current') or pal['accent']};"
+               f" --caption-future: {cols.get('future') or pal['line']};")
     out.append("}")
     used = {}
     for role in ("display", "caption", "small", "latin"):
@@ -235,6 +252,17 @@ def inject(html, head, attrs=""):
     return html
 
 
+PUNCT = ",.:;!?\u2026\u060c\u061b\u061f"
+PUNCT_RE = re.compile("[" + re.escape(PUNCT) + "]")
+
+
+def strip_punctuation(html):
+    """STYLE_LOCK 3: no punctuation on screen. The script keeps its commas and full stops - the chunker breaks at
+    them - and the drawn line loses them, text node by text node so a tag is never touched."""
+    parts = re.split(r"(<[^>]+>)", html)
+    return "".join(x if x.startswith("<") else PUNCT_RE.sub("", x) for x in parts)
+
+
 def captions_html(cfg, tl, st):
     """The caption band, one timed line per caption entry. Caption entries are narration-local
     ([[sec, html], ...] inside a beat); the renderer needs film time."""
@@ -251,6 +279,7 @@ def captions_html(cfg, tl, st):
             t1 = round(starts[i] + lead[i] + float(nxt) + 0.05, 3) if nxt is not None else round(starts[i] + durs[i], 3)
             if t1 <= t0:
                 continue
+            html = strip_punctuation(html)
             rows.append(f'  <div id="cap-{i + 1}-{k + 1}" class="clip cap" data-start="{t0}" data-duration="{round(t1 - t0, 3)}"'
                         f' data-track-index="8" dir="rtl">{html}</div>')
             tweens.append(f'  tl.fromTo("#cap-{i + 1}-{k + 1}", {{opacity:0}}, {{opacity:1, duration:0.16, ease:"none"}}, {t0});'
@@ -315,15 +344,16 @@ def build(cfg, pdir, build):
                      f' data-start="{tl["starts"][i]}" data-duration="{round(dur + 0.04, 3)}"></div>')
 
     caps, tweens = captions_html(cfg, tl, st)
-    # The handoff, measured from film 09: the outgoing beat shrinks to a point at frame centre over the last 0.22 s of
-    # its own beat, and the next grows out of that point. The world layer does not move, so the fixation point and the
-    # world are continuous and the cut has nothing to break. Two beats, one handoff; the last beat simply ends.
-    HO, GROW = 0.22, 0.23
+    # The handoff, STYLE_LOCK section 2: a scene change is a 0.36 s window centred on the beat boundary. The outgoing
+    # beat fades out over the 0.18 s before the boundary and is gone at it; the incoming beat fades in over the 0.18 s
+    # after it. That leaves a near-empty frame at the boundary and no cut anywhere in the film - a shrink-to-a-point
+    # handoff is the old grammar and it is what a hard-cut check measures as a cut.
+    FADE = 0.18
     hrows = []
     for i in range(1, len(tl["durs"])):
         b0 = round(tl["starts"][i], 3)
-        hrows.append(f'  tl.to("#beat-{i:02d}", {{scale: 0.02, duration: {HO}, ease: "power2.in"}}, {round(b0 - HO, 3)});')
-        hrows.append(f'  tl.fromTo("#beat-{i + 1:02d}", {{scale: 0.02}}, {{scale: 1, duration: {GROW}, ease: "power2.out"}}, {b0});')
+        hrows.append(f'  tl.to("#beat-{i:02d}", {{opacity: 0, duration: {FADE}, ease: "none"}}, {round(b0 - FADE, 3)});')
+        hrows.append(f'  tl.fromTo("#beat-{i + 1:02d}", {{opacity: 0}}, {{opacity: 1, duration: {FADE}, ease: "none"}}, {b0});')
     handoff = "\n".join(hrows)
     fps = int((st.get("frame") or {}).get("fps", cfg.get("fps", 60)))
     index = f"""<!doctype html>
@@ -340,16 +370,7 @@ def build(cfg, pdir, build):
 <div id="root" data-composition-id="main" data-start="0" data-duration="{tl['total']}"
      data-width="{(st.get('frame') or {}).get('w', 1080)}" data-height="{(st.get('frame') or {}).get('h', 1920)}"
      data-fps="{fps}">
-<div class="world">
-  <div class="grid"></div>
-  <div class="cloud" style="width:150px;height:66px;right:78px;top:150px"></div>
-  <div class="cloud" style="width:110px;height:48px;left:64px;top:1180px"></div>
-  <div class="cloud" style="width:86px;height:38px;right:120px;bottom:196px"></div>
-  <div class="dot" style="width:14px;height:14px;left:96px;top:520px;background:rgba(26,34,64,0.22)"></div>
-  <div class="dot" style="width:10px;height:10px;left:140px;top:560px;background:rgba(26,34,64,0.16)"></div>
-  <div class="dot" style="width:12px;height:12px;right:104px;bottom:520px;background:rgba(222,118,79,0.45)"></div>
-  <div class="squiggle" style="width:96px;right:150px;top:1010px"></div>
-</div>
+<div class="world"><div class="wash wash-a"></div><div class="wash wash-b"></div><div class="wash wash-c"></div></div>
 {chr(10).join(hosts)}
 {caps}
   <audio id="track" class="clip" src="assets/audio.m4a" data-start="0" data-duration="{tl['total']}" data-track-index="9"></audio>

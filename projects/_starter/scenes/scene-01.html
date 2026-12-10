@@ -16,6 +16,7 @@
 <body>
 <div id="root" data-composition-id="scene-01" data-width="1080" data-height="1920">
   <div class="beat">
+    <div class="headline">الكارت وقع</div>
     <div class="row">
       <div id="card-a" class="clip card" data-start="0" data-duration="{{DUR}}"><div class="label">كارت</div></div>
       <div id="card-b" class="clip card" data-start="0" data-duration="{{DUR}}"><div class="label">كارت</div></div>
@@ -27,7 +28,7 @@
 <script type="application/json" id="chain">
 {"actor": "#badge",
  "shadow": "#badge-shadow",
- "fall": {"from": -940, "duration": 0.45},
+ "fall": {"from": -70, "duration": 0.45},
  "targets": [{"el": "#card-b", "reaction": "tilt",     "delay": 0.08, "duration": 0.60},
              {"el": "#card-a", "reaction": "collapse", "delay": 0.50, "duration": 0.90}]}
 </script>

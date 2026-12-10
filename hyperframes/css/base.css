@@ -20,30 +20,23 @@ html, body {
    composition has nothing to fill. */
 .beat-host { position: absolute; inset: 0; transform-origin: 50% 50%; }
 
-/* The world layer: a drawn ground that is the same before the first card and after the last, so every beat arrives
-   into the same place. It never animates - film 09 measured that what holds a viewer is a world that does not change
-   under them, not a background with a life of its own. Film 09 re-composes its doodles per beat; ours is constant
-   across the film, which is the same device with less machinery. */
-.world { position: absolute; inset: 0; overflow: hidden; }
-.world .grid {
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(to right, var(--grid-line, rgba(26, 34, 64, 0.045)) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line, rgba(26, 34, 64, 0.045)) 1px, transparent 1px);
-  background-size: var(--grid-cell, 108px) var(--grid-cell, 108px);
-}
-.world .cloud {
-  position: absolute; border: 3px solid var(--doodle, rgba(26, 34, 64, 0.20));
-  border-radius: 999px; background: transparent;
-}
-.world .cloud::before, .world .cloud::after {
-  content: ""; position: absolute; border: 3px solid var(--doodle, rgba(26, 34, 64, 0.20));
-  border-radius: 999px; background: var(--ground);
-}
-.world .cloud::before { width: 62%; height: 150%; left: 6%; top: -78%; }
-.world .cloud::after  { width: 48%; height: 120%; right: 8%; top: -56%; }
-.world .dot { position: absolute; border-radius: 50%; }
-.world .squiggle { position: absolute; height: 0; border-top: 3px solid var(--doodle-warm, rgba(222, 118, 79, 0.30)); border-radius: 50%; }
+/* The world layer, STYLE_LOCK section 1: the measured 168 deg ground with its three warm washes. It is drawn once,
+   present before the first beat and after the last, and it never animates on its own. No grid, no doodles: those were
+   the old film's furniture and the approved film does not have them. */
+.world { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+.wash { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+.wash-a { width: 900px; height: 900px; right: -240px; top: -260px;
+          background: radial-gradient(circle, var(--ground-to) 0%, transparent 70%); }
+.wash-b { width: 760px; height: 760px; left: -220px; top: 620px;
+          background: radial-gradient(circle, var(--ground-to) 0%, transparent 72%); }
+.wash-c { width: 1000px; height: 820px; right: -180px; bottom: -240px;
+          background: radial-gradient(circle, var(--ground-to) 0%, transparent 70%); }
+
+/* The headline band: line 1 at y412, 85 px on 113 px leading, in a 760 px box inset 209 from the right edge. */
+.headline { position: absolute; top: var(--headline-top, 412px); inset-inline-end: var(--headline-inset, 209px);
+            width: var(--headline-width, 760px); text-align: start; direction: rtl;
+            font-family: var(--font-display); font-weight: 900;
+            font-size: var(--headline-px, 85px); line-height: var(--headline-leading, 113px); color: var(--ink); }
 
 /* The card: the unit every beat is made of. White fill, navy outline, a soft shadow - the shadow is what puts it on
    the ground instead of floating over it. */
@@ -74,10 +67,16 @@ html, body {
 .accent { color: var(--accent); }
 
 /* Caption band: above the content, never over it. */
+/* The caption pill, measured on every beat of the approved film: top 1372, 97 px tall, radius 48.5, at most 660 px
+   wide with 41 px of padding, one line, centred, and no punctuation in it - the script keeps its commas and full stops
+   for the chunker and the drawn line drops them. */
 .cap {
-  position: absolute; inset-inline: 0; top: var(--caption-top, 270px);
+  position: absolute; top: var(--caption-top, 1372px); left: 50%; transform: translateX(-50%);
+  height: var(--pill-h, 97px); max-width: var(--pill-max-w, 660px); box-sizing: border-box;
+  padding-inline: var(--pill-pad, 41px); display: flex; align-items: center; justify-content: center;
+  background: var(--panel); border-radius: var(--pill-radius, 48.5px); white-space: nowrap;
   text-align: center; font-family: var(--font-caption); font-weight: 900;
-  font-size: var(--caption-px, 60px); line-height: 1.2; color: var(--caption-ink, #fff);
-  padding-inline: var(--gutter, 72px);
+  font-size: var(--caption-px, 45px); line-height: 1; color: var(--caption-ink, #171211);
 }
-.cap b { color: var(--accent); }
+.cap b { color: var(--caption-current, var(--accent)); }
+.cap .future { color: var(--caption-future, rgb(201,190,180)); }

@@ -98,3 +98,23 @@ That clone test also found a bug no CI job could have: `engine/sfx.py` names its
 the two lists never met. With the sound library present the cue is a library file and nobody noticed; with no library
 every cue reaches the synthesiser and the mix died with `KeyError: 'slide'` at the first beat boundary. `SYNTH_FOR` now
 maps each cue to a voice and an unmapped cue raises a named error instead of a bare KeyError.
+
+## The example beats, redrawn on the lock (2026-12-10)
+
+The template whose beats new films copy was still drawn the old way in the four places the eye reads first. Changed in
+`engine/hfbuild.py`, `hyperframes/css/base.css`, `projects/starter/scenes/scene-01.html`, `scene-02.html`,
+`projects/_starter/scenes/scene-01.html`, `scene-02.html` and both `gen_config.py`:
+
+| what | before | now |
+| --- | --- | --- |
+| headline | a caption-sized line near the top of the frame | `.headline` on the locked band: line 1 at y412, 85 px on 113 px leading, 760 px box inset 209 from the right edge, with `--headline-px` / `--headline-top` / `--headline-width` / `--headline-inset` coming from `style.json layout.headline` |
+| captions | plain centred text at y270, no pill, punctuation kept | the measured pill at y1372, 97 px tall, radius 48.5, at most 660 px wide with 41 px of padding, one line, in the palette's spoken ink, and the drawn line stripped of punctuation text-node by text-node while the chunker keeps using the script's punctuation to break |
+| handoff | the outgoing beat shrank to a point and the next grew out of it, which the cut check measures as a cut | a 0.36 s window centred on the boundary: the outgoing beat fades out over the 0.18 s before it and is gone at it, the incoming fades in over the 0.18 s after it, leaving a near-empty frame and no jump. The boundary now carries 0.4% of the film's movement |
+| world | a grid with outlined cloud doodles, dots and a squiggle | the measured 168 deg ground with its three warm washes, drawn once, never animated, no furniture |
+
+Two consequences worth writing down. The actor's fall in beat 1 starts 70 px above its rest instead of 940, because the
+locked headline band occupies y412-525 and an actor falling from the top of the frame crosses the type; the demo now
+reads as a short drop onto the card rather than a long fall. And `projects/_starter` had no `audio/` or `script/` at all,
+so a copy of the template could not build: it now ships two silent placeholder narration files and their scripts, and the
+pipeline stops at the words step saying the captions need word timings, which is the honest message for a template with
+no voice in it yet.

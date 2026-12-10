@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-resolution="portrait">
+<head>
+<meta charset="utf-8">
+<title>starter</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/channel.css">
+<script src="vendor/gsap.min.js"></script>
+<script src="js/chain.js"></script>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5.7"
+     data-width="1080" data-height="1920"
+     data-fps="60">
+<div class="world"><div class="wash wash-a"></div><div class="wash wash-b"></div><div class="wash wash-c"></div></div>
+  <div id="beat-01" class="beat-host" data-composition-id="beat-01" data-composition-src="compositions/scene-01.html" data-start="0" data-duration="3.54"></div>
+  <div id="beat-02" class="beat-host" data-composition-id="beat-02" data-composition-src="compositions/scene-02.html" data-start="3.5" data-duration="2.24"></div>
+  <div id="cap-1-1" class="clip cap" data-start="0.2" data-duration="3.3" data-track-index="8" dir="rtl">العنوان الأول</div>
+  <div id="cap-2-1" class="clip cap" data-start="3.7" data-duration="2.0" data-track-index="8" dir="rtl">النقطة التانية</div>
+  <audio id="track" class="clip" src="assets/audio.m4a" data-start="0" data-duration="5.7" data-track-index="9"></audio>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#cap-1-1", {opacity:0}, {opacity:1, duration:0.16, ease:"none"}, 0.2); tl.to("#cap-1-1", {opacity:0, duration:0.1, ease:"none"}, 3.4);
+  tl.fromTo("#cap-2-1", {opacity:0}, {opacity:1, duration:0.16, ease:"none"}, 3.7); tl.to("#cap-2-1", {opacity:0, duration:0.1, ease:"none"}, 5.6);
+  tl.to("#beat-01", {opacity: 0, duration: 0.18, ease: "none"}, 3.32);
+  tl.fromTo("#beat-02", {opacity: 0}, {opacity: 1, duration: 0.18, ease: "none"}, 3.5);
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
