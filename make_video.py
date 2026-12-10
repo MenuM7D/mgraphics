@@ -138,7 +138,8 @@ def gates(cfg, pdir, build, skip):
     skipped, never silently passed."""
     checks = [('preflight pre_render', ['tools/preflight_verdict.py', 'tools/preflight.py'], 'preflight_verdict.py', 'pre_render'),
               ('audio tail', ['tools/audio_tail_check.py'], 'audio_tail_check.py', None),
-              ('audio completeness', ['tools/audio_complete_check.py'], 'audio_complete_check.py', None)]
+              ('audio completeness', ['tools/audio_complete_check.py'], 'audio_complete_check.py', None),
+              ('motion has sound', ['tools/motion_sound_check.py'], 'motion_sound_check.py', None)]
     problems, absent = [], []
     silent = not voiced(cfg, pdir)
     for label, needed, entry, stage in checks:

@@ -27,6 +27,11 @@ jobs:
         run: python3 tools/test_builder.py
       - name: the caption chunker breaks only at punctuation
         run: python3 tools/test_captions.py
+      - name: every moving element has a sound
+        run: |
+          for p in projects/*/; do
+            [ -f "$p/config.json" ] && python3 tools/motion_sound_check.py "${p%/}" || exit 1
+          done
 
   probe:
     name: render probe

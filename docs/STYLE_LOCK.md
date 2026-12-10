@@ -118,15 +118,43 @@ outro. The owner deleted that beat («امسح الاوترو الي بيقول 
 Achird, natural, unslowed. Master: -16 LUFS integrated and a -1.5 dBTP ceiling (the approved film measures -16.81
 LUFS and -0.82 dBTP after limiting). Word timings come from the voice file itself, never from a guess.
 
-## 7. Audio design is open
+## 7. Sound: chosen per film, and every move has one
 
-Music and SFX are **not** part of the locked style. The owner said they are not settled («الموسيقي و SFX م هيبقو
-جاهزين»). The approved film carries a Mixkit bed at -32.5 LUFS in the gaps and -35.6 under speech, and 16 SFX cues;
-both are one-offs for that film and are not the standard, the default, or a library this project ships.
+Two rules, both his, quoted in the order he said them. Music is still open: he has not settled a bed, so the project
+ships no default bed and no cue library.
 
-What is recorded but not adopted: a track used by a future film must be free for commercial use on YouTube and
-TikTok, need no attribution, and not be registered with a rights management service. That is a requirement on the
-licence, not a decision to use music.
+### 7.1 There is no house set of sounds
+
+His words (2026-12-10): «مفيش حاجة اسمها هما الاساس، احنا بنستخدم SFX من كل حته على حسب الفيديو والي يتناسب».
+
+Each film picks its own sounds for what happens in it, from wherever fits. There is no base layer, no default set, and
+no cue library a film inherits. `docs/SFX_REGISTRY.md` is a record of what a film used, with its source and licence - not
+a set to reuse; a later film may reuse a row, and nothing may assume it.
+
+The project's own reading, not his words: the engine's structural cue plan (`engine/sfx.cue_plan`, which places a slide
+at a beat start, an impact at a contact, a tick at a caption change) is a floor, not the house set this rule forbids. A
+film with no opinion still gets sounds that fit its structure; the film's own choices override them. Without that line
+the engine would be the default set by another name.
+
+### 7.2 Every moving element has a fitting sound
+
+His words (2026-12-10): «كل جزء بيحصل او معظم الاجزاء بيبقا ليه SFX وتفاعلات وحاجات تجذب العين».
+
+A move that is visible is heard, at the same moment. A sweep that travels in silence is a defect, not a taste. One cue
+serves one move; a cue covering two unrelated moves is two cues.
+
+The project's own reading, not his words: "at the same moment" is checked as a cue within a small window of the move's
+start, and that window is an implementation tolerance that lives in `tools/motion_sound_check.py` and is adjustable. It
+is not a style number, he has never given one, and if it ever needs to be his we ask him.
+
+The check runs in `make_video.py`'s gate list and in the CI lint job, so a silent move is caught before a render. It
+reads the motion the project declares and the cues the mix will place, FAILs a move with no sound (beat, element, time,
+file), WARNs a cue with no move behind it, and prints what it cannot judge: motion written inside a scene file and
+named nowhere in config is invisible to it, so those elements are listed as unjudged rather than called clean.
+
+What is recorded but not adopted: a track used by a future film must be free for commercial use on YouTube and TikTok,
+need no attribution, and not be registered with a rights management service. That is a requirement on the licence, not
+a decision to use music.
 
 ## 8. How to check a film against this file
 

@@ -22,8 +22,9 @@ transition out of a beat is a sequential cross-fade, never a cut.**
 | 6 | **Duration** | 1.5-2.5 s, or a declared hold in `style.json beat.holds` with something moving throughout | 3 s of a still frame |
 | 7 | **Transition out** | sequential cross-fade: out 0.18 s, one near-empty frame, in 0.18 s, outgoing card at 90%, no frame with two headlines legible | a cut, or a dissolve that leaves both sentences readable |
 | 8 | **Edges occupied** | the empty-region check passes for this beat: no dead edge strip wider than 96 px, empty columns under 60%, or `empty_region_ok` with a written reason | a frame with a dead band at an edge |
-| 9 | **Transform-only motion** | every tween is on x/y/scale/rotation/opacity/clipPath | `letterSpacing`, `width`, `padding` or any layout property |
-| 10 | **Logical sides** | `margin-inline`, `padding-inline`, `inset-inline`; no physical left/right | `margin-left`, `padding-left`, `left` in an RTL beat |
+| 9 | **Every move is heard** | every moving element has a cue at its start (`tools/motion_sound_check.py` passes), or the beat declares in writing why it is silent | a sweep, a fall or a reaction travelling in silence |
+| 10 | **Transform-only motion** | every tween is on x/y/scale/rotation/opacity/clipPath | `letterSpacing`, `width`, `padding` or any layout property |
+| 11 | **Logical sides** | `margin-inline`, `padding-inline`, `inset-inline`; no physical left/right | `margin-left`, `padding-left`, `left` in an RTL beat |
 
 ## Per film, before it renders
 
