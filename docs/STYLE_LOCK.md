@@ -154,7 +154,10 @@ reads the motion the project declares (a chain's fall and every reaction, an int
 topple, every element the config gives an `anim`, each caption line change, and the beat handoff the build adds at every
 boundary) and the cues the mix will place, FAILs a move with no sound (beat, element, time, file), WARNs a cue with no
 move behind it, and prints what it cannot judge: motion written inside a scene file and named nowhere in config is
-invisible to it, so those elements are listed as unjudged rather than called clean.
+invisible to it, so those elements are listed as unjudged rather than called clean. A move is compared with the cues of
+its own beat, and the beat-start slide answers only for the handoff it marks, so a sound in the next beat or a boundary
+slide cannot quietly cover a silent move. On a fresh clone, where neither the built timeline nor the generated audio
+exists, each beat is compared on its own clock and the tool says so.
 
 A cue with no move behind it is the same defect seen from the other side, and the demo films do not tolerate it: where a
 cue had nothing moving under it, the cue went (`"no_final_riser": true` in `projects/*/config.json`) rather than the

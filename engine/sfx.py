@@ -100,33 +100,33 @@ def cue_plan(cfg, pdir=None, durs=None, lead=None):
         dur = float((durs or [])[i]) if durs else 0.0
         L = float(lead[i]) if i < len(lead) else 0.0
         if i > 0:
-            cues.append({'t': round(t, 3), 'kind': 'slide', 'why': f'beat {i + 1} starts'})
+            cues.append({'t': round(t, 3), 'beat': i + 1, 'kind': 'slide', 'why': f'beat {i + 1} starts'})
         if comp and (Path(pdir) / comp).exists():
             html = (Path(pdir) / comp).read_text(encoding='utf-8')
             cp = chain_plan(html)
             if cp:
                 spec = chain_spec(html)
                 fall = float((spec.get('fall') or {}).get('duration', 0.30))
-                cues.append({'t': round(t, 3), 'kind': 'fall',
+                cues.append({'t': round(t, 3), 'beat': i + 1, 'kind': 'fall',
                              'why': f'beat {i + 1}: {spec.get("actor")} comes down'})
                 for tg in spec.get('targets') or []:
                     react = tg.get('reaction') or 'tilt'
-                    cues.append({'t': round(t + fall + float(tg.get('delay', 0.06)), 3),
+                    cues.append({'t': round(t + fall + float(tg.get('delay', 0.06)), 3), 'beat': i + 1,
                                  'kind': CHAIN_KIND.get(react, 'card'),
                                  'why': f'beat {i + 1}: {tg.get("el")} {react}'})
             ip = interact_plan(html)
             if ip:
                 contact = round(t + ip['fall'], 3)
-                cues.append({'t': round(t, 3), 'kind': 'fall', 'why': f'beat {i + 1} the approach'})
-                cues.append({'t': contact, 'kind': 'impact', 'why': f'beat {i + 1} contact'})
-                cues.append({'t': round(contact + 0.05, 3), 'kind': 'confirm', 'why': f'beat {i + 1} state change'})
-                cues.append({'t': round(contact + 0.16, 3), 'kind': 'card', 'why': f'beat {i + 1} force passes on'})
+                cues.append({'t': round(t, 3), 'beat': i + 1, 'kind': 'fall', 'why': f'beat {i + 1} the approach'})
+                cues.append({'t': contact, 'beat': i + 1, 'kind': 'impact', 'why': f'beat {i + 1} contact'})
+                cues.append({'t': round(contact + 0.05, 3), 'beat': i + 1, 'kind': 'confirm', 'why': f'beat {i + 1} state change'})
+                cues.append({'t': round(contact + 0.16, 3), 'beat': i + 1, 'kind': 'card', 'why': f'beat {i + 1} force passes on'})
         for k, (sec, _html) in enumerate(sc.get('caption') or []):
             if k:
-                cues.append({'t': round(t + L + float(sec), 3), 'kind': 'tick', 'why': f'beat {i + 1} caption {k + 1}'})
+                cues.append({'t': round(t + L + float(sec), 3), 'beat': i + 1, 'kind': 'tick', 'why': f'beat {i + 1} caption {k + 1}'})
         t += dur
     if scenes and not cfg.get('no_final_riser'):
-        cues.append({'t': max(0.0, round(t - 0.6, 3)), 'kind': 'riser', 'why': 'the film ends'})
+        cues.append({'t': max(0.0, round(t - 0.6, 3)), 'beat': len(scenes), 'kind': 'riser', 'why': 'the film ends'})
     return cues
 
 
