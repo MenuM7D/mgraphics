@@ -114,7 +114,7 @@ The template whose beats new films copy was still drawn the old way in the four 
 
 Two consequences worth writing down. The actor's fall in beat 1 starts 70 px above its rest instead of 940, because the
 locked headline band occupies y412-525 and an actor falling from the top of the frame crosses the type; the demo now
-reads as a short drop onto the card rather than a long fall. And `projects/_starter` had no `audio/` or `script/` at all,
-so a copy of the template could not build: it now ships two silent placeholder narration files and their scripts, and the
-pipeline stops at the words step saying the captions need word timings, which is the honest message for a template with
-no voice in it yet.
+reads as a short drop onto the card rather than a long fall. And `projects/_starter` had no `audio/` or `script/` at all, so a copy of the template
+could not build: it now carries `script/s1.txt` and `s2.txt`, and a local render needed two silent placeholder wavs that
+stay out of the repo because `*.wav` is ignored. With those in place the template builds through the mix and stops at the
+words step saying the captions need word timings, which is the honest message for a template with no voice in it yet.
