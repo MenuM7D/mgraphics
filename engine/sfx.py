@@ -32,13 +32,25 @@ def set_film(name):
         _OFFSET[cat] = sum(ord(c) for c in str(name) + cat) % 97
 
 
+LEAD_DB = -48.0        # a library file's head is dead air below this, and dead air at the head of a cue is a cue that
+                       # lands late: the move is already on screen and the sound has not started (measured 2026-12-10,
+                       # 26-120 ms across the packs). Trim it, keep 10 ms so the transient is not clipped.
+
+
+def _trim_dead_lead(x):
+    a = np.abs(x)
+    i = int(np.argmax(a > 10 ** (LEAD_DB / 20)))
+    keep = max(0, i - int(0.010 * SR))
+    return x[keep:] if keep else x
+
+
 def lib(cat):
     if cat not in _LIB:
         fs = lib_files(cat); out = []
         for f in fs:
             r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 's16le', '-ar', str(SR), '-ac', '1', '-'], capture_output=True)
             x = np.frombuffer(r.stdout, dtype=np.int16).astype(float) / 32768
-            if len(x): out.append(x / (np.abs(x).max() + 1e-9))
+            if len(x): out.append(_trim_dead_lead(x) / (np.abs(x).max() + 1e-9))
         _LIB[cat] = out
     return _LIB[cat]
 _CNT = {}
@@ -59,32 +71,59 @@ KIND_CAT = {'impact': 'impact', 'fall': 'fall', 'card': 'card', 'chip': 'chip', 
             'sparkle': 'celebrate', 'riser': 'riser', 'ding': 'ding', 'downer': 'downer'}
 
 
-def cue_plan(cfg, pdir=None, durs=None):
+# A chain reaction is heard by the same rule as an interaction: the thing that comes down has the approach, and
+# each card it lands on answers with its own sound. tilt is a card being rocked on the felt; collapse is the card
+# giving way, which is a hit and not a card sound.
+CHAIN_KIND = {'tilt': 'card', 'collapse': 'impact'}
+
+
+def cue_plan(cfg, pdir=None, durs=None, lead=None):
     """Every sound the film will place, from its structure alone: no build output needed, so the lint can check the
     same plan the mix uses.
 
-    What earns a sound: a beat starting (a slide), an interaction's contact (an impact), the state it changes
-    (a confirm), the force passing on (a card), a caption line changing inside a beat (a tick), and the film's last
-    beat (a riser). Nothing is placed on a schedule for its own sake."""
+    What earns a sound: a beat starting (a slide), the approach of anything that comes down (a fall), an
+    interaction's contact (an impact), the state it changes (a confirm), the force passing on (a card), each card a
+    chain reaction reaches (a card or an impact, by the reaction it plays), a caption line changing inside a beat
+    (a tick), and the film's last beat (a riser). Nothing is placed on a schedule for its own sake.
+
+    Times are scene-local in the same frame the scene's own animation runs in: a chain's fall starts at scene time 0,
+    so its sound sits at the beat start. Captions are the one exception - they follow the words, and the words start
+    `lead` seconds into the beat (engine/audio.py), so a caption cue carries the lead."""
     from .interact import plan as interact_plan
+    from .chain import plan as chain_plan, spec_of as chain_spec
     pdir = Path(pdir or cfg.get('_pdir') or '.')
     cues, t = [], 0.0
     scenes = cfg.get('scenes') or []
+    lead = list(lead or [])
     for i, sc in enumerate(scenes):
         comp = sc.get('comp')
         dur = float((durs or [])[i]) if durs else 0.0
+        L = float(lead[i]) if i < len(lead) else 0.0
         if i > 0:
             cues.append({'t': round(t, 3), 'kind': 'slide', 'why': f'beat {i + 1} starts'})
         if comp and (Path(pdir) / comp).exists():
-            ip = interact_plan((Path(pdir) / comp).read_text(encoding='utf-8'))
+            html = (Path(pdir) / comp).read_text(encoding='utf-8')
+            cp = chain_plan(html)
+            if cp:
+                spec = chain_spec(html)
+                fall = float((spec.get('fall') or {}).get('duration', 0.30))
+                cues.append({'t': round(t, 3), 'kind': 'fall',
+                             'why': f'beat {i + 1}: {spec.get("actor")} comes down'})
+                for tg in spec.get('targets') or []:
+                    react = tg.get('reaction') or 'tilt'
+                    cues.append({'t': round(t + fall + float(tg.get('delay', 0.06)), 3),
+                                 'kind': CHAIN_KIND.get(react, 'card'),
+                                 'why': f'beat {i + 1}: {tg.get("el")} {react}'})
+            ip = interact_plan(html)
             if ip:
                 contact = round(t + ip['fall'], 3)
+                cues.append({'t': round(t, 3), 'kind': 'fall', 'why': f'beat {i + 1} the approach'})
                 cues.append({'t': contact, 'kind': 'impact', 'why': f'beat {i + 1} contact'})
                 cues.append({'t': round(contact + 0.05, 3), 'kind': 'confirm', 'why': f'beat {i + 1} state change'})
                 cues.append({'t': round(contact + 0.16, 3), 'kind': 'card', 'why': f'beat {i + 1} force passes on'})
         for k, (sec, _html) in enumerate(sc.get('caption') or []):
             if k:
-                cues.append({'t': round(t + float(sec), 3), 'kind': 'tick', 'why': f'beat {i + 1} caption {k + 1}'})
+                cues.append({'t': round(t + L + float(sec), 3), 'kind': 'tick', 'why': f'beat {i + 1} caption {k + 1}'})
         t += dur
     if scenes and not cfg.get('no_final_riser'):
         cues.append({'t': max(0.0, round(t - 0.6, 3)), 'kind': 'riser', 'why': 'the film ends'})
@@ -150,7 +189,7 @@ def sfx_track(cfg, tl, total, build_dir=None):
     set_film(cfg.get('name') or '')
     GAIN = {'impact': .9, 'fall': .5, 'confirm': .5, 'card': .45, 'chip': .5, 'tick': .32, 'slide': .5,
             'click': .5, 'deny': .5, 'riser': .45}
-    for c in cue_plan(cfg, durs=tl.get('durs')):
+    for c in cue_plan(cfg, durs=tl.get('durs'), lead=tl.get('lead')):
         ev.append((c['t'], c['kind'], GAIN.get(c['kind'], .5), {}))
     for i, sc in enumerate(cfg['scenes']):
         s0 = st[i]

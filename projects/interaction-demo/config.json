@@ -48,5 +48,6 @@
    ]
   }
  ],
- "sfx_source": "library"
+ "sfx_source": "library",
+ "no_final_riser": true
 }

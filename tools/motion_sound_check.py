@@ -8,8 +8,13 @@ hole this tool exists to catch, so the rule is checked rather than remembered.
 
 What it reads, so the check and the mix cannot drift apart:
   motion  - the chain spec (the actor's fall, and every target's reaction at fall + delay), the interaction spec
-            (contact, the sink, each state change, each `then` move), and every element the config gives an `anim`;
+            (contact, the sink, each state change, each `then` move), every element the config gives an `anim`, each
+            caption line change, and the beat handoff the build adds at every boundary (engine/hfbuild.py, a 0.36 s
+            fade window centred on it);
   sound   - engine/sfx.cue_plan (the structural cues the mix places) plus each scene's own sfx list.
+
+Times are the scene's own animation frame: a scene's timeline starts at the beat start, so a move at scene time 0 is
+at the beat start and not `lead` later. Captions are the exception and carry the lead, because the words do.
 
 A motion with no cue inside the window FAILs, with the beat, the element, the time and the file that would ship. A cue
 with no motion behind it WARNs: a riser at the end of a film is legitimate.
@@ -49,19 +54,28 @@ def timeline(pdir, cfg):
         t = json.loads(tl.read_text(encoding="utf-8"))
         return t["starts"], t["durs"], t.get("lead") or [0] * len(t["starts"])
     import wave
-    starts, durs, t = [], [], 0.0
+    starts, durs, ld, t = [], [], [], 0.0
     for sc in cfg["scenes"]:
         w = wave.open(str(pdir / sc["audio"]))
         d = w.getnframes() / float(w.getframerate())
         starts.append(round(t, 3)); durs.append(round(d, 3)); t += d
-    return starts, durs, [0] * len(starts)
+        ld.append(float(sc.get("lead", cfg.get("lead", 0.0))))
+    return starts, durs, ld
 
 
 def motions(cfg, pdir, starts, lead):
     """Every move the project declares, as (time, label, where)."""
     out = []
     for i, sc in enumerate(cfg["scenes"]):
-        s0 = starts[i] + (lead[i] if i < len(lead) else 0)
+        s0 = starts[i]
+        L = lead[i] if i < len(lead) else 0
+        if i:
+            out.append((round(s0, 3), "beat %d: the handoff into it (the build's 0.36 s fade window)" % (i + 1),
+                        "engine/hfbuild.py"))
+        for k, (sec, _html) in enumerate(sc.get("caption") or []):
+            if k:
+                out.append((round(s0 + L + float(sec), 3),
+                            "beat %d: the caption changes to line %d" % (i + 1, k + 1), "config.json caption"))
         comp = pdir / (sc.get("comp") or "")
         html = comp.read_text(encoding="utf-8") if comp.exists() else ""
         cp = chain_plan(html) if html else None
@@ -95,11 +109,10 @@ def motions(cfg, pdir, starts, lead):
     return out
 
 
-def sounds(cfg, pdir, starts, durs):
+def sounds(cfg, pdir, starts, durs, lead):
     """Every cue the mix will place, as (time, kind)."""
     out = []
-    tl = {"starts": starts, "durs": durs, "lead": [0] * len(starts), "total": round(sum(durs), 3)}
-    for c in sfx_mod.cue_plan(cfg, pdir, durs=durs):
+    for c in sfx_mod.cue_plan(cfg, pdir, durs=durs, lead=lead):
         out.append((round(float(c["t"]), 3), c.get("kind", "?")))
     for i, sc in enumerate(cfg["scenes"]):
         for x in sc.get("sfx") or []:
@@ -138,7 +151,7 @@ def main():
     cfg = json.loads((pdir / "config.json").read_text(encoding="utf-8"))
     starts, durs, lead = timeline(pdir, cfg)
     moves = motions(cfg, pdir, starts, lead)
-    cues = sounds(cfg, pdir, starts, durs)
+    cues = sounds(cfg, pdir, starts, durs, lead)
     fails, warns = [], []
     for t, label, where in moves:
         if not any(t - TOL_AFTER <= ct <= t + TOL_BEFORE for ct, _ in cues):

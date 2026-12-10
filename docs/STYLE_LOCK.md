@@ -132,9 +132,11 @@ no cue library a film inherits. `docs/SFX_REGISTRY.md` is a record of what a fil
 a set to reuse; a later film may reuse a row, and nothing may assume it.
 
 The project's own reading, not his words: the engine's structural cue plan (`engine/sfx.cue_plan`, which places a slide
-at a beat start, an impact at a contact, a tick at a caption change) is a floor, not the house set this rule forbids. A
-film with no opinion still gets sounds that fit its structure; the film's own choices override them. Without that line
-the engine would be the default set by another name.
+at a beat start, a fall as something comes down, an impact at a contact, a card or a hit for each card a chain reaction
+reaches, a tick at a caption change) is a floor, not the house set this rule forbids. A film with no opinion still gets
+sounds that fit its structure; the film's own choices override them. Without that line the engine would be the default
+set by another name. A chain and an interaction therefore arrive heard: a beat that declares one needs no hand-placed
+cue to pass 7.2.
 
 ### 7.2 Every moving element has a fitting sound
 
@@ -148,9 +150,16 @@ start, and that window is an implementation tolerance that lives in `tools/motio
 is not a style number, he has never given one, and if it ever needs to be his we ask him.
 
 The check runs in `make_video.py`'s gate list and in the CI lint job, so a silent move is caught before a render. It
-reads the motion the project declares and the cues the mix will place, FAILs a move with no sound (beat, element, time,
-file), WARNs a cue with no move behind it, and prints what it cannot judge: motion written inside a scene file and
-named nowhere in config is invisible to it, so those elements are listed as unjudged rather than called clean.
+reads the motion the project declares (a chain's fall and every reaction, an interaction's contact, sink, state and
+topple, every element the config gives an `anim`, each caption line change, and the beat handoff the build adds at every
+boundary) and the cues the mix will place, FAILs a move with no sound (beat, element, time, file), WARNs a cue with no
+move behind it, and prints what it cannot judge: motion written inside a scene file and named nowhere in config is
+invisible to it, so those elements are listed as unjudged rather than called clean.
+
+A cue with no move behind it is the same defect seen from the other side, and the demo films do not tolerate it: where a
+cue had nothing moving under it, the cue went (`"no_final_riser": true` in `projects/*/config.json`) rather than the
+sound staying on to fill a silence. A sound also has to land on the frame, not after it: a library file's dead lead is
+trimmed in `engine/sfx.py` before it is placed, because 26-120 ms of air at the head of a cue is a cue that starts late.
 
 What is recorded but not adopted: a track used by a future film must be free for commercial use on YouTube and TikTok,
 need no attribution, and not be registered with a rights management service. That is a requirement on the licence, not

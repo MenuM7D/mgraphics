@@ -63,6 +63,41 @@ the frame the element lands on. The whole SFX track peaked at -23 dBFS, well und
 Licence text read live on 2026-12-10 at https://mixkit.co/license/modal/sfxFree/ . The catalogue page each sound was
 taken from: https://mixkit.co/free-sound-effects/click/ .
 
+## The demo film `projects/_starter` (from scratch, 2026-12-10)
+
+This is the pipeline's demo, not a delivered film: two beats, a chain in beat 1 and an in-place swap in beat 2. Its
+narration in the build measured here is a silent placeholder, so the levels below are the SFX bus as it mixed on this
+machine and not what a finished film would ship - with a voice in it the master sits far lower. The files were picked
+by the library rotation seeded from the film's name; another film picks its own. Times are scene-local, the same frame
+the animation runs in, so the fall at 0.000 is the frame the badge starts to drop.
+
+| # | t (s) | beat | event | sound | file | level |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0.000 | 1 | the badge starts its fall | falling-02 | assets/sfx/library/fall/falling-02.ogg | -13.1 dBFS |
+| 2 | 0.380 | 1 | #card-b rocks under the weight | card-place-2 | assets/sfx/library/card/card-place-2.ogg | -14.0 dBFS |
+| 3 | 0.800 | 1 | #card-a gives way | hit-04 | assets/sfx/library/impact/hit-04.ogg | -8.0 dBFS |
+| 4 | 2.900 | 1 -> 2 | the beat handoff (the build's 0.36 s fade window) | card-slide-4 | assets/sfx/library/slide/card-slide-4.ogg | -13.1 dBFS |
+| 5 | 3.000 | 2 | the line settles into place | card-place-3 | assets/sfx/library/card/card-place-3.ogg | -15.0 dBFS |
+| 6 | 3.240 | 2 | the rule draws across | card-slide-1 | assets/sfx/library/slide/card-slide-1.ogg | -16.2 dBFS |
+| 7 | 3.520 | 2 | the chip arrives | chips-collide-4 | assets/sfx/library/chip/chips-collide-4.ogg | -14.0 dBFS |
+
+Seven placements, seven different files, four families: the fall has the approach, the rocking card has a card being
+put down, the card that gives way has a hit and not a card sound, the handoff has a slide, and the in-place swap has a
+card, a slide and a chip. Nothing here shares a cue with anything else.
+
+The level column is the cue's own peak in the SFX bus as this build mixed it: the library files are peak-normalised,
+the bus is normalised and then placed at `sfx_gain` 0.4. The hit's -8.0 dBFS was read back off `build/mix.wav`
+(peak 0.400) rather than only computed.
+
+| sound | pack | source URL | licence | requirements |
+| --- | --- | --- | --- | --- |
+| falling-02, hit-04 | 75 CC0 breaking / falling / hit sfx | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | CC0 1.0 | public domain dedication: commercial use, no payment, no attribution required |
+| card-place-2, card-place-3, card-slide-1, card-slide-4, chips-collide-4 | Kenney Casino Audio (1.1) | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | CC0 1.0 | commercial use, credit nice but not mandatory |
+
+The licence text of both packs is vendored in `assets/sfx/library/license/`. The first source page was read again on
+2026-12-10 and is titled as above; the second could not be re-read that day (the fetch was refused), so its evidence
+here is the vendored licence file and the manifest row that was written when the pack was downloaded.
+
 ## Downloaded and not used
 
 These were auditioned for the same film and left out. They are not licensed differently; they are simply not in it.
