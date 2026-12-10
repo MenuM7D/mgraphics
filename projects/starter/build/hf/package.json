@@ -1,9 +1,0 @@
-{
-  "name": "mg-motion-composition",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "check": "npx --yes hyperframes@0.10.20 check",
-    "render": "npx --yes hyperframes@0.10.20 render"
-  }
-}

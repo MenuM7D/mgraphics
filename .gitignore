@@ -8,3 +8,8 @@ projects/*/seg/
 projects/*/out/
 *.wav
 preflight.json
+
+# build output and delivered files: never committed
+projects/*/build/
+projects/*/out/
+out/
