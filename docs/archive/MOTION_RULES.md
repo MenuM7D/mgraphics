@@ -1,5 +1,7 @@
 # Motion rules
 
+> **Archived 2026-12-10.** Superseded by `docs/STYLE_LOCK.md`, which is the style: this page's M2, M11 and M14 assume a cut is a legal default, and in the locked style no beat boundary is hard-cut. Kept for the measurement behind each line, which STYLE_LOCK cites. Not part of the reading path.
+
 **Two things decide whether a film works, and they come before everything else here.**
 
 1. **The cut and the beat are the product.** Motion graphics lives on the cut and on the beat, not on
@@ -176,3 +178,31 @@ second: the beat names the region where the consequence reads, and the delivered
 (`projects/interaction-demo`: peak 23.45 in beat 1, 16.10 in beat 2, 0.00 on an empty region). A reaction with no
 relation to the hit is what made the old chain read as random; film 09's argument, measured in its study, is that each
 element's motion is the effect of the one before it.
+
+## M13 · The screen follows the voice, never the other way round
+
+Every scene boundary and every element that moves is anchored to the word that says it,
+measured with Whisper on the delivered voiceover (word-level start and end for every word).
+
+- The anchor table is generated from the transcript itself. No scene time is typed into the engine.
+- A scene may start at most **2 frames** away from its anchor word; a build step fails the
+  build past that.
+- If the voiceover is re-recorded, re-run the transcriber and the manifest; nothing else changes.
+- No element appears before its word. Anticipation of one frame is allowed, never more.
+
+## M14 · The moves this channel uses, measured
+
+These are the moves that carry a beat. Each is measured on a reference film and each is a
+default, not a template: a film may use a different move as long as it names the reason.
+
+| Move | Measurement | Where it earns a beat |
+| --- | --- | --- |
+| Card build-in | the card rises 36 px over 0.30 s | a card arriving with its content already in place |
+| Row fill | elements appear one by one, 0.30-0.50 s apart, in reading order of the spoken line | a list being read out loud |
+| Type-on | 2-4 characters per step | text a human would actually type |
+| Step badge | a numbered chip (١ ٢ ٣ ٤) that stays for the whole scene | any scene that is a step of a process |
+| Scene change | a 0.35-0.40 s cross-fade, never a hard cut | every scene change |
+| Number chips | Arabic-Indic numerals, always | any count on screen |
+
+Variety is a rule, not a preference: two scenes in one film may not share the same entry move,
+and two films may not share the same background.

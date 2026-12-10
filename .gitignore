@@ -1,7 +1,9 @@
-out/
-projects/*/build/
-projects/*/out/
 __pycache__/
 *.pyc
-.chrome*/
-chrome-headless-shell/
+.DS_Store
+projects/*/frames/
+projects/*/frames[0-9]*/
+projects/*/calout/
+projects/*/seg/
+projects/*/out/
+*.wav

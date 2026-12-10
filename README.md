@@ -19,9 +19,11 @@ scenes in `gen_config.py`, and run the same command on `projects/my_video`.
 
 ## Before a beat is designed
 
+- `docs/STYLE_LOCK.md` - the locked style: every band, transition, caption and type number, measured on the film the
+  owner approved on 2026-12-10. Read this first; a new film is built on it and checked against it.
 - `docs/BEAT_CHECKLIST.md` - twelve measured lines a beat has to pass before it enters a build.
-- `docs/MOTION_RULES.md` - why those numbers, with the film that proves each one.
-- `projects/_starter/style.json` - the channel numbers: fonts and sizes, palette, caption treatment, effect set,
+- `docs/archive/MOTION_RULES.md` - archived; why each number, with the film that proves it. The rules themselves are in the style lock.
+- `projects/starter/style.json` - the channel numbers: layout bands, fonts and sizes, palette, caption, transitions,
   frame, export. Every build reads it. If a rule and this file disagree, the file wins and the rule explains.
 
 ## What is in here
@@ -41,6 +43,7 @@ A video lives in `projects/<name>/`: `gen_config.py` (the world and the scenes),
 The gates that exist here run and block the render. A check this repo does not have is named by the build, never
 silently passed.
 
-The starter builds in the cream world measured from the ninth reference film: a drawn ground that never
-moves, cards that hand off by shrinking to a point, and a chain primitive for things that fall on other
-things. The night ground is kept as `palette.dark_world`.
+The starter now builds the locked style: the cream ground of the approved film, the 728 x 383 card on the
+36.5-56.4% band, the karaoke caption pill at 71.5%, and a sequential cross-fade at every beat boundary instead of a
+cut. `docs/STYLE_LOCK.md` is the authority; `docs/STYLE_LOCK_CHANGES.md` lists what was removed because it still
+taught the old grammar.

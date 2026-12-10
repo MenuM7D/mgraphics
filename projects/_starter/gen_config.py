@@ -11,7 +11,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 NAME = HERE.name
-MUSIC = {"style": "drive", "bpm": 112, "root": 50, "under_db": 13}
+# Music is open: the locked style carries no default bed, no library and no music policy
+# (projects/starter/style.json, audio_design). Set MUSIC to a dict here when a film's music is decided.
+MUSIC = None
 
 
 def scene(i, caption, **extra):
@@ -30,7 +32,6 @@ SCENES = [
 
 cfg = {"name": NAME, "fps": 60, "lead": 0.2, "tail": 0.3,
        "music": MUSIC, "sfx": True,
-       "style": {"music_style": MUSIC["style"], "bpm": MUSIC["bpm"]},
        "scenes": SCENES}
 (HERE / "config.json").write_text(json.dumps(cfg, ensure_ascii=False))
 print("ok", HERE / "config.json")

@@ -5,16 +5,18 @@ video. No character, no preset background, no fixed brand bookend.
 
 ## Read in this order
 
+0. `docs/STYLE_LOCK.md` - **the style, locked 2026-12-10 on the owner-approved film.** Bands, transitions, captions,
+   type, beat cutting, voice. This is the first thing a new film reads and the last thing it is checked against.
 1. `docs/BEAT_CHECKLIST.md` - the twelve lines a beat must pass. This is the gate.
-2. `docs/MOTION_RULES.md` - the measurement and the proving film behind each line.
-3. `projects/_starter/style.json` - the channel numbers: fonts and sizes, palette, caption, effects, frame,
-   export. Every build reads it. **If a rule in docs/ and a number in style.json disagree, style.json wins and the
-   rule is the explanation.**
+2. `docs/archive/MOTION_RULES.md` is archived: the measurement behind each checklist line now lives in `docs/STYLE_LOCK.md`.
+3. `projects/starter/style.json` - the channel numbers, now carrying the locked style: layout bands, type, palette,
+   caption, transitions, voice. Every build reads it. **If a rule in docs/ and a number in style.json disagree,
+   style.json wins and the rule is the explanation.**
 4. `docs/SOURCING.md` - a film that names a thing shows the real thing and logs where it came from; the lint refuses
    a named product, model, company or benchmark with no sourced image and no provenance line in the project's
    `SOURCES.md`.
-5. `docs/SOUND.md` - the CC0 sound library, how a cue is earned, and the variety the lint demands.
-6. `docs/STYLE_LOG.md` - the last three videos. The new one must differ on every axis.
+5. `docs/SFX_REGISTRY.md` - one row per SFX placement with its source, licence and event. `docs/SOUND.md` still governs a film that carries designed sound, but audio design is open and is not a style rule.
+6. `docs/STYLE_LOG.md` - the last three videos, as a record. The layout, type and transitions are locked now, so a new film differs in content and motif, not in grammar.
 7. `studio/reference-films/INDEX.md` - the eight films, strongest first, when you need to see a device done well.
 
 ## Make a video
@@ -31,10 +33,11 @@ then narration in `audio/a1.wav`, words in `script/s1.txt`, the world and scenes
 
 - Write the concept first: the topic, the motif, the keywords, what the background does as the story moves. The
   background is generated in code from that brief, never chosen from a preset.
-- One dominant element per beat, at the scale in style.json: hero type 132 px (12.2% of width), small type
-  44 px (4.1%), nothing between the two; a product or an interface at 833 px (83% of width).
+- One dominant element per beat, at the scale in `style.json`: headline 85 px inside a 760 px box, card 728 px wide
+  sitting on the 36.5-56.4% band, caption 45 px, mono 30 px. There is no 132 px hero line in this style.
+  (`docs/STYLE_LOCK.md` 1 and 4 hold the bands and why.)
 - Every beat names its depth device. Every frame is full to its edges. Nothing sits still for more than 2.5 s
-  without a cut, a camera move or a new element.
+  without new information, a camera move or a new element; **never a cut** (STYLE_LOCK 2).
 - One light across the film; the place may change, the light does not.
 - Nothing on screen without a reason in the script.
 
@@ -45,6 +48,13 @@ then narration in `audio/a1.wav`, words in `script/s1.txt`, the world and scenes
     projects/<name>/out/            the encode; every finished mp4 is also copied to out/ at the repo root
     studio/reference-films/         the living library of studied films
     docs/                           rules, checklist, style log, toolchain
+
+## The locked style in one line
+
+No hard cuts: every scene change is a sequential cross-fade (headline out 0.18 s, one near-empty frame, headline in
+0.18 s, outgoing card at 90%), a card never appears without its first element, the caption is a karaoke pill at
+71.5% with no punctuation, and every beat boundary sits inside a measured pause in the voice. Audio design (music
+and SFX) is **open** and is not part of the style yet.
 
 ## Hard stops
 

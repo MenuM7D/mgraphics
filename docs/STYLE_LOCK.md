@@ -1,0 +1,128 @@
+# The locked style (2026-12-10)
+
+The owner approved the voice-note film on 2026-12-10 («جامد جداً») and asked for this style to become the project's
+style: future films start here. Every number below was measured on that film or on the reference reel it was cloned
+from (a 576x1024, 30 fps, 85.97 s reel; the clip itself is not in this repo), not chosen. Where a number and `projects/starter/style.json`
+disagree, `style.json` wins and this file explains why it is that number.
+
+What this replaces: the eight-reference-film grammar this repo was built on. That grammar cut on the beat and put
+captions at the top; this one never cuts and puts the caption in a pill at 71.5%. Anything in the repo that still
+teaches the old grammar is listed as superseded in `docs/STYLE_LOCK_CHANGES.md`.
+
+## 1. Layout, 1080x1920 at 60 fps
+
+| band | value | measured on |
+| --- | --- | --- |
+| logo dots | left 150 px, top 169 px, three 24 px dots at 45 px pitch | film, every beat |
+| handle | centred, top 161 px, 44 px DejaVu Sans bold, direction ltr | film, every beat |
+| headline line 1 | top 412 px, right inset 209 px, 760 px box | film, every beat |
+| headline line 2 | top 525 px, same box | film, every beat |
+| card | top 700 px, right inset 176 px, 728 x 383 px, radius 38 px | film, every beat |
+| caption pill | top 1372 px, height 97 px, radius 48.5 px | film, every beat |
+
+In share of frame height, which is how the bands are checked: card top 36.46% and bottom 56.41%, caption pill top
+71.46%. The card band must not move between beats and must never touch the caption band; the gap between them is
+15.05% of the frame (289 px). This is the owner's recurring complaint ("dead space") turned into a number: the card
+fills 36.5-56.4% on every beat, with 728 px of width on a 1080 px frame.
+
+Palette, measured off the approved film: ground `#FEFAF4` to `#F8DFCB` (168 deg linear gradient plus three warm
+radial washes), ink `#171211`, accent `#7C28E4`, card `#FEFBFA`, chip `#F7F0E7`, tick `#2E7D32`, unspoken caption
+word `rgb(201,190,180)`.
+
+## 2. Transitions: continuity, never a cut
+
+Measured on the reference first: across its 86 s the largest single-frame change is 2.96% of pixels and the four
+biggest scene changes run 9-14 frames at 30 fps, which is 0.30-0.47 s with a median of 0.40 s. There are no cuts in
+it at all. Our first build cut at every beat (2.5-3.2% of the frame in one 60 fps frame, then a frozen frame), and
+that is what the owner rejected.
+
+The rule, and how it is built:
+
+1. **A scene change is a 0.36 s window centred on the beat boundary** (0.18 s either side).
+2. **The headline changes sequentially, never simultaneously.** The outgoing line fades out over 0.18 s and is gone
+   at the boundary; there is a near-empty frame; the incoming line fades in over the next 0.18 s. No frame anywhere
+   has two different sentences both readable in the same box. A dissolve between two sentences is a double
+   exposure, not a transition.
+3. **The card content follows the same curve, and the outgoing content scales to 90%** about its centre while it
+   leaves. The white card shell itself does not move, shrink or fade; only what is inside it changes.
+4. **No card ever sits empty.** The first element of a beat starts at the beat itself (within 0.05 s), never on a
+   later word. A card that arrives blank for a second reads as a bug.
+5. **The caption pill resizes continuously.** Width is interpolated from the previous chunk's width over 0.16 s with
+   an ease-out, the text cross-fades over 0.12 s, and during a pause between sentences the last chunk holds rather
+   than the pill collapsing to zero width.
+
+Measured on the approved film after the fix: at each of the six boundaries the whole change is spread across 33
+frames with a largest single-frame step of 1.6-2.6%, for a total change of 2.1-3.2%. Same total change as the
+rejected version, distributed the way the reference distributes it.
+
+Motion cause rule, which the transitions obey and every other move must too: **nothing moves without a cause in the
+voice or in new information on screen.** The owner rejected an earlier film with «كل حاجة في الفيديو بتتحرك بدون
+فايدة حرفيًا».
+
+## 3. Captions: karaoke, no punctuation
+
+- The caption is the spoken words as spoken, in a white pill: the whole current chunk visible, spoken words in ink
+  `#171211`, the word being spoken turning accent `#7C28E4` over 0.15 s, words not yet spoken in `rgb(201,190,180)`.
+- **No punctuation on any on-screen text.** Commas, full stops, question marks, colons and ellipses are stripped
+  before layout, not hidden with colour. The voice carries the punctuation.
+- Chunks break at commas, and no chunk runs past 6 words.
+- Technical words stay in Latin inside the Arabic line (`Record`, `Time stamp`, `Hugging Face`), in the Latin face.
+- One pill, one line, centred; if a chunk is wider than 660 px the type scales down to fit rather than wrapping.
+- Font: Noto Kufi Arabic Bold 700 at 45 px inside the pill, padding 41 px, word gap 12 px.
+
+## 4. Type, and the two Cairo Black traps
+
+| use | face | size |
+| --- | --- | --- |
+| headline | Cairo Black 900 | 85 px, line height 113 px |
+| caption | Noto Kufi Arabic 700 | 45 px |
+| handle | DejaVu Sans bold | 44 px |
+| numbers, timestamps, latin chrome | DejaVu Sans Mono 700 | 30 px |
+
+Two joins in Cairo Black are drawn wrong at final pixel size, and both have shipped before:
+
+1. **ه draws as a loop that reads as م.** The word looks like a different word and the caption is wrong.
+2. **A medial ن before ي with two dots reads as ت.**
+
+Rule: any word containing either join is set in **Noto Kufi Bold inside the same line**, at the same size, and the
+line is checked at final pixel size, never at thumbnail size. A build step reads the project's strings, flags every
+word with either join, and fails the build unless that word is marked to be set in Noto Kufi. Two real catches from
+the approved film: مجاني read as مجاتي, and الميزانية read as الميزاتية.
+
+## 5. Beats are cut on real pauses in the voice, not on equal thirds
+
+A beat boundary is the midpoint of the silence between the last word of one sentence and the first word of the next,
+taken from the voiceover's own segment list. The approved film's seven beats land on the pauses at 4.370, 10.160,
+15.920, 19.750, 26.370 and 31.940 s, with the gaps they came from measuring 1.18, 0.76, 0.84, 0.90, 0.86 and 0.80 s.
+Word times inside a sentence are distributed by character weight across the measured speech span, so a caption
+never leads or lags the voice.
+
+The film ends on the last spoken sentence and holds it; there is no call to action, no follow line and no wordmark
+outro. The owner deleted that beat («امسح الاوترو الي بيقول تابعنا») and it does not come back without his word.
+
+## 6. The voiceover
+
+Achird, natural, unslowed. Master: -16 LUFS integrated and a -1.5 dBTP ceiling (the approved film measures -16.81
+LUFS and -0.82 dBTP after limiting). Word timings come from the voice file itself, never from a guess.
+
+## 7. Audio design is open
+
+Music and SFX are **not** part of the locked style. The owner said they are not settled («الموسيقي و SFX م هيبقو
+جاهزين»). The approved film carries a Mixkit bed at -32.5 LUFS in the gaps and -35.6 under speech, and 16 SFX cues;
+both are one-offs for that film and are not the standard, the default, or a library this project ships.
+
+What is recorded but not adopted: a track used by a future film must be free for commercial use on YouTube and
+TikTok, need no attribution, and not be registered with a rights management service. That is a requirement on the
+licence, not a decision to use music.
+
+## 8. How to check a film against this file
+
+1. Bands: card top and bottom within 36.46-56.41% of frame height on every beat, pill top at 71.46% and 97 px tall,
+   nothing crossing the 15.05% gap between them.
+2. Transitions: at every boundary, no single frame changes more than 3% of pixels, the change is spread over at
+   least 24 frames, and no frame has two headlines legible.
+3. Cards: no frame in a beat shows a card with nothing in it.
+4. Captions: no punctuation in any on-screen string, the current word is the only accent-coloured word, the pill
+   never collapses to zero width between chunks.
+5. Type: every line is checked for the two joins at final size, and a word with either join is set in Noto Kufi.
+6. Beats: every boundary sits inside a measured pause in the voice.

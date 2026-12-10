@@ -6,7 +6,7 @@
     "voice_single_generation": true,
     "has_cards": true,
     "uses_real_assets": false,
-    "has_music": true
+    "has_music": false
   },
   "reasons": {
     "uses_real_assets": "FILL IN or delete this key if the declaration is true: why no real images (abstract subject, nothing usable found and what was tried)"
