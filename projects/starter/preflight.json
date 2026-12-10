@@ -1,10 +1,8 @@
 {
  "stage": "pre_render",
- "at": "2026-12-10T12:36:57",
- "digest": "ef51675497738d193a65d312e40ca76bddf7e82b6a62ebec45fc8c33b2039c68",
- "verdict": "FAIL",
- "fails": [
-  "beat 1: on-screen caption carries punctuation ."
- ],
+ "at": "2026-12-10T12:37:01",
+ "digest": "b9f2b5de61f469f4b6c1305bd85e74d8b6c771784ee9fb10abbe01af0bc64293",
+ "verdict": "PASS",
+ "fails": [],
  "elapsed_s": 0.0
 }
