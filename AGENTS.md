@@ -6,17 +6,17 @@ video. No character, no preset background, no fixed brand bookend.
 ## Read in this order
 
 0. `docs/STYLE_LOCK.md` - **the style, locked 2026-12-10 on the owner-approved film.** Bands, transitions, captions,
-   type, beat cutting, voice. This is the first thing a new film reads and the last thing it is checked against.
+   type, beat cutting, voice, anchoring and the moves. This is the first thing a new film reads and the last thing it
+   is checked against, and it is the only rule document in the repository.
 1. `docs/BEAT_CHECKLIST.md` - the twelve lines a beat must pass. This is the gate.
-2. `docs/archive/MOTION_RULES.md` is archived: the measurement behind each checklist line now lives in `docs/STYLE_LOCK.md`.
-3. `projects/starter/style.json` - the channel numbers, now carrying the locked style: layout bands, type, palette,
+2. `projects/starter/style.json` - the channel numbers, carrying the locked style: layout bands, type, palette,
    caption, transitions, voice. Every build reads it. **If a rule in docs/ and a number in style.json disagree,
    style.json wins and the rule is the explanation.**
-4. `docs/SOURCING.md` - a film that names a thing shows the real thing and logs where it came from; the lint refuses
+3. `docs/SOURCING.md` - a film that names a thing shows the real thing and logs where it came from; the lint refuses
    a named product, model, company or benchmark with no sourced image and no provenance line in the project's
    `SOURCES.md`.
-5. `docs/SFX_REGISTRY.md` - one row per SFX placement with its source, licence and event. `docs/SOUND.md` still governs a film that carries designed sound, but audio design is open and is not a style rule.
-6. `docs/STYLE_LOG.md` - the last three videos, as a record. The layout, type and transitions are locked now, so a new film differs in content and motif, not in grammar.
+4. `docs/SFX_REGISTRY.md` - one row per SFX placement with its source, licence and event. `docs/SOUND.md` still governs a film that carries designed sound, but audio design is open and is not a style rule.
+5. `docs/STYLE_LOG.md` - the last three videos, as a record. The layout, type and transitions are locked now, so a new film differs in content and motif, not in grammar.
 
 ## Make a video
 

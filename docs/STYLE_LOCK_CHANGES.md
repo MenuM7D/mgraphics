@@ -24,17 +24,13 @@ that was added, rewritten, stamped or kept on purpose, with one line of why. `do
 | `README.md` | points at the style lock and the changes list; the starter paragraph describes the locked build instead of the old card-shrink handoff. |
 | `docs/BEAT_CHECKLIST.md` | lines 3, 4, 7 and 15 replaced with the locked versions (85 px headline over the 728 px card, the four fixed sizes, the sequential cross-fade, per-boundary change instead of cut ratio) and a header note naming the supersession. The other eleven lines stand. |
 
-## Archived
+## Gone
 
-Moved to `docs/archive/` with a one-line header saying what superseded them and when. Their numbers are kept; nothing
-in the reading path or in any build script points at the archive any more.
-
-| path | why it left the reading path |
-| --- | --- |
-| `docs/archive/MOTION_RULES.md` (was `docs/MOTION_RULES.md`) | its M2, M11 and M14 assume a cut is a legal default, which the locked style forbids. The measurement behind each beat line is cited in `docs/STYLE_LOCK.md`. Kept because M13 (the screen follows the voice) and M14 (the move vocabulary: card build-in, row fill, type-on, step badge, number chips) are written nowhere else. |
-
-Pointers rewritten off the archive: `AGENTS.md`, `README.md`, `docs/BEAT_CHECKLIST.md`,
-`docs/HYPERFRAMES_NOTES.md`.
+`docs/archive/` no longer exists. `MOTION_RULES.md` was archived first, then its two live rules were folded into
+`docs/STYLE_LOCK.md` as section 9 in that document's own voice: 9.1 is the screen follows the voice (M13), 9.2 is the
+move vocabulary with its measurements (M14), 9.3 is the variety rule. Nothing was dropped in the move. Its remaining
+sections measured the eight reference films, and the lock carries those numbers.
+Pointers rewritten off the archive: `AGENTS.md`, `README.md`, `docs/BEAT_CHECKLIST.md`, `docs/HYPERFRAMES_NOTES.md`.
 
 ## Deleted
 

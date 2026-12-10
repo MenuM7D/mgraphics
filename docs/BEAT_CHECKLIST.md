@@ -1,7 +1,7 @@
 # Beat checklist
 
 A beat enters a build only when every line passes. Measure on the frame at full size (1080 wide), not on a
-thumbnail. Each line's measurement is recorded in `docs/STYLE_LOCK.md`; the longer write-up is archived at `docs/archive/MOTION_RULES.md`.
+thumbnail. Each line's measurement is recorded in `docs/STYLE_LOCK.md`, which is the only rule document here.
 The numbers live in `projects/starter/style.json`; where a line and the style file disagree, the style file wins.
 
 **2026-12-10: `docs/STYLE_LOCK.md` is the style. Lines 3, 4 and 7 below are the old eight-reference-film grammar and

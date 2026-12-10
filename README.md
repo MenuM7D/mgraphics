@@ -22,7 +22,6 @@ scenes in `gen_config.py`, and run the same command on `projects/my_video`.
 - `docs/STYLE_LOCK.md` - the locked style: every band, transition, caption and type number, measured on the film the
   owner approved on 2026-12-10. Read this first; a new film is built on it and checked against it.
 - `docs/BEAT_CHECKLIST.md` - twelve measured lines a beat has to pass before it enters a build.
-- `docs/archive/MOTION_RULES.md` - archived; why each number, with the film that proves it. The rules themselves are in the style lock.
 - `projects/starter/style.json` - the channel numbers: layout bands, fonts and sizes, palette, caption, transitions,
   frame, export. Every build reads it. If a rule and this file disagree, the file wins and the rule explains.
 

@@ -89,4 +89,4 @@ Consequences for our build:
 
 - `docs/RENDER_NOTES.md` - the render lock, detached rendering, the clip-window overlap, the self-closing-comment
   trap in the generated `<head>`.
-- `docs/archive/MOTION_RULES.md` H - transform-only motion, because lint rejects layout properties.
+- `docs/BEAT_CHECKLIST.md` line 9 - transform-only motion, because lint rejects layout properties.

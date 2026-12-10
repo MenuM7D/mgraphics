@@ -126,3 +126,28 @@ licence, not a decision to use music.
    never collapses to zero width between chunks.
 5. Type: every line is checked for the two joins at final size, and a word with either join is set in Noto Kufi.
 6. Beats: every boundary sits inside a measured pause in the voice.
+7. Anchoring: every scene starts within 2 frames of its anchor word, and no element appears before its word (9.1).
+8. Moves: two scenes in the film do not share an entry move, and the film's background is not the previous film's (9.3).
+
+## 9. The screen follows the voice, and the moves it uses
+
+**9.1 Every scene boundary and every moving element is anchored to the word that says it.** Measured with Whisper on the
+delivered voiceover: word-level start and end for every word. The anchor table is generated from the transcript itself,
+so no scene time is typed into the engine by hand. A scene may start at most **2 frames** away from its anchor word, and
+a build step fails the build past that. No element appears before its word; anticipation of one frame is allowed, never
+more. If the voiceover is re-recorded, the transcriber and the manifest are re-run and nothing else changes.
+
+**9.2 The moves this channel uses, measured.** Each is a default, not a template: a film may use a different move as
+long as it names the reason.
+
+| Move | Measurement | Where it earns a beat |
+| --- | --- | --- |
+| Card build-in | the card rises 36 px over 0.30 s | a card arriving with its content already in place |
+| Row fill | elements appear one by one, 0.30-0.50 s apart, in reading order of the spoken line | a list being read out loud |
+| Type-on | 2-4 characters per step | text a human would actually type |
+| Step badge | a numbered chip (١ ٢ ٣ ٤) that stays for the whole scene | any scene that is a step of a process |
+| Scene change | a 0.35-0.40 s cross-fade, never a hard cut | every scene change |
+| Number chips | Arabic-Indic numerals, always | any count on screen |
+
+**9.3 Variety is a rule, not a preference.** Two scenes in one film may not share the same entry move, and two films may
+not share the same background.
