@@ -1,7 +1,7 @@
 {
  "stage": "pre_render",
- "at": "2026-12-10T12:36:51",
- "digest": "74540914c29a085095fcccc70af098d0ce9f75753a32f6a8b135edcf3ad96151",
+ "at": "2026-12-10T12:36:57",
+ "digest": "ef51675497738d193a65d312e40ca76bddf7e82b6a62ebec45fc8c33b2039c68",
  "verdict": "FAIL",
  "fails": [
   "beat 1: on-screen caption carries punctuation ."

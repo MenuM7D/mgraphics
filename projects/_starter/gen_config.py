@@ -24,7 +24,7 @@ def scene(i, caption, **extra):
 
 
 SCENES = [
-    scene(1, [[0, "العنوان الأول<br>سطرين بالكتير."]]),
+    scene(1, [[0, "العنوان الأول<br>سطرين بالكتير"]]),
     scene(2, [],      # no caption: this beat carries poster type, and a beat holds one or the other
           empty_region_ok="two short centred lines on the bare ground: the outer columns are empty by design, "
                           "the edges are balanced and nothing is clipped"),
