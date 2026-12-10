@@ -115,6 +115,20 @@ def word_time(build_dir, i, word, lead):
     return None
 
 
+# The cue vocabulary and the synthesiser's vocabulary are not the same list. A cue is named for what happens on
+# screen (a slide into a beat, an impact, a confirm, a card taking the force); the synthesiser has one voice per
+# sound shape. On a machine with the sound library the cue is a library file and this map never runs. On a fresh
+# clone with nothing but requirements.txt installed there is no library, so every cue has to resolve to a voice
+# here - otherwise the mix dies on a KeyError the moment the first beat ends (found 2026-12-10 on a clean clone).
+SYNTH_FOR = {'slide': ('whoosh', {'d': .45, 'up': False}),
+             'fall': ('whoosh', {'d': .7, 'up': False}),
+             'impact': ('slam', {}),
+             'card': ('pop', {'pitch': 420}),
+             'chip': ('pop', {'pitch': 660}),
+             'confirm': ('ding', {'f': 880}),
+             'deny': ('downer', {})}
+
+
 def make(kind, cfg, seed, params=None):
     """One SFX sound for an event kind: library file if cfg sfx_source == 'library' and the category exists, else synth.
     params: per-event overrides from a scene sfx list (e.g. {"k":"ding","f":659.25,"d":0.55})."""
@@ -124,6 +138,10 @@ def make(kind, cfg, seed, params=None):
     k = {'whoosh2': 'whoosh', 'whoosh': 'whoosh'}.get(kind, kind)
     p = dict({'whoosh2': {'up': False, 'd': .8}, 'whoosh': {'d': .6}, 'riser': {'d': .5}, 'pop': {'pitch': 560 + 110 * (seed % 4)}}.get(kind, {})); p.update(P.get(kind, P.get(k, {})))
     if params: p.update(params)
+    if k not in synth.KINDS:                      # a cue with no library file falls back to its voice
+        if k not in SYNTH_FOR:
+            raise KeyError('no sound for cue %r: add it to SYNTH_FOR in engine/sfx.py' % k)
+        k, q = SYNTH_FOR[k]; q = dict(q); q.update({a: b for a, b in p.items() if a in q or a == 'd'}); p = q
     return synth.sfx(k, seed=seed, **p)
 
 def sfx_track(cfg, tl, total, build_dir=None):

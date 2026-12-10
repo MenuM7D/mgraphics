@@ -48,3 +48,18 @@ Pointers rewritten off the archive: `AGENTS.md`, `README.md`, `docs/BEAT_CHECKLI
 | `docs/PRIMITIVES.md`, `docs/SOURCING.md`, `docs/TOOLCHAIN.md`, `docs/RENDER_NOTES.md`, `docs/HYPERFRAMES_NOTES.md` | measured notes on other reels and on the toolchain. Nothing in them conflicts. |
 | `hyperframes/`, `skills/`, `make_video.py`, `tests/` | the other engine and its tooling. Untouched. |
 | `projects/_starter/` | the scaffold `tools/new_project.py` copies from. Its `style.json` was replaced with the locked file; its two example beats still show the old geometry and are not a style rule. |
+
+## Reconstructed from their call sites (2026-12-10)
+
+| path | what it is |
+| --- | --- |
+| `tools/preflight.py` | `make_video.py` calls a pre-render stage that had no tool behind it. This asserts only what the lock names: the channel file carries the locked blocks, the four type sizes, the sequential cross-fade with no hard cut as the default, and beat boundaries inside declared pauses. It writes a verdict with a hash of every file it read. A first version also asserted "no punctuation on screen"; the lock says the opposite (every caption chunk CLOSES at punctuation), so the check was removed rather than the caption bent to it. |
+| `tools/preflight_verdict.py` | the gate itself: a verdict for files that have since changed is not a verdict, so it re-runs `preflight.py` and refuses anything but PASS. Exit non-zero is what `make_video.py` reads. |
+
+## Old grammar in the demo projects
+
+| path | what changed |
+| --- | --- |
+| `projects/chain-demo/scenes/scene-01.html`, `projects/interaction-demo/scenes/scene-01.html`, `scene-02.html` | the beats are drawn on the locked bands now: the row is 728 px wide at y700 (three 243 px cards), the chip is 240x120 at y630, the contact shadow 300x44 at y682, and every type size is one of the locked four. Before this they sat at 900x560 and 300x440 with 40-58 px type, none of which the lock allows. |
+| `projects/chain-demo/style.json`, `projects/interaction-demo/style.json` | both still carried the whole old grammar - the eight-film measurement, a cut as the default transition, a 132 px hero, `derived_from: studio/reference-films/`. They are the locked channel file now, like `_starter`. |
+| `engine/sfx.py` | a cue is named for what happens on screen and the synthesiser has one voice per sound shape; the two lists never met, so on a machine with no sound library the mix died with `KeyError: 'slide'` the moment the first beat ended. `SYNTH_FOR` maps each cue to a voice. Found on a clean clone, not in CI, because CI installs no library and renders nothing. |

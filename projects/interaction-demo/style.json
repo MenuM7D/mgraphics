@@ -1,257 +1,215 @@
 {
  "channel": "mesh3arf",
- "note": "Every number here is derived from the eight reference films, not chosen. Each carries the study that measured it, so a question about a size has a measurement for an answer. If a doc and this file disagree, this file wins and the doc explains why.",
- "derived_from": "studio/reference-films/ (8 films, 8 studies, INDEX.md)",
+ "note": "LOCKED 2026-12-10 on the owner-approved voice-note film. Every number here is measured on that film or on the reference reel it was cloned from. If a doc and this file disagree, this file wins and docs/STYLE_LOCK.md explains why.",
+ "derived_from": "the approved voice-note film (2026-12-10) + reference reel video-9a1c4e18.mp4 (576x1024, 30fps, 85.97s)",
  "frame": {
   "w": 1080,
   "h": 1920,
   "fps": 60,
   "source": "channel law, not a film measurement: 9:16 1080x1920 at 60 fps"
  },
+ "layout": {
+  "logo_dots": {
+   "left_px": 150,
+   "top_px": 169,
+   "dot_px": 24,
+   "pitch_px": 45
+  },
+  "handle": {
+   "top_px": 161,
+   "size_px": 44,
+   "align": "center",
+   "dir": "ltr",
+   "face": "DejaVu Sans bold"
+  },
+  "headline": {
+   "line1_top_px": 412,
+   "line2_top_px": 525,
+   "right_inset_px": 209,
+   "width_px": 760,
+   "face": "Cairo Black 900",
+   "size_px": 85,
+   "line_height_px": 113
+  },
+  "card": {
+   "top_px": 700,
+   "right_inset_px": 176,
+   "width_px": 728,
+   "height_px": 383,
+   "radius_px": 38,
+   "top_share_of_height": 0.3646,
+   "bottom_share_of_height": 0.5641,
+   "source": "measured on every beat of the approved film: card y700-1083 on a 1920 frame"
+  },
+  "caption_pill": {
+   "top_px": 1372,
+   "height_px": 97,
+   "radius_px": 48.5,
+   "max_width_px": 660,
+   "padding_px": 41,
+   "word_gap_px": 12,
+   "top_share_of_height": 0.7146,
+   "source": "measured on every beat of the approved film"
+  },
+  "gap_card_to_caption": {
+   "share_of_height": 0.1505,
+   "px": 289,
+   "rule": "nothing may enter it"
+  }
+ },
  "fonts": {
-  "display": {
+  "headline": {
    "family": "Cairo",
    "weight": 900,
-   "size_px": 132,
-   "source": "type scale below; the display face is the channel's Arabic face"
+   "size_px": 85
   },
   "caption": {
    "family": "Noto Kufi Arabic",
-   "weight": 900,
-   "size_px": 60,
-   "source": "06 app-walkthrough: caption lines 30-40 px of 576 = 5-7% of width; 60 px of 1080 = 5.6%"
-  },
-  "small": {
-   "family": "Noto Kufi Arabic",
    "weight": 700,
-   "size_px": 44,
-   "source": "04 red-black: small lines 20-26 px of 576 = 3.5-4.5% of width; 44 px of 1080 = 4.1%"
+   "size_px": 45
   },
-  "latin": {
+  "handle": {
+   "family": "DejaVu Sans",
+   "weight": 700,
+   "size_px": 44
+  },
+  "latin_mono": {
    "family": "DejaVu Sans Mono",
    "weight": 700,
-   "size_px": 44,
-   "source": "same band as the small line; Latin technical words sit inside the Arabic line"
+   "size_px": 30
+  },
+  "trap_fallback": {
+   "family": "Noto Kufi Arabic",
+   "weight": 700,
+   "rule": "any word with the ه loop join or a medial ن before ي is set in this face inside the same line, at the same size",
+   "checker": "tools/check_font_traps.py"
   }
  },
  "type_scale": {
-  "hero_px": 132,
-  "hero_share_of_width": 0.122,
-  "hero_measured_range": [
-   0.06,
-   0.165
-  ],
-  "source": "eight films: hero type 6% of width in 07 cream-dark (34-40 px of 576), 9.5-12% in 05 (55-70 px), 10-14% in 04 (60-80 px), 10-15% in 01 and 08 (60-90 px), 13.5% in 02 (78 px cap), 16.5% in 03 (95 px cap). 132 px of 1080 = 12.2%, inside the band and above the 6% floor",
-  "small_px": 44,
-  "small_share_of_width": 0.041,
-  "hero_to_small_min_ratio": 2.5,
-  "middle_size_allowed": false,
-  "middle_size_source": "04 uses only 10-14% and 3.5-4.5% with nothing between; 02 the same at 13.5% and 4-5%",
-  "hero_product_px": 900,
-  "hero_product_share_of_width": 0.833,
-  "hero_product_source": "01 floating-ui and 06 app-walkthrough: where the hero is an interface it fills 80-90% of frame width (06's UI is drawn at its own scale and the frame is filled by it)"
- },
- "beat": {
-  "target_s": 1.7,
-  "range_s": [
-   1.5,
-   2.5
-  ],
-  "source": "04 red-black: 32 cuts in 55.5 s = 1.7 s average beat; 06 app-walkthrough: 24 cuts in 35.2 s = 1.5 s",
-  "no_cut_source": "01 holds 16.8 s on one cut with camera and card motion; 07 has zero cuts and measured frame-to-frame motion 5.3 against a set mean of ~20. Continuous motion pays for a long beat, stillness does not"
+  "headline_px": 85,
+  "caption_px": 45,
+  "mono_px": 30,
+  "handle_px": 44,
+  "note": "this style has no 132 px hero line; the loudest thing on the frame is the 85 px headline and the 728 px card"
  },
  "transitions": {
   "default": {
-   "kind": "cut",
-   "source": "04 (32 cuts), 06 (24 cuts), 05 (6 cuts in 24.5 s): the cut is the default grammar"
+   "kind": "sequential cross-fade",
+   "no_hard_cuts": true,
+   "window_s": 0.36,
+   "half_window_s": 0.18,
+   "headline_out_s": 0.18,
+   "headline_in_s": 0.18,
+   "near_empty_frames": 1,
+   "outgoing_card_scale": 0.9,
+   "rule": "no frame may show two different headlines legible in the same box"
   },
-  "match_cut": {
-   "kind": "match cut on the action",
-   "source": "04 cuts on the loudest beat; 05 changes the object, not the lighting"
+  "measured_reference": {
+   "fade_range_s": [
+    0.3,
+    0.47
+   ],
+   "fade_median_s": 0.4,
+   "max_single_frame_change_pct": 2.96,
+   "cuts_in_86s": 0
   },
-  "dissolve": {
-   "kind": "dissolve",
-   "duration_s": 0.4,
-   "use": "closing beat only",
-   "source": "07 cream-dark: no cuts, worlds change by a full-frame dissolve of roughly 0.4 s"
+  "measured_approved_film": {
+   "max_single_frame_step_pct": [
+    1.6,
+    2.6
+   ],
+   "total_change_per_boundary_pct": [
+    2.1,
+    3.2
+   ],
+   "frames_spread": 33
   },
-  "entry_ease_s": 0.4,
-  "entry_ease_source": "02: lines rise 20-30 px with a 0.4 s ease and hold; 01: cards enter with a 12-20 px upward slide"
- },
- "depth_devices": {
-  "allowed": [
-   "drop shadow per card",
-   "glow behind the subject",
-   "ghost word behind everything",
-   "3D floor contact shadow",
-   "stacked screens at different scales"
-  ],
-  "source": "01 and 08: one soft drop shadow per card; 02: a warm radial glow behind the type; 07: a ghost word 3-4x frame width at low contrast; 05: a visible floor plane with a soft contact shadow; 06: stacked screens at different scales, each with a shadow",
-  "banned": [
-   "a flat painted wall with nothing in front of it"
-  ]
- },
- "palette": {
-  "rule": "One ground and one accent per video. The default is the cream world of film 09; palette.dark_world is the night alternative. A pick must not repeat the last three rows of docs/STYLE_LOG.md on either.",
-  "channel_default": {
-   "bg": "#F9F5ED",
-   "fg": "#1A2240",
-   "accent": "#DE764F",
-   "panel": "#FFFFFF",
-   "line": "#C9C2B4",
-   "grid_line": "rgba(26, 34, 64, 0.045)"
+  "card_never_empty": {
+   "first_element_max_delay_s": 0.05,
+   "rule": "the first element of a beat starts at the beat, never on a later word"
   },
-  "channel_default_source": "09 cream-flat-ui-story, and the owner's instruction to make that world the default (2026-12-07): cream paper #F9F5ED at 11.8% of pixels, ink navy #1A2240 at 7.2% (never black), warm orange #DE764F at 0.25% as the accent. The dark world is kept below as palette.dark_world",
-  "measured_grounds": [
-   {
-    "hex": "#140F0C",
-    "share": 0.144,
-    "film": "07 cream-dark"
-   },
-   {
-    "hex": "#111111",
-    "share": 0.179,
-    "film": "06 app-walkthrough"
-   },
-   {
-    "hex": "#280000",
-    "share": 0.08,
-    "film": "05 studio-3d"
-   },
-   {
-    "hex": "#291C17",
-    "share": 0.012,
-    "film": "02 dark-glow"
-   },
-   {
-    "hex": "#EFEFEF",
-    "share": 0.692,
-    "film": "08 light-brand-kinetic"
-   },
-   {
-    "hex": "#FFFFFF",
-    "share": 0.075,
-    "film": "04 red-black"
-   },
-   {
-    "hex": "#CDCFCF",
-    "share": 0.054,
-    "film": "01 floating-ui"
-   },
-   {
-    "hex": "#EAEAEA",
-    "share": 0.015,
-    "film": "03 paper-ink"
-   }
-  ],
-  "measured_accents": [
-   {
-    "hex": "#79CE6D",
-    "film": "01 floating-ui",
-    "share": 0.003
-   },
-   {
-    "hex": "#E8642A",
-    "film": "01 floating-ui",
-    "share": 0.001
-   },
-   {
-    "hex": "#F17931",
-    "film": "02 dark-glow",
-    "share": 0.008
-   },
-   {
-    "hex": "#008304",
-    "film": "03 paper-ink",
-    "share": 0.012
-   },
-   {
-    "hex": "#740D02",
-    "film": "04 red-black",
-    "share": 0.011
-   },
-   {
-    "hex": "#F28B56",
-    "film": "04 red-black",
-    "share": 0.008
-   },
-   {
-    "hex": "#800004",
-    "film": "05 studio-3d",
-    "share": 0.014
-   },
-   {
-    "hex": "#D1E6D1",
-    "film": "06 app-walkthrough",
-    "share": 0.006
-   },
-   {
-    "hex": "#814F2E",
-    "film": "07 cream-dark",
-    "share": 0.01
-   },
-   {
-    "hex": "#35183E",
-    "film": "08 light-brand-kinetic",
-    "share": 0.019
-   }
-  ],
-  "accent_share_source": "every accent in the set is under 2% of pixels: the accent is a small area of a large frame, never a field",
-  "dark_world": {
-   "bg": "#140F0C",
-   "fg": "#EBE5DE",
-   "accent": "#814F2E",
-   "panel": "#1B1410",
-   "line": "#2A211B",
-   "name": "the night ground",
-   "status": "kept as a named alternative, not the default",
-   "source": "07 cream-dark: ink #140F0C is 14.4% of pixels, cream #EBE5DE 9.2%, clay accent #814F2E 1.0%. Kept because the eight earlier films are still the evidence for how light and type behave on a dark ground, and a film may want a night world"
+  "caption_pill": {
+   "width_ease_s": 0.16,
+   "text_crossfade_s": 0.12,
+   "never_collapses_to_zero": true,
+   "holds_last_chunk_in_pauses": true
   }
  },
  "caption": {
-  "top_px": 270,
-  "align": "center",
-  "dir": "rtl",
-  "max_lines": 2,
-  "latin_inside_arabic": true,
-  "glossary_display_form": true,
-  "source": "06: captions fade in over 0.3 s and hold; the caption band sits above the interface so the UI is never covered",
-  "colour_source": "not written down: the build takes the palette ink when the ground is light, because the white default is a contrast decision for a dark ground"
- },
- "effects": {
-  "allowed": [
-   "cut",
-   "match cut",
-   "dissolve 0.4 s",
-   "card slide and stack",
-   "pop 0.9 scale",
-   "slam",
-   "maskReveal",
-   "stagger",
-   "whipPan",
-   "slice",
-   "zoomThrough",
-   "shock",
-   "sweep",
-   "confetti",
-   "echo trail",
-   "cross-fade 0.2 s",
-   "particles"
-  ],
-  "sources": {
-   "echo trail": "03: the hero line arrives as three or four offset copies with decreasing opacity, reading as speed",
-   "cross-fade 0.2 s": "05: words arrive one at a time, each replacing the last in the same position",
-   "card slide and stack": "08: the card is the animation unit, the type inside it never animates on its own",
-   "particles": "02: the particles around the type are the motion, not the letters"
+  "style": "karaoke",
+  "chunk_at_commas": true,
+  "max_words_per_chunk": 6,
+  "punctuation_on_screen": "none",
+  "punctuation_source": "commas, full stops, question marks, colons and ellipses are stripped before layout",
+  "colours": {
+   "spoken": "#171211",
+   "current": "#7C28E4",
+   "future": "rgb(201,190,180)",
+   "current_ramp_s": 0.15
   },
-  "banned": [
-   "yellow bar",
-   "disclaimer strip",
-   "progress bar",
-   "empty box",
-   "third type size",
-   "per-letter typing on a headline"
-  ]
+  "latin_inside_arabic": true,
+  "max_lines": 1,
+  "align": "center",
+  "dir": "rtl"
+ },
+ "palette": {
+  "ground": {
+   "from": "#FEFAF4",
+   "mid": "#FCF1E6",
+   "to": "#F8DFCB",
+   "angle_deg": 168
+  },
+  "ink": "#171211",
+  "accent": "#7C28E4",
+  "card": "#FEFBFA",
+  "chip": "#F7F0E7",
+  "tick": "#2E7D32",
+  "source": "sampled from the approved film"
+ },
+ "beats": {
+  "cut_on": "real pauses in the voiceover, at the midpoint of the silence between sentences",
+  "not_on": "equal thirds",
+  "approved_boundaries_s": [
+   4.37,
+   10.16,
+   15.92,
+   19.75,
+   26.37,
+   31.94
+  ],
+  "approved_pauses_s": [
+   1.18,
+   0.76,
+   0.84,
+   0.9,
+   0.86,
+   0.8
+  ],
+  "no_outro": true,
+  "no_outro_source": "the owner deleted the follow-us outro and its voice line on 2026-12-10; the film ends on the last spoken sentence and holds it"
+ },
+ "voiceover": {
+  "engine": "Achird",
+  "natural": true,
+  "speed": 1.0,
+  "master_lufs": -16,
+  "ceiling_dbtp": -1.5,
+  "approved_measured": {
+   "lufs": -16.81,
+   "dbtp": -0.82
+  },
+  "word_timing": "from the voice file itself, distributed by character weight across each measured speech span"
+ },
+ "audio_design": {
+  "status": "open for music",
+  "music": null,
+  "music_note": "the owner said the music is not settled (2026-12-10). The approved film carries a one-off Mixkit bed at -32.5 LUFS in gaps / -35.6 under speech; it is not a default, not a library, not part of the style.",
+  "sfx": {
+   "policy": "none: each clip picks whatever SFX suits it",
+   "registry": "docs/SFX_REGISTRY.md",
+   "rule": "every SFX placement gets a registry row with its source URL, licence and event; a row without a source and a licence is not a row"
+  },
+  "licence_requirement_if_music_returns": "free for commercial use on YouTube and TikTok, no attribution required, not registered with a rights management service"
  },
  "export": {
   "codec": "libx264",
