@@ -34,9 +34,12 @@ def dist(a, b): return sum((x - y) ** 2 for x, y in zip(a, b)) ** .5 if a and b 
 
 
 def palette(st):
+    """bg and accent, from either shape of the channel file: the locked one measured off the approved film
+    (ground stops, ink, accent, card, chip) or the older flat one (pick / channel_default)."""
     pal = (st or {}).get('palette') or {}
     pick = pal.get('pick') or pal.get('channel_default') or {}
-    return pick.get('bg', ''), pick.get('accent', '')
+    g = pal.get('ground') or {}
+    return pick.get('bg') or g.get('mid') or '', pick.get('accent') or pal.get('accent') or ''
 
 
 def show():
@@ -52,7 +55,7 @@ def check(cfg, name, st=None):
     errs, warns = [], []
     bg, ac = palette(st)
     if not bg or not ac:
-        warns.append('style.json has no palette (palette.pick or palette.channel_default): the film falls back to the channel default')
+        warns.append('style.json has no palette (neither palette.ground/ink/accent nor palette.pick): the film falls back to the engine default')
         return errs, warns
     for r in prev:
         cell = next((c for c in r if c.count('/') == 1 and c.startswith('#')), '')

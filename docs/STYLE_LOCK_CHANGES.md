@@ -63,3 +63,38 @@ Pointers rewritten off the archive: `AGENTS.md`, `README.md`, `docs/BEAT_CHECKLI
 | `projects/chain-demo/scenes/scene-01.html`, `projects/interaction-demo/scenes/scene-01.html`, `scene-02.html` | the beats are drawn on the locked bands now: the row is 728 px wide at y700 (three 243 px cards), the chip is 240x120 at y630, the contact shadow 300x44 at y682, and every type size is one of the locked four. Before this they sat at 900x560 and 300x440 with 40-58 px type, none of which the lock allows. |
 | `projects/chain-demo/style.json`, `projects/interaction-demo/style.json` | both still carried the whole old grammar - the eight-film measurement, a cut as the default transition, a 132 px hero, `derived_from: studio/reference-films/`. They are the locked channel file now, like `_starter`. |
 | `engine/sfx.py` | a cue is named for what happens on screen and the synthesiser has one voice per sound shape; the two lists never met, so on a machine with no sound library the mix died with `KeyError: 'slide'` the moment the first beat ended. `SYNTH_FOR` maps each cue to a voice. Found on a clean clone, not in CI, because CI installs no library and renders nothing. |
+
+## The palette the approved film rendered with, wired to the build (2026-12-10)
+
+`projects/starter/style.json` has carried the palette measured off the approved film since the lock: ground `#FEFAF4`
+to `#F8DFCB` at 168 deg, ink `#171211`, accent `#7C28E4`, card `#FEFBFA`, chip `#F7F0E7`, tick `#2E7D32`. Nothing read
+it. `engine/hfbuild.py` looked for `palette.pick` / `palette.channel_default` with bg/fg/accent/panel/line, found
+neither, and silently rendered every film in the older cream/navy/orange fallback - the only sign was a warning saying
+the palette was missing, when in fact it was there under names nobody read. `tools/style_check.py` had the same blind
+spot, so the contrast check was measuring colours the film never used.
+
+Both now read the locked shape, and the locked shape wins. `--ground` is the middle stop `#FCF1E6` (one flat colour, so
+a scene can paint type with it, and the value a probe measures); the measured gradient is exposed as
+`--ground-from` / `--ground-mid` / `--ground-to` / `--ground-angle` for a world layer that wants it. No colour was
+invented and no channel default was guessed: every value is the one the channel file already carried.
+
+## Deleted: the fixed bookend frame
+
+| path | why it goes |
+| --- | --- |
+| `engine/bookend.py` | dead code from the character repo. Nothing imports it - not `make_video.py`, not one engine module, not one doc. `AGENTS.md` line 4 says this repo has "no character, no preset background, no fixed brand bookend", and the approved film had its outro cut on the owner's instruction. Its docstring cited a ruling that does not apply here, and the comment promised a gate (`tools/bookend_frame_check.py`) that will not exist, because a gate judging body parts and character framing would be character-shaped content in gate text, which `AGENTS.md` line 62 forbids. |
+
+## What a clean clone needs (found on one, 2026-12-10)
+
+CI proves the rules, not the film. `.github/workflows/gates.yml` installs numpy, scipy and ffmpeg, and that is enough
+for the lint, the caption chunker, the builder test, the render probe and `tools/preflight.py` - all of which pass on a
+fresh clone. It is not enough to render. A render needs `pip install -r requirements.txt` (numpy, scipy, Pillow,
+faster-whisper, websocket-client), ffmpeg/ffprobe, node 22 and `hyperframes@0.10.20`. On a clean clone the full
+pipeline runs audio, words, build and preflight, then stops at the render with that message, which is correct and
+readable.
+
+That clone test also found a bug no CI job could have: `engine/sfx.py` names its cues for what happens on screen
+(slide, impact, confirm, card, chip) while `engine/synth.py` has one voice per sound shape (whoosh, slam, ding, pop), and
+the two lists never met. With the sound library present the cue is a library file and nobody noticed; with no library
+every cue reaches the synthesiser and the mix died with `KeyError: 'slide'` at the first beat boundary. `SYNTH_FOR` now
+maps each cue to a voice and an unmapped cue raises a named error instead of a bare KeyError.

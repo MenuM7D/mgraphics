@@ -47,12 +47,29 @@ def face_file(family, weight):
 
 
 def palette(st):
-    """One ground, one accent. A video that picked its own writes style.json palette.pick; otherwise the
-    channel default (the measured family from the reference films) stands."""
+    """One ground, one accent, from the channel file.
+
+    Two shapes are read. The locked one is the palette measured off the approved film: `ground` stops with an angle,
+    `ink`, `accent`, `card`, `chip`, `tick`. The older flat one is `pick` / `channel_default` with bg/fg/accent/panel/
+    line. A project that picked its own writes `pick`; the locked shape is the channel's own numbers and wins when a
+    key is missing from `pick`.
+
+    This was a real defect until 2026-12-10: the locked style.json carried the film's measured palette and the build
+    read none of it, so every film rendered in the old cream/navy/orange fallback while its own channel file said
+    otherwise. The only sign was a warning that the palette was missing, which was wrong - it was there, under names
+    nobody read.
+    """
     pal = (st.get("palette") or {})
     pick = pal.get("pick") or pal.get("channel_default") or {}
-    return {"bg": pick.get("bg", "#F9F5ED"), "fg": pick.get("fg", "#1A2240"), "accent": pick.get("accent", "#DE764F"),
-            "panel": pick.get("panel", "#FFFFFF"), "line": pick.get("line", "#C9C2B4")}
+    g = pal.get("ground") or {}
+    stops = [g.get(k) for k in ("from", "mid", "to")]
+    return {"bg": pick.get("bg") or g.get("mid") or "#F9F5ED",
+            "fg": pick.get("fg") or pal.get("ink") or "#1A2240",
+            "accent": pick.get("accent") or pal.get("accent") or "#DE764F",
+            "panel": pick.get("panel") or pal.get("card") or "#FFFFFF",
+            "line": pick.get("line") or pal.get("chip") or "#C9C2B4",
+            "ground_stops": stops if all(stops) else None,
+            "ground_angle": g.get("angle_deg")}
 
 
 def channel_css(st):
@@ -66,6 +83,13 @@ def channel_css(st):
     out.append(f"  --frame-w: {fr.get('w', 1080)}px; --frame-h: {fr.get('h', 1920)}px;")
     out.append(f"  --ground: {pal['bg']}; --ink: {pal['fg']}; --accent: {pal['accent']};"
                f" --panel: {pal['panel']}; --line: {pal['line']};")
+    if pal["ground_stops"]:
+        # --ground stays one flat colour so a scene can paint type with it; the measured gradient is here as parts,
+        # for a world layer that wants it: linear-gradient(var(--ground-angle), var(--ground-from), var(--ground-mid),
+        # var(--ground-to)). The flat value is the middle stop, which is what any check or probe measures.
+        a, b, c = pal["ground_stops"]
+        out.append(f"  --ground-from: {a}; --ground-mid: {b}; --ground-to: {c};"
+                   f" --ground-angle: {pal['ground_angle'] or 168}deg;")
     out.append(f"  --hero-px: {ts.get('hero_px', 132)}px; --small-px: {ts.get('small_px', 44)}px;")
     out.append(f"  --latin-px: {(fonts.get('latin') or {}).get('size_px', 44)}px;")
     cap = st.get("caption") or {}
