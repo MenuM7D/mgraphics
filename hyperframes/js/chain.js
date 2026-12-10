@@ -89,20 +89,33 @@
     });
   }
 
+  // The pixels are the truth, not the corner maths. The bound applies the transform for real, reads the element's
+  // rect back, and binary-searches the largest fraction that keeps that rect inside the frame with MARGIN to spare.
+  // One readback pass per reaction at build time, cached in the returned numbers; nothing runs per frame.
   function bound(el, deg, dx, dy) {
-    var r = layoutBox(el), f = frameSize();
-    if (!r.width || !r.height) return { deg: deg, dx: dx, dy: dy };
-    if (fits(r, deg, dx, dy, f)) return { deg: deg, dx: dx, dy: dy };
-    var lo = 0, hi = 1, m;
-    for (var i = 0; i < 24; i++) {
-      m = (lo + hi) / 2;
-      if (fits(r, deg * m, dx * m, dy * m, f)) { lo = m; } else { hi = m; }
+    var root = document.getElementById("root") || document.body;
+    var f = root.getBoundingClientRect();
+    var prevT = el.style.transform, prevO = el.style.transformOrigin;
+    el.style.transformOrigin = "50% 100%";
+    function ok(m) {
+      el.style.transform = "translate(" + (dx * m) + "px," + (dy * m) + "px) rotate(" + (deg * m) + "deg)";
+      var r = el.getBoundingClientRect();
+      return r.left >= f.left + MARGIN && r.right <= f.right - MARGIN &&
+             r.top >= f.top + MARGIN && r.bottom <= f.bottom - MARGIN;
     }
-    if (typeof console !== "undefined" && console.warn) {
-      console.warn("chain: " + (el.id || el.className) + " bounded to " + Math.round(lo * 100) +
+    var res;
+    if (ok(1)) { res = 1; }
+    else {
+      var lo = 0, hi = 1, m;
+      for (var i = 0; i < 20; i++) { m = (lo + hi) / 2; if (ok(m)) { lo = m; } else { hi = m; } }
+      res = lo;
+    }
+    el.style.transform = prevT; el.style.transformOrigin = prevO;
+    if (res < 1 && typeof console !== "undefined" && console.warn) {
+      console.warn("chain: " + (el.id || el.className) + " bounded to " + Math.round(res * 100) +
                    "% of its reaction so it stays inside the frame");
     }
-    return { deg: deg * lo, dx: dx * lo, dy: dy * lo };
+    return { deg: deg * res, dx: dx * res, dy: dy * res };
   }
 
   function build(spec, tl) {
