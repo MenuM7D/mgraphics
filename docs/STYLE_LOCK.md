@@ -36,6 +36,12 @@ edge. `hyperframes/js/chain.js` measures each target's transformed box against t
 largest angle and translate that keeps the whole box inside; a reaction that had to be bounded says so in the console.
 If an element is meant to leave the frame, that is a decision written on the beat, not an accident of geometry.
 
+That bound is a design constraint, not a bug. A 364 px card on a 1080 px frame has 176 px of margin, so a large tilt
+cannot fit: the collapse in the example beat is now bounded to a few degrees and reads as a small settle rather than a
+topple. When a reaction needs to read bigger than the bound allows, the answer is a reaction that fits inside the frame -
+a scale-down, a fade, a downward settle - not a looser bound. Bounding is what keeps the frame edge honest; choosing a
+reaction that survives it is the author's job.
+
 ## 2. Transitions: continuity, never a cut
 
 Measured on the reference first: across its 86 s the largest single-frame change is 2.96% of pixels and the four
