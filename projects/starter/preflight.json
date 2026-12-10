@@ -1,8 +1,0 @@
-{
- "stage": "pre_render",
- "at": "2026-12-10T12:37:10",
- "digest": "a8186716de66242c01a3bb3cfeb4a9ffeddd18630aab1168dba748cd5ab3b2da",
- "verdict": "PASS",
- "fails": [],
- "elapsed_s": 0.0
-}

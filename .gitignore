@@ -7,3 +7,4 @@ projects/*/calout/
 projects/*/seg/
 projects/*/out/
 *.wav
+preflight.json
