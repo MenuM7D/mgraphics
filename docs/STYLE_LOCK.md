@@ -29,6 +29,13 @@ Palette, measured off the approved film: ground `#FEFAF4` to `#F8DFCB` (168 deg 
 radial washes), ink `#171211`, accent `#7C28E4`, card `#FEFBFA`, chip `#F7F0E7`, tick `#2E7D32`, unspoken caption
 word `rgb(201,190,180)`.
 
+Nothing in a film is ever cut by the frame edge by accident. This holds for every element, at every frame, in every
+reaction: a card that tilts or collapses rotates about its own bottom centre and sweeps a corner outward, so a reaction
+that looks fine at rest can put a corner past 1080 px. The bands above are not a suggestion and neither is the frame
+edge. `hyperframes/js/chain.js` measures each target's transformed box against the frame and bounds the reaction to the
+largest angle and translate that keeps the whole box inside; a reaction that had to be bounded says so in the console.
+If an element is meant to leave the frame, that is a decision written on the beat, not an accident of geometry.
+
 ## 2. Transitions: continuity, never a cut
 
 Measured on the reference first: across its 86 s the largest single-frame change is 2.96% of pixels and the four
