@@ -13,6 +13,7 @@ which gate stops it happening again.
 | 4 | No render starts with a red gate | `gates/preflight.py` |
 | 5 | One encode path, and it cannot write an unplayable file | `gates/encode_gate.py`, `tools/encode_film.py` |
 | 6 | Sound is chosen per film, with its source and licence recorded | `gates/sfx_gate.py`, `docs/SFX_REGISTRY.md` |
+| 6b | A narrated film ships with a music bed and its cues, or declares itself silent | `gates/sound_presence_gate.py` |
 | 7 | Measure it, and say what was not measured | `docs/STYLE_LOCK.md` 8, every report |
 | 8 | A caught defect is closed by a guard, not by an intention | `gates/defects_gate.py`, `docs/defects/register.json` |
 

@@ -27,6 +27,7 @@ GATES = [
     "phrase_gate.py",       # a meter spans the phrase it belongs to
     "timing_gate.py",
     "sfx_gate.py",
+    "sound_presence_gate.py",   # a narrated film ships with a bed and cues, or says it is silent
 ]
 
 project = None

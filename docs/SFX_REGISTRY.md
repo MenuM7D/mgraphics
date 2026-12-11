@@ -100,3 +100,34 @@ These were auditioned for the same film and left out. They are not licensed diff
   dynamics are flattened with a 2 s short-term leveller to -34 dBFS, then ducked 6 dB while the voice is
   present (100 ms ramp), so it measures -34.9 dBFS in silence and -39.8 dBFS under speech, peak -18.9 dBFS.
 - Layer order: voice on top, SFX above the bed, bed at the bottom.
+
+## Film 2026-12-11 (scheduled messages, `projects/wa_scheduled/out/film.mp4`)
+
+The first film built on the library. It went out with the voice alone and the owner caught it; the bed and the cues
+below are what it carries now, and `gates/sound_presence_gate.py` is the guard that makes the omission impossible to
+repeat. Beats: B1 0-6.810, B2 6.810-9.965, B3 9.965-13.295, B4 13.295-16.110, B5 16.110-20.205, B6 20.205-23.525,
+B7 23.525-28.680. Declaration: `projects/wa_scheduled/sound/cues.json`, built by `projects/wa_scheduled/sound/mix.py`. The film
+itself was not pushed to this repo, so that path is where the declaration lives on the build machine; the rows here
+are what keep the sound findable.
+
+Bed: Mixkit #148, https://assets.mixkit.co/music/148/148.mp3 (calm / ambient catalogue), Mixkit Music Free License
+(https://mixkit.co/license/ - free for commercial use, no attribution, no rights-management registration). Levelled
+with a 2 s short-term leveller to -35 dBFS and ducked 6 dB under the voice with a 100 ms ramp: measured -34.6 dBFS in
+the gaps, -41.4 dBFS under speech, peak -20.7 dBFS. The voice is untouched at unity gain; the master peaks -4.0 dBFS.
+
+| # | t (s) | beat | event | sound | file | level |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 11.060 | B3 | the finger presses and holds the send button, on «تدوس» | Cool interface click tone (2568) | s2568 | -22 dBFS |
+| 2 | 13.155 | B3 | the press ring closes, the hold registers | Modern technology select (3124) | s3124 | -24 dBFS |
+| 3 | 13.430 | B4 | the long-press menu rises out of the button, on «هيظهرلك» | Air woosh (1489) | s1489 | -26 dBFS |
+| 4 | 16.748 | B5 | the time is picked, ٩:00 lands in the schedule card, on «التوقيت» | Soft tick (1117) | s1117 | -23 dBFS |
+| 5 | 19.445 | B5 | «تأكيد» is pressed and the dialog accepts it | Modern technology select (3124) | s3124 | -22 dBFS |
+| 6 | 25.479 | B7 | the double check draws in and the message is out, on «الوقت» | Interface check (1113) | s1113 | -23 dBFS |
+
+Left silent on purpose: the feature row landing (B2), the row lighting inside the menu, and the «تم الجدولة» stamp
+(B6). Each sits within a second of a cue that already carries the event, and a sound on all of them read as noise.
+
+Sources, all Mixkit Sound Effects Free License (free for commercial and non-commercial use, no attribution, may not be
+redistributed on its own or registered with a rights-management service):
+https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3,
+`.../3124/3124-preview.mp3`, `.../1489/1489-preview.mp3`, `.../1117/1117-preview.mp3`, `.../1113/1113-preview.mp3`.

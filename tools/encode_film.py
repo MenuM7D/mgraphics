@@ -37,6 +37,18 @@ def probe(path):
     return v.get('pix_fmt'), v.get('profile')
 
 
+def probe_frames(path):
+    """How many frames a file actually holds. A segment killed mid-write still probes as yuv420p/High, so the
+    cache has to check the count as well or a truncated segment is accepted as finished."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_frames',
+                        '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', str(path)],
+                       capture_output=True, text=True)
+    try:
+        return int((r.stdout or '0').strip().splitlines()[0])
+    except (ValueError, IndexError):
+        return -1
+
+
 def assert_deliverable(path):
     pix, profile = probe(path)
     bad = []
@@ -67,8 +79,13 @@ def encode(frames, audio, out, fps, crf, preset, segment, cache=None):
         if seg.exists():
             try:
                 pix, profile = assert_deliverable(seg)
-                print(f'  segment {start}-{start+n}: cached {pix} {profile}')
-                segs.append(seg); start += n; continue
+                got = probe_frames(seg)
+                if got != n:
+                    print(f'  segment {start}-{start+n}: cached file holds {got} frames, not {n}, re-encoding')
+                    seg.unlink()
+                else:
+                    print(f'  segment {start}-{start+n}: cached {pix} {profile}')
+                    segs.append(seg); start += n; continue
             except SystemExit:
                 print(f'  segment {start}-{start+n}: cached file is not deliverable, re-encoding')
                 seg.unlink()
@@ -81,8 +98,12 @@ def encode(frames, audio, out, fps, crf, preset, segment, cache=None):
         segs.append(seg)
         start += n
     listing = tmp / 'segs.txt'
-    listing.write_text(''.join(f"file '{s}'\n" for s in segs))
-    subprocess.run(['ffmpeg', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(listing), '-i', str(audio),
+    # Absolute paths: the concat demuxer resolves a relative entry against the listing's own directory, so a
+    # relative entry here doubled the prefix and the mux died with exit 254 on every multi-segment film.
+    listing.write_text(''.join(f"file '{s.resolve()}'\n" for s in segs))
+    # one segment needs no concat demuxer, and this ffmpeg build refuses one on some inputs: mux it directly.
+    source = ['-i', str(segs[0])] if len(segs) == 1 else ['-f', 'concat', '-safe', '0', '-i', str(listing)]
+    subprocess.run(['ffmpeg', '-v', 'error', *source, '-i', str(audio),
                     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
                     '-y', str(out)], check=True)
     pix, profile = assert_deliverable(out)
