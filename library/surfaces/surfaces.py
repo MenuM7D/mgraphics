@@ -123,8 +123,11 @@ CSS = TOKENS + """
   justify-content:center; background:linear-gradient(135deg,var(--purple),var(--teal)); }
 .sf-list .th .ic, .sf-list .th .ic svg { width:30px; height:30px; color:#fff; display:block; }
 .sf-list .rm { display:flex; flex-direction:column; gap:6px; }
-.sf-list .rn { font-size:28px; }
-.sf-list .rs { font-size:21px; color:var(--mute); }
+.sf-list .rn { font-size:28px; line-height:34px; }
+.sf-list .rs { font-size:21px; line-height:26px; color:var(--mute); }
+/* the progress bar owns the bottom 8 px of the row, so the text block is given a line height it fits in:
+   without it the meta line's box ran 5.5 px into the bar on every row that carries a progress value */
+.sf-list .row { padding-bottom:10px; }
 .sf-list .pb { position:absolute; inset-inline-start:0; bottom:0; height:8px; background:var(--teal);
   width:calc(var(--p,0) * 100%); }
 """
@@ -216,8 +219,8 @@ FACES = """
 def demo(path):
     body = "".join([
         player("مقطع من يوتيوب", "١٢:٤٠", 0.38, ad="إعلان قبل الفيديو", skip="تخطّي بعد ٥"),
-        app_card("سناب تيوب", "٤٨ ميجا"),
-        browser_window("/download", "سناب تيوب", "٤٨ ميجا", fill=0.62),
+        app_card("تطبيق تجريبي", "٣٢ ميجا"),
+        browser_window("/download", "ملف تجريبي", "٣٢ ميجا", fill=0.62),
         account_sheet("سجّل بحسابك", "م", "حسابك على جوجل", "حساب واحد على الجهاز"),
         library_rows([{"name": "فيديو", "meta": "٣:٢٠ · ٢٤ ميجا", "progress": 0.62},
                       {"name": "أغنية", "meta": "٤:٠٥ · ٨ ميجا", "progress": 0.84},
