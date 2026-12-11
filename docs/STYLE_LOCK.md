@@ -262,14 +262,30 @@ The question is not "which looks better". It is: **will the viewer do this step 
 the frame shows the real thing. If the frame is making a point rather than showing a step, it is designed.
 
 **Real image** - a screenshot of the app screen, the download page, the sign-in sheet, the settings row: anything the
-viewer is about to open on their own phone. And **every brand icon and every logo, without exception**: the mark is the
-recognition, so it comes from the official source and is never drawn, redrawn, approximated or re-lettered. A drawn
-stand-in for a logo is always wrong, and a drawn stand-in for anything else needs a written reason that no real source
-exists (`docs/SOURCING.md`, the sourcing gate).
+viewer is about to open on their own phone. And every brand icon and logo, which rule 2 below covers without
+exception. A drawn stand-in for anything else needs a written reason that no real source exists (`docs/SOURCING.md`,
+the sourcing gate).
 
 **Design** - a pre-roll ad strip, a feeling, a promise, a dramatised scene, a card that stands for an idea: a beat that
 is an argument rather than a step. Designed surfaces still follow "Every surface arrives full": the form carries real
 content, never a grey placeholder.
+
+**Four rules for the image itself.** They apply whatever the answer above was, and they are the difference between a
+frame that shows something and a frame that decorates.
+
+1. **A real image lives inside a designed card.** A screenshot is never the whole frame: it sits in the frame's own
+   card, at the band and the size the style already uses, and it appears **at the moment the voice names it**. One
+   image, in the second the line about it is spoken - not a wall of screenshots, and not one that arrives early and
+   waits.
+2. **A logo and an icon are always real, from the official source.** Never drawn, traced, re-lettered, recoloured or
+   approximated, and never lifted from a screenshot at low resolution when a clean mark exists (`docs/SOURCING.md`).
+3. **An application screen keeps its real form and drops its fake content.** The shell is real - the title bar, the
+   rows, the buttons, the spacing - while the inside is masked or schematic: bars for names, dots for numbers, a
+   blurred or blanked field where a real person's data would be. Invented text that looks like a real screen makes a
+   fake screenshot, and a fake screenshot is worse than a designed card.
+4. **An accent-colour highlight marks the exact place the viewer will press** - the field, the button, the tab - and
+   nothing else. It is a pointer to the step, not a decoration: one highlight, on the thing the line is talking about,
+   in the accent the style already owns.
 
 **A screenshot ships only if it is clean.** Three things make it a defect rather than an image: an editor artifact in
 it (a selected element, a bounding box, a cursor, a browser extension badge, a notification), a partial crop of a
