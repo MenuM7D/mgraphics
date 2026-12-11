@@ -182,3 +182,34 @@ within 0.30 s of every cut and within 0.20 s of every caption change. A film tha
 11. Defects: `docs/DEFECTS.md` has no open row (`gates/defects_gate.py`).
 
 All of it in one command: `python3 gates/preflight.py --project <project>`.
+
+## Bed degree (locked 2026-12-11)
+
+The music bed sits **18 dB under the film12 hierarchy**: -52.8 dBFS in the pauses, -46.8 dBFS under the voice, while
+the voice stays untouched at -4.5 dBFS peak. The owner picked it by ear from three rendered degrees (-6, -12, -18 dB);
+`music_bed18dB.m4a` is the one he chose. Every later film uses -18 dB as the default bed degree unless he says
+otherwise.
+
+## WhatsApp bubble direction (locked 2026-12-11)
+
+The Arabic WhatsApp interface is mirrored: an incoming message sits on the **right** of the chat, a sent message on
+the **left**, and the time with its state mark sits in the **bottom-left** corner of the bubble in both cases, with
+the mark (clock, or the checks) on the outer left edge. The text inside the bubble still runs right to left. The
+owner confirmed this on his own phone and approved the still of beat 7.
+
+This replaces the earlier right-side placement of the sent bubble.
+
+## The headline turns over with the caption (locked 2026-12-11)
+
+The new beat's headline appears at the **end of the cross-fade**, not at the boundary. On every beat boundary the
+first caption line of the new beat starts 0.31-0.355 s after the boundary, and the new composition arrives with it,
+so a headline that switched at the boundary ran ahead of both the caption and the picture for about a third of a
+second. The handover now happens at `ph >= 0.98`, which puts it within a frame of the caption change and the new
+composition. Measured: beat 5 boundary 16.110, headline 16.410, caption change 16.420, dialog arrives 16.420.
+
+## A container and its content arrive together (locked 2026-12-11)
+
+No frame shows a container without its content. The scheduled-message card carries its message from the moment the
+card is visible: the bubble arrives at the beat's start + 0.25 s, behind the card's own 0.40 s fade, so the window
+where a visible card holds no message is 170 ms and the card is under 40% opacity for all of it. The clock and the
+time on that bubble stay keyed to the word «جدولة», because they are the state change, not the content.
