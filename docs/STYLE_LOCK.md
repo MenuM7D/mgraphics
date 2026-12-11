@@ -213,3 +213,45 @@ No frame shows a container without its content. The scheduled-message card carri
 card is visible: the bubble arrives at the beat's start + 0.25 s, behind the card's own 0.40 s fade, so the window
 where a visible card holds no message is 170 ms and the card is under 40% opacity for all of it. The clock and the
 time on that bubble stay keyed to the word «جدولة», because they are the state change, not the content.
+
+## Every surface arrives full (locked 2026-12-11)
+
+Clause 2.4 says no container ever sits empty. The owner pushed the same rule one level in on the trial build
+(2026-12-11, six numbered points): **no surface in the picture may appear empty or near-empty, on any frame.** A
+surface is anything the frame shows as an object with an inside - a player, a card, a window, a sheet, a row. It
+arrives carrying its own content, and the content is part of its arrival, not something that lands after it.
+
+Per surface, what "full" means - the checklist the owner gave, one line per surface:
+
+1. **Video screen:** a thumbnail with a title, a length and a play mark, plus a progress line. An ad state adds the
+   ad strip and the skip chip over that same thumbnail; it never replaces the content.
+2. **App card:** icon, name, size, and the action button. The accent colour the beat is about sits in the headline,
+   not on the card alone.
+3. **Browser window:** an address bar with a path in it, then the file name and its size, then the download button.
+4. **Account sheet:** a real account row - avatar, account name, the line that says which account it is - and the
+   button under it. "Real" means a name and a state, not a grey placeholder bar.
+5. **Library row:** a thumbnail, a name, a length and a size on every row, and the row's own progress where the row
+   is a download.
+6. **A state that lands** (a chip, a badge, a confirmation) lands over content that is already there. The media is
+   present from the surface's first frame; the state is what moves.
+
+Two consequences. A surface that cannot be filled is not shown at all - a decorative empty card is a defect, not
+neutral space. And the surface's content is decided when the beat is designed, not at render time: if the copy for
+its content does not exist, the surface is the wrong form for that beat.
+
+Measured on the trial build: all six beats, one surface each, zero frames with a visible surface and no content.
+
+## The take is used as it came out (locked 2026-12-11)
+
+The voiceover is **Achird, raw**: no speed-up, no slow-down, no time-stretch, no cutting, no splicing two takes. The
+take is used exactly as it came out of the generator, and the film is built to the take's length - never the other
+way round. If the read is 20.40 s, the film is 20.40 s; the beats, the pauses and the last held frame come from that
+file.
+
+What this rules out, all of which were tempting and all of which are forbidden: shortening a pause to make a beat
+tighter, trimming a breath, `atempo`, `rubberband`, speeding the file up by 2% to land a boundary, and re-recording
+so the read fits a planned duration. A read that runs long is the read; a beat that does not fit is the beat that
+changes.
+
+Word and beat times are still measured from the file itself (section 6), and the only processing the voice ever gets
+is the master chain: unity gain into the mix, then the ceiling.
