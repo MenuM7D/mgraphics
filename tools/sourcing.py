@@ -40,7 +40,7 @@ TAG = re.compile(r'<[^>]+>')
 NON_TEXT = re.compile(r'<(script|style)\b[^>]*>.*?</\1>', re.S | re.I)
 URL = re.compile(r'https?://\S+')
 IMAGE_EXT = ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.avif')
-MIN_WORDS_DRAWN = 12          # a drawn stand-in needs a reason long enough to be a reason
+MIN_WORDS_DRAWN = 6           # designed is the default now; the reason only has to say why design carries it
 MIN_BYTES = 1024              # smaller than this is a placeholder, not an image
 
 
@@ -149,12 +149,16 @@ def check_project(pdir, cfg=None):
             if not name:
                 fails.append(f'{where}: a subject entry has no name')
                 continue
-            if kind == 'DRAWN':
-                why = str(s.get('why_drawn') or '').strip()
+            if kind in ('DRAWN', 'DESIGNED'):
+                why = str(s.get('why_drawn') or s.get('why_designed') or '').strip()
+                # a brand mark is the one thing design cannot stand in for: the mark itself is the recognition
+                if brands and name.strip().lower() in {b.lower() for b in brands}:
+                    fails.append(f'{where}: {name!r} is a brand mark; it comes from the official source, never drawn '
+                                 f'(docs/SOURCING.md, smart image policy)')
                 if len(why.split()) < MIN_WORDS_DRAWN:
-                    fails.append(f'{where}: {name!r} is drawn with no written reason ({len(why.split())} words, '
-                                 f'{MIN_WORDS_DRAWN} needed) - say why no real source exists')
-                rows.append((name, 'DRAWN', why))
+                    fails.append(f'{where}: {name!r} is designed with no written reason ({len(why.split())} words, '
+                                 f'{MIN_WORDS_DRAWN} needed) - say why design carries it')
+                rows.append((name, kind, why))
                 continue
             rel = str(s.get('file') or '').strip()
             if not rel:

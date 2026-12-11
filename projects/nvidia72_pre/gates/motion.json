@@ -1,0 +1,34 @@
+{
+  "film": "film.html",
+  "decls": [],
+  "new_components": [
+    {
+      "kind": "profile",
+      "why": "the Hugging Face profile page as a designed mock-up: address bar, brand, count, dataset rows"
+    },
+    {
+      "kind": "pipeline",
+      "why": "the two training stages drawn as a flow with a rail between them"
+    },
+    {
+      "kind": "domains",
+      "why": "four domain dataset cards with their real icons and a dataset card line"
+    },
+    {
+      "kind": "split",
+      "why": "the two sources side by side, human and synthetic, with the generator names"
+    },
+    {
+      "kind": "published",
+      "why": "a dataset list where each row carries what happened to it: out or held back"
+    },
+    {
+      "kind": "licences",
+      "why": "two licence cards, the locked agreement and the open licence"
+    },
+    {
+      "kind": "ask",
+      "why": "the closing question typed into the page search field with suggestion chips"
+    }
+  ]
+}

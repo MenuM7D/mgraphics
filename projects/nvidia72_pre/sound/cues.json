@@ -1,0 +1,258 @@
+[
+ {
+  "t": 0.551,
+  "kind": "chime",
+  "gain": 0.34,
+  "event": "the num element of beat 1 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 2.081,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the r element of beat 1 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 3.122,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the r element of beat 1 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 5.754,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the r element of beat 1 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 5.874,
+  "kind": "page",
+  "gain": 0.22,
+  "event": "the foot element of beat 1 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 7.375,
+  "kind": "swell",
+  "gain": 0.26,
+  "event": "cross-fade into beat 2",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 10.429,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the s element of beat 2 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 12.833,
+  "kind": "click",
+  "gain": 0.18,
+  "event": "the rail element of beat 2 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 13.383,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the s element of beat 2 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 13.503,
+  "kind": "page",
+  "gain": 0.22,
+  "event": "the foot element of beat 2 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 16.035,
+  "kind": "swell",
+  "gain": 0.26,
+  "event": "cross-fade into beat 3",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 17.68,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the t element of beat 3 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 18.179,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the t element of beat 3 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 18.678,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the t element of beat 3 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 19.178,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the t element of beat 3 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 20.675,
+  "kind": "page",
+  "gain": 0.22,
+  "event": "the foot element of beat 3 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 24.64,
+  "kind": "swell",
+  "gain": 0.26,
+  "event": "cross-fade into beat 4",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 27.857,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the c element of beat 4 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 30.748,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the c element of beat 4 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 36.012,
+  "kind": "tick",
+  "gain": 0.22,
+  "event": "the chips element of beat 4 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 38.533,
+  "kind": "page",
+  "gain": 0.22,
+  "event": "the foot element of beat 4 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 39.635,
+  "kind": "swell",
+  "gain": 0.26,
+  "event": "cross-fade into beat 5",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 42.742,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the p element of beat 5 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 44.172,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the p element of beat 5 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 46.278,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the p element of beat 5 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 46.398,
+  "kind": "page",
+  "gain": 0.22,
+  "event": "the foot element of beat 5 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 49.225,
+  "kind": "swell",
+  "gain": 0.26,
+  "event": "cross-fade into beat 6",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 51.0,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the l element of beat 6 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 56.382,
+  "kind": "tap",
+  "gain": 0.24,
+  "event": "the l element of beat 6 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 58.27,
+  "kind": "swell",
+  "gain": 0.26,
+  "event": "cross-fade into beat 7",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 60.605,
+  "kind": "glass",
+  "gain": 0.3,
+  "event": "the ask element of beat 7 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ },
+ {
+  "t": 63.375,
+  "kind": "tick",
+  "gain": 0.22,
+  "event": "the chips element of beat 7 enters",
+  "source": "sound/gen.py",
+  "licence": "original work generated here, no third-party sample"
+ }
+]
