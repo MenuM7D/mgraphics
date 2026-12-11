@@ -19,6 +19,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+
+      # tools/lint_config.py imports engine/sfx.py for the sound-variety gate, and that imports numpy and scipy.
+      # The runner image has neither, so without this step the gate cannot run and every project fails on it.
+      - name: python packages the lint path imports (engine/sfx.py needs numpy and scipy)
+        run: python3 -m pip install --quiet --disable-pip-version-check -r requirements-lint.txt
+
       - name: standing rules
         run: python3 tools/lint_config.py
       - name: the builder wires a declared chain

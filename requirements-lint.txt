@@ -1,0 +1,9 @@
+# The packages the lint job needs. tools/lint_config.py runs a sound-variety gate that does
+# `from engine.sfx import plan_ids`, and engine/sfx.py and engine/synth.py import numpy and scipy. The runner image
+# ships neither, so before this file existed the gate could not run and every project failed with
+# "the sound-variety gate could not run (No module named 'numpy')" - a red build that said nothing about the films.
+#
+# Pinned to the versions the three lint steps were last run against locally, so a green lint on a laptop and a green
+# lint in CI mean the same thing.
+numpy==2.2.6
+scipy==1.15.3
