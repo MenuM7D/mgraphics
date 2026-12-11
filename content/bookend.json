@@ -1,0 +1,6 @@
+{
+ "_note": "The fixed channel bookend. The repo law is no fixed brand bookend, so this is off by default. Flip enabled to true (one line) and drop the two recordings in ref/ to turn it on; every scene time then shifts by the intro length automatically.",
+ "enabled": false,
+ "intro": {"line": "مش عارف؟ تعالى نعرفك في ثواني.", "file": "ref/intro.m4a"},
+ "outro": {"line": "كده بقيت عارف، تابعنا عشان تفضل عارف.", "file": "ref/outro.m4a"}
+}

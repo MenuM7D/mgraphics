@@ -1,0 +1,9 @@
+/* clean-sheet: the rules that reach this markup in projects/reel_ref_clone/film12.html, last definition wins.
+   Dead rules from earlier films are not copied. */
+.b5 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.b5 #r_clean { opacity: 0; }
+.b5 .sheet { position: absolute; left: 130px; top: 754px; width: 820px; display: flex; flex-direction: column; gap: 18px; }
+.b5 .raw { font-family: "Kufi",sans-serif; font-weight: 700; font-size: 52px; line-height: 82px; color: #171211; text-align: right; }
+.b5 .raw .fil { display: inline-block; color: #B9AA9C; overflow: hidden; white-space: nowrap; vertical-align: bottom; }
+.b5 .cp2 { align-self: flex-start; margin-top: 14px; display: flex; align-items: center; gap: 12px; font-family: "Kufi",sans-serif; font-weight: 700; font-size: 30px; color: #fff; background: #7C28E4; padding: 16px 30px; border-radius: 26px; opacity: 0; }
+.b5 .cp2 svg { width: 30px; height: 30px; color: #fff; display: block; }

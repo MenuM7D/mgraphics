@@ -1,0 +1,159 @@
+{
+ "note": "The pilot's grid: every slot is the sheet's percentage resolved to px. Column 1 is the rightmost column (RTL).",
+ "derived_from": "youssef_aymanc sheet x1.875",
+ "frame": {
+  "w": 1080,
+  "h": 1920
+ },
+ "safe": {
+  "left": 203.04,
+  "right": 196.56,
+  "top": 151.68,
+  "bottom": 437.76
+ },
+ "columns": {
+  "count": 8,
+  "gutter": 0,
+  "note": "8 columns across the measured 63% content block = 85.05px each; the header band and the chip do not land on them, which the grid report shows"
+ },
+ "baseline_px": 10,
+ "slots": {
+  "header": {
+   "px_left": 131.76,
+   "px_right": 926.64,
+   "px_top": 96.0,
+   "px_h": 63.36
+  },
+  "chip": {
+   "px_left": 748.44,
+   "px_right": 899.64,
+   "px_top": 220.8,
+   "px_h": 57.6,
+   "note": "right edge aligned to the headline; label 52px"
+  },
+  "headline": {
+   "px_left": 131.76,
+   "px_right": 899.64,
+   "px_top": 258.0,
+   "note": "right edge 83.3%, two lines max at line-height 1.40"
+  },
+  "content": {
+   "px_left": 203.04,
+   "px_right": 883.44,
+   "px_top": 654.72,
+   "px_h": 533.76
+  },
+  "caption": {
+   "px_left": 196.56,
+   "px_right": 883.44,
+   "px_top": 1372.8,
+   "px_h": 109.44,
+   "note": "sheet band 71.5-77.2%, width = content block"
+  },
+  "rule": {
+   "px_left": 760.0,
+   "px_right": 899.64,
+   "px_top": 384.0,
+   "px_h": 8.0,
+   "note": "the accent point: a short orange rule on the headline's right edge, under the line"
+  },
+  "content_1": {
+   "px_left": 203.04,
+   "px_right": 883.44,
+   "px_top": 422.4,
+   "px_h": 921.6,
+   "note": "card is the content height, not the full band"
+  },
+  "caption_1": {
+   "px_left": 196.56,
+   "px_right": 883.44,
+   "px_top": 1574.4,
+   "px_h": 109.44,
+   "note": "110px under the card"
+  },
+  "content_2": {
+   "px_left": 203.04,
+   "px_right": 883.44,
+   "px_top": 422.4,
+   "px_h": 921.6,
+   "note": "card is the content height, not the full band"
+  },
+  "caption_2": {
+   "px_left": 196.56,
+   "px_right": 883.44,
+   "px_top": 1574.4,
+   "px_h": 109.44,
+   "note": "110px under the card"
+  }
+ },
+ "beats": {
+  "1": {
+   "comp": "scenes/scene-01.html",
+   "place": {
+    "header": "header",
+    "chip": "chip",
+    "headline": "headline",
+    "rule": "rule",
+    "content": "content_1",
+    "caption": "caption_1"
+   },
+   "type_roles": {
+    "#headline": "hero",
+    "#caption": "caption",
+    "#header": "latin",
+    "#chip span": "chip"
+   }
+  },
+  "2": {
+   "comp": "scenes/scene-02.html",
+   "place": {
+    "header": "header",
+    "chip": "chip",
+    "headline": "headline",
+    "rule": "rule",
+    "content": "content_2",
+    "caption": "caption_2"
+   },
+   "type_roles": {
+    "#headline": "hero",
+    "#caption": "caption",
+    "#header": "latin",
+    "#chip span": "chip"
+   }
+  },
+  "3": {
+   "comp": "scenes/scene-03.html",
+   "place": {
+    "header": "header",
+    "chip": "chip",
+    "headline": "headline",
+    "rule": "rule",
+    "content": "content",
+    "caption": "caption"
+   },
+   "type_roles": {
+    "#headline": "hero",
+    "#caption": "caption",
+    "#header": "latin",
+    "#chip span": "chip"
+   }
+  },
+  "4": {
+   "comp": "scenes/scene-04.html",
+   "place": {
+    "header": "header",
+    "chip": "chip",
+    "headline": "headline",
+    "rule": "rule",
+    "content": "content",
+    "caption": "caption"
+   },
+   "type_roles": {
+    "#headline": "hero",
+    "#caption": "caption",
+    "#header": "latin",
+    "#chip span": "chip"
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "fps": 60,
+ "cues": [
+  {
+   "t": 0.2,
+   "frame": 12,
+   "kind": "tick",
+   "why": "beat 1 #head .hero: changes",
+   "word": "البوابة",
+   "scene": 1,
+   "gain": 0.3,
+   "source": "assets/sfx/library/tick/ (CC0, MANIFEST row)"
+  },
+  {
+   "t": 2.0,
+   "frame": 120,
+   "kind": "chip",
+   "why": "beat 2 #subject: moves",
+   "word": null,
+   "scene": 2,
+   "gain": 0.5,
+   "source": "assets/sfx/library/chip/ (CC0, MANIFEST row)"
+  },
+  {
+   "t": 2.2,
+   "frame": 132,
+   "kind": "tick",
+   "why": "beat 2 #head .hero: changes",
+   "word": null,
+   "scene": 2,
+   "gain": 0.3,
+   "source": "assets/sfx/library/tick/ (CC0, MANIFEST row)"
+  }
+ ]
+}

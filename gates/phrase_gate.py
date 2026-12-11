@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Phrase-coverage gate: a thing a line talks about has to be alive across that line.
+
+He caught the record element sitting still through the start of the line that describes it and only
+moving at the very end. The rule: if a beat's line describes something, that thing is in motion for
+the phrase, not only at its last cue. This gate samples the declared element across its phrase and
+fails if it holds still for the first part of it.
+"""
+import os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _project, _motion
+
+MIN_STATES_WHOLE = 8      # a real motion, not two keyframes
+MIN_STATES_HEAD = 3       # and it is moving at the start of the phrase, not only at its end
+HEAD = 0.40               # "the start" is the first 40% of the phrase
+
+
+def main():
+    project = _project.path()
+    d = _motion.decls(project)
+    if not d:
+        print("no gates/motion.json in %s - nothing declared, nothing to check" % _project.rel(project))
+        return 0
+    film = d["film"]
+    bad = 0
+    for dec in d["decls"]:
+        a, b = dec["trigger"], dec["active_end"]
+        n = 24
+        times = [a + (b - a) * k / float(n - 1) for k in range(n)]
+        vals = _motion.sample(project, film, dec["selector"], times)
+        if "missing" in vals:
+            print("FAIL beat %s %s: element not in the film" % (dec["beat"], dec["selector"]))
+            bad += 1
+            continue
+        whole = _motion.distinct(vals)
+        head_n = max(3, int(round(n * HEAD)))
+        head = _motion.distinct(vals[:head_n])
+        if len(whole) < MIN_STATES_WHOLE or len(head) < MIN_STATES_HEAD:
+            print("FAIL beat %s %s: %d states across %.2f-%.2fs, %d of them in the first %.0f%% "
+                  "(needs %d and %d) - %s"
+                  % (dec["beat"], dec["selector"], len(whole), a, b, len(head), HEAD * 100,
+                     MIN_STATES_WHOLE, MIN_STATES_HEAD, dec.get("why", "")))
+            bad += 1
+        else:
+            print("ok   beat %s %s: %d states across %.2f-%.2fs, %d in the first %.0f%%"
+                  % (dec["beat"], dec["selector"], len(whole), a, b, len(head), HEAD * 100))
+    if bad:
+        print("\nPHRASE GATE: FAIL (%d)" % bad)
+        return 1
+    print("\nPHRASE GATE: PASS - %d declarations move across their phrase" % len(d["decls"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

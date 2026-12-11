@@ -330,6 +330,7 @@ def step_post(cfg, pdir, build, name, st):
     problems = []
     if got['size'] != want_size: problems.append(f"size {got['size']} is not {want_size}")
     if got['pix_fmt'] != 'yuv420p': problems.append(f"pix_fmt {got['pix_fmt']} is not yuv420p")
+    if str(got['profile'] or '').lower() != 'high': problems.append(f"H.264 profile {got['profile']} is not High")
     if got['codec'] != 'h264': problems.append(f"codec {got['codec']} is not h264")
     if a.get('codec_name') != 'aac': problems.append('no AAC audio stream in the file')
     total = json.loads((build / 'timeline.json').read_text(encoding='utf-8'))['total']

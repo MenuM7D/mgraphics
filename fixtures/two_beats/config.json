@@ -1,0 +1,23 @@
+{
+ "name": "two_beats",
+ "fps": 60,
+ "lead": 0.0,
+ "tail": 0.0,
+ "sfx": true,
+ "channel_decor": false,
+ "scenes": [
+  {
+   "audio": "audio/a1.wav",
+   "script": "script/s1.txt",
+   "caption": [],
+   "comp": "scenes/scene-01.html"
+  },
+  {
+   "audio": "audio/a2.wav",
+   "script": "script/s2.txt",
+   "caption": [],
+   "comp": "scenes/scene-02.html"
+  }
+ ],
+ "sfx_source": "synth"
+}

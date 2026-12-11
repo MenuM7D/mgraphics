@@ -50,10 +50,15 @@ def riser(d=1.2, f0=200, f1=1800):
 def downer(d=1.0, f0=500, f1=80):
     t = _t(d); return np.tanh(2 * _sweep(t, f0, f1)) * np.exp(-t * 3) * .7
 KINDS = {"pop": pop, "click": click, "tick": tick, "slam": slam, "boom": boom, "whoosh": whoosh, "ding": ding, "sparkle": sparkle, "riser": riser, "downer": downer}
+# engine/sfx.py names sounds by role (impact, fall, card, chip, slide, confirm); synth.py names them by
+# waveform. Before this alias table existed, a beat cue of kind 'slide' crashed the audio step with a
+# KeyError. Roles map to the closest waveform here, in one place.
+ROLE_ALIAS = {"impact": "slam", "fall": "downer", "card": "pop", "chip": "click",
+              "slide": "whoosh", "confirm": "ding", "tick": "tick"}
 def sfx(kind, seed=0, **p):
     """Generate one sound. seed varies noise-based sounds; extra params go to the generator (e.g. sfx('ding', f=1318), sfx('whoosh', up=False))."""
     global RNG; RNG = np.random.default_rng(1000 + seed)
-    y = KINDS[kind](**p)
+    y = KINDS[ROLE_ALIAS.get(kind, kind)](**p)
     if kind in ('pop', 'ding') and seed:  # slight pitch variation per seed for repeated events
         pass
     return _norm(y)

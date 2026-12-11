@@ -1,0 +1,6 @@
+[
+ {"name": "s6 card", "t": 20.0, "region": [80, 330, 520, 600], "colour": "white", "target_x": 287.5, "tol": 2},
+ {"name": "s6 card folder", "t": 20.0, "region": [200, 395, 400, 480], "colour": "blue", "target_x": 291.5, "tol": 3},
+ {"name": "s6 card badge", "t": 20.0, "region": [225, 470, 360, 515], "colour": "purple", "target_x": 292.0, "tol": 3},
+ {"name": "s6 folder row", "t": 25.4, "region": [120, 400, 470, 480], "colour": "blue", "target_x": 288.0, "tol": 3}
+]

@@ -1,0 +1,43 @@
+{
+  "id": "choice-tiles",
+  "kind": "choice",
+  "first_film": "film12",
+  "source": "projects/reel_ref_clone/film12.html beat 3",
+  "beat": {
+    "t0": 10.16,
+    "t1": 15.92,
+    "dur": 5.76
+  },
+  "headline": [
+    "تدوس <span class=\"accent\">Record</span>",
+    "أو ترفع الملف"
+  ],
+  "trigger": {
+    "word": null,
+    "at": null,
+    "selector": null,
+    "why": null
+  },
+  "active_end": null,
+  "cue_words": {
+    "rec": 11.388,
+    "talk": 11.876,
+    "up": 12.66,
+    "wait": 15.076
+  },
+  "files": {
+    "markup": "markup.html",
+    "style": "style.css",
+    "timeline": "timeline.js"
+  },
+  "measured": {
+    "css_rules": 9,
+    "timeline_lines": 29
+  },
+  "gates": [
+    "trigger_gate.py",
+    "phrase_gate.py",
+    "icon_gate.py"
+  ],
+  "contract": "The component enters the library only after it passed the identity gates on a real film: nothing moves before its trigger, a meter spans the phrase it belongs to, every icon is vendored and draws. A film that reuses it must declare it in gates/motion.json."
+}

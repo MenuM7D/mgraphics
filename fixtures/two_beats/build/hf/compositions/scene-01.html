@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/channel.css">
+<script src="vendor/gsap.min.js"></script>
+<script src="js/chain.js"></script>
+<script src="js/interact.js"></script>
+<script>window.SCENE_DUR = 2.0; window.SCENE_START = 0;</script>
+
+<meta charset="utf-8">
+<style>
+  /* Fixture beat 1: cream ground, one real raster subject, one accent word, the rail, a camera push in. */
+  #root { background: #F9F5ED; }
+  #subject { position: absolute; inset-inline-start: 96px; top: 470px; width: 888px; height: 520px; object-fit: cover; }
+  #head { position: absolute; inset-inline-start: 96px; top: 1060px; width: 888px; height: 300px; }
+  .hero { font-family: "Cairo", sans-serif; font-weight: 900; font-size: 132px; line-height: 1.28; color: #1A2240; }
+  .accent { color: #DE764F; }
+  #chapter { position: absolute; inset-inline-start: 96px; top: 1570px; width: 888px; opacity: 1; }
+  .chapter-rule { height: 3px; background: #1A2240; opacity: 0.32; }
+  .chapter-num { margin-top: 24px; direction: ltr; font-family: "DejaVu Sans Mono", monospace; font-weight: 700;
+                 font-size: 44px; color: #DE764F; letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<div id="root" dir="rtl" lang="ar" data-composition-id="scene-01" data-width="1080" data-height="1920">
+  <div class="beat">
+    <img id="subject" class="clip" src="assets/subject.png" data-start="0" data-duration="2.0">
+    <div id="head" class="clip" data-start="0" data-duration="2.0">
+      <div class="hero">البوابة <span class="accent">الأولى</span></div>
+    </div>
+    <div id="chapter" class="clip" data-start="0" data-duration="2.0">
+      <div class="chapter-rule"></div>
+      <div class="chapter-num">01 / 02</div>
+    </div>
+  </div>
+</div>
+<script>
+const LEAD = 0.0;
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#subject", { scale: 1.06, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }, LEAD+0)
+  .fromTo("#head .hero", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, LEAD+0.2);
+window.__timelines = window.__timelines || {};
+window.__timelines["scene-01"] = tl;
+tl.seek(0);
+</script>
+<script>
+(function () {
+  // Text auto-fits its box. Every text line is held on one line, and each class of line takes the largest size on the
+  // channel ladder that still fits: inside its own container, inside every container above it, and - for a row of
+  // words that share a line - as a row. A line that ran past the frame and a line that wrapped into the block below
+  // it were the two ways type shipped broken.
+  var LADDER = [132, 96, 88, 72, 60, 44];
+  var ctx = document.createElement("canvas").getContext("2d");
+  function inkW(el, size) {
+    var cs = getComputedStyle(el);
+    ctx.font = cs.fontStyle + " " + cs.fontWeight + " " + size + "px " + cs.fontFamily;
+    return ctx.measureText(el.textContent.trim()).width;
+  }
+  function overflows(el) {
+    var p = el.parentElement, hops = 0;
+    while (p && p.id !== "root" && hops < 4) {
+      if (p.scrollWidth > p.clientWidth + 2 && getComputedStyle(p).overflowX !== "visible") return true;
+      p = p.parentElement; hops++;
+    }
+    return false;
+  }
+  function fitAll() {
+  var groups = {};
+  Array.prototype.forEach.call(document.querySelectorAll("#root [class]"), function (el) {
+    if (el.children.length) return;
+    if (!el.textContent || el.textContent.trim().length < 2) return;
+    var cls = (el.className || "").split(" ")[0];
+    if (!cls) return;
+    el.style.whiteSpace = "nowrap";
+    (groups[cls] = groups[cls] || []).push(el);
+  });
+  var totalLeaves = 0;
+  Object.keys(groups).forEach(function (k) { totalLeaves += groups[k].length; });
+  Object.keys(groups).forEach(function (k) {
+    // A beat whose only content is one line is a poster, not a caption: it takes the top of the ladder the box allows.
+    var rows = groups[k], size = totalLeaves === 1 ? LADDER[0] : parseFloat(getComputedStyle(rows[0]).fontSize);
+    var pick = LADDER[LADDER.length - 1];
+    for (var i = 0; i < LADDER.length; i++) {
+      if (LADDER[i] > size + 0.5) continue;
+      var ok = true;
+      rows.forEach(function (el) {
+        el.style.fontSize = LADDER[i] + "px";
+        var box = el.parentElement.getBoundingClientRect();
+        if (inkW(el, LADDER[i]) > (box.width || 888) - 16) ok = false;
+      });
+      if (ok) { pick = LADDER[i]; break; }
+    }
+    rows.forEach(function (el) { el.style.fontSize = pick + "px"; });
+  });
+  }
+  function roomForInk() {
+    // Arabic carries dots, shadda and tails above and below the baseline: a 1.05 line-height and a mask cut to the line
+    // box clip them. Every line gets a line-height that holds the face, and every box that clips it grows to hold it.
+    Array.prototype.forEach.call(document.querySelectorAll("#root [class]"), function (el) {
+      if (el.children.length) return;
+      if (!el.textContent || el.textContent.trim().length < 2) return;
+      el.style.lineHeight = "1.45";
+      var p = el.parentElement, hops = 0;
+      while (p && p.id !== "root" && hops < 4) {
+        var ps = getComputedStyle(p);
+        if (ps.overflow !== "visible" || ps.overflowX !== "visible" || ps.overflowY !== "visible") {
+          var h = p.offsetHeight;
+          p.style.minHeight = h + "px";
+          p.style.height = "auto";
+        }
+        p = p.parentElement; hops++;
+      }
+    });
+  }
+  roomForInk();
+  fitAll();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { roomForInk(); fitAll(); }); }
+})();
+</script></body>
+</html>

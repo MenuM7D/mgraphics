@@ -1,9 +1,15 @@
-# The locked style (2026-12-10)
+# The locked style (2026-12-10, revised 2026-12-11)
 
 The owner approved the voice-note film on 2026-12-10 («جامد جداً») and asked for this style to become the project's
 style: future films start here. Every number below was measured on that film or on the reference reel it was cloned
-from (a 576x1024, 30 fps, 85.97 s reel; the clip itself is not in this repo), not chosen. Where a number and `projects/starter/style.json`
+from (`video-9a1c4e18.mp4`, 576x1024, 30 fps, 85.97 s), not chosen. Where a number and `projects/starter/style.json`
 disagree, `style.json` wins and this file explains why it is that number.
+
+**The 2026-12-11 revision is the current baseline.** The owner approved the corrected film with «كدا بيرفكت يلا بقا
+بينا عايزك تحدث المشروع علي الاحداثيات دي كاخر اصدار بلظبط حرفيا» and then «فيديوهاتنا القايمه باستخدام المشروع تبقا
+كدا ونطورها اكتر واكثر مع الوقت»: this file plus `library/` is what every film built from now on starts from, and a
+film adds to it instead of forking a look. Four clauses changed on his notes: the container rule (2.4), the caption
+change is a cut (2.5), the trigger and phrase rules (2.6), and the object replacing the fixed card (1b).
 
 What this replaces: the eight-reference-film grammar this repo was built on. That grammar cut on the beat and put
 captions at the top; this one never cuts and puts the caption in a pill at 71.5%. Anything in the repo that still
@@ -25,6 +31,17 @@ In share of frame height, which is how the bands are checked: card top 36.46% an
 15.05% of the frame (289 px). This is the owner's recurring complaint ("dead space") turned into a number: the card
 fills 36.5-56.4% on every beat, with 728 px of width on a 1080 px frame.
 
+### 1b. The object replaces the fixed card (2026-12-11)
+
+The card shell of the 2026-12-10 film is not the layout any more. Each beat brings an object whose form comes from its
+own sentence, and the band above is the constraint that object obeys, not a shell it is poured into. Two boxes are
+fixed by their CSS and measured here as a share of frame height: the voice-note pill at 41.67-54.69% (top 800 px,
+250 px tall) and the convert card at 40.10-63.65% (top 770 px, 452 px tall). The other five objects take their height
+from their content (the choice tray, the chat window, the clean sheet, the timestamp rows, the strike rows), so their
+band is measured on the rendered frame by `gates/presence_gate.py` and `gates/centering_gate.py`, not read off a
+stylesheet. What holds for all seven: none of them enters the caption band at 71.46%, and none leaves the upper area
+of the frame empty.
+
 Palette, measured off the approved film: ground `#FEFAF4` to `#F8DFCB` (168 deg linear gradient plus three warm
 radial washes), ink `#171211`, accent `#7C28E4`, card `#FEFBFA`, chip `#F7F0E7`, tick `#2E7D32`, unspoken caption
 word `rgb(201,190,180)`.
@@ -43,13 +60,23 @@ The rule, and how it is built:
    at the boundary; there is a near-empty frame; the incoming line fades in over the next 0.18 s. No frame anywhere
    has two different sentences both readable in the same box. A dissolve between two sentences is a double
    exposure, not a transition.
-3. **The card content follows the same curve, and the outgoing content scales to 90%** about its centre while it
-   leaves. The white card shell itself does not move, shrink or fade; only what is inside it changes.
-4. **No card ever sits empty.** The first element of a beat starts at the beat itself (within 0.05 s), never on a
-   later word. A card that arrives blank for a second reads as a bug.
-5. **The caption pill resizes continuously.** Width is interpolated from the previous chunk's width over 0.16 s with
-   an ease-out, the text cross-fades over 0.12 s, and during a pause between sentences the last chunk holds rather
-   than the pill collapsing to zero width.
+3. **The content follows the same curve, and the outgoing content scales to 90%** about its centre while it leaves.
+   The frame itself never moves, shrinks or fades; only what is inside it changes.
+4. **No container ever sits empty, on any frame.** A container enters with its first content on the same frame it
+   appears, and a beat's first element may land on the word that names it rather than on the beat boundary: the
+   corrected film's convert card enters on «سبيس», not at 4.37 s, and that is right because the card is what the word
+   is about. What is forbidden is the container arriving first and the content arriving later: that shipped once and
+   the owner caught it as a card standing empty on screen. Counted frame by frame on the corrected film: zero frames
+   with a container and no content in it.
+5. **A caption change is a cut, not a cross-fade.** The previous chunk is gone on the frame the next one appears;
+   the pill's width still interpolates over 0.16 s with an ease-out, and during a pause between sentences the last
+   chunk holds rather than the pill collapsing to zero width. The 2026-12-10 film cross-faded the text over 0.12 s
+   and showed two captions at once; counted on the corrected film, no frame in 2161 carries more than one caption.
+6. **Nothing animates before its trigger, and a meter spans its phrase.** A control cannot act before its activation:
+   the voice-note waveform is still until the play press, then it rides the voice. A thing that stands for a phrase
+   moves across the whole phrase, not at its end: the record tile's meter starts on «وتتكلم» and keeps moving until
+   the line is over. Both are gates (`gates/trigger_gate.py`, `gates/phrase_gate.py`), declared per element in
+   `<project>/gates/motion.json`.
 
 Measured on the approved film after the fix: at each of the six boundaries the whole change is spread across 33
 frames with a largest single-frame step of 1.6-2.6%, for a total change of 2.1-3.2%. Same total change as the
@@ -85,9 +112,9 @@ Two joins in Cairo Black are drawn wrong at final pixel size, and both have ship
 2. **A medial ن before ي with two dots reads as ت.**
 
 Rule: any word containing either join is set in **Noto Kufi Bold inside the same line**, at the same size, and the
-line is checked at final pixel size, never at thumbnail size. A build step reads the project's strings, flags every
-word with either join, and fails the build unless that word is marked to be set in Noto Kufi. Two real catches from
-the approved film: مجاني read as مجاتي, and الميزانية read as الميزاتية.
+line is checked at final pixel size, never at thumbnail size. `tools/check_font_traps.py` is a build step: it reads
+the project's strings, flags every word with either join, and fails the build unless that word is marked to be set
+in Noto Kufi. Two real catches from the approved film: مجاني read as مجاتي, and الميزانية read as الميزاتية.
 
 ## 5. Beats are cut on real pauses in the voice, not on equal thirds
 
@@ -111,6 +138,11 @@ Music and SFX are **not** part of the locked style. The owner said they are not 
 جاهزين»). The approved film carries a Mixkit bed at -32.5 LUFS in the gaps and -35.6 under speech, and 16 SFX cues;
 both are one-offs for that film and are not the standard, the default, or a library this project ships.
 
+The policy that *is* locked, in his words: there is no canonical cue set and no base layer («مفيش حاجة اسمها هما
+الاساس»). Every film picks the sounds for what happens in it and records each one: the event it sits on, where it came
+from, its licence. Music is his choice; a track is never picked for him. `gates/sfx_gate.py` checks the declaration in
+`<project>/sound/cues.json`, and `docs/SFX_REGISTRY.md` keeps the rows.
+
 What is recorded but not adopted: a track used by a future film must be free for commercial use on YouTube and
 TikTok, need no attribution, and not be registered with a rights management service. That is a requirement on the
 licence, not a decision to use music.
@@ -124,5 +156,13 @@ licence, not a decision to use music.
 3. Cards: no frame in a beat shows a card with nothing in it.
 4. Captions: no punctuation in any on-screen string, the current word is the only accent-coloured word, the pill
    never collapses to zero width between chunks.
-5. Type: every line is checked for the two joins at final size, and a word with either join is set in Noto Kufi.
+5. Type: every line passes `tools/check_font_traps.py` at final size.
 6. Beats: every boundary sits inside a measured pause in the voice.
+7. Motion: nothing animates before its trigger, and every meter spans the phrase it belongs to
+   (`gates/trigger_gate.py`, `gates/phrase_gate.py`, from the declarations in `gates/motion.json`).
+8. Icons: every icon is a vendored file and every shape in it has the geometry it needs (`gates/icon_gate.py`).
+9. Library: every component in the film is in `library/` or declared as a new addition (`gates/library_gate.py`).
+10. Delivery: the file is yuv420p / High, written by `tools/encode_film.py` and nothing else (`gates/encode_gate.py`).
+11. Defects: `docs/DEFECTS.md` has no open row (`gates/defects_gate.py`).
+
+All of it in one command: `python3 gates/preflight.py --project <project>`.

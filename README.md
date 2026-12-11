@@ -47,3 +47,11 @@ The starter now builds the locked style: the cream ground of the approved film, 
 36.5-56.4% band, the karaoke caption pill at 71.5%, and a sequential cross-fade at every beat boundary instead of a
 cut. `docs/STYLE_LOCK.md` is the authority; `docs/STYLE_LOCK_CHANGES.md` lists what was removed because it still
 taught the old grammar.
+
+## The library and the register (2026-12-11)
+
+The corrected film is the baseline. `library/` holds the components it built, taken apart from its own HTML, with a
+contract per component and a round-trip check (`python3 library/check.py`) that proves the library is the film and not
+a redrawing of it. `gates/library_gate.py` fails a film that invents a component instead of adding one. `docs/DEFECTS.md`
+is the register of every defect that was actually caught, and `gates/defects_gate.py` fails preflight while any row is
+open. One command measures a film against all of it: `python3 gates/preflight.py --project <project>`.

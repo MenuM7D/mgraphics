@@ -1,0 +1,79 @@
+{
+ "channel": "mesh3arf-pilot",
+ "note": "The pilot's law, measured off the reference reel (youssef_aymanc, 576x1024, x1.875 to 1080x1920). Percentages are the sheet's; every px here is pct x frame.",
+ "derived_from": "reference sheet handed over 2026-12-09: header band 7.9-11.2%, chip 68-82% / 19-22%, headline right edge 83.3% cap 6.1%, content 18.8-81.8% / 34.1-61.9%, caption 71.5-77.2% cap 4.4-5%, bottom 22.8% unused, accent 1% of frame, contrast median 14.3:1 min 6.85:1",
+ "frame": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 60
+ },
+ "fonts": {
+  "display": {
+   "family": "Cairo",
+   "weight": 900,
+   "size_px": 84,
+   "cap_px": 117.12
+  },
+  "caption": {
+   "family": "Noto Kufi Arabic",
+   "weight": 700,
+   "size_px": 90
+  },
+  "small": {
+   "family": "Noto Kufi Arabic",
+   "weight": 700,
+   "size_px": 63
+  },
+  "latin": {
+   "family": "DejaVu Sans Mono",
+   "weight": 700,
+   "size_px": 63
+  },
+  "chip": {
+   "family": "Noto Kufi Arabic",
+   "weight": 700,
+   "size_px": 52
+  }
+ },
+ "type_scale": {
+  "hero_px": 84,
+  "small_px": 63,
+  "caption_px": 90,
+  "chip_px": 52,
+  "note": "sheet: headline 81-84, caption 83-96, handle 63, chip label 52; line-height 1.40",
+  "line_height": 1.4
+ },
+ "palette": {
+  "channel_default": {
+   "bg": "#FAF0E6",
+   "bg2": "#F9E3D2",
+   "blob": "#F6D3BA",
+   "fg": "#171616",
+   "card": "#FEFBFA",
+   "accent": "#DE764F"
+  }
+ },
+ "motion": {
+  "moves_per_86s": 57,
+  "median_move_s": 0.23,
+  "median_hold_s": 0.72,
+  "static_frame_share": 0.67,
+  "concurrent_movers_p90": 4,
+  "entry_frames": "2-3"
+ },
+ "checks": {
+  "empty_region": {
+   "max_share": 0.9,
+   "max_strip": 140,
+   "note": "the reference runs ~77% empty by design, so the pilot's limit is the reference's, not the old 60%"
+  },
+  "accent_share": {
+   "target": 0.01,
+   "p90": 0.028
+  },
+  "contrast": {
+   "median_min": 14.3,
+   "min_min": 6.85
+  }
+ }
+}

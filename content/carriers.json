@@ -1,0 +1,170 @@
+{
+ "note": "Every boundary names the element that survives it. Selectors are the ids the scenes must carry.",
+ "boundaries": [
+  {
+   "from": 1,
+   "to": 2,
+   "carrier": "#rule",
+   "start": "560x8 at 96,1210",
+   "end": "888x3 at 96,430",
+   "property": "y, width, height",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the rule becomes the window's top edge"
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "carrier": "#win",
+   "start": "900x560 centred, stroke 1.5",
+   "end": "260x360 shelf left, stroke 1.5",
+   "property": "scale, x, y",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the window frame becomes the first empty card"
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "carrier": "#card2",
+   "start": "260x360 centred",
+   "end": "1080x1920 over-scaled",
+   "property": "scale, x, y",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the middle card grows through the frame"
+  },
+  {
+   "from": 4,
+   "to": 5,
+   "carrier": "#titlebar",
+   "start": "1080x72 at top",
+   "end": "888x120 plate at y 1180",
+   "property": "y, height, width",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the title bar becomes the lit plate"
+  },
+  {
+   "from": 5,
+   "to": 6,
+   "carrier": "#appicon",
+   "start": "220x220 at 96,520",
+   "end": "220x220 at 96,470",
+   "property": "mask x, artwork",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the app icon wipes into the folder icon"
+  },
+  {
+   "from": 6,
+   "to": 7,
+   "carrier": "#sub3",
+   "start": "260x180 at 700,1100",
+   "end": "420x860 phone centred",
+   "property": "borderRadius, scale, x, y",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the export folder becomes the phone"
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "carrier": "#bubble",
+   "start": "320x120 inside the phone",
+   "end": "300x120 empty slot",
+   "property": "x, y, scale, mask",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the chat bubble becomes the first empty slot"
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "carrier": "#slot1",
+   "start": "300x120 empty",
+   "end": "888x150 row filled",
+   "property": "width, height, fill",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the slot outline becomes the first tool row"
+  },
+  {
+   "from": 9,
+   "to": 10,
+   "carrier": "#chip1",
+   "start": "40x40 on the row",
+   "end": "28x28 chip in the input",
+   "property": "x, y, scale",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the check chips fly into the chat input"
+  },
+  {
+   "from": 10,
+   "to": 11,
+   "carrier": "#sent",
+   "start": "700x90 in the input",
+   "end": "888x180 card header",
+   "property": "y, scale, borderRadius",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the sent bubble becomes the creator header"
+  },
+  {
+   "from": 11,
+   "to": 12,
+   "carrier": "#reel1",
+   "start": "300x420",
+   "end": "620x549 style card at 96,760",
+   "property": "width, height, scale",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the top reel becomes the style card"
+  },
+  {
+   "from": 12,
+   "to": 13,
+   "carrier": "#stylecard",
+   "start": "888x420 at y 760",
+   "end": "580x755 bezel at 130,520",
+   "property": "scale, y",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the style card becomes the monitor bezel"
+  },
+  {
+   "from": 13,
+   "to": 14,
+   "carrier": "#rawframe",
+   "start": "960x540 in the bezel",
+   "end": "240x320 storyboard frame 01",
+   "property": "x, y, scale",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the raw frame becomes storyboard frame 01"
+  },
+  {
+   "from": 14,
+   "to": 15,
+   "carrier": "#sb1",
+   "start": "240x320 stacked",
+   "end": "440x600 output at 60,600",
+   "property": "x, scale",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the storyboard frames become the two outputs"
+  },
+  {
+   "from": 15,
+   "to": 16,
+   "carrier": "#tick",
+   "start": "64x64 at the card corner",
+   "end": "560x120 CTA pill at y 1400",
+   "property": "scale, x, y, borderRadius",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the tick becomes the CTA pill as the ground inverts"
+  }
+ ]
+}

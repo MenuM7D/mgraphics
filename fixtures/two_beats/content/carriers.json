@@ -1,0 +1,15 @@
+{
+ "boundaries": [
+  {
+   "from": 1,
+   "to": 2,
+   "carrier": "#subject",
+   "start": "888x520 at 96,470",
+   "end": "888x480 at 96,520",
+   "property": "x, y, scale",
+   "tol_px": 4,
+   "tol_scale": 0.06,
+   "why": "the fixture subject carries both beats"
+  }
+ ]
+}

@@ -15,6 +15,10 @@ Reads projects/<p>/config.json: for every scene with `audio` and `script`, it tr
          that EDGES cannot see: a word tail can fall below the silence threshold while still audible, so a clip whose edge
          looks silent may have lost audio the original proves was there (ai_four scene 2, عايزه, Dec 1: cut ~0.1 s inside the
          decay, tail zero-padded; the original generation has the word complete).
+  ACT    a beat that ends mid-sentence is not a defect. When the film's acts (content/acts.json) say the next act
+         continues the same sentence, an END/EDGES/CLIFF at that beat's end is reported as INFO and does not fail the
+         check: the cut is where the sentence goes on, not a word lost. A beat whose act text ends on sentence
+         punctuation keeps the full FAIL treatment.
 Exit code 1 if any FAIL (and with --strict if any WARN). Run it after the audio is split/cleaned and before building, and again on the
 FINAL audio of a finished video (--final out/<p>.mp4 transcribes each scene's window of the final file using build/timeline.json).
 Born from ai_four (Dec 1): a word at the end of a scene was cut off when the scene clips were made from the full narration - the
@@ -27,6 +31,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+
+SENTENCE_END = ('؟', '?', '.', '!', ':', '\u061F')
 
 SR = 16000
 def load(path, t0=None, t1=None):
@@ -190,6 +196,12 @@ def main():
         for cand in (pdir / 'full.mp3', pdir / 'full.wav', pdir / 'full.m4a', pdir / 'audio' / 'full.mp3', pdir / 'audio' / 'full.wav'):
             if cand.exists(): orig = cand; break
     bad = warn = 0
+    acts = None
+    for cand in (pdir / 'content' / 'acts.json', ROOT / 'content' / 'acts.json'):
+        if cand.exists():
+            acts = json.loads(cand.read_text(encoding='utf-8'))
+            acts = acts['acts'] if isinstance(acts, dict) and 'acts' in acts else acts
+            break
     for i, s in enumerate(cfg['scenes']):
         if not s.get('audio') or not s.get('script'): continue
         sp = pdir / s['script']
@@ -202,6 +214,11 @@ def main():
             res, info = check_scene(label, pdir / s['audio'], text, model)
         print(f'{"OK  " if not res else "    "}{label}: {info}')
         for kind, code, msg in res:
+            if kind == 'FAIL' and acts and i < len(acts) and code in ('END', 'EDGES', 'CLIFF'):
+                text = (acts[i].get('text') or '').strip()
+                if text and not text.endswith(SENTENCE_END):
+                    kind = 'INFO'
+                    msg += '  [act ends mid-sentence: the next act carries on, so this is the sentence boundary, not a lost word]'
             print(f'  {kind} {code}: {msg}'); bad += kind == 'FAIL'; warn += kind == 'WARN'
     if not final:
         has_src = any((pdir / 'audio_src' / Path(s.get('audio', '')).name).exists() for s in cfg['scenes'] if s.get('audio'))

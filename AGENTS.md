@@ -5,10 +5,13 @@ video. No character, no preset background, no fixed brand bookend.
 
 ## Read in this order
 
-0. `docs/STYLE_LOCK.md` - **the style, locked 2026-12-10 on the owner-approved film.** Bands, transitions, captions,
-   type, beat cutting, voice. This is the first thing a new film reads and the last thing it is checked against.
-1. `docs/BEAT_CHECKLIST.md` - the twelve lines a beat must pass. This is the gate.
-2. `docs/archive/MOTION_RULES.md` is archived: the measurement behind each checklist line now lives in `docs/STYLE_LOCK.md`.
+0. `docs/STYLE_LOCK.md` - **the style, locked 2026-12-10 and revised 2026-12-11 on the corrected film.** Bands,
+   objects, transitions, captions, type, beat cutting, voice. This is the first thing a new film reads and the last
+   thing it is checked against.
+1. `docs/DEFECTS.md` - every defect that was actually caught, with the gate or rule that now prevents it. Read it
+   before building: a row here is a mistake that already cost a delivery. `docs/RULES.md` is the eight rules with
+   what enforces each one, and `library/` is the component set a new film starts from.
+2. `docs/BEAT_CHECKLIST.md` - the twelve lines a beat must pass. This is the gate.
 3. `projects/starter/style.json` - the channel numbers, now carrying the locked style: layout bands, type, palette,
    caption, transitions, voice. Every build reads it. **If a rule in docs/ and a number in style.json disagree,
    style.json wins and the rule is the explanation.**
@@ -52,9 +55,13 @@ then narration in `audio/a1.wav`, words in `script/s1.txt`, the world and scenes
 ## The locked style in one line
 
 No hard cuts: every scene change is a sequential cross-fade (headline out 0.18 s, one near-empty frame, headline in
-0.18 s, outgoing card at 90%), a card never appears without its first element, the caption is a karaoke pill at
-71.5% with no punctuation, and every beat boundary sits inside a measured pause in the voice. Audio design (music
-and SFX) is **open** and is not part of the style yet.
+0.18 s, outgoing content at 90%), a container never appears without its first element, a caption change is a cut and
+never a cross-fade, the caption is a karaoke pill at 71.5% with no punctuation, nothing animates before its trigger, a
+meter spans the phrase it belongs to, and every beat boundary sits inside a measured pause in the voice. Icons are
+vendored, never drawn. Audio design is **open**; the rule that is locked is that each film picks its own sounds and
+records the source and licence.
+
+Every rule has a gate: `python3 gates/preflight.py --project <project>`.
 
 ## Hard stops
 

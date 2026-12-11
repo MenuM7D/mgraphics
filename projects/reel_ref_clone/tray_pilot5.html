@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family:"Cairo"; src:url("assets/fonts/Cairo-Black.ttf") format("truetype"); font-weight:900; font-display:block; }
+@font-face { font-family:"Kufi"; src:url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+@font-face { font-family:"Mono"; src:url("assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden;
+  background:
+    radial-gradient(58% 34% at 82% 12%, rgba(253,214,186,0.95) 0%, rgba(253,214,186,0) 70%),
+    radial-gradient(62% 40% at 18% 78%, rgba(251,224,203,0.90) 0%, rgba(251,224,203,0) 72%),
+    radial-gradient(70% 45% at 50% 46%, rgba(255,248,240,0.85) 0%, rgba(255,248,240,0) 75%),
+    linear-gradient(168deg, #FEFAF4 0%, #FCF1E6 42%, #F8DFCB 100%);
+}
+#dots { position:absolute; left:150px; top:169px; width:114px; height:24px; }
+#dots i { position:absolute; top:0; width:24px; height:24px; border-radius:50%; background:#171211; }
+#dots i:nth-child(1){ left:0; } #dots i:nth-child(2){ left:45px; } #dots i:nth-child(3){ left:90px; }
+#handle { position:absolute; left:0; right:0; text-align:center; top:161px; font-family:"DejaVu Sans",sans-serif; font-weight:700;
+  font-size:44px; line-height:1; color:#171211; letter-spacing:-0.01em; direction:ltr; unicode-bidi:isolate; }
+.hl { position:absolute; inset-inline-end:209px; top:412px; width:760px; text-align:right;
+  font-family:"Cairo",sans-serif; font-weight:900; font-size:85px; line-height:113px; color:#171211; white-space:nowrap; }
+.hl .accent { color:#7C28E4; }
+.kf { font-family:"Kufi",sans-serif; font-weight:700; }
+
+#stage { position:absolute; left:0; right:0; top:660px; height:800px; display:flex; align-items:center; justify-content:center; }
+#obj { position:relative; width:400px; height:400px; border-radius:80px; background:#FEFBFA; overflow:hidden;
+  box-shadow:0 26px 64px rgba(120,78,48,0.13), 0 4px 14px rgba(120,78,48,0.06), inset 0 0 0 1.5px rgba(120,78,48,0.05); }
+#well { position:absolute; left:26px; right:26px; top:26px; bottom:26px; border-radius:48px; background:#F8F1E7; opacity:0; }
+
+#rec { position:absolute; left:50%; top:64px; transform:translateX(-50%) scale(0.9); opacity:0;
+  display:flex; align-items:center; gap:20px; height:104px; padding:0 40px; border-radius:52px; background:#7C28E4; }
+#rec .ic { width:44px; height:44px; color:#fff; }
+#rec .ic svg { width:44px; height:44px; display:block; }
+#rec .lbl { font-family:"Kufi",sans-serif; font-weight:700; font-size:42px; color:#fff; white-space:nowrap; }
+#tmr { position:absolute; right:52px; top:96px; font-family:"Mono",monospace; font-size:36px; color:#6E625A; opacity:0; direction:ltr; }
+#done { position:absolute; left:50%; top:64px; transform:translateX(-50%) scale(0.6); width:104px; height:104px; border-radius:52px;
+  background:#E7F4E8; display:flex; align-items:center; justify-content:center; opacity:0; }
+#done .ic { width:56px; height:56px; color:#2E7D32; }
+#done .ic svg { width:56px; height:56px; display:block; }
+
+#meter { position:absolute; left:60px; right:60px; top:196px; height:150px; display:flex; align-items:center; justify-content:space-between; }
+#meter i { width:12px; height:150px; border-radius:6px; background:#7C28E4; transform-origin:center; transform:scaleY(0.06); }
+
+#up { display:inline-flex; align-items:center; gap:14px; height:104px; border-radius:30px; background:#F3E9DC;
+  padding:0 34px; }
+#up .ic { width:44px; height:44px; color:#7C28E4; flex:0 0 auto; }
+#up .ic svg { width:44px; height:44px; display:block; }
+#up .tx { font-family:"Kufi",sans-serif; font-weight:700; font-size:30px; color:#171211; white-space:nowrap; }
+#chipwrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+#chip { display:flex; align-items:center; gap:18px; background:#FEFBFA; border-radius:26px;
+  padding:14px 24px; opacity:0; transform:translateY(10px); box-shadow:0 6px 18px rgba(120,78,48,0.10), inset 0 0 0 1.5px rgba(120,78,48,0.07); }
+#chip .ckbadge { width:44px; height:44px; opacity:0; border-radius:22px; background:#E7F4E8; display:flex; align-items:center; justify-content:center; }
+#chip .ic { width:30px; height:30px; color:#7C28E4; }
+#chip .ic svg { width:30px; height:30px; display:block; }
+#chip .nm { font-family:"Kufi",sans-serif; font-weight:700; font-size:28px; color:#171211; white-space:nowrap; }
+#chip .du { font-family:"Mono",monospace; font-size:24px; color:#6E625A; direction:ltr; }
+
+#pill { position:absolute; left:0; right:0; bottom:236px; height:96px; }
+#pill .wrap { position:absolute; inset-inline-end:236px; top:0; height:96px; display:flex; align-items:center; gap:14px;
+  background:#FEFBFA; border-radius:48px; padding:0 44px; box-shadow:0 12px 30px rgba(120,78,48,0.10), inset 0 0 0 1.5px rgba(120,78,48,0.05); }
+#pill span { font-family:"Kufi",sans-serif; font-weight:700; font-size:44px; color:#171211; white-space:nowrap; }
+
+#recblock { position:absolute; left:0; right:0; top:52px; height:340px; }
+#upblock { position:absolute; inset:0; opacity:0; display:flex; align-items:center; justify-content:center; }
+#up2 { position:absolute; left:0; right:0; bottom:0; height:124px; border-radius:30px; background:#F3E9DC;
+  display:flex; align-items:center; gap:12px; padding:0 20px; }
+
+
+#rec .ic svg, #done .ic svg { display:block; }
+#ck2 { width:34px; height:34px; color:#2E7D32; display:inline-flex; align-items:center; justify-content:center; }
+#ck2 svg { width:34px; height:34px; display:block; }
+#recblock #meter { position:absolute; left:60px; right:60px; top:170px; height:150px; display:flex; align-items:center; justify-content:space-between; }
+#chip { gap:26px; padding:30px 34px; border-radius:34px; min-width:640px; }
+#chip .txt { display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+#chip .ic { width:52px; height:52px; }
+#chip .ic svg { width:52px; height:52px; }
+#chip .nm { font-size:40px; }
+#chip .du { font-size:26px; }
+#chip .ckbadge { width:60px; height:60px; border-radius:30px; margin-inline-start:auto; }
+#chip .ck { width:34px; height:34px; }
+#chip .ck svg { width:34px; height:34px; }
+</style>
+</head><body>
+<div id="root">
+  <div id="dots"><i></i><i></i><i></i></div>
+  <div id="handle">@mesh3arf.official</div>
+  <div class="hl" id="hl1">تدوس <span class="accent">Record</span></div>
+  <div class="hl" id="hl2" style="top:525px">أو <span class="kf">ترفع</span> الملف</div>
+
+  <div id="stage"><div id="obj">
+    <div id="well"></div>
+    <div id="recblock">
+      <div id="rec"><span class="ic" id="recic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></svg></span><span class="lbl">Record</span></div>
+      <div id="tmr">0:00</div>
+      <div id="done"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span></div>
+      <div id="meter"></div>
+    </div>
+    <div id="upblock"><div id="up">
+      <span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg></span><span class="tx">أو ارفع فويس نوت</span>
+    </div></div>
+    <div id="chipwrap"><div id="chip"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.835V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-.343" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M2 19a2 2 0 0 1 4 0v1a2 2 0 0 1-4 0v-4a6 6 0 0 1 12 0v4a2 2 0 0 1-4 0v-1a2 2 0 0 1 4 0" /></svg></span><span class="txt"><span class="nm">فويس نوت</span><span class="du">0:47 · 2.1 MB</span></span>
+        <span class="ckbadge"><span class="ck" id="ck2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span></span></div>
+    </div></div>
+  </div></div>
+
+  <div id="pill"><div class="wrap">
+    <span id="w1">أو</span><span id="w2">ارفع</span><span id="w3">الفويس</span><span id="w4">نوت</span>
+  </div></div>
+</div>
+<script>
+const ENV=[0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.003, 0.003, 0.005, 0.007, 0.009, 0.013, 0.014, 0.014, 0.012, 0.011, 0.007, 0.004, 0.007, 0.003, 0.002, 0.001, 0.002, 0.089, 0.603, 0.729, 0.109, 0.041, 0.032, 0.019, 0.005, 0.101, 1.0, 1.0, 0.446, 0.146, 0.151, 0.131, 0.474, 1.0, 0.814, 0.705, 0.39, 0.119, 0.013, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.004, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.001, 0.001, 0.001, 0.0, 0.063, 0.114, 0.698, 0.608, 0.225, 0.219, 0.495, 1.0, 1.0, 0.828, 0.396, 0.388, 0.347, 0.257, 0.14, 0.57, 0.188, 0.869, 0.945, 0.756, 0.44, 0.038, 0.015, 0.01, 0.155, 0.636, 0.992, 0.79, 0.702, 0.351, 0.323, 0.276, 0.614, 0.711, 0.612, 0.278, 0.031, 0.108, 0.686, 0.249, 0.053, 0.019, 0.013, 0.006, 0.09, 0.569, 0.908, 0.825, 0.475, 0.746, 0.763, 0.492, 0.489, 0.626, 0.497, 0.524, 0.508, 0.363, 0.138, 0.011, 0.003, 0.001, 0.001, 0.001, 0.0, 0.002, 0.001, 0.0, 0.001, 0.001, 0.002, 0.001, 0.001, 0.004, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.38, 1.0, 0.982, 1.0, 0.786, 0.747, 0.186, 0.017, 0.009, 0.473, 1.0, 0.88, 0.275, 0.6, 0.33, 0.056, 0.059, 0.77, 1.0, 1.0, 0.934, 0.675, 0.583, 0.451, 0.221, 0.178, 0.214, 0.337, 0.911, 1.0, 1.0, 0.909, 0.799, 0.262, 0.126, 0.11, 0.055, 0.997, 0.92, 0.994, 0.676, 0.169, 0.063, 0.385, 1.0, 0.64, 0.747, 1.0, 0.926, 0.7, 0.631, 0.448, 0.52, 0.663, 0.512, 0.468, 0.466, 0.219, 0.086, 0.247, 0.117, 0.049, 0.013, 0.005, 0.002, 0.001, 0.001, 0.001, 0.034, 0.011, 0.003, 0.002, 0.005, 0.002, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.381, 0.696, 0.771, 0.218, 0.038, 0.112, 0.183, 0.248, 0.406, 0.42, 0.121, 0.071, 0.153, 1.0, 0.991, 0.751, 0.682, 0.663, 0.494, 0.632, 0.99, 0.497, 0.402, 0.325, 0.155, 0.77, 0.933, 1.0, 0.873, 0.837, 0.921, 0.772, 0.572, 0.439, 0.345, 0.385, 0.393, 0.256, 0.157, 0.045, 0.011, 0.006, 0.004, 0.003, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.004, 0.004, 0.005, 0.006, 0.006, 0.005, 0.005, 0.004, 0.003, 0.002, 0.002];
+const ICON_MIC="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19v3\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" /></svg>", ICON_STOP="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /></svg>";
+const WORDS=[{s:2.20,id:"w1"},{s:2.66,id:"w2"},{s:3.30,id:"w3"},{s:3.90,id:"w4"}];
+const INK=[23,18,17], PUR=[124,40,228];
+const CARD={w:400,h:400,r:80}, TRAY={w:760,h:520,r:64};
+const T_IN=[0.00,0.52], T_OUT=[5.30,5.86];
+const PAT=[0.34,0.62,0.44,0.78,0.52,0.90,0.66,0.46,0.82,0.56,0.96,0.72,0.48,0.86,0.60,0.74,0.40,0.28,0.58,0.70,0.42,0.50];
+let LEVEL=[]; (function(){ const A=Math.exp(-0.02/0.06), R=Math.exp(-0.02/0.05); let s=0;
+  for(let i=0;i<ENV.length;i++){ const v=ENV[i]||0; s=v>s?A*s+(1-A)*v:R*s+(1-R)*v; LEVEL.push(s); } })();
+function levelAt(t){ if(!LEVEL.length) return 0; const i=Math.max(0,Math.min(LEVEL.length-1,Math.round(t/0.02))); return LEVEL[i]; }
+
+const obj=document.getElementById('obj'), well=document.getElementById('well'),
+      recblock=document.getElementById('recblock'), upblock=document.getElementById('upblock'),
+      rec=document.getElementById('rec'), recic=document.getElementById('recic'), tmr=document.getElementById('tmr'),
+      done=document.getElementById('done'), meter=document.getElementById('meter'), chip=document.getElementById('chip'),
+      ck2=document.getElementById('ck2'), hl2=document.getElementById('hl2');
+PAT.forEach(p=>{ const b=document.createElement('i'); b.style.height=(150*p).toFixed(1)+'px'; meter.appendChild(b); });
+const bars=Array.from(meter.children);
+function seg(t,s,d){ return Math.min(1,Math.max(0,(t-s)/d)); }
+function ease(x){ return 1-Math.pow(1-x,3); }
+function easeIO(x){ return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
+function lerp(a,b,p){ return a+(b-a)*p; }
+
+function setTime(t){
+  let s;
+  if(t<T_IN[1]){ const p=easeIO(seg(t,T_IN[0],T_IN[1])); s={w:lerp(CARD.w,TRAY.w,p),h:lerp(CARD.h,TRAY.h,p),r:lerp(CARD.r,TRAY.r,p)}; }
+  else if(t<T_OUT[0]) s=TRAY;
+  else { const p=easeIO(seg(t,T_OUT[0],T_OUT[1]-T_OUT[0])); s={w:lerp(TRAY.w,CARD.w,p),h:lerp(TRAY.h,CARD.h,p),r:lerp(TRAY.r,CARD.r,p)}; }
+  obj.style.width=s.w.toFixed(1)+'px'; obj.style.height=s.h.toFixed(1)+'px'; obj.style.borderRadius=s.r.toFixed(1)+'px';
+  const pexit=1-seg(t,T_OUT[0]+0.04,0.34);
+  well.style.opacity=(0.98*seg(t,0.30,0.30)*pexit).toFixed(3);
+
+  /* ---- part 1: the record pill, pressed, recording, then done ---- */
+  const hand=seg(t,2.44,0.30);                 /* the handoff: record leaves, upload takes the stage */
+  const pin=ease(seg(t,0.26,0.26));
+  rec.style.opacity=(pin*pexit).toFixed(3);
+  const press=seg(t,0.86,0.10)*(1-seg(t,0.96,0.16));
+  rec.style.transform='translateX(-50%) scale('+((0.90+0.10*pin)*(1-0.06*press)).toFixed(3)+')';
+  const stopped=t>=0.96 && t<2.44;
+  recic.innerHTML = stopped ? ICON_STOP : ICON_MIC;
+  tmr.style.opacity=(seg(t,0.96,0.20)*(1-hand)*pexit).toFixed(3);
+  if(t>=0.96){ const secs=Math.min(1.4,Math.max(0,t-0.96)); tmr.textContent='0:0'+Math.floor(secs); }
+  const pd=ease(seg(t,2.12,0.24));             /* the take lands, one check */
+  done.style.opacity=(pd*(1-hand)*pexit).toFixed(3);
+  done.style.transform='translateX(-50%) scale('+(0.6+0.4*pd).toFixed(3)+')';
+  rec.style.opacity=(pin*(1-pd)*pexit).toFixed(3);
+
+  const live=seg(t,0.96,0.10)*(1-seg(t,2.10,0.22));
+  const sc=0.14+0.86*levelAt(t);
+  bars.forEach(b=>{ b.style.transform='scaleY('+(0.06+(sc-0.06)*live).toFixed(3)+')'; });
+  recblock.style.opacity=((1-hand)*pexit).toFixed(3);
+  recblock.style.transform='translateY('+(-38*ease(hand)).toFixed(1)+'px)';
+
+  /* ---- part 2: the same object now holds the upload path ---- */
+  const pu=ease(hand);
+  const pout=ease(seg(t,3.14,0.16));           /* the row leaves, the chip is the next state */
+  upblock.style.opacity=(pu*(1-pout)*pexit).toFixed(3);
+  upblock.style.transform='translateY('+((1-pu)*30-14*pout).toFixed(1)+'px)';
+  const pf=seg(t,3.24,0.34);                    /* the file falls from the top of the tray */
+  const fall=1-Math.pow(1-pf,3);
+  const land=Math.max(0,Math.min(1,(t-3.58)/0.22));
+  const dip=6*Math.sin(land*Math.PI);
+  chip.style.opacity=(seg(t,3.24,0.10)*pexit).toFixed(3);
+  chip.style.transform='translateY('+(-286*(1-fall)+dip).toFixed(1)+'px)';
+  const p2=ease(seg(t,3.82,0.24));
+  document.querySelector('#chip .ckbadge').style.opacity=(p2*pexit).toFixed(3);
+  ck2.style.opacity=(p2*pexit).toFixed(3);
+  ck2.style.transform='scale('+(0.6+0.4*p2).toFixed(3)+')';
+
+  /* ---- caption ---- */
+  let cur=-1; for(let i=0;i<WORDS.length;i++) if(t>=WORDS[i].s) cur=i;
+  WORDS.forEach((w,i)=>{ const el=document.getElementById(w.id); const p=Math.min(1,Math.max(0,(t-w.s)/0.15));
+    if(t<w.s) el.style.color='rgb(201,190,180)';
+    else if(i===cur) el.style.color='rgb('+Math.round(INK[0]+(PUR[0]-INK[0])*p)+','+Math.round(INK[1]+(PUR[1]-INK[1])*p)+','+Math.round(INK[2]+(PUR[2]-INK[2])*p)+')';
+    else el.style.color='rgb(23,18,17)'; });
+  const ph=seg(t,1.90,0.30);
+  hl2.style.opacity=ph.toFixed(3);
+  hl2.style.transform='translateY('+((1-ease(ph))*14).toFixed(1)+'px)';
+}
+window.setTime=setTime;
+window.__boot=async ()=>{ await document.fonts.ready;
+  await document.fonts.load('900 85px Cairo'); await document.fonts.load('700 44px Kufi'); await document.fonts.load('700 30px Mono');
+  setTime(0); window.__ready=true; };
+</script>
+</body>
+</html>

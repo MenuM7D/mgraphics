@@ -15,5 +15,4 @@ A new film copies these into `projects/<name>/` and changes only the content: th
 headline lines. Changing a band, a size, an easing or a transition curve is a change to the style, and the style is
 locked by `docs/STYLE_LOCK.md`.
 
-The film these were used for is the approved voice-note film of 2026-12-10. The mp4 is not committed: no produced
-file goes in this repository.
+The film these were used for is at `out/2026-12-10-voice-note-mgraphics.mp4`.

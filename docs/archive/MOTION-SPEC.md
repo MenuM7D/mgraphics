@@ -2,13 +2,13 @@
 
 > **Archived 2026-12-10.** Superseded by `docs/STYLE_LOCK.md`, which carries the numbers this project builds to. This page is the 2026-12-09 measurement of eight reference films that produced them: evidence, not spec. Not part of the reading path.
 
-Source of the numbers: the share of pixels that changed since the previous frame, decoded at 144px wide, threshold
-12/255. A "move" is a run of frames above 0.05% change; a "beat" ends after 0.6 s of nothing
+Source of the numbers: `tools/motion_curve.py` (share of pixels that changed since the previous frame, decoded at
+144px wide, threshold 12/255). A "move" is a run of frames above 0.05% change; a "beat" ends after 0.6 s of nothing
 moving. Measured 2026-12-09.
 
 ## The two references
 
-| | youssef_aymanc (85.97 s reel) | second reel (53.9 s reel) |
+| | youssef_aymanc (video-9a1c4e18.mp4) | second reel (video-5f6c5382.mp4) |
 |---|---|---|
 | length / fps | 85.97 s / 30 | 53.9 s / 30 |
 | static frames | 33.5% | 22.4% |
@@ -18,8 +18,8 @@ moving. Measured 2026-12-09.
 | longest still | 1.43 s | 1.97 s |
 | moving share inside a beat | 77% / 82% / 54% / 70% | — |
 
-The second reel named in the brief was not available; another 53.9 s reel was measured in its place. Neither clip is
-kept in this repo.
+The second reel named in the brief (`video-a83347af.mp4`) is not in the workspace; `video-5f6c5382.mp4` was measured
+in its place.
 
 ## The pilot, before and after
 

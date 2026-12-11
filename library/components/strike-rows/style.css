@@ -1,0 +1,6 @@
+/* strike-rows: the rules that reach this markup in projects/reel_ref_clone/film12.html, last definition wins.
+   Dead rules from earlier films are not copied. */
+.b7 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.b7 .list { position: absolute; left: 0; right: 0; top: 800px; display: flex; flex-direction: column; align-items: center; gap: 44px; }
+.b7 .it { position: relative; font-family: "Kufi",sans-serif; font-weight: 700; font-size: 58px; color: #171211; opacity: 0; }
+.b7 .it .strike2 { position: absolute; left: -6px; right: -6px; top: 50%; height: 7px; border-radius: 4px; background: #7C28E4; width: 0%; opacity: 0; }

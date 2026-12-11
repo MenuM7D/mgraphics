@@ -1,0 +1,11 @@
+/* chat-transcript: the rules that reach this markup in projects/reel_ref_clone/film12.html, last definition wins.
+   Dead rules from earlier films are not copied. */
+.kf { font-family: "Kufi",sans-serif; font-weight: 700; }
+#r_raw .tx { font-size: 36px; line-height: 48px; color: #6E625A; }
+#r_clean .tx { font-size: 44px; line-height: 56px; color: #171211; }
+.b4 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.b4 .tx { position: absolute; left: 150px; top: 762px; width: 780px; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+.b4 .tx .ln { font-family: "Kufi",sans-serif; font-weight: 700; font-size: 44px; line-height: 64px; color: #171211; opacity: 0; white-space: nowrap; }
+.b4 .bub { position: absolute; left: 120px; top: 726px; width: 0px; height: 384px; border-radius: 42px; background: #7C28E4; opacity: 0; }
+.b4 .cp { position: absolute; left: 150px; top: 1150px; display: flex; align-items: center; gap: 12px; font-family: "Kufi",sans-serif; font-weight: 700; font-size: 30px; color: #fff; background: #7C28E4; padding: 16px 30px; border-radius: 26px; opacity: 0; }
+.b4 .cp svg { width: 30px; height: 30px; color: #fff; display: block; }

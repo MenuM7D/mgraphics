@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "film": "film12",
+  "built_from": "projects/reel_ref_clone/film12.html",
+  "note": "The starting set every film builds on. Read library/README.md, then take a component, never redraw one.",
+  "stage": {
+    "dir": "stage",
+    "files": [
+      "base.css",
+      "stage.html"
+    ]
+  },
+  "icons": {
+    "dir": "projects/reel_ref_clone/assets/icons",
+    "library": "lucide",
+    "licence": "ISC",
+    "licence_file": "LICENSE-lucide.txt",
+    "names": [
+      "arrow-down",
+      "check",
+      "circle",
+      "copy",
+      "file-audio",
+      "mic",
+      "pause",
+      "play",
+      "square",
+      "upload"
+    ],
+    "rule": "Icons are vendored files, never drawn. Missing one means adding and pinning another library, not drawing."
+  },
+  "fonts": {
+    "dir": "projects/reel_ref_clone/assets/fonts",
+    "files": [
+      "Cairo-Black.ttf",
+      "DejaVuSansMono-Bold.ttf",
+      "NotoKufiArabic-Bold.ttf"
+    ]
+  },
+  "components": [
+    {
+      "slug": "voice-note-bar",
+      "kind": "voicebar",
+      "rules": 17,
+      "timeline": true,
+      "t0": 0.0,
+      "t1": 4.37
+    },
+    {
+      "slug": "convert-card",
+      "kind": "convert",
+      "rules": 13,
+      "timeline": true,
+      "t0": 4.37,
+      "t1": 10.16
+    },
+    {
+      "slug": "choice-tiles",
+      "kind": "choice",
+      "rules": 9,
+      "timeline": true,
+      "t0": 10.16,
+      "t1": 15.92
+    },
+    {
+      "slug": "chat-transcript",
+      "kind": "chat",
+      "rules": 9,
+      "timeline": true,
+      "t0": 15.92,
+      "t1": 19.75
+    },
+    {
+      "slug": "clean-sheet",
+      "kind": "clean",
+      "rules": 7,
+      "timeline": true,
+      "t0": 19.75,
+      "t1": 26.37
+    },
+    {
+      "slug": "word-timestamps",
+      "kind": "stamps2",
+      "rules": 7,
+      "timeline": true,
+      "t0": 26.37,
+      "t1": 31.94
+    },
+    {
+      "slug": "strike-rows",
+      "kind": "strikes",
+      "rules": 4,
+      "timeline": true,
+      "t0": 31.94,
+      "t1": 36.0
+    }
+  ],
+  "gates": [
+    "trigger_gate.py",
+    "phrase_gate.py",
+    "icon_gate.py"
+  ]
+}

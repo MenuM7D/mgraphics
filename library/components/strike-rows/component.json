@@ -1,0 +1,42 @@
+{
+  "id": "strike-rows",
+  "kind": "strikes",
+  "first_film": "film12",
+  "source": "projects/reel_ref_clone/film12.html beat 7",
+  "beat": {
+    "t0": 31.94,
+    "t1": 36.0,
+    "dur": 4.06
+  },
+  "headline": [
+    "من غير حساب",
+    "ومن غير <span class=\"accent\">مليم</span>"
+  ],
+  "trigger": {
+    "word": null,
+    "at": null,
+    "selector": null,
+    "why": null
+  },
+  "active_end": null,
+  "cue_words": {
+    "t1": 32.918,
+    "t2": 33.879,
+    "t3": 34.9
+  },
+  "files": {
+    "markup": "markup.html",
+    "style": "style.css",
+    "timeline": "timeline.js"
+  },
+  "measured": {
+    "css_rules": 4,
+    "timeline_lines": 10
+  },
+  "gates": [
+    "trigger_gate.py",
+    "phrase_gate.py",
+    "icon_gate.py"
+  ],
+  "contract": "The component enters the library only after it passed the identity gates on a real film: nothing moves before its trigger, a meter spans the phrase it belongs to, every icon is vendored and draws. A film that reuses it must declare it in gates/motion.json."
+}

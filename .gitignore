@@ -3,7 +3,10 @@ __pycache__/
 .DS_Store
 projects/*/frames/
 projects/*/frames[0-9]*/
+projects/*/frames_*/
 projects/*/calout/
 projects/*/seg/
 projects/*/out/
 *.wav
+projects/reel_ref_clone/frames11*/
+projects/reel_ref_clone/out/*.mp4

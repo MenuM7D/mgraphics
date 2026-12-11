@@ -126,12 +126,28 @@ def make(kind, cfg, seed, params=None):
     if params: p.update(params)
     return synth.sfx(k, seed=seed, **p)
 
+def _place_events(cfg, buf, ev):
+    """Place a prepared event list into the buffer. Shared by the scene-derived cue map and the structural plan."""
+    _s = [0]
+    for at, k, g, p in ev:
+        _s[0] += 1
+        _place(buf, make(k, cfg, _s[0], p), at, g)
+    return buf, ev
+
+
 def sfx_track(cfg, tl, total, build_dir=None):
     buf = np.zeros(int(total * SR) + SR); ev = []
     st = tl['starts']
     set_film(cfg.get('name') or '')
     GAIN = {'impact': .9, 'fall': .5, 'confirm': .5, 'card': .45, 'chip': .5, 'tick': .32, 'slide': .5,
             'click': .5, 'deny': .5, 'riser': .45}
+    planned = (Path(build_dir) / 'cues.json') if build_dir else None
+    if planned and planned.exists():
+        # engine/cues.py derived these from each scene's own tweens: every cue has a motion, a word and a frame.
+        # docs/SOUND.md, "A cue is an argument". The structural plan below is the fallback for films without one.
+        for c in json.loads(planned.read_text(encoding='utf-8'))['cues']:
+            ev.append((c['t'], c['kind'], c.get('gain', GAIN.get(c['kind'], .5)), {}))
+        return _place_events(cfg, buf, ev)
     for c in cue_plan(cfg, durs=tl.get('durs')):
         ev.append((c['t'], c['kind'], GAIN.get(c['kind'], .5), {}))
     for i, sc in enumerate(cfg['scenes']):

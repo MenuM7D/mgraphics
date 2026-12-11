@@ -1,0 +1,83 @@
+/* Frame and layout rules for every composition in this repo.
+   hfbuild.py copies this file next to a generated channel.css (palette, faces, type scale from style.json).
+   A composition links both and gets its palette through the variables channel.css sets. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: var(--frame-w, 1080px);
+  height: var(--frame-h, 1920px);
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The full-frame box. Every timed element sits inside one of these; a beat is one box.
+   A beat host in index.html is an empty div, so it needs the box explicitly or the mounted
+   composition has nothing to fill. */
+.beat-host { position: absolute; inset: 0; transform-origin: 50% 50%; }
+
+/* The world layer: a drawn ground that is the same before the first card and after the last, so every beat arrives
+   into the same place. It never animates - film 09 measured that what holds a viewer is a world that does not change
+   under them, not a background with a life of its own. Film 09 re-composes its doodles per beat; ours is constant
+   across the film, which is the same device with less machinery. */
+.world { position: absolute; inset: 0; overflow: hidden; }
+.world .grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line, rgba(26, 34, 64, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line, rgba(26, 34, 64, 0.045)) 1px, transparent 1px);
+  background-size: var(--grid-cell, 108px) var(--grid-cell, 108px);
+}
+.world .cloud {
+  position: absolute; border: 3px solid var(--doodle, rgba(26, 34, 64, 0.20));
+  border-radius: 999px; background: transparent;
+}
+.world .cloud::before, .world .cloud::after {
+  content: ""; position: absolute; border: 3px solid var(--doodle, rgba(26, 34, 64, 0.20));
+  border-radius: 999px; background: var(--ground);
+}
+.world .cloud::before { width: 62%; height: 150%; left: 6%; top: -78%; }
+.world .cloud::after  { width: 48%; height: 120%; right: 8%; top: -56%; }
+.world .dot { position: absolute; border-radius: 50%; }
+.world .squiggle { position: absolute; height: 0; border-top: 3px solid var(--doodle-warm, rgba(222, 118, 79, 0.30)); border-radius: 50%; }
+
+/* The card: the unit every beat is made of. White fill, navy outline, a soft shadow - the shadow is what puts it on
+   the ground instead of floating over it. */
+.card {
+  position: absolute; background: var(--panel); border: 3px solid var(--ink); border-radius: 28px;
+  box-shadow: 0 18px 34px rgba(26, 34, 64, 0.10);
+}
+.card .label { position: absolute; inset-inline: 0; bottom: 44px; text-align: center;
+  font-family: var(--font-small); font-weight: 700; font-size: 40px; color: var(--ink); }
+.chip {
+  position: absolute; background: var(--ink); border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+}
+.chip span { font-family: var(--font-display); font-weight: 900; font-size: 58px; color: var(--ground); }
+.shadow-ellipse { position: absolute; background: var(--ink); border-radius: 50%; filter: blur(14px); opacity: 0.12; }
+.beat { position: absolute; inset: 0; overflow: hidden; }
+
+/* Logical properties only. In a right-to-left film margin-left and padding-left are physical: they
+   clip or misplace content silently (the "C" lost off a Latin label, Dec 7). Never write them here. */
+.beat, .row, .stack { padding-inline: var(--gutter, 72px); }
+.row { display: flex; align-items: center; justify-content: center; gap: var(--gap, 24px); }
+.stack { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* Type roles. Sizes come from style.json's measured scale; nothing in a beat picks its own size. */
+.hero { font-family: var(--font-display); font-weight: 900; font-size: var(--hero-px, 132px); line-height: 0.92; letter-spacing: -0.02em; }
+.small { font-family: var(--font-small); font-weight: 700; font-size: var(--small-px, 44px); line-height: 1.25; }
+.latin { font-family: var(--font-latin); font-weight: 700; font-size: var(--latin-px, 44px); letter-spacing: 0.14em; text-transform: uppercase; }
+.accent { color: var(--accent); }
+
+/* Caption band: above the content, never over it. */
+.cap {
+  position: absolute; inset-inline: 0; top: var(--caption-top, 270px);
+  text-align: center; font-family: var(--font-caption); font-weight: 900;
+  font-size: var(--caption-px, 60px); line-height: 1.2; color: var(--caption-ink, #fff);
+  padding-inline: var(--gutter, 72px);
+}
+.cap b { color: var(--accent); }

@@ -1,0 +1,41 @@
+{
+  "id": "word-timestamps",
+  "kind": "stamps2",
+  "first_film": "film12",
+  "source": "projects/reel_ref_clone/film12.html beat 6",
+  "beat": {
+    "t0": 26.37,
+    "t1": 31.94,
+    "dur": 5.57
+  },
+  "headline": [
+    "<span class=\"accent\">Time stamp</span>",
+    "لكل كلمة و١٤ لغة"
+  ],
+  "trigger": {
+    "word": null,
+    "at": null,
+    "selector": null,
+    "why": null
+  },
+  "active_end": null,
+  "cue_words": {
+    "w0": 27.355,
+    "langs": 29.639
+  },
+  "files": {
+    "markup": "markup.html",
+    "style": "style.css",
+    "timeline": "timeline.js"
+  },
+  "measured": {
+    "css_rules": 7,
+    "timeline_lines": 17
+  },
+  "gates": [
+    "trigger_gate.py",
+    "phrase_gate.py",
+    "icon_gate.py"
+  ],
+  "contract": "The component enters the library only after it passed the identity gates on a real film: nothing moves before its trigger, a meter spans the phrase it belongs to, every icon is vendored and draws. A film that reuses it must declare it in gates/motion.json."
+}

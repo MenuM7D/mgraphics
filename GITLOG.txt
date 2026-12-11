@@ -1,0 +1,40 @@
+86c2c0a pilot: rule clear of headline ink, mobile-viewport HF captures, whitespace crops, full render
+885e654 pilot: 4 beats on one card system, rule restored, centering, full 14.85s render
+54841d1 pilot beats 1-2: designed UI card on the 22-70% band, card_bounds gate, clip-1-2 render
+96f0cb8 pilot_20s: bands back to the sheet's vertical composition (logo 5%, chip 11.5%, headline 15%, card 22-70%, caption 82%)
+21e4942 pilot_20s: motion measured against two references, spec written, beats 1-2 re-timed to it, card and caption travel together
+49bec96 pilot_20s: caption move immediateRender off so the band gate passes; clip re-rendered
+03ab387 pilot_20s: beat 1 legal line cut and waveform lifted, two more moves per beat, 7.5s clip beats 1-2 at 60fps with the VO
+5f440a1 pilot_20s beats 1-2: cards are the content (no empty card), mobile capture so the UI text reads, white inside card 0%
+e39e0f8 pilot_20s: band gate (24/24 in band), chip drift removed, beat 3 copy states the documented modes, beat 1/2 cards cropped to the useful UI
+e32b55d pilot_20s beat 2: full control bar capture at a narrow viewport, nothing cut
+c689148 pilot_20s: four beats on the sheet grid, real Space + model-card captures, caption pill widened
+d4a845c pilot_20s beat 1: sheet numbers applied (84px headline, gradient ground, card, caption pill, accent as a point); still updated
+6a2d99f pilot_20s: beat 1 on the measured sheet (bands from the reel, 1080x1920), layout.json drives it, still in out/still-01.png
+e84728a all 16 beats read placement and type from layout.json (144 rects, 74 sizes); gen_v3 emits LAYOUT markers; 32/32 check frames pixel-identical
+1baac28 layout.json + engine/layout.py: geometry from one source; beat 1 converted with a pixel-identical proof; grid and empty-region gates (warning-level)
+bce72de beat 16: bg layer for the inversion beat, CTA reveal retargeted to #cta, guide panel clear of #tick; heavy suite 16 PASS + 1 named SKIP; master re-rendered
+b0fd7c1 beat 10: fixed box and inset outline on #sent clears seek-purity; chips move by transform; heavy suite 16 PASS + 1 named SKIP; master re-rendered 66.054 s
+fee8db5 beat 10: bar static; seek diff bisected to its box, next tests recorded in STATUS
+9ce0739 beat 10: the input bar enters on opacity only, no slide
+ddd0574 beat 10: chips static, phone entry without a slide; record the --strict limitation in GATES.md
+190248e v3: beats 04-16 built, rendered end to end, 14 of 15 heavy gates green
+44501b4 scenes 04-16 rebuilt on carriers with real surfaces: 15/15 boundaries carried, keyword 16/16, strings approved
+483ef62 gates: keyword, rail and object-chain state their counts too, and fail a zero-item pass
+35285f6 assets: the real Claude iOS app at device resolution, and our own 2x capture of claude.ai/download
+5fdad9b gates: every gate says what it read, and a pass over nothing is a failure
+7e5972e fixture: its carrier is continuous now that motion is measured
+0d6f63b beats 01-03 rebuilt on their carriers
+a3d1720 gates: measure the animated frame, not frame zero
+091c6f5 status: the v3 rebuild checkpoint, the carrier authoring contract and what the library still needs
+04c5931 assets: the real style.json on screen and three real frames of our own film
+01e591e gates: object-chain, handoff-continuity and seek-purity, running
+7bd58de storyboard v3: every boundary names its carrier
+06b9c2d gates: a fixture that every gate measures, one project selector, one build command
+d237454 gates: one command for the whole set, every gate fails loud, CI wired
+61ad79c asset library: official vector marks for ffmpeg, yt-dlp and Whisper from Commons with licences recorded; real raw frame; manifest
+72caaba asset plan: source, licence, resolution per asset; Pinterest is direction not source
+f27508b drop the superseded asset list
+3cee7fd storyboard: on-screen copy column, beat 08 asks instead of counts; asset plan with production method and flags
+5e58e0c subject gate: every beat must carry a real raster asset; asset list for the rebuild
+bcf240b storyboard: 16 beats mapped to devices

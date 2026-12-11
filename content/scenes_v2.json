@@ -1,0 +1,21 @@
+{
+ "_note": "Plan for the 66.39 s film on vo_achird. Times come from ref/timing.json, never typed here.",
+ "scenes": [
+  {"n": 1, "seg": 0, "headline": "ماتطلبش من Claude فيديو موشن جرافيك", "look": "full-bleed type on paper, real Claude mark bottom-left", "move": "mask reveal, two lines", "assets": ["claude-mark"], "why": "hook carries the promise in one line"},
+  {"n": 2, "seg": 1, "headline": "المشكلة مش في Claude", "look": "the mark centred, the word Claude isolated", "move": "zoom through the C counter into the mark", "assets": ["claude-mark"], "why": "turns the blame away from the tool"},
+  {"n": 3, "seg": 2, "headline": "من غير أدوات ولا ستايل", "look": "two empty slots: a tool grid and a style chip, both outlined and empty", "move": "slice, slots stay empty", "assets": [], "why": "the emptiness is the point; nothing is drawn to fill it"},
+  {"n": 4, "seg": 3, "headline": "تعالى أوريك الكبار بيعملوا إيه", "look": "desktop card slides in from the right", "move": "whip pan", "assets": [], "why": "hands over to the walkthrough"},
+  {"n": 5, "seg": 4, "headline": "أول حاجة: نزّل Claude", "look": "app window with the real mark and a download bar", "move": "stagger rows", "assets": ["claude-mark"], "why": "step one is an install"},
+  {"n": 6, "seg": 5, "headline": "محرر الفيديو", "look": "folder tree, three children", "move": "rows fill right to left on their words", "assets": [], "why": "the structure is the setup"},
+  {"n": 7, "seg": 8, "headline": "محادثة محلية", "look": "chat window with a local badge", "move": "mask reveal", "assets": ["claude-mark"], "why": "local chat is what makes the files reachable"},
+  {"n": 8, "seg": 9, "headline": "الأدوات", "look": "four tool tiles with real logos", "move": "one tile per spoken tool, then a free chip", "assets": ["hyperframes-mark", "ffmpeg-logo", "openai-mark", "yt-dlp"], "why": "each tool is named out loud"},
+  {"n": 9, "seg": 14, "headline": "حط روابطهم مع الطلب", "look": "prompt bar with links typing in", "move": "type-on", "assets": [], "why": "the links are typed by a human"},
+  {"n": 10, "seg": 15, "headline": "و Claude يثبتهم بنفسه", "look": "the same four tiles, each getting a tick", "move": "tick per word", "assets": ["hyperframes-mark", "ffmpeg-logo", "openai-mark", "yt-dlp"], "why": "the install happens without him"},
+  {"n": 11, "seg": 17, "headline": "٣ لـ ٥ ريلز تكفي", "look": "five reel tiles flying in, then a style file card", "move": "tiles fly in, file card pops", "assets": ["tiktok-mark"], "why": "the style comes out of the reels"},
+  {"n": 12, "seg": 21, "headline": "آخر حاجة: الفيديو الخام", "look": "drop zone with a real raw clip thumbnail", "move": "slice", "assets": [], "why": "closes the loop back to the folder"},
+  {"n": 13, "seg": 23, "headline": "ستوري بورد الأول", "look": "six shot cards", "move": "stagger, then a font-size chip", "assets": [], "why": "the storyboard comes before any render"},
+  {"n": 14, "seg": 26, "headline": "نفس النتيجة، بس عارف ستايلك", "look": "result frame beside the Claude mark", "move": "zoom through", "assets": ["claude-mark"], "why": "the payoff"},
+  {"n": 15, "seg": 28, "headline": "دليل خطوة بخطوة", "look": "five-step list, CTA at the end", "move": "stagger the steps, CTA last", "assets": [], "why": "the ask"}
+ ],
+ "missing_assets": ["tiktok-mark", "mesh3arf question-mark logo", "intro line recording", "outro line recording", "sting"]
+}

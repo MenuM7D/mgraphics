@@ -1,0 +1,42 @@
+{
+  "id": "convert-card",
+  "kind": "convert",
+  "first_film": "film12",
+  "source": "projects/reel_ref_clone/film12.html beat 2",
+  "beat": {
+    "t0": 4.37,
+    "t1": 10.16,
+    "dur": 5.79
+  },
+  "headline": [
+    "<span class=\"accent\">سبيس</span> <span class=\"kf\">مجاني</span>",
+    "على Hugging Face"
+  ],
+  "trigger": {
+    "word": "play press",
+    "at": 2.657,
+    "selector": ".b1 .vb .wave i",
+    "why": "the waveform is drawn and still until the play button is pressed, and rides the voice after it"
+  },
+  "active_end": 4.3,
+  "cue_words": {
+    "in": 5.44,
+    "arw": 7.159,
+    "out": 8.259
+  },
+  "files": {
+    "markup": "markup.html",
+    "style": "style.css",
+    "timeline": "timeline.js"
+  },
+  "measured": {
+    "css_rules": 13,
+    "timeline_lines": 34
+  },
+  "gates": [
+    "trigger_gate.py",
+    "phrase_gate.py",
+    "icon_gate.py"
+  ],
+  "contract": "The component enters the library only after it passed the identity gates on a real film: nothing moves before its trigger, a meter spans the phrase it belongs to, every icon is vendored and draws. A film that reuses it must declare it in gates/motion.json."
+}

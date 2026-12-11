@@ -139,6 +139,82 @@ HEAD_LINKS = ('<link rel="stylesheet" href="../css/base.css">\n'
 # a local const, so window.__timelines[name] is the only handle left after its own script has run - and a scene that
 # declares a chain writes no animation code at all. Measured 2026-12-07: without this, a chain beat rendered as a still
 # frame while every metadata check passed (probe motion 0.27 peak, 0 of 77 frame pairs moving).
+FIT_BIND = r"""<script>
+(function () {
+  // Text auto-fits its box. Every text line is held on one line, and each class of line takes the largest size on the
+  // channel ladder that still fits: inside its own container, inside every container above it, and - for a row of
+  // words that share a line - as a row. A line that ran past the frame and a line that wrapped into the block below
+  // it were the two ways type shipped broken.
+  var LADDER = [132, 96, 88, 72, 60, 44];
+  var ctx = document.createElement("canvas").getContext("2d");
+  function inkW(el, size) {
+    var cs = getComputedStyle(el);
+    ctx.font = cs.fontStyle + " " + cs.fontWeight + " " + size + "px " + cs.fontFamily;
+    return ctx.measureText(el.textContent.trim()).width;
+  }
+  function overflows(el) {
+    var p = el.parentElement, hops = 0;
+    while (p && p.id !== "root" && hops < 4) {
+      if (p.scrollWidth > p.clientWidth + 2 && getComputedStyle(p).overflowX !== "visible") return true;
+      p = p.parentElement; hops++;
+    }
+    return false;
+  }
+  function fitAll() {
+  var groups = {};
+  Array.prototype.forEach.call(document.querySelectorAll("#root [class]"), function (el) {
+    if (el.children.length) return;
+    if (!el.textContent || el.textContent.trim().length < 2) return;
+    var cls = (el.className || "").split(" ")[0];
+    if (!cls) return;
+    el.style.whiteSpace = "nowrap";
+    (groups[cls] = groups[cls] || []).push(el);
+  });
+  var totalLeaves = 0;
+  Object.keys(groups).forEach(function (k) { totalLeaves += groups[k].length; });
+  Object.keys(groups).forEach(function (k) {
+    // A beat whose only content is one line is a poster, not a caption: it takes the top of the ladder the box allows.
+    var rows = groups[k], size = totalLeaves === 1 ? LADDER[0] : parseFloat(getComputedStyle(rows[0]).fontSize);
+    var pick = LADDER[LADDER.length - 1];
+    for (var i = 0; i < LADDER.length; i++) {
+      if (LADDER[i] > size + 0.5) continue;
+      var ok = true;
+      rows.forEach(function (el) {
+        el.style.fontSize = LADDER[i] + "px";
+        var box = el.parentElement.getBoundingClientRect();
+        if (inkW(el, LADDER[i]) > (box.width || 888) - 16) ok = false;
+      });
+      if (ok) { pick = LADDER[i]; break; }
+    }
+    rows.forEach(function (el) { el.style.fontSize = pick + "px"; });
+  });
+  }
+  function roomForInk() {
+    // Arabic carries dots, shadda and tails above and below the baseline: a 1.05 line-height and a mask cut to the line
+    // box clip them. Every line gets a line-height that holds the face, and every box that clips it grows to hold it.
+    Array.prototype.forEach.call(document.querySelectorAll("#root [class]"), function (el) {
+      if (el.children.length) return;
+      if (!el.textContent || el.textContent.trim().length < 2) return;
+      el.style.lineHeight = "1.45";
+      var p = el.parentElement, hops = 0;
+      while (p && p.id !== "root" && hops < 4) {
+        var ps = getComputedStyle(p);
+        if (ps.overflow !== "visible" || ps.overflowX !== "visible" || ps.overflowY !== "visible") {
+          var h = p.offsetHeight;
+          p.style.minHeight = h + "px";
+          p.style.height = "auto";
+        }
+        p = p.parentElement; hops++;
+      }
+    });
+  }
+  roomForInk();
+  fitAll();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { roomForInk(); fitAll(); }); }
+})();
+</script>"""
+
+
 CHAIN_BIND = r"""<script>
 (function () {
   var name = "%s", built = false;
@@ -197,6 +273,7 @@ def compose(html, name, head, chain, interaction=False):
         out = out.replace("</body>", (CHAIN_BIND % name) + "</body>", 1)
     if interaction:
         out = out.replace("</body>", (INTERACTION_BIND % name) + "</body>", 1)
+    out = out.replace("</body>", FIT_BIND + "</body>", 1)
     return out
 
 
@@ -234,7 +311,20 @@ def captions_html(cfg, tl, st):
     return "\n".join(rows), tweens
 
 
+WORLD_DECOR = """  <div class="grid"></div>
+  <div class="cloud" style="width:150px;height:66px;right:78px;top:150px"></div>
+  <div class="cloud" style="width:110px;height:48px;left:64px;top:1180px"></div>
+  <div class="cloud" style="width:86px;height:38px;right:120px;bottom:196px"></div>
+  <div class="dot" style="width:14px;height:14px;left:96px;top:520px;background:rgba(26,34,64,0.22)"></div>
+  <div class="dot" style="width:10px;height:10px;left:140px;top:560px;background:rgba(26,34,64,0.16)"></div>
+  <div class="dot" style="width:12px;height:12px;right:104px;bottom:520px;background:rgba(222,118,79,0.45)"></div>
+  <div class="squiggle" style="width:96px;right:150px;top:1010px"></div>"""
+
+
 def build(cfg, pdir, build):
+    # The channel layer (grid, clouds, dots) is the channel's own look. A film whose palette study was approved
+    # without it sets "channel_decor": false and gets clean paper.
+    world = WORLD_DECOR if cfg.get("channel_decor", True) else ""
     pdir, build = Path(pdir), Path(build)
     st = style_of(pdir)
     tl = json.loads((build / "timeline.json").read_text(encoding="utf-8"))
@@ -259,6 +349,13 @@ def build(cfg, pdir, build):
     for fam in used.values():
         for f in (ROOT / "assets" / "fonts").glob(fam.replace(" ", "") + "-*.ttf"):
             shutil.copyfile(f, hf / "assets" / "fonts" / f.name)
+    # A project's own images (brand marks, screenshots) travel into the build: the render root is build/hf, so a
+    # composition may only reference assets that live under it. Paths in the scene are written as assets/<name>.
+    proj_assets = Path(pdir) / "assets" if pdir else None
+    if proj_assets and proj_assets.is_dir():
+        for f in sorted(proj_assets.iterdir()):
+            if f.is_file() and f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"):
+                shutil.copyfile(f, hf / "assets" / f.name)
     audio = build / "audio.m4a"
     if not audio.exists():
         raise SystemExit("hf: build/audio.m4a is missing; run the audio step first")
@@ -317,14 +414,7 @@ def build(cfg, pdir, build):
      data-width="{(st.get('frame') or {}).get('w', 1080)}" data-height="{(st.get('frame') or {}).get('h', 1920)}"
      data-fps="{fps}">
 <div class="world">
-  <div class="grid"></div>
-  <div class="cloud" style="width:150px;height:66px;right:78px;top:150px"></div>
-  <div class="cloud" style="width:110px;height:48px;left:64px;top:1180px"></div>
-  <div class="cloud" style="width:86px;height:38px;right:120px;bottom:196px"></div>
-  <div class="dot" style="width:14px;height:14px;left:96px;top:520px;background:rgba(26,34,64,0.22)"></div>
-  <div class="dot" style="width:10px;height:10px;left:140px;top:560px;background:rgba(26,34,64,0.16)"></div>
-  <div class="dot" style="width:12px;height:12px;right:104px;bottom:520px;background:rgba(222,118,79,0.45)"></div>
-  <div class="squiggle" style="width:96px;right:150px;top:1010px"></div>
+{world}
 </div>
 {chr(10).join(hosts)}
 {caps}

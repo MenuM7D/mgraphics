@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Cairo"; src: url("../assets/fonts/Cairo-Black.ttf") format("truetype"); font-weight: 900; font-display: block; }
+  @font-face { font-family: "Noto Kufi Arabic"; src: url("../assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "DejaVu Sans Mono"; src: url("../assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+  html, body { margin: 0; background: #FAF0E6; }
+  #root { width: 1080px; height: 1920px; overflow: hidden; background: #FAF0E6;
+          background-image: radial-gradient(120% 70% at 78% 62%, #F6D3BA 0%, rgba(246,211,186,0) 62%),
+                            linear-gradient(180deg, #FAF0E6 0%, #F9E3D2 100%); }
+  #header { position: absolute; inset-inline-start: 153.36px; top: 96.0px; width: 794.88px; height: 63.36px;
+             font-family: "DejaVu Sans Mono", monospace; font-weight: 700; font-size: 63px; color: #171616; letter-spacing: 0.04em; }
+  #chip { position: absolute; inset-inline-start: 180.36px; top: 196px; width: 151.2px; height: 57.6px;
+           background: rgba(254,251,250,0.9); border-radius: 28.8px; box-shadow: inset 0 0 0 2px #DE764F; }
+  #chip span { display: block; font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; font-size: 52px;
+                text-align: center; line-height: 57.6px; color: #DE764F; }
+  #headline { position: absolute; inset-inline-start: 180.36px; top: 277.6px; width: 767.88px;
+               font-family: "Cairo", sans-serif; font-weight: 900; font-size: 84px; color: #171616;
+               line-height: 1.10; text-align: right; }
+  #rule { position: absolute; inset-inline-start: 180.36px; top: 391px; width: 300px; height: 6px;
+           background: #DE764F; border-radius: 3px; transform-origin: right center; }
+  #content { position: absolute; inset-inline-start: 196.56px; top: 422.4px; width: 680.4px; height: 921.6px;
+              overflow: hidden; background: #FEFBFA; border-radius: 40px; box-sizing: border-box;
+              box-shadow: 0 22px 54px rgba(26,34,64,0.14), inset 0 0 0 1.5px rgba(26,34,64,0.09);
+              display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .voice { width: 100%; background: #F9F5ED; border-radius: 36px; padding: 46px 40px; box-sizing: border-box;
+            display: flex; align-items: center; gap: 28px; box-shadow: inset 0 0 0 1.5px rgba(26,34,64,0.07); }
+  .play { flex: 0 0 auto; width: 170px; height: 170px; border-radius: 85px; background: #DE764F;
+           display: flex; align-items: center; justify-content: center; }
+  .play i { width: 0; height: 0; margin-inline-start: 9px;
+             border-left: 50px solid #FEFBFA; border-top: 31px solid transparent; border-bottom: 31px solid transparent; }
+  .wave { flex: 1 1 auto; height: 170px; display: flex; align-items: center; justify-content: space-between; }
+  .bar { width: 9px; border-radius: 5px; background: #DE764F; transform-origin: center; }
+  .link { width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 24px solid #DE764F; opacity: 0.9; }
+  .say { width: calc(100% - 80px); margin: 40px 40px 40px; background: #F9F5ED; border-radius: 36px; padding: 48px 44px; box-sizing: border-box;
+          font-family: "Cairo", sans-serif; font-weight: 900; color: #171616; font-size: 54px;
+          line-height: 1.42; text-align: right; box-shadow: inset 0 0 0 1.5px rgba(26,34,64,0.07); }
+  #caption { position: absolute; inset-inline-start: 196.56px; top: 1574.4px; width: 686.88px; height: 109.44px;
+              font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; font-size: 90px; color: #171616;
+              text-align: center; line-height: 1.02; white-space: nowrap; background: #FEFBFA; border-radius: 54px;
+              box-shadow: 0 10px 26px rgba(26,34,64,0.10), inset 0 0 0 1.5px rgba(26,34,64,0.10);
+              display: flex; align-items: center; justify-content: center; }
+  .shot { position: relative; width: 100%; height: 640px; overflow: hidden; background: #F9F5ED; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .scan { position: absolute; inset-inline-start: 0; width: 100%; height: 7px;
+          background: #DE764F; opacity: 0.85; top: 0; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 16px; }
+</style>
+</head>
+<body>
+<div id="root" dir="rtl" lang="ar" data-composition-id="scene-03" data-width="1080" data-height="1920">
+  <div class="beat">
+    <div id="header" class="clip" data-start="0" data-duration="{{DUR}}">mesh3arf</div>
+    <div id="chip" class="clip" data-start="0" data-duration="{{DUR}}"><span>03</span></div>
+    <div id="headline" class="clip" data-start="0" data-duration="{{DUR}}">وضعين للنص</div>
+    <div id="rule" class="clip" data-start="0" data-duration="{{DUR}}"></div>
+    <div id="content" class="clip" data-start="0" data-duration="{{DUR}}">
+      <div class="shot"><div class="scan"></div><img src="assets/b3-crop.png" alt=""></div>
+      <div class="say"><div>نضيف أو خام، من نفس التسجيل.</div></div>
+    </div>
+    <div id="caption" class="clip" data-start="0" data-duration="{{DUR}}">نضيف أو خام</div>
+  </div>
+</div>
+<script src="../vendor/gsap.min.js"></script>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#header", { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none", immediateRender: false }, 0.00);
+tl.fromTo("#chip", { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none", immediateRender: false }, 0.04);
+tl.fromTo("#headline", { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none", immediateRender: false }, 0.08);
+tl.fromTo("#headline", { x: 70 }, { x: 0, duration: 0.23, ease: "power2.out", immediateRender: false }, 0.08);
+tl.fromTo("#content", { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none", immediateRender: false }, 0.14);
+tl.fromTo("#content", { y: 110 }, { y: 0, duration: 0.32, ease: "power2.out", immediateRender: false }, 0.14);
+tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.23, ease: "power2.out", immediateRender: false }, 0.70);
+tl.fromTo(".shot img", { scale: 1.05 }, { scale: 1, duration: 0.28, ease: "power2.out", immediateRender: false }, 1.05);
+tl.fromTo(".say", { opacity: 0 }, { opacity: 1, duration: 0.06, ease: "none", immediateRender: false }, 1.30);
+tl.fromTo(".say", { y: 46 }, { y: 0, duration: 0.23, ease: "power2.out", immediateRender: false }, 1.30);
+tl.fromTo(".scan", { y: 0 }, { y: 628, duration: 0.90, ease: "none", repeat: -1, yoyo: true, immediateRender: false }, 0.45);
+tl.fromTo(".say", { x: 0 }, { x: -30, duration: 0.26, ease: "power2.inOut", immediateRender: false }, 2.70);
+tl.fromTo("#caption", { opacity: 0 }, { opacity: 1, duration: 0.06, ease: "none", immediateRender: false }, 3.00);
+tl.fromTo("#caption", { y: 44 }, { y: 0, duration: 0.23, ease: "power2.out", immediateRender: false }, 3.00);
+tl.to(".shot img", { scale: 1.07, duration: 0.95, ease: "sine.inOut", repeat: -1, yoyo: true }, 1.35);
+window.__timelines = window.__timelines || {};
+window.__timelines["scene-03"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

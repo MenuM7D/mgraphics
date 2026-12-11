@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family:"Cairo"; src:url("assets/fonts/Cairo-Black.ttf") format("truetype"); font-weight:900; font-display:block; }
+@font-face { font-family:"Kufi"; src:url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+@font-face { font-family:"Mono"; src:url("assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden;
+  background:
+    radial-gradient(58% 34% at 82% 12%, rgba(253,214,186,0.95) 0%, rgba(253,214,186,0) 70%),
+    radial-gradient(62% 40% at 18% 78%, rgba(251,224,203,0.90) 0%, rgba(251,224,203,0) 72%),
+    radial-gradient(70% 45% at 50% 46%, rgba(255,248,240,0.85) 0%, rgba(255,248,240,0) 75%),
+    linear-gradient(168deg, #FEFAF4 0%, #FCF1E6 42%, #F8DFCB 100%);
+}
+#dots { position:absolute; left:150px; top:169px; width:114px; height:24px; }
+#dots i { position:absolute; top:0; width:24px; height:24px; border-radius:50%; background:#171211; }
+#dots i:nth-child(1){ left:0; } #dots i:nth-child(2){ left:45px; } #dots i:nth-child(3){ left:90px; }
+#handle { position:absolute; left:0; right:0; text-align:center; top:161px; font-family:"DejaVu Sans",sans-serif; font-weight:700;
+  font-size:44px; line-height:1; color:#171211; letter-spacing:-0.01em; direction:ltr; unicode-bidi:isolate; }
+.hl { position:absolute; inset-inline-end:209px; top:412px; width:760px; text-align:right;
+  font-family:"Cairo",sans-serif; font-weight:900; font-size:85px; line-height:113px; color:#171211; white-space:nowrap; }
+.hl .accent { color:#7C28E4; }
+.kf { font-family:"Kufi",sans-serif; font-weight:700; }
+
+#stage { position:absolute; left:0; right:0; top:690px; height:740px; display:flex; align-items:center; justify-content:center; }
+#obj { position:relative; width:400px; height:400px; border-radius:80px; background:#FEFBFA;
+  box-shadow:0 26px 64px rgba(120,78,48,0.13), 0 4px 14px rgba(120,78,48,0.06), inset 0 0 0 1.5px rgba(120,78,48,0.05);
+  overflow:hidden; }
+#well { position:absolute; left:32px; right:32px; top:32px; bottom:32px; border-radius:44px;
+  background:#F7EFE4; border:3px dashed #E0CDB8; opacity:0; }
+#arrow { position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); width:96px; height:96px; opacity:0; }
+#arrow svg { width:96px; height:96px; overflow:visible; }
+#arrow .shaft { stroke:#7C28E4; stroke-width:12; stroke-linecap:round; fill:none; }
+#arrow .head { stroke:#7C28E4; stroke-width:12; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+#chip { position:absolute; left:50%; bottom:104px; transform:translateX(-50%); opacity:0;
+  display:flex; align-items:center; gap:16px; background:#FEFBFA; border-radius:26px; padding:16px 26px;
+  box-shadow:0 10px 26px rgba(120,78,48,0.12), inset 0 0 0 1.5px rgba(120,78,48,0.07); }
+#chip .dot { width:26px; height:26px; border-radius:50%; background:#7C28E4; }
+#chip .nm { font-family:"Kufi",sans-serif; font-weight:700; font-size:30px; color:#171211; white-space:nowrap; }
+#chip .du { font-family:"Mono",monospace; font-size:24px; color:#6E625A; direction:ltr; }
+#bar { position:absolute; left:64px; right:64px; bottom:56px; height:10px; border-radius:5px; background:#EFE4D6; opacity:0; }
+#bar i { display:block; height:10px; width:0px; border-radius:5px; background:#7C28E4; }
+#done { position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); width:104px; height:104px; border-radius:50%; background:#E7F4E8; opacity:0;
+  display:flex; align-items:center; justify-content:center; }
+#done svg { width:58px; height:58px; }
+#done .tk { stroke:#2E7D32; stroke-width:9; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+
+#pill { position:absolute; left:0; right:0; bottom:250px; height:96px; }
+#pill .wrap { position:absolute; inset-inline-end:236px; top:0; height:96px; display:flex; align-items:center; gap:14px;
+  background:#FEFBFA; border-radius:48px; padding:0 44px; box-shadow:0 12px 30px rgba(120,78,48,0.10), inset 0 0 0 1.5px rgba(120,78,48,0.05); }
+#pill span { font-family:"Kufi",sans-serif; font-weight:700; font-size:44px; color:#171211; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="dots"><i></i><i></i><i></i></div>
+  <div id="handle">@mesh3arf.official</div>
+  <div class="hl" id="hl1">تدوس <span class="accent">Record</span></div>
+  <div class="hl" id="hl2" style="top:525px">أو <span class="kf">ترفع</span> الملف</div>
+
+  <div id="stage"><div id="obj">
+    <div id="well"></div>
+    <div id="arrow"><svg viewBox="0 0 120 140">
+      <path class="shaft" id="shaft" d="M48 84 L48 28"/>
+      <path class="head" id="head" d="M16 56 L48 24 L80 56"/>
+    </svg></div>
+    <div id="chip"><i class="dot"></i><span class="nm">فويس نوت</span><span class="du">0:47</span></div>
+    <div id="bar"><i id="fill"></i></div>
+    <div id="done"><svg viewBox="0 0 36 36"><path class="tk" d="M7 19 L15 27 L29 10"/></svg></div>
+  </div></div>
+
+  <div id="pill"><div class="wrap" id="pillw">
+    <span id="w1">أو</span><span id="w2">ارفع</span><span id="w3">الفويس</span><span id="w4">نوت</span>
+  </div></div>
+</div>
+<script>
+const WORDS = [ {s:0.36, id:"w1"}, {s:0.72, id:"w2"}, {s:1.30, id:"w3"}, {s:1.86, id:"w4"} ];
+const INK=[23,18,17], PUR=[124,40,228];
+/* shapes the object morphs between, in px */
+const CARD  = {w:400, h:400, r:80};
+const TRAY  = {w:760, h:460, r:64};
+const WIN   = {w:400, h:400, r:80};   /* morph out returns to the bare card */
+const T_IN  = [0.10, 0.72];   /* morph in:  card -> tray  */
+const T_OUT = [5.30, 5.86];   /* morph out: tray -> window */
+
+const obj=document.getElementById('obj'), well=document.getElementById('well'),
+      arrow=document.getElementById('arrow'), shaft=document.getElementById('shaft'), head=document.getElementById('head'),
+      chip=document.getElementById('chip'), bar=document.getElementById('bar'), fill=document.getElementById('fill'),
+      done=document.getElementById('done'), pillw=document.getElementById('pillw');
+
+function seg(t,s,d){ return Math.min(1, Math.max(0, (t-s)/d)); }
+function ease(x){ return 1-Math.pow(1-x,3); }
+function easeIO(x){ return x<0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; }
+function lerp(a,b,p){ return a+(b-a)*p; }
+
+/* the arrow draws itself: shaft first, then the head */
+function setArrow(p){
+  const L1=56, L2=76;
+  /* the chevron forms first, then the shaft grows down from it: the shape reads as an upload arrow from the first frame */
+  head.style.strokeDasharray=L2;  head.style.strokeDashoffset=(L2*(1-Math.min(1,p/0.55))).toFixed(1);
+  shaft.style.strokeDasharray=L1; shaft.style.strokeDashoffset=(L1*(1-Math.min(1,Math.max(0,(p-0.35)/0.65)))).toFixed(1);
+}
+
+function setTime(t){
+  /* ---- morph in and out ---- */
+  let s;
+  if(t < T_IN[0]) s = CARD;
+  else if(t < T_IN[1]){ const p=easeIO(seg(t,T_IN[0],T_IN[1]-T_IN[0])); s={w:lerp(CARD.w,TRAY.w,p),h:lerp(CARD.h,TRAY.h,p),r:lerp(CARD.r,TRAY.r,p)}; }
+  else if(t < T_OUT[0]) s = TRAY;
+  else if(t < T_OUT[1]){ const p=easeIO(seg(t,T_OUT[0],T_OUT[1]-T_OUT[0])); s={w:lerp(TRAY.w,WIN.w,p),h:lerp(TRAY.h,WIN.h,p),r:lerp(TRAY.r,WIN.r,p)}; }
+  else s = WIN;
+  obj.style.width=s.w.toFixed(1)+'px'; obj.style.height=s.h.toFixed(1)+'px'; obj.style.borderRadius=s.r.toFixed(1)+'px';
+
+  /* the inner well fades in with the morph, out with the exit */
+  const wIn = ease(seg(t,0.46,0.34)) * (1-ease(seg(t,T_OUT[0],0.30)));
+  well.style.opacity=(0.0+1.0*wIn).toFixed(3);
+  well.style.borderRadius=(44 - 6*wIn).toFixed(1)+'px';
+
+  /* ---- parts, each on its word ---- */
+  const pa = seg(t, 0.78, 0.34);                 /* arrow draws on «ارفع» */
+  const pd0 = seg(t, 4.30, 0.26);
+  arrow.style.opacity = ((pa>0?1:0)*(1-pd0)).toFixed(3);
+  setArrow(ease(pa));
+
+  const pexit = 1 - seg(t, T_OUT[0]+0.06, T_OUT[1]-T_OUT[0]-0.06);   /* parts leave with the object */
+  const pc = seg(t, 1.34, 0.30);                 /* file chip lands on «الفويس» */
+  chip.style.opacity = (pc*pexit).toFixed(3);
+  chip.style.transform = 'translateX(-50%) translateY('+((1-ease(pc))*26).toFixed(1)+'px)';
+
+  const pb = seg(t, 2.30, 1.60);                 /* the meter fills while the text is produced */
+  bar.style.opacity = (pb>0?0.999*pexit:0).toFixed(3);
+  fill.style.width = (ease(pb)*100).toFixed(1)+'%';
+
+  const pd = pd0;                                /* the check lands on «نوت» */
+  done.style.opacity = (pd*pexit).toFixed(3);
+  done.style.transform = 'translate(-50%,-50%) scale('+(0.6+0.4*ease(pd)).toFixed(3)+')';
+
+  /* ---- caption: spoken ink, current word purple, the rest grey ---- */
+  let cur=-1; for(let i=0;i<WORDS.length;i++) if(t>=WORDS[i].s) cur=i;
+  WORDS.forEach((w,i)=>{
+    const el=document.getElementById(w.id);
+    const p=Math.min(1,Math.max(0,(t-w.s)/0.15));
+    if(t<w.s) el.style.color='rgb(201,190,180)';
+    else if(i===cur) el.style.color='rgb('+Math.round(INK[0]+(PUR[0]-INK[0])*p)+','+Math.round(INK[1]+(PUR[1]-INK[1])*p)+','+Math.round(INK[2]+(PUR[2]-INK[2])*p)+')';
+    else el.style.color='rgb(23,18,17)';
+  });
+  /* the headline's second line arrives with the tray */
+  const ph=seg(t,1.10,0.30);
+  document.getElementById('hl2').style.opacity=ph.toFixed(3);
+  document.getElementById('hl2').style.transform='translateY('+((1-ease(ph))*14).toFixed(1)+'px)';
+}
+window.setTime=setTime;
+window.__boot=async ()=>{
+  await document.fonts.ready;
+  await document.fonts.load('900 85px Cairo');
+  await document.fonts.load('700 44px Kufi');
+  await document.fonts.load('700 30px Mono');
+  setTime(0);
+  window.__ready=true;
+};
+</script>
+</body>
+</html>

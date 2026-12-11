@@ -4,11 +4,13 @@ Timeline contract (same fields the old hand-built cfg had):
   fps, durs[], starts[], lead[], total, env[frame] (loudness 0..1.2), ons[] (speech onsets, s)
 Scene duration = lead + audio length + tail. Narration-local time a = scene time - lead.
 """
-import json, subprocess, wave
+import json, os, subprocess, wave
 import numpy as np
 from pathlib import Path
 from scipy.ndimage import gaussian_filter1d
 from .common import log
+
+ROOT = Path(__file__).resolve().parent.parent
 
 SR = 16000
 
@@ -84,6 +86,11 @@ def build(cfg, pdir, build):
     if cfg.get("music") or cfg.get("sfx"):
         cmd += ["-filter_complex", fl, "-map", "[o]", "-t", str(total), "-ar", "44100", "-ac", "1", str(build / "narration.wav")]
         subprocess.run(cmd, check=True)
+        from . import cues as cues_mod
+        try:
+            cues_mod.main(os.path.relpath(pdir, ROOT))
+        except Exception as e:                       # the cue map must never break the mix; the gate reports it
+            print("cues: could not build the cue map (%s) - the sound gate will fail the build" % e)
         from . import sfx; sfx.mix(cfg, build, tl, build / "narration.wav")
     else:
         cmd += ["-filter_complex", fl, "-map", "[o]", "-t", str(total), "-c:a", "aac", "-b:a", "128k", str(build / "audio.m4a")]

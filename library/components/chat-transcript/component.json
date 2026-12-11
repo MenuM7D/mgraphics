@@ -1,0 +1,42 @@
+{
+  "id": "chat-transcript",
+  "kind": "chat",
+  "first_film": "film12",
+  "source": "projects/reel_ref_clone/film12.html beat 4",
+  "beat": {
+    "t0": 15.92,
+    "t1": 19.75,
+    "dur": 3.83
+  },
+  "headline": [
+    "النص <span class=\"accent\">ظهر</span>",
+    "انسخه على طول"
+  ],
+  "trigger": {
+    "word": "وتتكلم",
+    "at": 11.876,
+    "selector": ".b3 .tile.a .mini i",
+    "why": "the record element is alive across the line that describes it, not only at the timer cue"
+  },
+  "active_end": 15.0,
+  "cue_words": {
+    "lines": 16.706,
+    "copy": 18.003,
+    "send": 18.934
+  },
+  "files": {
+    "markup": "markup.html",
+    "style": "style.css",
+    "timeline": "timeline.js"
+  },
+  "measured": {
+    "css_rules": 9,
+    "timeline_lines": 18
+  },
+  "gates": [
+    "trigger_gate.py",
+    "phrase_gate.py",
+    "icon_gate.py"
+  ],
+  "contract": "The component enters the library only after it passed the identity gates on a real film: nothing moves before its trigger, a meter spans the phrase it belongs to, every icon is vendored and draws. A film that reuses it must declare it in gates/motion.json."
+}

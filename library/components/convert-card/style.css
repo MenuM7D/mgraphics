@@ -1,0 +1,15 @@
+/* convert-card: the rules that reach this markup in projects/reel_ref_clone/film12.html, last definition wins.
+   Dead rules from earlier films are not copied. */
+.b2 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.b2 .cv { position: absolute; left: 260px; top: 770px; width: 560px; height: 452px; padding: 40px 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 26px; }
+.b2 .cv .bg { position: absolute; left: 0; top: 0; width: 0px; height: 0px; border-radius: 42px; background: #FEFBFA; box-shadow: 0 26px 64px rgba(120,78,48,0.13), inset 0 0 0 2px rgba(120,78,48,0.05); opacity: 0; z-index: 0; }
+.b2 .cv .in { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; height: 112px; padding: 0 36px; border-radius: 34px; background: #F7F0E7; box-shadow: 0 8px 20px rgba(120,78,48,0.10); font-family: "Kufi",sans-serif; font-weight: 700; font-size: 38px; color: #171211; opacity: 0; }
+.b2 .cv .in svg { width: 44px; height: 44px; color: #7C28E4; }
+.b2 .cv .arw { width: 74px; height: 74px; color: #7C28E4; opacity: 0; }
+.b2 .cv .arw svg { width: 74px; height: 74px; display: block; }
+.b2 .cv .out { width: 100%; display: flex; flex-direction: column; gap: 18px; height: 0px; overflow: hidden; }
+.b2 .cv .in, .b2 .cv .arw, .b2 .cv .out, .b2 .cv .out .ln { flex: 0 0 auto; }
+.b2 .cv .out .ln { height: 22px; border-radius: 11px; background: #171211; opacity: 0; transform-origin: right center; }
+.b2 .cv .out .ln:nth-child(1) { width: 86%; }
+.b2 .cv .out .ln:nth-child(2) { width: 70%; }
+.b2 .cv .out .ln:nth-child(3) { width: 48%; }

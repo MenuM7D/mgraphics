@@ -47,6 +47,9 @@ def probe(path, expect_duration=None, max_mb=40.0):
         fails.append(f'{path}: {rate:g} fps is not the declared {declared_fps()} fps')
     if v.get('codec_name') != 'h264' or v.get('pix_fmt') != 'yuv420p':
         fails.append(f"{path}: {v.get('codec_name')}/{v.get('pix_fmt')} is not h264/yuv420p")
+    # A 4:4:4 file plays on a desktop and shows as an empty placeholder on a phone: the channel is not the desktop.
+    if str(v.get('profile') or '').lower() != 'high':
+        fails.append(f"{path}: H.264 profile {v.get('profile')} is not High - phones and WhatsApp reject it")
     if not a:
         fails.append(f'{path}: no audio track')
     else:

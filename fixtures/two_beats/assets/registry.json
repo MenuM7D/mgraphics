@@ -1,0 +1,8 @@
+{
+  "min": {"photo": 900, "icon": 128, "logo": 256},
+  "assets": {
+    "subject": {"file": "assets/subject.png", "kind": "photo", "w": 1080, "h": 1350, "display_px": 0,
+                "source": "a frame from this repo's own render of mesh3arf_reel_achird at 63.0 s",
+                "library": "ours"}
+  }
+}

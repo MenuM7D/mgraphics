@@ -1,0 +1,19 @@
+/* voice-note-bar: the rules that reach this markup in projects/reel_ref_clone/film12.html, last definition wins.
+   Dead rules from earlier films are not copied. */
+.play { width: 160px; height: 160px; border-radius: 80px; background: #7C28E4; position: relative; flex: 0 0 auto; }
+.play:after { content: ""; position: absolute; left: 64px; top: 50px; border-left: 34px solid #fff; border-top: 22px solid transparent; border-bottom: 22px solid transparent; display: none; }
+.wave { flex: 1 1 auto; height: 200px; display: flex; align-items: center; justify-content: space-between; }
+.wave i { width: 11px; height: 200px; border-radius: 5px; background: #7C28E4; opacity: .85; transform-origin: center; }
+.dur { font-family: "Kufi",sans-serif; font-weight: 700; font-size: 46px; color: #6E625A; flex: 0 0 auto; }
+.play .pi { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.play .pi svg { width: 64px; height: 64px; color: #fff; }
+.play .ring { position: absolute; inset: -16px; border-radius: 96px; border: 6px solid rgba(124,40,228,0.30); opacity: 0; }
+.b1 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.b1 .vb { position: absolute; left: 75px; top: 800px; width: 300px; height: 250px; border-radius: 125px; background: #FEFBFA; overflow: hidden; display: flex; align-items: center; gap: 26px; padding: 0 52px; box-shadow: 0 26px 64px rgba(120,78,48,0.13), inset 0 0 0 2px rgba(120,78,48,0.05); }
+.b1 .vb .play { width: 150px; height: 150px; border-radius: 75px; background: #7C28E4; position: relative; flex: 0 0 auto; }
+.b1 .vb .play .pi { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.b1 .vb .play .pi svg { width: 58px; height: 58px; color: #fff; }
+.b1 .vb .play .ring { position: absolute; inset: -16px; border-radius: 100px; border: 6px solid rgba(124,40,228,0.30); opacity: 0; }
+.b1 .vb .wave { flex: 1 1 auto; height: 130px; display: flex; align-items: center; justify-content: space-between; }
+.b1 .vb .wave i { width: 9px; height: 130px; border-radius: 5px; background: #7C28E4; opacity: .85; transform-origin: center; }
+.b1 .vb .dur { font-family: "Mono",monospace; font-size: 38px; color: #6E625A; flex: 0 0 auto; opacity: 0; }

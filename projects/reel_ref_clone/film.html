@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family:"Cairo"; src:url("assets/fonts/Cairo-Black.ttf") format("truetype"); font-weight:900; font-display:block; }
+@font-face { font-family:"Kufi"; src:url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+@font-face { font-family:"Mono"; src:url("assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden;
+  background:
+    radial-gradient(58% 34% at 82% 12%, rgba(253,214,186,0.95) 0%, rgba(253,214,186,0) 70%),
+    radial-gradient(62% 40% at 18% 78%, rgba(251,224,203,0.90) 0%, rgba(251,224,203,0) 72%),
+    radial-gradient(70% 45% at 50% 46%, rgba(255,248,240,0.85) 0%, rgba(255,248,240,0) 75%),
+    linear-gradient(168deg, #FEFAF4 0%, #FCF1E6 42%, #F8DFCB 100%);
+}
+.layer { position:absolute; inset:0; }
+
+/* header */
+#dots { position:absolute; left:150px; top:169px; width:114px; height:24px; }
+#dots i { position:absolute; top:0; width:24px; height:24px; border-radius:50%; background:#171211; }
+#dots i:nth-child(1){ left:0; }
+#dots i:nth-child(2){ left:45px; }
+#dots i:nth-child(3){ left:90px; }
+#handle { position:absolute; left:0; right:0; text-align:center; top:161px; font-family:"DejaVu Sans",sans-serif; font-weight:700;
+  font-size:44px; line-height:1; color:#171211; letter-spacing:-0.01em; direction:ltr; unicode-bidi:isolate; }
+
+/* headline */
+.hl { position:absolute; inset-inline-end:209px; top:412px; width:700px; text-align:right;
+  font-family:"Cairo",sans-serif; font-weight:900; font-size:85px; line-height:113px; color:#171211;
+  white-space:nowrap; }
+.hl .accent { color:#7C28E4; }
+#hl2 { top:525px; }
+#hl3 { top:412px; }
+#hl4 { top:525px; }
+
+/* cards */
+.card { position:absolute; inset-inline-end:176px; width:728px; border-radius:38px; background:#FEFBFA; overflow:hidden;
+  box-shadow:0 26px 64px rgba(120,78,48,0.13), 0 4px 14px rgba(120,78,48,0.06), inset 0 0 0 1.5px rgba(120,78,48,0.05); }
+#card1 { top:700px; height:383px; }
+#browser { top:700px; height:383px; }
+
+/* beat 1: voice note */
+#voice { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+#bubble { width:652px; height:307px; border-radius:78px; background:#F7F0E7; display:flex; align-items:center; gap:28px; padding:0 38px; }
+#play { width:160px; height:160px; border-radius:80px; background:#7C28E4; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+#play b { width:0; height:0; margin-inline-start:8px; border-left:34px solid #fff; border-top:22px solid transparent; border-bottom:22px solid transparent; }
+#wave { flex:1 1 auto; height:200px; display:flex; align-items:center; justify-content:space-between; }
+#wave i { width:11px; height:200px; border-radius:5px; background:#7C28E4; opacity:.85; transform-origin:center; transform:scaleY(.2); }
+#dur { font-family:"Kufi",sans-serif; font-weight:700; font-size:46px; color:#6E625A; flex:0 0 auto; }
+
+/* transcript panel */
+.panel { position:absolute; inset-inline-end:64px; width:600px; border-radius:34px; background:#F7F0E7; padding:30px 40px; }
+.panel .tag { font-family:"Kufi",sans-serif; font-weight:700; font-size:36px; color:#7C28E4; margin-bottom:10px; }
+.panel .txt { font-family:"Cairo",sans-serif; font-weight:900; font-size:62px; line-height:86px; color:#171211; }
+#transcript { top:36px; width:656px; inset-inline-end:36px; padding:40px 44px; opacity:0; }
+
+/* beat 2: browser window */
+#chrome { position:absolute; top:0; inset-inline:0; height:72px; background:#FBF5EE; border-bottom:2px solid rgba(120,78,48,0.07);
+  display:flex; align-items:center; padding-inline:34px; gap:22px; }
+#chrome .dots { display:flex; gap:12px; flex:0 0 auto; }
+#chrome .dots i { width:12px; height:12px; border-radius:50%; background:#D9CCC0; }
+#addr { direction:ltr; flex:1 1 auto; height:46px; border-radius:23px; background:#F1E9E0; display:flex; align-items:center; gap:16px; padding-inline:24px; }
+#lock { width:20px; height:16px; border:3px solid #A08F80; border-radius:4px; position:relative; flex:0 0 auto; }
+#lock:before { content:""; position:absolute; inset-inline-start:2px; top:-12px; width:12px; height:12px; border:3px solid #A08F80; border-bottom:none; border-radius:6px 6px 0 0; }
+#url { font-family:"Mono",monospace; font-weight:700; font-size:27px; color:#6E625A; opacity:0; }
+#b2body { position:absolute; top:72px; inset-inline:0; bottom:0; display:flex; flex-direction:column; justify-content:center;
+  gap:9px; padding:18px 22px; }
+#b2body .row { position:static; width:auto; inset:auto; display:flex; align-items:center; gap:16px; padding:0 22px; }
+#b2body .row .tag { margin:0; flex:0 0 auto; font-size:26px; }
+#b2body .row .txt { flex:1 1 auto; font-size:36px; line-height:46px; }
+#praw { height:118px; }
+#pclean { height:80px; }
+#pclean .txt { font-size:44px; line-height:54px; }
+#chip { position:static; align-self:flex-start; height:56px; border-radius:28px; background:#7C28E4;
+  display:flex; align-items:center; gap:12px; padding-inline:24px; opacity:0; margin-top:4px; }
+#chip span { font-family:"Kufi",sans-serif; font-weight:700; font-size:28px; color:#FFFFFF; }
+#chip em { font-family:"DejaVu Sans",sans-serif; font-style:normal; font-weight:700; font-size:26px; color:#FFFFFF; }
+
+/* caption */
+#capwrap { position:absolute; top:1372px; inset-inline:0; height:97px; display:flex; justify-content:center; }
+#pill { position:relative; height:97px; border-radius:48.5px; background:#FFFFFF; box-shadow:0 10px 28px rgba(120,78,48,0.12), 0 2px 6px rgba(120,78,48,0.06);
+  width:0px; overflow:hidden; }
+#capline { font-family:"Kufi",sans-serif; font-weight:700; font-size:70px; line-height:1; color:#171211; white-space:nowrap; }
+#pill span.cur { color:#7C28E4; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="layer" id="b1">
+    <div class="hl" id="hl1">فويس نوت</div>
+    <div class="hl" id="hl2">يتحوّل <span class="accent">نص</span></div>
+    <div id="card1" class="card">
+      <div id="voice">
+        <div id="bubble">
+          <div id="play"><b></b></div>
+          <div id="wave"></div>
+          <div id="dur">0:03</div>
+        </div>
+      </div>
+      <div class="panel" id="transcript">
+        <div class="tag">النص</div>
+        <div class="txt">ابعتلي التقرير<br>بكرة الصبح</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="b2">
+    <div class="hl" id="hl3">من غير حساب</div>
+    <div class="hl" id="hl4">ومن <span class="accent">المتصفح</span></div>
+    <div id="browser" class="card">
+      <div id="chrome">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div id="addr"><div id="lock"></div><div id="url">huggingface.co/spaces</div></div>
+      </div>
+      <div id="b2body">
+        <div class="panel row" id="praw">
+          <div class="tag" style="color:#9A8C7F">خام</div>
+          <div class="txt" style="color:#6E625A">يعني ابعتلي التقرير<br>بكرة الصبح يعني</div>
+        </div>
+        <div class="panel row" id="pclean">
+          <div class="tag">نظيف</div>
+          <div class="txt">ابعتلي التقرير بكرة الصبح</div>
+        </div>
+        <div id="chip"><em>✓</em><span>بدون حساب</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dots"><i></i><i></i><i></i></div>
+  <div id="handle">@mesh3arf.official</div>
+  <div id="capwrap"><div id="pill"><div id="capline"></div></div></div>
+</div>
+
+<script>
+const WORDS = [
+ {w:"فويس",   s:0.21, e:0.54},
+ {w:"نوت",    s:0.54, e:0.74},
+ {w:"بالمصري", s:0.74, e:1.37},
+ {w:"بيتحوّل", s:1.37, e:2.17},
+ {w:"نص",     s:2.17, e:2.50},
+ {w:"ببلاش",  s:2.50, e:3.02},
+ {w:"من",     b:1, s:3.38, e:3.61},
+ {w:"غير",    s:3.61, e:3.82},
+ {w:"حساب",   s:3.82, e:4.35},
+ {w:"ومن",    s:4.35, e:4.69},
+ {w:"المتصفح", s:4.69, e:5.26},
+ {w:"على",    s:5.26, e:5.43},
+ {w:"طول",    s:5.43, e:5.66},
+];
+const MAXW = 555;
+const ENV = [];
+
+const K = [
+ ["#dots",      0.05, 0.22, {o:[0,1], y:[-16,0]}],
+ ["#handle",    0.10, 0.22, {o:[0,1], y:[-16,0]}],
+
+ ["#hl1",       0.18, 0.24, {o:[0,1], x:[44,0]}],
+ ["#hl2",       0.28, 0.24, {o:[0,1], x:[44,0]}],
+ ["#card1",     0.34, 0.30, {o:[0,1], y:[70,0], s:[0.99,1]}],
+ ["#bubble",    0.46, 0.20, {o:[0,1], y:[26,0]}],
+
+ ["#voice",     2.17, 0.22, {o:[1,0], s:[1,0.94], y:[0,-22]}],
+ ["#transcript",2.30, 0.24, {o:[0,1], y:[26,0]}],
+
+ ["#hl1",       3.24, 0.05, {o:[1,0], x:[0,-24]}],
+ ["#hl2",       3.24, 0.05, {o:[1,0], x:[0,-24]}],
+ ["#card1",     3.24, 0.05, {o:[1,0], s:[1,0.96]}],
+ ["#voice",     3.24, 0.05, {o:[0,0]}],
+ ["#transcript",3.24, 0.05, {o:[0,0]}],
+
+ ["#b2",        3.24, 0.06, {o:[0,1]}],
+ ["#hl3",       3.31, 0.22, {o:[0,1], x:[44,0]}],
+ ["#hl4",       3.41, 0.22, {o:[0,1], x:[44,0]}],
+ ["#browser",   3.29, 0.24, {o:[0,1], y:[44,0], s:[0.96,1]}],
+ ["#chip",      3.44, 0.20, {o:[0,1], y:[18,0], s:[0.96,1]}],
+ ["#url",       4.69, 0.36, {o:[0,1], x:[-18,0]}],
+];
+
+function ease(p){ return 1 - Math.pow(1-p, 3); }
+function lerp(a,b,p){ return a+(b-a)*p; }
+const els = {};
+function el(sel){ if(!(sel in els)) els[sel]=document.querySelector(sel); return els[sel]; }
+
+const BASE = {"#dots":{o:0,y:0},"#handle":{o:0,y:0},"#hl1":{o:0},"#hl2":{o:0},"#hl3":{o:0},"#hl4":{o:0},
+              "#card1":{o:0},"#bubble":{o:0},"#voice":{o:1},"#transcript":{o:0},"#b2":{o:0},"#browser":{o:0},"#chip":{o:0},"#url":{o:0}};
+
+function applyK(t){
+  const state = {};
+  for(const sel in BASE) state[sel] = {o:BASE[sel].o, x:0, y:BASE[sel].y||0, s:1};
+  for(const [sel,t0,dur,props] of K){
+    if(t < t0) continue;
+    const e = ease(Math.min(1,(t-t0)/dur));
+    for(const k in props) state[sel][k] = lerp(props[k][0], props[k][1], e);
+  }
+  for(const sel in state){
+    const st=state[sel], n=el(sel); if(!n) continue;
+    n.style.opacity = st.o;
+    n.style.transform = `translate(${st.x}px,${st.y}px) scale(${st.s})`;
+  }
+}
+
+let LINES = [];
+const GAP = 12, PAD = 41, FONT = '700 45px Kufi';
+let MCTX = null;
+function wordW(w){
+  if(!MCTX){ const cv=document.createElement("canvas"); MCTX=cv.getContext("2d"); MCTX.font=FONT; }
+  return MCTX.measureText(w).width;
+}
+function buildCaption(){
+  const pill = el("#pill");
+  let cur=[], out=[];
+  for(const W of WORDS){
+    if(cur.length && W.b){ out.push(cur); cur=[W.w]; } else cur.push(W.w);
+  }
+  if(cur.length) out.push(cur);
+  const raw = out.map(ws=>ws.reduce((a,w,i)=>a+wordW(w)+(i?GAP:0),0));
+  const MAXPILL = 637;
+  const scale = Math.min(1, MAXPILL / Math.max(...raw.map(w=>w+2*PAD)));
+  let wi = 0;
+  LINES = out.map((ws)=>{
+    const wrap = document.createElement("div");
+    const total = ws.reduce((a,w,i)=>a+wordW(w)+(i?GAP:0),0);
+    wrap.style.cssText = `position:absolute;top:0;bottom:0;inset-inline-end:${PAD}px;width:${total*scale}px;display:flex;align-items:center;justify-content:flex-end;gap:${GAP*scale}px;opacity:0;font-family:Kufi;font-weight:700;font-size:${(45*scale).toFixed(1)}px;line-height:1;color:#171211;white-space:nowrap;`;
+    const spans = ws.map(w=>{
+      const s=document.createElement("span"); s.style.position="relative"; s.style.display="inline-block";
+      s.textContent=w;
+      wrap.appendChild(s);
+      return s;
+    });
+    pill.appendChild(wrap);
+    const rec = {spans, total, scale, first:wi, last:wi+ws.length-1};
+    wi += ws.length;
+    return rec;
+  });
+}
+
+function applyCaption(t){
+  const pill = el("#pill");
+  let active=-1;
+  LINES.forEach((ln,i)=>{ if(t >= WORDS[ln.first].s) active=i; });
+  LINES.forEach((ln,i)=>{ ln.spans[0].parentNode.style.opacity = (i===active)?1:0; });
+  if(active<0){ pill.style.width="0px"; return; }
+  const ln=LINES[active];
+  let cur=-1;
+  for(let i=ln.first;i<=ln.last;i++) if(t>=WORDS[i].s) cur=i;
+  const INK=[23,18,17], PUR=[124,40,228];
+  ln.spans.forEach((sp,k)=>{
+    const gi=ln.first+k, st=WORDS[gi].s;
+    const p=Math.min(1,Math.max(0,(t-st)/0.15));
+    const isCur=(gi===cur);
+    let c;
+    if(t<st) c="rgb(201,190,180)";
+    else if(isCur) c=`rgb(${Math.round(INK[0]+(PUR[0]-INK[0])*p)},${Math.round(INK[1]+(PUR[1]-INK[1])*p)},${Math.round(INK[2]+(PUR[2]-INK[2])*p)})`;
+    else c="rgb(23,18,17)";
+    sp.style.color=c;
+    sp.style.transform = isCur ? `translateY(${-3*(1-p)}px) scale(${1+0.04*(1-p)})` : "none";
+  });
+  pill.style.width = Math.round(ln.total*ln.scale + 2*PAD) + "px";
+}
+
+function applyWave(t){
+  const bars = el("#wave").children, n=bars.length;
+  for(let i=0;i<n;i++){
+    const tt = t - (i/n)*0.55;
+    const idx = Math.max(0, Math.min(ENV.length-1, Math.round(tt/0.02)));
+    const v = ENV[idx] || 0;
+    bars[i].style.transform = `scaleY(${(0.16+0.84*v).toFixed(3)})`;
+  }
+}
+
+function setTime(t){ applyK(t); applyCaption(t); applyWave(t); }
+window.setTime = setTime;
+
+window.__boot = async () => {
+  await document.fonts.ready;
+  for(let i=0;i<18;i++){ const b=document.createElement("i"); el("#wave").appendChild(b); }
+  buildCaption();
+  if(window.__ENV) ENV.push(...window.__ENV);
+  setTime(0);
+  window.__ready = true;
+};
+</script>
+</body>
+</html>

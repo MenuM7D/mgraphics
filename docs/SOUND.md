@@ -42,3 +42,4 @@ but ticks fails with the share it reached; the interaction demo's ten cues are s
 
 Music is separate and still code-generated per film (`engine/synth.py`, mood per video), and it stays at least 12 dB
 under the voice.
+

@@ -1,0 +1,111 @@
+# Gates
+
+Every gate is a program that exits non-zero when the film breaks a rule, and prints which beat, which element and which
+pixel. No gate passes by skipping: a condition that cannot be checked prints a named `SKIP` line with its reason.
+
+One command runs the whole set:
+
+```bash
+python3 engine/build.py fixtures/two_beats            # build the subject first
+python3 gates/run_all.py                              # the fast set, no browser, no render
+python3 gates/run_all.py --heavy                      # adds the gates that need Chrome and the layout
+python3 gates/run_all.py --project projects/mesh3arf_reel_achird   # measure the live film
+python3 gates/run_all.py --only keyword_gate.py rail_gate.py
+python3 gates/preflight.py --project projects/reel_ref_clone   # every gate, on a real film
+```
+
+`run_all.py` prints one line per gate and a summary, and exits non-zero if any gate failed.
+
+## What the gates measure
+
+A gate takes one project directory: `--project <dir>`, else `$MG_PROJECT`, else the fixture. `gates/_project.py` owns
+that rule, so every gate is pointed at a real project and none of them hardcode a film's name.
+
+The default subject is `fixtures/two_beats`: two beats, two seconds each, with its own assets, approved strings, cue
+map, declared inversion and a real raster subject. It exists so CI always has something real to measure, and so a gate
+cannot go green by having nothing to look at. `engine/build.py <project>` builds any project end to end in the same
+order the film uses: cue map, audio timeline and mix, then the compositions.
+
+## The fast set (every push and pull request)
+
+| gate | what it proves | how it fails |
+|---|---|---|
+| `assets_gate.py` | every asset is registered, present, at the size the registry says, above the resolution floor, and not upscaled | names the asset and the measured size |
+| `manifest_gate.py` | every file in `assets/` has a row in `assets/SOURCES.md` with a source, a licence and a native size; and every row names a real file | lists the unrecorded files and the phantom rows |
+| `codedraw_gate.py` | no beat substitutes drawn shapes for real imagery | names the element that draws its own art |
+| `strings_gate.py` | every on-screen Arabic string was reviewed | lists each unreviewed string with its beat |
+| `keyword_gate.py` | each beat has exactly one accent keyword | names the beat with none, or with more than one |
+| `rail_gate.py` | the progress rail is present, visible, and prints the beat's own index | names the beat whose rail is missing, hidden or mis-numbered |
+| `inversion_gate.py` | a declared chapter inversion really inverts the ground, and nothing inverts undeclared | names the beat |
+| `timing_gate.py` | every beat starts on its word, at the project's fps | prints the beat's audio time, expected time and frame delta |
+| `defects_gate.py` | every defect in `docs/defects/register.json` is closed, its guard still exists, and `docs/DEFECTS.md` matches the register | names the open row, the missing guard file, or the drift |
+| `encode_gate.py` | `tools/encode_film.py` still pins yuv420p / High and probes its output, and nothing else in the pipeline starts a video encoder | names the file that can encode |
+| `icon_gate.py` | every inline icon is a vendored file, matched by shape, and every shape has the geometry it needs to draw | names the icon that was drawn by hand or cannot draw |
+| `library_gate.py` | every component kind in the film is in `library/registry.json` or declared new in `gates/motion.json` | names the kind that was invented in a corner |
+| `trigger_gate.py` | nothing animates between a beat's start and its declared trigger | names the beat and the first frame that moved |
+| `phrase_gate.py` | a meter moves across the whole phrase it belongs to, not at its end | names the beat and how many distinct states it measured |
+| `sfx_gate.py` | every declared cue carries its event, source and licence, and sits clear of the head, the tail and its neighbours | names the cue and the field |
+
+## The heavy set (manual dispatch and tags)
+
+| gate | what it proves | how it fails |
+|---|---|---|
+| `centering_gate.py` | samples five moments per beat in Chrome, measures the ink box of every text block, and checks the safe area, pairwise overlap, and clipping by any ancestor with non-visible overflow | prints the beat, the element, the edge and the pixel overflow |
+| `presence_gate.py` | measures each beat 70% in: the content's width share, its height share, its optical centre and its block count. Measures the encoded master when the project has `out/master.mp4`, otherwise Chrome snapshots, and says which | prints the beat and the measured value against the rule |
+| `subject_gate.py` | every beat shows a raster asset covering at least 15% of the frame, drawn no larger than its native size | names the beat with no subject, or the asset drawn above native |
+| `camera_gate.py` | every beat declares a non-zero camera transform | names the beat that only fades |
+
+## Why the split
+
+The fast set reads files only, so it runs in seconds on every push and catches the mistakes that are cheap to make: an
+unrecorded asset, a second accent word, a rail that prints the wrong number. The heavy set needs a browser, so it runs
+where that is affordable and it is the one that measures layout and pixels.
+
+## What replaced `sound_gate.py`
+
+`sound_gate.py` was deleted on 2026-12-11. It required a fixed nine-family cue vocabulary and a library manifest the
+repo never contained, which is the opposite of the owner's rule: no canonical cue set, no base layer, every film picks
+its own sounds and records the source and licence. `gates/sfx_gate.py` enforces the declaration, and the row is in
+`docs/defects/register.json` as the reason the guard changed.
+
+## Current state
+
+On the fixture, `python3 gates/run_all.py --heavy` is 13 green. On the live film the fast set is red where the film is
+not finished: `strings_gate` holds the beats whose copy is unreviewed and `keyword_gate` names the beats whose line has
+no accent word yet, and the heavy gates are red on every beat that is still type-only. A red gate is the work list.
+
+## Known limitation: the renderer lint and layout-property tweens
+
+`hyperframes render --strict` runs its own lint (`gsap_non_transform_motion`) and **refuses to render** a composition
+whose tweens animate `left`, `top`, `width` or `height`. Layout properties snap to integer device pixels, so slow
+motion and ease-out tails stutter under the seek-by-frame capture engine.
+
+The v3 carrier design animates exactly those properties, because a carrier has to change its box (a card that becomes
+a window changes width and height, not just scale). So this film renders without `--strict`.
+
+This is a recorded gap, not a fix. The gate that covers the same class of defect is **`seek-purity`** (`gates/seek_gate.py`):
+it renders sampled frames of every scene twice, ascending and descending, and fails when a frame depends on the order
+it was reached in. A stutter or a stale state from a layout-property tween shows up there as a pixel difference. Any
+scene that fails `seek-purity` must be fixed by moving the tween onto transforms, not by dropping `--strict`.
+
+Next step for the engine: give carriers a transform-only path (scale a wrapper and re-lay out the contents once), so
+`--strict` can be turned back on.
+
+## Two gates added 2026-12-09 (warning-level until the system sheet lands)
+
+Both are warning-only on purpose: the tokens they measure against are still the film's own rows, so a miss is
+information, not yet a defect. `--strict` makes either one fail the build.
+
+- **`grid_gate.py`** (with `grid_measure.mjs`). Reads real boxes out of the rendered DOM at 70% of each beat and asks
+  whether every placed block sits on the column grid (both edges within 1px of a column boundary) and the baseline,
+  and whether every text box's size is a token from `style.json`'s type scale. It measures placed blocks only (an
+  element with an id, not a full-bleed ground): text flows inside its block, and a ground is not a placement.
+  Current reading: 41 of 99 blocks on the grid, 55 off; 16 text boxes at 88px against tokens of 44/60/132.
+- **`empty_region.py`**. Runs the rule `style.json` has always carried (`checks.empty_region`: at most 60% of columns
+  without content, at most a 96px dead strip at either edge) on the rendered master, one frame at 70% of each beat,
+  ground colour taken from the frame. It honours a beat's `empty_region_ok` waiver and reports how many beats are over
+  the rule with and without one. Current reading: 11 of 16 beats over the strip limit, all waived until now.
+
+The strip number needs a decision, not a fix: on every beat the dead strip measures 96-103px, which is the film's own
+safe margin. So the rule as written says content must reach the frame edge, which contradicts a 96px margin. Either
+the margin or the limit has to move; the system sheet should settle it.

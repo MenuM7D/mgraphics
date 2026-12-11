@@ -1,0 +1,9 @@
+{
+ "_rule": "Every drawing helper the engine uses must be listed here with a decision. decision=chrome means it draws UI furniture (a folder, a window, a tick), which is allowed. decision=asset means it must be replaced by a real file in assets/registry.json. Anything unlisted fails the build.",
+ "folder_icon": {"decision": "chrome", "why": "a folder is UI furniture in the desktop card, not a brand mark"},
+ "check_circle": {"decision": "chrome", "why": "a tick in a checklist row"},
+ "starburst": {"decision": "chrome", "why": "a small spark accent; the Claude mark itself is the real PNG via claude_mark()"},
+ "panel": {"decision": "chrome", "why": "a card surface"},
+ "claude_mark": {"decision": "asset", "why": "brand mark - must come from assets/claude-mark.png", "asset": "claude-mark"},
+ "paste_mark": {"decision": "asset", "why": "brand mark pasted from a real file", "asset": "claude-mark"}
+}
