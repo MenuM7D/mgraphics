@@ -20,10 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The runner's own python3 is newer than the numpy and scipy pins, which have no wheels for it: pip falls back
+      # to building scipy from source and dies in meson after six minutes. Pinning the interpreter is what keeps the
+      # install a download instead of a build.
+      - name: python 3.12 (the pins in requirements-lint.txt have wheels for it)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
       # tools/lint_config.py imports engine/sfx.py for the sound-variety gate, and that imports numpy and scipy.
       # The runner image has neither, so without this step the gate cannot run and every project fails on it.
+      # --only-binary turns a missing wheel into a fast failure instead of a six-minute source build.
       - name: python packages the lint path imports (engine/sfx.py needs numpy and scipy)
-        run: python3 -m pip install --quiet --disable-pip-version-check -r requirements-lint.txt
+        run: "python3 -m pip install --quiet --only-binary=:all: --disable-pip-version-check -r requirements-lint.txt"
 
       - name: standing rules
         run: python3 tools/lint_config.py
