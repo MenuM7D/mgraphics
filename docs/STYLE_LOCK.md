@@ -132,20 +132,36 @@ outro. The owner deleted that beat («امسح الاوترو الي بيقول 
 Achird, natural, unslowed. Master: -16 LUFS integrated and a -1.5 dBTP ceiling (the approved film measures -16.81
 LUFS and -0.82 dBTP after limiting). Word timings come from the voice file itself, never from a guess.
 
-## 7. Audio design is open
+## 7. The mix has a hierarchy, and it is measured
 
-Music and SFX are **not** part of the locked style. The owner said they are not settled («الموسيقي و SFX م هيبقو
-جاهزين»). The approved film carries a Mixkit bed at -32.5 LUFS in the gaps and -35.6 under speech, and 16 SFX cues;
-both are one-offs for that film and are not the standard, the default, or a library this project ships.
+Which sounds a film uses is still its own choice - there is no canonical cue set and no base layer
+(«مفيش حاجة اسمها هما الاساس»). What is not open is the shape of the mix, and it comes from the owner directly
+(2026-12-11): «الانتقالات والكاتات بيبقا ليها ساوند ايفكت وكل حاجه تستدعي الساوند ايفكت بيبقا ليها ساوند ايفكت
+والموسيقي بتبقا واطيه علي قد متقدر والساوند ايفكت اعلي منها عشان يبقا واضح والصوت ف اعلي لاير».
 
-The policy that *is* locked, in his words: there is no canonical cue set and no base layer («مفيش حاجة اسمها هما
-الاساس»). Every film picks the sounds for what happens in it and records each one: the event it sits on, where it came
-from, its licence. Music is his choice; a track is never picked for him. `gates/sfx_gate.py` checks the declaration in
-`<project>/sound/cues.json`, and `docs/SFX_REGISTRY.md` keeps the rows.
+1. **Voice on top, at unity.** The voice is never re-timed, re-levelled or processed to make room.
+2. **Effects clearly above the bed**, so each one reads as an event.
+3. **The bed as low as it can be while still felt**, ducked under speech.
+4. **Every transition and every caption change carries a cue**, and so does anything else that calls for one. A cue on
+   every one of them is the rule; leaving them silent because the film already has "enough" sounds is the mistake that
+   was caught twice.
 
-What is recorded but not adopted: a track used by a future film must be free for commercial use on YouTube and
-TikTok, need no attribution, and not be registered with a rights management service. That is a requirement on the
-licence, not a decision to use music.
+The numbers are not invented. They are measured off film12, the mix he approved, and kept in
+`projects/*/sound/reference_mix.json` for the film being built and in this table for the project:
+
+| measured on film12 (`projects/reel_ref_clone/out/film12.mp4`) | value |
+| --- | --- |
+| voice peak / rms | -0.9 dBFS / -16.4 dBFS |
+| bed in the gaps between lines | -34.7 dBFS |
+| bed under speech | -38.1 dBFS (ducked 3.4 dB) |
+| bed peak | -18.9 dBFS |
+| effects at the six cut times | 0.2-2.9 dB above the bed, i.e. nothing there |
+| effects elsewhere | not separable: no voice stem exists for film12, so its effects cannot be taken out of its voice |
+
+`gates/sound_gate.py` holds a film to that shape: the bed at -34.7 +/-3 dBFS in the gaps, ducked 2-6 dB under speech,
+every cue at least 8 dB above the bed at its own moment, the voice peak at least 10 dB above the loudest cue, a cue
+within 0.30 s of every cut and within 0.20 s of every caption change. A film that means to ship silent declares
+`{"silent": true, "why": "..."}` in its own `sound/cues.json`; silence is a decision, never a default.
 
 ## 8. How to check a film against this file
 

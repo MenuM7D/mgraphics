@@ -123,9 +123,9 @@
    "caught_by": "owner",
    "symptom": "The film arrived complete in picture and silent under the voice: «تمام بس الفيديو ناقصه الموسيقي بتاعت الخلفيه والSFX».",
    "root_cause": "Sound was treated as something a film may add rather than something it must declare. sfx_gate.py passes a film that declares no cues, because audio design is open and a silent film is legal, so the default was silence and no gate ever asked whether the mix carried anything under the voice.",
-   "prevented_by": "gates/sound_presence_gate.py: a project with a voice track must declare a music bed (track, source, licence) and at least one cue, and sound/master.wav must differ from vo_master.wav by more than -60 dBFS. Silence stays legal only as {\"silent\": true, \"why\": \"...\"} in the project's own sound/cues.json.",
+   "prevented_by": "gates/sound_gate.py: a project with a voice track must declare a music bed (track, source, licence) and at least one cue, and sound/master.wav must differ from vo_master.wav by more than -60 dBFS. Silence stays legal only as {\"silent\": true, \"why\": \"...\"} in the project's own sound/cues.json.",
    "enforced_by": "gate",
-   "enforced_in": "gates/sound_presence_gate.py",
+   "enforced_in": "gates/sound_gate.py",
    "status": "closed"
   },
   {
@@ -137,6 +137,17 @@
    "prevented_by": "segs.txt carries absolute paths, and a cached segment is re-encoded unless its frame count equals the count the frame directory implies.",
    "enforced_by": "rule",
    "enforced_in": "tools/encode_film.py",
+   "status": "closed"
+  },
+  {
+   "id": "sound-hierarchy-unmeasured",
+   "date": "2026-12-11",
+   "caught_by": "owner",
+   "symptom": "The first sound pass put six hand-picked cues on a bed whose levels were guessed; he answered with the rule itself: «الانتقالات والكاتات بيبقا ليها ساوند ايفكت ... والموسيقي بتبقا واطيه علي قد متقدر والساوند ايفكت اعلي منها عشان يبقا واضح والصوت ف اعلي لاير».",
+   "root_cause": "The mix levels were chosen from what sounded plausible in a report instead of measured off the film he approved. Nothing tied the bed, the effects and the voice to each other, and nothing asked for a cue on the cuts and caption changes, so 'enough sound' was a judgement with no reference behind it.",
+   "prevented_by": "The hierarchy is measured off film12 and written down (sound/reference_mix.json), and gates/sound_gate.py enforces it: bed at -34.7 +/-3 dBFS in the gaps, ducked 2-6 dB under speech, every cue at least 8 dB above the bed at its own moment, voice peak at least 10 dB above the loudest cue, and a cue within 0.30 s of every cut and 0.20 s of every caption change.",
+   "enforced_by": "gate",
+   "enforced_in": "gates/sound_gate.py",
    "status": "closed"
   }
  ]

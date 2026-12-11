@@ -103,31 +103,28 @@ These were auditioned for the same film and left out. They are not licensed diff
 
 ## Film 2026-12-11 (scheduled messages, `projects/wa_scheduled/out/film.mp4`)
 
-The first film built on the library. It went out with the voice alone and the owner caught it; the bed and the cues
-below are what it carries now, and `gates/sound_presence_gate.py` is the guard that makes the omission impossible to
-repeat. Beats: B1 0-6.810, B2 6.810-9.965, B3 9.965-13.295, B4 13.295-16.110, B5 16.110-20.205, B6 20.205-23.525,
-B7 23.525-28.680. Declaration: `projects/wa_scheduled/sound/cues.json`, built by `projects/wa_scheduled/sound/mix.py`. The film
-itself was not pushed to this repo, so that path is where the declaration lives on the build machine; the rows here
-are what keep the sound findable.
+The first film built on the library. It went out with the voice alone, the owner caught it, and the fix took two
+passes: six hand-picked cues first, then his rule, which is now the policy in STYLE_LOCK 7. The declaration is
+`projects/wa_scheduled/sound/cues.json`, planned by `sound/plan_cues.py` and built by `sound/mix.py`; the reference it
+was mixed against is `sound/reference_mix.json`, measured off film12. Beats: B1 0-6.810, B2 6.810-9.965,
+B3 9.965-13.295, B4 13.295-16.110, B5 16.110-20.205, B6 20.205-23.525, B7 23.525-28.680.
 
 Bed: Mixkit #148, https://assets.mixkit.co/music/148/148.mp3 (calm / ambient catalogue), Mixkit Music Free License
 (https://mixkit.co/license/ - free for commercial use, no attribution, no rights-management registration). Levelled
-with a 2 s short-term leveller to -35 dBFS and ducked 6 dB under the voice with a 100 ms ramp: measured -34.6 dBFS in
-the gaps, -41.4 dBFS under speech, peak -20.7 dBFS. The voice is untouched at unity gain; the master peaks -4.0 dBFS.
+with a 2 s short-term leveller and ducked under the voice: measured -34.1 dBFS in the gaps, -38.2 dBFS under speech
+(4.1 dB of duck), peak -20.0 dBFS - the same shape as film12's -34.7 / -38.1 / duck 3.4. The voice is untouched at
+unity gain (-4.5 dBFS peak); the master peaks -3.1 dBFS.
 
-| # | t (s) | beat | event | sound | file | level |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 11.060 | B3 | the finger presses and holds the send button, on «تدوس» | Cool interface click tone (2568) | s2568 | -22 dBFS |
-| 2 | 13.155 | B3 | the press ring closes, the hold registers | Modern technology select (3124) | s3124 | -24 dBFS |
-| 3 | 13.430 | B4 | the long-press menu rises out of the button, on «هيظهرلك» | Air woosh (1489) | s1489 | -26 dBFS |
-| 4 | 16.748 | B5 | the time is picked, ٩:00 lands in the schedule card, on «التوقيت» | Soft tick (1117) | s1117 | -23 dBFS |
-| 5 | 19.445 | B5 | «تأكيد» is pressed and the dialog accepts it | Modern technology select (3124) | s3124 | -22 dBFS |
-| 6 | 25.479 | B7 | the double check draws in and the message is out, on «الوقت» | Interface check (1113) | s1113 | -23 dBFS |
+28 cues: one whoosh on each of the six cuts (Air woosh, -20 dBFS), one soft tick on each of the 14 caption changes
+that no other cue already lands on (-26 dBFS), and nine event cues - the press, the ring closing, the menu rising,
+«جدولة الرسالة» lighting, the time being picked, «تأكيد», the «تم الجدولة» stamp, the double check, and the phone lying
+aside (-18 to -26 dBFS). Every cue sits at least 8 dB above the bed at its own moment; the quietest is 8.6 dB above it.
 
-Left silent on purpose: the feature row landing (B2), the row lighting inside the menu, and the «تم الجدولة» stamp
-(B6). Each sits within a second of a cue that already carries the event, and a sound on all of them read as noise.
+Left silent: nothing that the rule covers. The one cue dropped in planning was a caption tick that landed on the menu
+whoosh at 13.610 s.
 
 Sources, all Mixkit Sound Effects Free License (free for commercial and non-commercial use, no attribution, may not be
 redistributed on its own or registered with a rights-management service):
-https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3,
-`.../3124/3124-preview.mp3`, `.../1489/1489-preview.mp3`, `.../1117/1117-preview.mp3`, `.../1113/1113-preview.mp3`.
+https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3 (click tone),
+`.../3124/3124-preview.mp3` (select), `.../1489/1489-preview.mp3` (air woosh), `.../1117/1117-preview.mp3` (soft tick),
+`.../1113/1113-preview.mp3` (interface check).
