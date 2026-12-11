@@ -1,0 +1,11 @@
+{
+ "min": {
+  "logo": 128,
+  "icon": 96,
+  "screenshot": 720,
+  "photo": 720,
+  "product": 480
+ },
+ "assets": {},
+ "note": "no raster asset in this project: every mark is a vendored SVG and every beat is designed (docs/SOURCING.md, the smart image policy)"
+}

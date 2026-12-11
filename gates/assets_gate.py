@@ -65,8 +65,22 @@ def main():
         print("\nGATE assets-real: FAIL - %d problem(s)" % len(bad))
         return 1
     if not reg["assets"]:
-        print("GATE assets-real: FAIL - measured zero registered assets; a pass over nothing is not a pass")
-        return 1
+        # Zero rasters is the honest state of a designed film, and a lie for a film that shows captured pages.
+        # So zero passes only when the film's own config declares no raster subject (docs/SOURCING.md).
+        real = set()
+        cfg = os.path.join(_project.path(), "config.json")
+        if os.path.exists(cfg):
+            for scene in json.load(open(cfg, encoding="utf-8")).get("scenes") or []:
+                for sub in scene.get("subjects") or []:
+                    if str(sub.get("kind", "")).strip().upper() in ("SCREENSHOT", "PRODUCT", "PHOTO"):
+                        real.add(sub.get("name"))
+        if real:
+            print("GATE assets-real: FAIL - the film declares %d raster subject(s) but the registry is empty"
+                  % len(real))
+            return 1
+        print("GATE assets-real: PASS - no raster asset in this film: every mark is a vendored SVG and every beat "
+              "is designed, and the project declares no captured page")
+        return 0
     print("GATE assets-real: PASS - %d registered assets, all real and above the floor, %d used in scenes"
           % (len(reg["assets"]), len(used_assets())))
     return 0

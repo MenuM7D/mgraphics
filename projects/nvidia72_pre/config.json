@@ -5,7 +5,7 @@
   {
    "beat": 1,
    "kind": "profile",
-   "comp": "comp_b1.html",
+   "comp": "scenes/beat_1.html",
    "text": "إنفيديا نزّلت <span class=\"accent\">72 داتاسيت</span> إنفيديا نزّلت ٧٢ داتاسيت على هاجينج فيس",
    "subjects": [
     {
@@ -112,7 +112,7 @@
   {
    "beat": 2,
    "kind": "pipeline",
-   "comp": "comp_b2.html",
+   "comp": "scenes/beat_2.html",
    "text": "الرقم لوحده <span class=\"accent\">مش الحكاية</span> دي نفس الداتا اللي اتعلمت عليها موديلات Nemotron 3 و 3.5",
    "subjects": [
     {
@@ -219,7 +219,7 @@
   {
    "beat": 3,
    "kind": "domains",
-   "comp": "comp_b3.html",
+   "comp": "scenes/beat_3.html",
    "text": "الداتا على <span class=\"accent\">4 مجالات</span> بس الرقم لوحده مش الحكاية",
    "subjects": [
     {
@@ -326,7 +326,7 @@
   {
    "beat": 4,
    "kind": "split",
-   "comp": "comp_b4.html",
+   "comp": "scenes/beat_4.html",
    "text": "نص حقيقي و<span class=\"accent\">نص مولّد</span> الداتا متقسمة على مرحلتين pretraining وبعدها post-training يعني SFT و RL",
    "subjects": [
     {
@@ -433,7 +433,7 @@
   {
    "beat": 5,
    "kind": "published",
-   "comp": "comp_b5.html",
+   "comp": "scenes/beat_5.html",
    "text": "مش كله <span class=\"accent\">نزل</span> ومتقسمة على مجالات Text و Code و Math و Tools",
    "subjects": [
     {
@@ -540,7 +540,7 @@
   {
    "beat": 6,
    "kind": "licences",
-   "comp": "comp_b6.html",
+   "comp": "scenes/beat_6.html",
    "text": "كل داتا و<span class=\"accent\">رخصتها</span> وكل داتاسيت ليها بطاقة على هاجينج فيس بتقول اتبنت إزاي ومين اتعلم عليها",
    "subjects": [
     {
@@ -647,7 +647,7 @@
   {
    "beat": 7,
    "kind": "ask",
-   "comp": "comp_b7.html",
+   "comp": "scenes/beat_7.html",
    "text": "أنهي داتا <span class=\"accent\">بأي رخصة</span> وهنا الفرق اللي محدش بيقوله",
    "subjects": [
     {

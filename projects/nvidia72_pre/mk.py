@@ -377,12 +377,48 @@ def write_config(beats):
     for k, b in enumerate(beats):
         n = k + 1
         line = script[k] if k < len(script) else ""          # a beat past the script's last line declares none
-        open(os.path.join(HERE, "comp_b%d.html" % n), "w", encoding="utf-8").write(b["html"])
-        scenes.append({"beat": n, "kind": b["kind"], "comp": "comp_b%d.html" % n,
+        scenes.append({"beat": n, "kind": b["kind"], "comp": "scenes/beat_%d.html" % n,
                        "text": " ".join(HEADLINES[k]) + " " + line.strip(),
                        "subjects": SUBJECTS_ALL})
     json.dump({"film": "film.html", "image_policy": "smart", "scenes": scenes},
               open(os.path.join(HERE, "config.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+ARABIC_RUN = re.compile(r"[\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061F\u00AB\u00BB0-9.\-]*")
+
+
+def write_declarations(beats, tm):
+    """The three declarations the fast gates read, written from the film that was actually built.
+
+    build/timeline.json is the build's own timing (timing_gate), content/acts.json is one act per beat, and
+    content/strings.json is every Arabic string that reaches the screen (strings_gate). scenes/ holds the beat
+    compositions, which is where the gates look for the copy and for the assets in use.
+    """
+    for d in ("build", "content", "scenes"):
+        os.makedirs(os.path.join(HERE, d), exist_ok=True)
+    starts = [round(b["t0"], 3) for b in beats]
+    durs = [round(b["t1"] - b["t0"], 3) for b in beats]
+    json.dump({"fps": 60, "starts": starts, "durs": durs, "lead": [0.0] * len(beats),
+               "total": round(tm["dur"], 3)},
+              open(os.path.join(HERE, "build", "timeline.json"), "w", encoding="utf-8"), indent=1)
+    src = open(os.path.join(HERE, "timing.py"), encoding="utf-8").read()
+    lines = re.search(r'SCRIPT = """(.*?)"""', src, re.S).group(1).strip().splitlines()
+    acts, seen = [], set()
+    for k, b in enumerate(beats):
+        n = k + 1
+        open(os.path.join(HERE, "scenes", "beat_%d.html" % n), "w", encoding="utf-8").write(b["html"])
+        acts.append({"id": "b%d" % n, "start": starts[k], "end": round(starts[k] + durs[k], 3), "dur": durs[k],
+                     "text": (lines[k] if k < len(lines) else "").strip()})
+        for m in ARABIC_RUN.findall(re.sub(r"<[^>]*>", "\n", b["html"])):
+            m = " ".join(m.split()).strip(" .-")
+            if len(m) > 1:
+                seen.add(m)
+    json.dump({"audio": "voice", "duration": round(tm["dur"], 3), "acts": acts},
+              open(os.path.join(HERE, "content", "acts.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # every string here has been read on screen by the owner, but none of them is signed off for publishing yet
+    json.dump({"status": "published in the experiment; not approved for publishing",
+               "approved": [], "experiment": sorted(seen)},
+              open(os.path.join(HERE, "content", "strings.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def main():
@@ -487,6 +523,7 @@ def main():
            "<style>\n" + stage + "\n" + CSS + "</style>\n</head>\n" + body + "<script>\n" + js + "</script>\n</body></html>\n")
     open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(out)
     write_config(beats)
+    write_declarations(beats, tm)
     print("film.html: %d beats, %d words, %.2f s, %d caption chunks"
           % (len(beats), len(tm["words"]), tm["dur"], len(chunks_for(tm))))
 

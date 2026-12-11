@@ -109,3 +109,49 @@ information, not yet a defect. `--strict` makes either one fail the build.
 The strip number needs a decision, not a fix: on every beat the dead strip measures 96-103px, which is the film's own
 safe margin. So the rule as written says content must reach the frame edge, which contradicts a 96px margin. Either
 the margin or the limit has to move; the system sheet should settle it.
+
+## Rule changes, and why
+
+A gate that measures the wrong policy is worse than no gate: it goes green on the film it was written for and red on
+the film the owner actually asked for. So every change to a rule is recorded here with the reason, and the reason is
+the owner's decision, not a preference of whoever was passing through.
+
+**`subject_gate.py` — was: every beat needs a raster asset covering 15% of the frame.**
+Now: only a beat that declares a real raster subject (`SCREENSHOT`, `PRODUCT`, `PHOTO` in its `subjects`) must show it,
+at the same 15%. A beat whose subjects are all `DESIGNED` is exempt and the gate prints it as exempt.
+Reason: the owner's smart image decision (11 Dec 2026, `docs/SOURCING.md`) makes design the default and a real image
+the exception for the thing itself. The old rule was the blanket policy written as code, so it failed every designed
+film by design. A vendored brand mark is still checked - by `icon_gate.py`, which is where a drawn logo is caught.
+
+**`assets_gate.py` — was: an empty registry always fails ("a pass over nothing is not a pass").**
+Now: an empty registry passes, with a named line, when the project's `config.json` declares no raster subject; it
+still fails if the film does declare a captured page or a product shot and registers nothing.
+Reason: same decision. Zero rasters is the honest state of a designed film and a lie for a film that shows pages, so
+the gate now reads which film it is looking at instead of assuming one. `tools/registry.py` writes the registry from
+the files that are actually there, so the numbers are measured rather than kept by hand.
+
+**`strings_gate.py` — was: one flat approved list.**
+Now: two states in `content/strings.json` - `approved` (signed off for publishing) and `experiment` (ran in a film the
+owner has seen, but not signed off). Both are reviewed; the gate prints how many are only experimental, and refuses
+anything in neither.
+Reason: the owner asked for exactly that distinction. A flat list could not say whether a line had been cleared for
+publishing, and clearing it by omission is how an unreviewed string ships.
+
+**`timing_gate.py` — no rule change.**
+The rule is unchanged; what changed is that the `mk.py` route now writes `build/timeline.json` and
+`content/acts.json` itself, so the gate can measure a film that was never built by `engine/build.py`. A film that
+declares no timeline is still a film that cannot be checked.
+
+## What an `mk.py` film has to declare
+
+A project that generates its own `film.html` writes these next to it, in the same run (`write_config` and
+`write_declarations` in those projects):
+
+| file | who reads it |
+|---|---|
+| `config.json` | `tools/sourcing.py` - one scene per beat with its subjects and the image decision for each |
+| `scenes/beat_N.html` | `strings_gate.py`, `assets_gate.py`, `subject_gate.py` - the copy and the assets in use |
+| `build/timeline.json` | `timing_gate.py` - `fps`, `starts`, `durs`, `lead` |
+| `content/acts.json` | `timing_gate.py` - one act per beat, the same count as the timeline |
+| `content/strings.json` | `strings_gate.py` - `approved` and `experiment` |
+| `assets/registry.json` | `assets_gate.py` - written by `tools/registry.py`, measured from the files |

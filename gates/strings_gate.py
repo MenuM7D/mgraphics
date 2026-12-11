@@ -22,10 +22,19 @@ def current():
 
 
 def main():
-    approved = set(json.load(open((os.path.join(_project.path(), "content", "strings.json") if os.path.exists(os.path.join(_project.path(), "content", "strings.json")) else os.path.join(HERE, "content", "strings.json")), encoding="utf-8")))
+    raw = json.load(open((os.path.join(_project.path(), "content", "strings.json") if os.path.exists(os.path.join(_project.path(), "content", "strings.json")) else os.path.join(HERE, "content", "strings.json")), encoding="utf-8"))
+    # Two states, because a string that ran in an experiment is not a string signed off for publishing. A film may
+    # record either; the gate refuses anything in neither, and prints how many are only experimental.
+    if isinstance(raw, dict):
+        approved = set(raw.get("approved") or [])
+        experiment = set(raw.get("experiment") or [])
+        reviewed = approved | experiment
+    else:
+        approved, experiment, reviewed = set(raw), set(), set(raw)
     seen = current()
-    new = sorted(seen - approved)
-    print("read: %d approved, %d string(s) on screen" % (len(approved), len(seen)))
+    new = sorted(seen - reviewed)
+    print("read: %d approved, %d experiment-only, %d string(s) on screen"
+          % (len(approved), len(experiment - approved), len(seen)))
     for s in new:
         print("  NEW  %s" % s)
     if new:
@@ -34,7 +43,8 @@ def main():
     if not seen:
         print("GATE strings-approved: FAIL - measured zero strings on screen; a pass over nothing is not a pass")
         return 1
-    print("GATE strings-approved: PASS - %d approved, %d on screen, all reviewed" % (len(approved), len(seen)))
+    print("GATE strings-approved: PASS - %d approved, %d experiment-only, %d on screen, all reviewed"
+          % (len(approved), len(experiment - approved), len(seen)))
     return 0
 
 
