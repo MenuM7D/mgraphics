@@ -340,6 +340,51 @@ CSS += """
 """
 
 
+# The image decision, declared per beat so tools/sourcing.py can check it (docs/SOURCING.md, the smart image policy).
+# A mark is real and comes from the official source; a name listed as text is designed, and says why.
+SUBJECTS_ALL = [
+    {"name": "nvidia", "kind": "LOGO", "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself", "date": "2026-12-11"},
+    {"name": "Hugging Face", "kind": "LOGO", "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)", "date": "2026-12-11"},
+]
+for _n, _why in (("Nemotron", "the model family name is a line of text and a dataset prefix, not a mark"),
+                 ("Nemotron-CC-v2", "a dataset name set as text in a designed list, no object to recognise"),
+                 ("Nemotron-CC-Math-v1", "a dataset name set as text in a designed list, no object to recognise"),
+                 ("Nemotron-Pretraining-Code-v3", "a dataset name set as text in a designed list, no object to recognise"),
+                 ("Nemotron-CC", "the dataset name on a designed licence card, no object to recognise"),
+                 ("SFT", "a training-stage acronym inside the stage card, nothing to photograph"),
+                 ("RL", "a training-stage acronym inside the stage card, nothing to photograph"),
+                 ("Text", "the domain is an idea carried by a card and its icon, no object to photograph"),
+                 ("Code", "the domain is an idea carried by a card and its icon, no object to photograph"),
+                 ("Math", "the domain is an idea carried by a card and its icon, no object to photograph"),
+                 ("Tools", "the domain is an idea carried by a card and its icon, no object to photograph"),
+                 ("NVIDIA Data Access Agreement", "the licence title is text on the card, not a mark and not a page"),
+                 ("CC BY 4.0", "the licence name is text on the card, the licence itself is a fact")):
+    SUBJECTS_ALL.append({"name": _n, "kind": "DESIGNED", "why_designed": _why})
+for _n in ("DeepSeek", "Qwen", "Mistral"):
+    SUBJECTS_ALL.append({"name": _n, "kind": "DESIGNED", "mark": False,
+                         "why_designed": "the generator name is a chip in a list of names, no mark is shown"})
+
+
+def write_config(beats):
+    """Declare the film to the sourcing gate: one scene per beat, its script, its composition, its image decisions."""
+    src = open(os.path.join(HERE, "timing.py"), encoding="utf-8").read()
+    script = re.search(r'SCRIPT = """(.*?)"""', src, re.S).group(1).strip().splitlines()
+    scenes = []
+    for k, b in enumerate(beats):
+        n = k + 1
+        line = script[k] if k < len(script) else ""          # a beat past the script's last line declares none
+        open(os.path.join(HERE, "comp_b%d.html" % n), "w", encoding="utf-8").write(b["html"])
+        scenes.append({"beat": n, "kind": b["kind"], "comp": "comp_b%d.html" % n,
+                       "text": " ".join(HEADLINES[k]) + " " + line.strip(),
+                       "subjects": SUBJECTS_ALL})
+    json.dump({"film": "film.html", "image_policy": "smart", "scenes": scenes},
+              open(os.path.join(HERE, "config.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def main():
     tm = json.load(open(os.path.join(HERE, "timing.json"), encoding="utf-8"))
     assert len(tm["beats"]) == len(KINDS), (len(tm["beats"]), len(KINDS))
@@ -441,6 +486,7 @@ def main():
     out = ("<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><title>snaptube trial</title>\n"
            "<style>\n" + stage + "\n" + CSS + "</style>\n</head>\n" + body + "<script>\n" + js + "</script>\n</body></html>\n")
     open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(out)
+    write_config(beats)
     print("film.html: %d beats, %d words, %.2f s, %d caption chunks"
           % (len(beats), len(tm["words"]), tm["dur"], len(chunks_for(tm))))
 

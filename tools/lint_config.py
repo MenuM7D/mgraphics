@@ -135,10 +135,22 @@ def lint_project(pdir, fails):
             fails.append(f'{name} beat {i}: an interaction needs consequence_region [x,y,w,h] so the consequence can be '
                          f'measured on the delivered file')
 
-    # 7. sound variety: one sound id for the whole film is not a soundtrack (engine/sfx.py cue_plan)
+    # 7. sound variety: one sound id for the whole film is not a soundtrack.
+    # The mix that ships is <project>/sound/cues.json. engine.sfx.plan_ids is a derived plan (one transition cue per
+    # beat), so reading it as the soundtrack measures a plan instead of the film: a film with 32 cues in seven kinds
+    # showed up as seven cues, six of them one family. Read cues.json when the project has one, fall back to plan_ids
+    # when it does not. The thresholds are unchanged either way.
     try:
         from engine.sfx import plan_ids
-        cues = [c for c in plan_ids(cfg, pdir) if c.get('id')]
+        cue_file = pdir / 'sound' / 'cues.json'
+        if cue_file.exists():
+            raw = json.loads(cue_file.read_text(encoding='utf-8'))
+            rows = raw.get('cues', raw) if isinstance(raw, dict) else raw
+            cues = [{'id': r.get('id') or r.get('sound') or r.get('kind'),
+                     'cat': r.get('cat') or r.get('family') or r.get('kind')}
+                    for r in rows if (r.get('id') or r.get('sound') or r.get('kind'))]
+        else:
+            cues = [c for c in plan_ids(cfg, pdir) if c.get('id')]
         if len(cues) >= 4:
             ids = [c['id'] for c in cues]
             distinct = len(set(ids))

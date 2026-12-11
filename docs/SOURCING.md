@@ -59,7 +59,16 @@ In `projects/<name>/config.json`, on the beat:
 ```
 
 Kinds: `LOGO`, `SCREENSHOT`, `PRODUCT`, `PHOTO` take a file; `DESIGNED` (or its older name `DRAWN`) takes
-`why_designed` instead and no file. A `LOGO` is never `DESIGNED`.
+`why_designed` instead and no file. A `LOGO` is never `DESIGNED`. A brand *name* listed as text (a chip, a licence
+title) is declared `DESIGNED` with `"mark": false`: the gate refuses a brand declared `DESIGNED` without it, so a
+drawn mark cannot pass as a name.
+
+## A film built by `mk.py` declares itself too
+
+A project that generates its own `film.html` from `mk.py` writes `config.json` in the same run: one scene per beat,
+each with its `script` line, its composition file and its `subjects`. `write_config()` in those projects does it, so
+the gate reads the film that was actually built, not a hand-kept list. A project with no `config.json` is not checked
+at all, which is how a rule stops being a rule.
 
 And in `projects/<name>/SOURCES.md`, one line per subject:
 

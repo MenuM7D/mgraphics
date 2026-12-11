@@ -42,6 +42,7 @@ URL = re.compile(r'https?://\S+')
 IMAGE_EXT = ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.avif')
 MIN_WORDS_DRAWN = 6           # designed is the default now; the reason only has to say why design carries it
 MIN_BYTES = 1024              # smaller than this is a placeholder, not an image
+MIN_BYTES_SVG = 400           # a mark drawn as paths is a few hundred bytes and is not a placeholder
 
 
 def brand_list():
@@ -151,10 +152,11 @@ def check_project(pdir, cfg=None):
                 continue
             if kind in ('DRAWN', 'DESIGNED'):
                 why = str(s.get('why_drawn') or s.get('why_designed') or '').strip()
-                # a brand mark is the one thing design cannot stand in for: the mark itself is the recognition
-                if brands and name.strip().lower() in {b.lower() for b in brands}:
-                    fails.append(f'{where}: {name!r} is a brand mark; it comes from the official source, never drawn '
-                                 f'(docs/SOURCING.md, smart image policy)')
+                # a brand mark is the one thing design cannot stand in for: the mark itself is the recognition.
+                # A brand NAME listed as text (a chip, a licence title) is not a mark, and says so with "mark": false.
+                if brands and name.strip().lower() in {b.lower() for b in brands} and s.get('mark', True) is not False:
+                    fails.append(f'{where}: {name!r} is a brand; show the official mark as LOGO, or set '
+                                 f'"mark": false if the name is only listed as text (docs/SOURCING.md)')
                 if len(why.split()) < MIN_WORDS_DRAWN:
                     fails.append(f'{where}: {name!r} is designed with no written reason ({len(why.split())} words, '
                                  f'{MIN_WORDS_DRAWN} needed) - say why design carries it')
@@ -167,7 +169,7 @@ def check_project(pdir, cfg=None):
             f = pdir / rel
             if not f.exists():
                 fails.append(f'{where}: {name!r} points at {rel}, which does not exist')
-            elif f.stat().st_size < MIN_BYTES:
+            elif f.stat().st_size < (MIN_BYTES_SVG if f.suffix.lower() == '.svg' else MIN_BYTES):
                 fails.append(f'{where}: {rel} is {f.stat().st_size} bytes, a placeholder rather than an image')
             elif f.suffix.lower() not in IMAGE_EXT:
                 fails.append(f'{where}: {rel} is not an image ({f.suffix})')

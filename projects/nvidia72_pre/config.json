@@ -1,0 +1,755 @@
+{
+ "film": "film.html",
+ "image_policy": "smart",
+ "scenes": [
+  {
+   "beat": 1,
+   "kind": "profile",
+   "comp": "comp_b1.html",
+   "text": "إنفيديا نزّلت <span class=\"accent\">72 داتاسيت</span> إنفيديا نزّلت ٧٢ داتاسيت على هاجينج فيس",
+   "subjects": [
+    {
+     "name": "nvidia",
+     "kind": "LOGO",
+     "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Hugging Face",
+     "kind": "LOGO",
+     "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Nemotron",
+     "kind": "DESIGNED",
+     "why_designed": "the model family name is a line of text and a dataset prefix, not a mark"
+    },
+    {
+     "name": "Nemotron-CC-v2",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC-Math-v1",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-Pretraining-Code-v3",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC",
+     "kind": "DESIGNED",
+     "why_designed": "the dataset name on a designed licence card, no object to recognise"
+    },
+    {
+     "name": "SFT",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "RL",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "Text",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Code",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Math",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Tools",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "NVIDIA Data Access Agreement",
+     "kind": "DESIGNED",
+     "why_designed": "the licence title is text on the card, not a mark and not a page"
+    },
+    {
+     "name": "CC BY 4.0",
+     "kind": "DESIGNED",
+     "why_designed": "the licence name is text on the card, the licence itself is a fact"
+    },
+    {
+     "name": "DeepSeek",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Qwen",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Mistral",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "kind": "pipeline",
+   "comp": "comp_b2.html",
+   "text": "الرقم لوحده <span class=\"accent\">مش الحكاية</span> دي نفس الداتا اللي اتعلمت عليها موديلات Nemotron 3 و 3.5",
+   "subjects": [
+    {
+     "name": "nvidia",
+     "kind": "LOGO",
+     "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Hugging Face",
+     "kind": "LOGO",
+     "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Nemotron",
+     "kind": "DESIGNED",
+     "why_designed": "the model family name is a line of text and a dataset prefix, not a mark"
+    },
+    {
+     "name": "Nemotron-CC-v2",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC-Math-v1",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-Pretraining-Code-v3",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC",
+     "kind": "DESIGNED",
+     "why_designed": "the dataset name on a designed licence card, no object to recognise"
+    },
+    {
+     "name": "SFT",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "RL",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "Text",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Code",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Math",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Tools",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "NVIDIA Data Access Agreement",
+     "kind": "DESIGNED",
+     "why_designed": "the licence title is text on the card, not a mark and not a page"
+    },
+    {
+     "name": "CC BY 4.0",
+     "kind": "DESIGNED",
+     "why_designed": "the licence name is text on the card, the licence itself is a fact"
+    },
+    {
+     "name": "DeepSeek",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Qwen",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Mistral",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "kind": "domains",
+   "comp": "comp_b3.html",
+   "text": "الداتا على <span class=\"accent\">4 مجالات</span> بس الرقم لوحده مش الحكاية",
+   "subjects": [
+    {
+     "name": "nvidia",
+     "kind": "LOGO",
+     "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Hugging Face",
+     "kind": "LOGO",
+     "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Nemotron",
+     "kind": "DESIGNED",
+     "why_designed": "the model family name is a line of text and a dataset prefix, not a mark"
+    },
+    {
+     "name": "Nemotron-CC-v2",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC-Math-v1",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-Pretraining-Code-v3",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC",
+     "kind": "DESIGNED",
+     "why_designed": "the dataset name on a designed licence card, no object to recognise"
+    },
+    {
+     "name": "SFT",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "RL",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "Text",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Code",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Math",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Tools",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "NVIDIA Data Access Agreement",
+     "kind": "DESIGNED",
+     "why_designed": "the licence title is text on the card, not a mark and not a page"
+    },
+    {
+     "name": "CC BY 4.0",
+     "kind": "DESIGNED",
+     "why_designed": "the licence name is text on the card, the licence itself is a fact"
+    },
+    {
+     "name": "DeepSeek",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Qwen",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Mistral",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "kind": "split",
+   "comp": "comp_b4.html",
+   "text": "نص حقيقي و<span class=\"accent\">نص مولّد</span> الداتا متقسمة على مرحلتين pretraining وبعدها post-training يعني SFT و RL",
+   "subjects": [
+    {
+     "name": "nvidia",
+     "kind": "LOGO",
+     "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Hugging Face",
+     "kind": "LOGO",
+     "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Nemotron",
+     "kind": "DESIGNED",
+     "why_designed": "the model family name is a line of text and a dataset prefix, not a mark"
+    },
+    {
+     "name": "Nemotron-CC-v2",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC-Math-v1",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-Pretraining-Code-v3",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC",
+     "kind": "DESIGNED",
+     "why_designed": "the dataset name on a designed licence card, no object to recognise"
+    },
+    {
+     "name": "SFT",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "RL",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "Text",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Code",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Math",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Tools",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "NVIDIA Data Access Agreement",
+     "kind": "DESIGNED",
+     "why_designed": "the licence title is text on the card, not a mark and not a page"
+    },
+    {
+     "name": "CC BY 4.0",
+     "kind": "DESIGNED",
+     "why_designed": "the licence name is text on the card, the licence itself is a fact"
+    },
+    {
+     "name": "DeepSeek",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Qwen",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Mistral",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    }
+   ]
+  },
+  {
+   "beat": 5,
+   "kind": "published",
+   "comp": "comp_b5.html",
+   "text": "مش كله <span class=\"accent\">نزل</span> ومتقسمة على مجالات Text و Code و Math و Tools",
+   "subjects": [
+    {
+     "name": "nvidia",
+     "kind": "LOGO",
+     "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Hugging Face",
+     "kind": "LOGO",
+     "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Nemotron",
+     "kind": "DESIGNED",
+     "why_designed": "the model family name is a line of text and a dataset prefix, not a mark"
+    },
+    {
+     "name": "Nemotron-CC-v2",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC-Math-v1",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-Pretraining-Code-v3",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC",
+     "kind": "DESIGNED",
+     "why_designed": "the dataset name on a designed licence card, no object to recognise"
+    },
+    {
+     "name": "SFT",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "RL",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "Text",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Code",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Math",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Tools",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "NVIDIA Data Access Agreement",
+     "kind": "DESIGNED",
+     "why_designed": "the licence title is text on the card, not a mark and not a page"
+    },
+    {
+     "name": "CC BY 4.0",
+     "kind": "DESIGNED",
+     "why_designed": "the licence name is text on the card, the licence itself is a fact"
+    },
+    {
+     "name": "DeepSeek",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Qwen",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Mistral",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    }
+   ]
+  },
+  {
+   "beat": 6,
+   "kind": "licences",
+   "comp": "comp_b6.html",
+   "text": "كل داتا و<span class=\"accent\">رخصتها</span> وكل داتاسيت ليها بطاقة على هاجينج فيس بتقول اتبنت إزاي ومين اتعلم عليها",
+   "subjects": [
+    {
+     "name": "nvidia",
+     "kind": "LOGO",
+     "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Hugging Face",
+     "kind": "LOGO",
+     "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Nemotron",
+     "kind": "DESIGNED",
+     "why_designed": "the model family name is a line of text and a dataset prefix, not a mark"
+    },
+    {
+     "name": "Nemotron-CC-v2",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC-Math-v1",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-Pretraining-Code-v3",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC",
+     "kind": "DESIGNED",
+     "why_designed": "the dataset name on a designed licence card, no object to recognise"
+    },
+    {
+     "name": "SFT",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "RL",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "Text",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Code",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Math",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Tools",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "NVIDIA Data Access Agreement",
+     "kind": "DESIGNED",
+     "why_designed": "the licence title is text on the card, not a mark and not a page"
+    },
+    {
+     "name": "CC BY 4.0",
+     "kind": "DESIGNED",
+     "why_designed": "the licence name is text on the card, the licence itself is a fact"
+    },
+    {
+     "name": "DeepSeek",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Qwen",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Mistral",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    }
+   ]
+  },
+  {
+   "beat": 7,
+   "kind": "ask",
+   "comp": "comp_b7.html",
+   "text": "أنهي داتا <span class=\"accent\">بأي رخصة</span> وهنا الفرق اللي محدش بيقوله",
+   "subjects": [
+    {
+     "name": "nvidia",
+     "kind": "LOGO",
+     "file": "assets/icons/nvidia_wordmark.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Hugging Face",
+     "kind": "LOGO",
+     "file": "assets/icons/huggingface.svg",
+     "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+     "licence": "CC0 1.0 (Simple Icons)",
+     "date": "2026-12-11"
+    },
+    {
+     "name": "Nemotron",
+     "kind": "DESIGNED",
+     "why_designed": "the model family name is a line of text and a dataset prefix, not a mark"
+    },
+    {
+     "name": "Nemotron-CC-v2",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC-Math-v1",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-Pretraining-Code-v3",
+     "kind": "DESIGNED",
+     "why_designed": "a dataset name set as text in a designed list, no object to recognise"
+    },
+    {
+     "name": "Nemotron-CC",
+     "kind": "DESIGNED",
+     "why_designed": "the dataset name on a designed licence card, no object to recognise"
+    },
+    {
+     "name": "SFT",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "RL",
+     "kind": "DESIGNED",
+     "why_designed": "a training-stage acronym inside the stage card, nothing to photograph"
+    },
+    {
+     "name": "Text",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Code",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Math",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "Tools",
+     "kind": "DESIGNED",
+     "why_designed": "the domain is an idea carried by a card and its icon, no object to photograph"
+    },
+    {
+     "name": "NVIDIA Data Access Agreement",
+     "kind": "DESIGNED",
+     "why_designed": "the licence title is text on the card, not a mark and not a page"
+    },
+    {
+     "name": "CC BY 4.0",
+     "kind": "DESIGNED",
+     "why_designed": "the licence name is text on the card, the licence itself is a fact"
+    },
+    {
+     "name": "DeepSeek",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Qwen",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    },
+    {
+     "name": "Mistral",
+     "kind": "DESIGNED",
+     "mark": false,
+     "why_designed": "the generator name is a chip in a list of names, no mark is shown"
+    }
+   ]
+  }
+ ]
+}
