@@ -255,3 +255,30 @@ changes.
 
 Word and beat times are still measured from the file itself (section 6), and the only processing the voice ever gets
 is the master chain: unity gain into the mix, then the ceiling.
+
+## A real image or a design: the line is what the viewer does (locked 2026-12-11)
+
+The question is not "which looks better". It is: **will the viewer do this step themselves after the film?** If yes,
+the frame shows the real thing. If the frame is making a point rather than showing a step, it is designed.
+
+**Real image** - a screenshot of the app screen, the download page, the sign-in sheet, the settings row: anything the
+viewer is about to open on their own phone. And **every brand icon and every logo, without exception**: the mark is the
+recognition, so it comes from the official source and is never drawn, redrawn, approximated or re-lettered. A drawn
+stand-in for a logo is always wrong, and a drawn stand-in for anything else needs a written reason that no real source
+exists (`docs/SOURCING.md`, the sourcing gate).
+
+**Design** - a pre-roll ad strip, a feeling, a promise, a dramatised scene, a card that stands for an idea: a beat that
+is an argument rather than a step. Designed surfaces still follow "Every surface arrives full": the form carries real
+content, never a grey placeholder.
+
+**A screenshot ships only if it is clean.** Three things make it a defect rather than an image: an editor artifact in
+it (a selected element, a bounding box, a cursor, a browser extension badge, a notification), a partial crop of a
+surface the beat names (half a page, a cut-off dialog, a truncated row), and dead empty space inside the card where the
+content should be. A screenshot with any of the three is fixed or replaced, never shipped as neutral.
+
+What this rules out: drawing an app screen because a clean screenshot is inconvenient, designing a card to stand in
+for a page the viewer is about to visit, and keeping a screenshot whose only problem is that it was captured badly.
+
+How it is checked: the real-image half is a gate (`docs/SOURCING.md`, `tools/sourcing.py` runs for every project, and
+a named thing without a real image and a provenance line fails the build). The clean-screenshot half is a review step
+on the beat, and the reviewer is whoever assembles the frame.
