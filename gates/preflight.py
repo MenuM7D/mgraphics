@@ -209,6 +209,9 @@ def main():
         # the golden fixture is a real encoded film kept in the repo, so the deliverable gate measures a real file
         # on every run instead of standing down
         subjects.append("fixtures/golden")
+        # and the soundcheck: a real 4.5 s film built by the job, because an integrated loudness needs 3 s and the
+        # golden fixture is 1.5 s by design
+        subjects.append("fixtures/soundcheck")
 
         # One subject at a time, subjects in parallel: the gates of one project share its build directory, so they
         # stay sequential, while four projects can be measured at once. The wall clock is what makes this runnable in
@@ -246,8 +249,11 @@ def main():
             return subj, row, "\n".join(log)
 
         table = {}
-        with ThreadPoolExecutor(max_workers=min(2, len(subjects))) as ex:
-            results = list(ex.map(measure, subjects))
+        # One subject at a time. Coverage used to measure two at once, and on the runner the browser gates died there
+        # ("could not sample the film") while the same gates passed when each subject ran in its own process: two
+        # Chromes and two Python processes on a small runner is the whole difference. Serial costs wall clock and buys
+        # a verdict, which is the trade this job exists to make.
+        results = [measure(subj) for subj in subjects]
         for subj, row, log in results:
             print("\n" + "#" * 70 + "\n# %s\n" % subj)
             print(log)

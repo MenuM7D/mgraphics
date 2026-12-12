@@ -22,6 +22,17 @@ import _project
 
 TARGET_I = (-15.0, -13.0)      # the -14 LUFS target with 1 LU either side: a film is mastered, not trimmed per build
 MAX_TP = -1.0                  # dBTP ceiling
+MIN_INTEGRATED_SECONDS = 3.0   # below this there is no integrated loudness to measure (EBU R 128)
+
+
+def _duration(path):
+    """The file's audio duration, or None when ffprobe cannot say."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", path], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return None
 
 
 def measure(mp4):
@@ -44,6 +55,14 @@ def main():
         print("FAIL loudness: no .mp4 in %s - nothing has been delivered to measure" % _project.rel(project))
         return 1
     mp4 = mp4s[-1]
+    # EBU R 128 needs three seconds of audio before an integrated loudness exists at all. A shorter file (the golden
+    # fixture is 1.5 s) has no number to judge, and a number the meter invented is worse than no verdict: the gate
+    # stands down and says why, rather than passing a file it never measured or exempting a file by its name.
+    dur = _duration(mp4)
+    if dur is not None and dur < MIN_INTEGRATED_SECONDS:
+        print("SKIP loudness: %s is %.2fs, too short for an integrated measurement (EBU R 128 needs %.0fs)"
+              % (os.path.basename(mp4), dur, MIN_INTEGRATED_SECONDS))
+        return 77
     d = measure(mp4)
     if d is None:
         print("FAIL loudness: ffmpeg loudnorm could not measure %s" % os.path.basename(mp4))
