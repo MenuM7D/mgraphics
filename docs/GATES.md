@@ -259,5 +259,5 @@ names the family for each motion, and the gates check the name is one the reel m
 **The level is measured on each cue's own stem.** `engine/sfx.py` now writes `build/sfx.wav` and the film's `gen.py`
 writes one rendered stem per cue (`build/stems/cue_NN.wav`). `cue_offset_gate.py` reads the peak of each of those files
 and requires it within 1.5 dB of the table's absolute value. Cues 50 ms apart used to share a measurement window, and
-the voice used to sit on top of the measurement; neither can reach this number. Measured on the shopping film: 27 cues,
-worst miss 0.01 dB.
+the voice used to sit on top of the measurement; neither can reach this number. Measured on the shopping film: 25 cues,
+worst miss 0.00 dB.

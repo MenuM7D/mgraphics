@@ -98,3 +98,20 @@ Clustering: k-means (k=6) on six measured features of the audio in a +-300 ms wi
 | 70 | 81.90 | appears | -20 ms | 20 ms | 3475 Hz | no transient |
 | 71 | 83.37 | moves | -10 ms | 20 ms | 6176 Hz | tick_3 |
 | 72 | 83.87 | leaves | -40 ms | 40 ms | 3540 Hz | tick |
+
+## From the six clusters to the five families in the table
+
+The clustering found six groups holding 31 transients; `sound/motion_sound.json` carries five families holding the same
+31, because two of the six were the same shape measured on very few motions:
+
+| cluster | motions | family in the table |
+|---|---|---|
+| tail | 11 | **tail** (11) |
+| knock | 8 | **knock** (8) |
+| tick | 7 | **tick** (8, with tick_3 folded in) |
+| tick_3 | 1 | **tick** - 20 ms, 6176 Hz: the same short high click, one motion |
+| knock_4 | 2 | **crack** (2) - 100 ms but 6067 Hz, twice as bright as knock |
+| tail_5 | 2 | **impact** (2) - 370 ms and the loudest transient in the reel (60.9 dB over its window) |
+
+The measured transient levels across those five, taken at each onset: tick +0.4, knock -2.4, crack **-4.2**, tail +0.1,
+impact +2.0 dBFS. The table's comment used to say the range was -2.4..+2.0; the real range is **-4.2..+2.0**.
