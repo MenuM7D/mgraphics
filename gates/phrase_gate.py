@@ -6,7 +6,7 @@ moving at the very end. The rule: if a beat's line describes something, that thi
 the phrase, not only at its last cue. This gate samples the declared element across its phrase and
 fails if it holds still for the first part of it.
 """
-import os, sys
+import os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _project, _motion

@@ -92,6 +92,29 @@ registry = json.loads((ROOT / "assets" / "sfx" / "library" / "registry.json").re
 by_family = {}
 for row in registry["files"]:
     by_family.setdefault(row["family"], row)
+# The older example sounds (assets/sfx/<family>) are not in the library registry; their provenance is the INDEX.md
+# table that ships beside them, so it is read rather than left blank.
+index = (ROOT / "assets" / "sfx" / "INDEX.md").read_text(encoding="utf-8")
+rows = []
+for line in index.splitlines():
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    if len(cells) < 6 or cells[0] in ("Category", "") or cells[0].startswith("---"):
+        continue
+    rows.append((cells[0].strip("` "), cells[3], cells[5]))
+for fam, pack, lic in rows:
+    page = re.search(r"https?://\S+", pack)
+    if page:
+        by_family.setdefault(fam, {"source_page": page.group(0), "license": lic})
+# a row that says "same <something> pack" points at the row that names that pack, so the source page comes from there
+for fam, pack, lic in rows:
+    if fam in by_family:
+        continue
+    words = [w for w in pack.replace("same", " ").replace("pack", " ").split() if len(w) > 3]
+    for fam2, pack2, lic2 in rows:
+        page2 = re.search(r"https?://\S+", pack2)
+        if page2 and words and words[0].lower() in pack2.lower():
+            by_family[fam] = {"source_page": page2.group(0), "license": lic2}
+            break
 
 events = json.loads((build / "sfx_events.json").read_text(encoding="utf-8"))
 cues = []

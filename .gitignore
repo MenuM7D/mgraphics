@@ -13,3 +13,5 @@ projects/reel_ref_clone/out/*.mp4
 
 # the CC0 sound library ships with the repo: it is source, not a render output
 !assets/sfx/library/**
+# produced by a build, never committed
+projects/*/build/

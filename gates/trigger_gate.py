@@ -6,7 +6,7 @@ comes out of it: an element may only start moving when its trigger happens, and 
 is a spoken word or a press. This gate samples each declared element from the beat's start to its
 trigger and fails if a single sample differs.
 """
-import os, sys
+import os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _project, _motion

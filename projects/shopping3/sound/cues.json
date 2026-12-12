@@ -81,8 +81,8 @@
    "cat": "ding",
    "gain": 0.55,
    "event": "a state that lands: it is on",
-   "source": "",
-   "licence": ""
+   "source": "https://opengameart.org/content/bell-dingschimes",
+   "licence": "CC0"
   },
   {
    "t": 5.725,
@@ -99,8 +99,8 @@
    "cat": "celebrate",
    "gain": 0.6,
    "event": "the brand reveal",
-   "source": "",
-   "licence": ""
+   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "licence": "CC0"
   },
   {
    "t": 6.2,
@@ -162,8 +162,8 @@
    "cat": "celebrate",
    "gain": 0.6,
    "event": "the brand reveal",
-   "source": "",
-   "licence": ""
+   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "licence": "CC0"
   },
   {
    "t": 11.993,
@@ -216,8 +216,8 @@
    "cat": "ding",
    "gain": 0.55,
    "event": "a state that lands: it is on",
-   "source": "",
-   "licence": ""
+   "source": "https://opengameart.org/content/bell-dingschimes",
+   "licence": "CC0"
   },
   {
    "t": 15.3,
@@ -243,8 +243,8 @@
    "cat": "celebrate",
    "gain": 0.6,
    "event": "the brand reveal",
-   "source": "",
-   "licence": ""
+   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "licence": "CC0"
   },
   {
    "t": 16.695,
@@ -315,8 +315,8 @@
    "cat": "riser",
    "gain": 0.45,
    "event": "the film ends",
-   "source": "",
-   "licence": ""
+   "source": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds",
+   "licence": "CC0"
   }
  ]
 }
