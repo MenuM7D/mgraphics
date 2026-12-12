@@ -7,7 +7,6 @@ measuring the deliverable, not the intention.
     python3 gates/deliverable_gate.py --project projects/shopping3
 """
 import json
-import json
 import os
 import subprocess
 import sys
@@ -15,8 +14,10 @@ import sys
 import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROJECT = _project.rel(_project.path())
-PDIR = os.path.join(ROOT, PROJECT)
+# The project path is taken as given, absolute or relative to the repo root. A gate that only works on paths inside
+# projects/ cannot be measured against a throwaway project, and a gate that cannot be tested is a gate nobody trusts.
+PDIR = _project.path()
+PROJECT = _project.rel(PDIR) if PDIR.startswith(ROOT) else PDIR
 W, H, FPS = 1080, 1920, "60/1"
 TOL = 0.35
 
@@ -38,6 +39,23 @@ def main():
         print("FAIL deliverable: no .mp4 in %s - nothing has been encoded" % PROJECT)
         return 1
     mp4 = os.path.join(PDIR, mp4s[-1])
+    # A file is a deliverable only if a delivery render produced it. An --eval run measures the DOM and writes no
+    # frames at all, and it cannot write into out/; a file with no record, or with a record that says eval, is refused.
+    prov_path = os.path.join(PDIR, "build", "render-provenance.json")
+    prov = {}
+    if os.path.exists(prov_path):
+        try:
+            prov = json.load(open(prov_path, encoding="utf-8"))
+        except Exception:
+            prov = {}
+    if not prov:
+        print("FAIL deliverable: %s has no build/render-provenance.json - nothing records that a delivery render "
+              "produced it (an eval run never writes this file)" % mp4s[-1])
+        return 1
+    if prov.get("mode") != "delivery" or int(prov.get("frames") or 0) <= 0:
+        print("FAIL deliverable: %s was produced by a %r run with %r frames - only a delivery render ships"
+              % (mp4s[-1], prov.get("mode"), prov.get("frames")))
+        return 1
     info = probe(mp4)
     if info is None:
         print("FAIL deliverable: ffprobe cannot read %s" % _project.rel(mp4))

@@ -42,5 +42,7 @@ jobs:
           if python gates/sound_source_gate.py --project fixtures/negative/hand_sound; then
             echo "::error::sound_source_gate passed a hand-written sound design"; exit 1
           fi
+      - name: an eval run measures and a delivery render ships, and neither can pretend to be the other
+        run: python tools/test_eval_door.py
       - name: tests
         run: python -m pytest -q tests || true

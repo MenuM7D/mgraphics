@@ -52,7 +52,7 @@ def main():
     os.makedirs(os.path.join(fake, "build"))
     os.makedirs(os.path.join(fake, "out"))
     shutil.copy(os.path.join(PROJ, "build", "timeline.json"), os.path.join(fake, "build", "timeline.json"))
-    open(os.path.join(fake, "out", "master.mp4"), "wb").write(b"not a real film")
+    open(os.path.join(fake, "master.mp4"), "wb").write(b"not a real film")
     r = run([sys.executable, os.path.join(ROOT, "gates", "deliverable_gate.py"), "--project", fake], cwd=ROOT)
     check(r.returncode != 0 and "no build/render-provenance.json" in (r.stdout + r.stderr),
           "deliverable_gate refuses an mp4 with no delivery record")
