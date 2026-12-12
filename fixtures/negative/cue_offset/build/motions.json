@@ -1,0 +1,25 @@
+{
+ "film": "negative",
+ "motions": [
+  {
+   "i": 0,
+   "t": 5.0,
+   "type": "appears",
+   "family": "swish",
+   "silent": false,
+   "layers": 1,
+   "label": ""
+  }
+ ],
+ "sfx": [
+  {
+   "at": 5.4,
+   "k": "x",
+   "family": "swish",
+   "motion": 0,
+   "gain_db": -14,
+   "g": 0.1
+  }
+ ],
+ "silent": []
+}

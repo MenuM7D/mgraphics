@@ -196,6 +196,21 @@ def sfx_track(cfg, tl, total, build_dir=None):
     set_film(cfg.get('name') or '')
     GAIN = {'impact': .9, 'fall': .5, 'confirm': .5, 'card': .45, 'chip': .5, 'tick': .32, 'slide': .5,
             'click': .5, 'deny': .5, 'riser': .45}
+    if 'motion_plan' in cfg:
+        # An explicit motion plan is exclusive. Metadata identifies the layer's event without passing that
+        # metadata to make() as a synth override, which would bypass the sample library.
+        for seed, cue in enumerate(cfg['motion_plan']['sfx'], 1):
+            at, kind, gain = cue['at'], cue['k'], cue['g']
+            if not 0 <= at < total:
+                raise ValueError(f"planned {kind} at {at}s is outside the film ({total}s)")
+            picked = len(_PICKS)
+            sample = make(kind, cfg, seed)
+            if len(_PICKS) != picked + 1:
+                raise ValueError(f'planned {kind} has no recorded library sample')
+            _place(buf, sample, at, gain)
+            ev.append((at, kind, gain, {'motion': cue['motion'], 'sample': _PICKS[-1],
+                                        'family': cue['family']}))
+        return buf, ev
     planned = (Path(build_dir) / 'cues.json') if build_dir else None
     if planned and planned.exists():
         # engine/cues.py derived these from each scene's own tweens: every cue has a motion, a word and a frame.
@@ -269,7 +284,19 @@ def mix(cfg, build, tl, narration_wav):
     x = (np.clip(out, -1, 1) * 32767).astype(np.int16)
     p = build / 'mix.wav'; w = wave.open(str(p), 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(x.tobytes()); w.close()
     (build / 'sfx_events.json').write_text(json.dumps(ev))
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(p), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', str(build / 'audio.m4a')], check=True)
+    if 'motion_plan' in cfg:
+        events = [{'at': at, 'kind': kind, 'motion': meta['motion']} for at, kind, _, meta in ev]
+        (build / 'mix-events.json').write_text(json.dumps(events, indent=1) + '\n')
+    normalizer = ['-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100']
+    if 'motion_plan' in cfg:
+        # Keep the completed WAV that the delivery audio is encoded from, not the pre-normalization intermediate.
+        master = build / 'mix-master.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(p), *normalizer,
+                        '-c:a', 'pcm_s16le', str(master)], check=True)
+        master.replace(p)
+        normalizer = []
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(p), *normalizer,
+                    '-c:a', 'aac', '-b:a', '160k', str(build / 'audio.m4a')], check=True)
     used = sorted(set(_PICKS))
     log('mix: music' if m else 'mix: no music',
         f'{len(ev)} sfx events, {len(used)} distinct sounds, peak {pk:.2f}')

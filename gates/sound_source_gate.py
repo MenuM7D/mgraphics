@@ -8,6 +8,11 @@ is exactly what the shopping film did, and the owner heard it immediately («ن�
 This gate fails when: the engine's mix did not run (no build/sfx_events.json), the project's sound script does not go
 through engine.sfx, the film has no contact triple, or the sound is one hand-written waveform generator.
 
+Since 2026-12-12 a film may also be scored from the motion table (`sound/motion_sound.json` through
+`engine/motion_sound.py`), which plans every cue from a declared motion and gives each motion type its own layer count.
+When `build/motions.json` is present and every cue in it names a family the table holds, the table IS the landing
+design and the contact triple is no longer required of that film - the owner's rule replaced the device.
+
     python3 gates/sound_source_gate.py --project projects/shopping3
 """
 import json
@@ -78,17 +83,40 @@ def main():
         unknown = [k for k in kinds if k not in ENGINE_KINDS]
         if unknown:
             bad.append("cue kinds outside the engine's set: %s" % unknown)
-        if len(kinds) < MIN_KINDS:
-            bad.append("only %d distinct cue kinds (%s); the engine places at least %d in a four-beat film"
-                       % (len(kinds), ", ".join(kinds), MIN_KINDS))
         triple = {"impact", "confirm", "card"}
         beats_with_triple = 0
         for t in sorted({round(e[0], 2) for e in ev}):
             window = {e[1] for e in ev if 0 <= e[0] - t <= 0.17}
             if triple <= window:
                 beats_with_triple += 1
-        if beats_with_triple < 1:
-            bad.append("no contact triple (impact+confirm+card) anywhere: every object landing is a single sound")
+        motion_plan = os.path.join(PROJECT, "build", "motions.json")
+        from_table = False
+        if os.path.exists(motion_plan):
+            mp = json.load(open(motion_plan, encoding="utf-8"))
+            tbl = json.load(open(os.path.join(ROOT, "sound", "motion_sound.json"), encoding="utf-8"))
+            fams = set(tbl["families"])
+            cues = mp.get("sfx", [])
+            from_table = bool(cues) and all(c.get("family") in fams for c in cues)
+            if from_table:
+                print("scored from the motion table: %d motions, %d cues, %d silent"
+                      % (len(mp.get("motions", [])), len(cues), len(mp.get("silent", []))))
+        if from_table:
+            from collections import Counter
+            planned = Counter((round(c["at"], 3), c["k"]) for c in cues)
+            mixed = Counter((round(e[0], 3), e[1]) for e in ev)
+            if planned != mixed:
+                bad.append(f"motion plan differs from the mix: missing {dict(planned - mixed)}; "
+                           f"unexpected {dict(mixed - planned)}")
+            counts = Counter(c["family"] for c in cues)
+            print("motion-family counts: " + ", ".join(f"{k}={v}/{len(cues)}" for k, v in sorted(counts.items())))
+            if len(counts) < 3 or max(counts.values()) * 2 > len(cues):
+                bad.append("motion-table mix needs at least 3 families and none may exceed 50%")
+        elif len(kinds) < MIN_KINDS:
+            bad.append("only %d distinct cue kinds (%s); the engine places at least %d in a four-beat film"
+                       % (len(kinds), ", ".join(kinds), MIN_KINDS))
+        if beats_with_triple < 1 and not from_table:
+            bad.append("no contact triple (impact+confirm+card) anywhere and no motion-table plan: every object "
+                       "landing is a single sound")
         print("kinds %d (%s), events %d, contact triples %d"
               % (len(kinds), ", ".join(kinds), len(ev), beats_with_triple))
 

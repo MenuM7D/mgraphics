@@ -47,6 +47,10 @@ GATES = [
     "collision_gate.py",      # a word may not sit on a box that is not its own container
     "clip_gate.py",           # nothing is cut by its container unless it is declared as a bleed
     "no_progress_gate.py",    # no bar in a film may read as a progress bar or a length indicator
+    "motion_cue_gate.py",     # every declared motion has its sound, and no sound is off the table
+    "cue_family_gate.py",     # the family is the one the table names for that motion type
+    "cue_offset_gate.py",     # the offset is inside the table window, and the level is on the file
+    "cue_order_gate.py",      # one family never serves two different motion types in a row
     "motion_rate_gate.py",    # 60 fps is measured on the frames: a 24 fps hold in a 60 fps file fails
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]
@@ -234,7 +238,7 @@ def main():
                 else:
                     rc, out = run_gate(g, subj, quiet=True)
                 log.append(out.rstrip())
-                row[g] = "pass" if rc == 0 else "FAIL"
+                row[g] = {0: "pass", 77: "skip"}.get(rc, "FAIL")
             return subj, row, "\n".join(log)
 
         table = {}
@@ -284,7 +288,10 @@ def main():
             skipped.append(g)
             continue
         print("\n=== %s" % g)
-        if run_gate(g, project) != 0:
+        rc = run_gate(g, project)
+        if rc == 77:
+            skipped.append(g)
+        elif rc != 0:
             failed.append(g)
     print("\n" + "=" * 60)
     ran = len(gates) - len(skipped)
@@ -293,7 +300,7 @@ def main():
         for g in failed:
             print("  - " + g)
         return 1
-    print("PREFLIGHT: PASS - %d %s gates green on %s, %d stood down for missing inputs"
+    print("PREFLIGHT: PASS - %d %s gates green on %s, %d stood down"
           % (ran, stage or "all", project or "the fixture", len(skipped)))
     return 0
 

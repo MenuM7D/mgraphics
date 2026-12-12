@@ -1,0 +1,178 @@
+{
+ "version": 1,
+ "measured_on": "video-edf769ed.mp4 (576x1024, 30 fps, 86.0 s) - the reel the owner sent on 2026-12-12",
+ "why": "The owner: «عايز نظام SFX بيمشي مع كل حركة ليها علاقة بالفيديو، مش عشوائي. حرفيا كل حركة لها SFX والSFX متماشي مع الحركات بالميلي سلك». So a motion type names its sound: family, offset window, layer count and an ABSOLUTE peak level. Nothing in a film may make a sound that is not on this table.",
+ "gain": "Cue target in dBFS before mix-bus and delivery normalization. The offset gate compares the scheduled and actual mixer events, and compares duration and RMS with the normalized WAV if a current MP4 is available.",
+ "families": {
+  "tick": {
+   "engine_kind": "tick",
+   "length_ms": [
+    10,
+    45
+   ],
+   "centroid_hz": [
+    3000,
+    8000
+   ],
+   "what": "a short high click: a word advancing, a small state change"
+  },
+  "knock": {
+   "engine_kind": "pop",
+   "length_ms": [
+    50,
+    100
+   ],
+   "centroid_hz": [
+    800,
+    3000
+   ],
+   "what": "a woody contact: a line of text arriving, a chip lighting"
+  },
+  "thud": {
+   "engine_kind": "impact",
+   "length_ms": [
+    40,
+    90
+   ],
+   "centroid_hz": [
+    80,
+    600
+   ],
+   "what": "weight landing: a ground change, a heavy object"
+  },
+  "swish": {
+   "engine_kind": "whoosh",
+   "length_ms": [
+    120,
+    400
+   ],
+   "centroid_hz": [
+    1000,
+    3500
+   ],
+   "what": "air moving: something entering, leaving or travelling"
+  },
+  "riser": {
+   "engine_kind": "riser",
+   "length_ms": [
+    250,
+    900
+   ],
+   "centroid_hz": [
+    500,
+    4000
+   ],
+   "what": "a build: the frame about to turn"
+  },
+  "tail": {
+   "engine_kind": "card",
+   "length_ms": [
+    300,
+    700
+   ],
+   "centroid_hz": [
+    400,
+    2500
+   ],
+   "what": "a decay: something fading out, a consequence"
+  }
+ },
+ "motions": {
+  "appears": {
+   "family": "swish",
+   "offset_ms": [
+    0,
+    60
+   ],
+   "layers": 1,
+   "gain_db": -14
+  },
+  "moves": {
+   "family": [
+    "tick",
+    "swish"
+   ],
+   "offset_ms": [
+    0,
+    0
+   ],
+   "layers": 1,
+   "gain_db": -16
+  },
+  "leaves": {
+   "family": [
+    "swish",
+    "tail"
+   ],
+   "offset_ms": [
+    0,
+    80
+   ],
+   "layers": 1,
+   "gain_db": -15
+  },
+  "text_change": {
+   "family": "knock",
+   "offset_ms": [
+    0,
+    0
+   ],
+   "layers": 1,
+   "gain_db": -12
+  },
+  "caption_advance": {
+   "family": "tick",
+   "offset_ms": [
+    0,
+    0
+   ],
+   "layers": 1,
+   "gain_db": -20
+  },
+  "state_swap": {
+   "family": [
+    "knock",
+    "tick"
+   ],
+   "offset_ms": [
+    0,
+    0
+   ],
+   "layers": 2,
+   "gain_db": -12
+  },
+  "ground_change": {
+   "family": [
+    "thud",
+    "riser"
+   ],
+   "offset_ms": [
+    -50,
+    0
+   ],
+   "layers": 2,
+   "gain_db": -10
+  },
+  "camera_push": {
+   "family": null,
+   "offset_ms": null,
+   "layers": 0,
+   "gain_db": null,
+   "silent": true,
+   "why": "the object growing 100% to 102% inside its own beat: the bed and the voice carry it. Declared silent on purpose, and counted in the report so 'silent' is a decision, not a gap."
+  }
+ },
+ "rules": [
+  "every declared motion has its cue(s); a cue with no motion is a defect, not a flourish",
+  "the family is the one this table names for that motion type, or one of the alternatives it lists",
+  "the offset is inside the window in milliseconds, signed: negative means the sound starts before the motion",
+  "the layer count is the table's; no motion takes a sound the table does not name",
+  "a family may not serve two different motion types back to back - that is what makes a track feel random",
+  "a silent motion is declared with family null and layers 0, and is reported by count",
+  "The first caption is already on screen and is silent. A caption cue within 50 ms of a non-caption cue is suppressed in the plan, never moved or suppressed during the mix."
+ ],
+ "caption_policy": {
+  "keep_first_silent": true,
+  "suppress_within_ms_of_non_caption_cue": 50
+ }
+}

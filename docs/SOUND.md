@@ -43,3 +43,18 @@ but ticks fails with the share it reached; the interaction demo's ten cues are s
 Music is separate and still code-generated per film (`engine/synth.py`, mood per video), and it stays at least 12 dB
 under the voice.
 
+
+
+## The motion table (2026-12-12)
+
+Sound is not chosen per element any more. `sound/motion_sound.json` names, for each motion type, the family, the offset
+window, the layer count and a dBFS target before final mix normalization; `engine/motion_sound.py` plans from it and `gates/cue_*_gate.py`
+holds the plan to it. The rule in the owner's words: «حرفيا كل حركة لها SFX والSFX متماشي مع الحركات بالميلي سلك».
+
+1. No cue without a motion. Every motion is voiced or records why it is silent or its caption cue was suppressed.
+2. The family is the table's for that motion type; a type with two families must say which one it took.
+3. The offset is inside the window, signed. Sound starts with the motion; up to 50 ms of lead is normal for a swish.
+4. The gate compares scheduled cues with actual mixer events. If a current MP4 is available, the gate checks its decoded audio duration and RMS against the normalized mix WAV.
+5. One family may not serve two different motion types in a row. That repetition is what makes a track feel random.
+6. A motion the film deliberately leaves silent is declared (`family: null`) and counted in the report. The opening caption and caption advances within 50 ms of a non-caption cue are recorded as suppressed.
+7. A motion-table mix needs at least three sound families, none over 50%. Layers of one declared event may land together; the six-frame floor still applies to unrelated events.

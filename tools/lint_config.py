@@ -147,7 +147,7 @@ def lint_project(pdir, fails):
             raw = json.loads(cue_file.read_text(encoding='utf-8'))
             rows = raw.get('cues', raw) if isinstance(raw, dict) else raw
             cues = [{'id': r.get('id') or r.get('sound') or r.get('kind'),
-                     'cat': r.get('cat') or r.get('family') or r.get('kind')}
+                     'cat': r.get('family') or r.get('cat') or r.get('kind')}
                     for r in rows if (r.get('id') or r.get('sound') or r.get('kind'))]
         else:
             cues = [c for c in plan_ids(cfg, pdir) if c.get('id')]
@@ -159,7 +159,10 @@ def lint_project(pdir, fails):
             fam_top = max(fams.count(f) for f in fams) / len(fams)
             if distinct < 4:
                 fails.append(f'{name}: {len(ids)} sound cues use only {distinct} distinct sounds; a film needs at least 4')
-            if fam_top > 0.6:
+            motion_scored = isinstance(raw, dict) and raw.get('scoring') == 'motion_table' if cue_file.exists() else False
+            if motion_scored and len(set(fams)) < 3:
+                fails.append(f'{name}: motion table mix needs at least 3 sound families, got {len(set(fams))}')
+            if fam_top > (0.5 if motion_scored else 0.6):
                 worst_fam = max(set(fams), key=fams.count)
                 fails.append(f'{name}: {100 * fam_top:.0f}% of the sound cues are the {worst_fam} family '
                              f'({fams.count(worst_fam)} of {len(fams)}); one sound for the whole film is the failure '

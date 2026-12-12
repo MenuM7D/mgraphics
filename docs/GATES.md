@@ -213,3 +213,37 @@ bar, and the workflow fails the build if this gate ever passes it.
 class) fails before anything is rendered. `gates/rail_gate.py` — which required a numbered rail in every beat and
 would have argued for the opposite — is deleted, `docs/MOTION_DEVICES.md` retires D04, and the fixture's two beats no
 longer carry it.
+
+
+## 2026-12-12: the sound follows the motion, and the table is the only source of it
+
+The owner on the v4 sound: «الSFX م ماشي مع الصوت ولا الحركات... عايز نظام SFX بيمشي مع كل حركة ليها علاقة بالفيديو،
+مش عشوائي. حرفيا كل حركة لها SFX والSFX متماشي مع الحركات بالميلي سلك». The measurement he was reacting to says the
+problem is not amount or sharpness: the reference reel runs 2.96 sounds a second, the film ran 3.67, and it still felt
+unrelated. What was wrong is which sound sat on which motion.
+
+**`sound/motion_sound.json` is the table.** Eight motion types, six sound families, and for each type: the family it may
+take, the offset window in milliseconds, the layer count, and a cue target in dBFS before mix-bus and delivery
+normalization. A film declares what its elements are (`build/motions.json`); `engine/motion_sound.py` turns each declaration into
+the cue the table names and nothing else. A hand-picked cue cannot get into a film any more: `projects/shopping3/sound/
+gen.py` no longer contains a sound for any element, only the motion type each element is.
+
+**The four gates, each proved on a real negative:**
+
+| gate | what it holds | its negative |
+|---|---|---|
+| `motion_cue_gate.py` | every declared motion has exactly the layers the table names; no cue sits on no motion; silent motions are counted and printed | `fixtures/negative/cue_missing` - a motion with no sound |
+| `cue_family_gate.py` | the family is the one the table names for that motion type | `fixtures/negative/cue_family` - an appear voiced with a tick |
+| `cue_offset_gate.py` | the offset sits inside the table window, and the actual mixer log matches the plan | `fixtures/negative/cue_offset` - a swish 400 ms late |
+| `cue_order_gate.py` | one family never serves two different motion types in a row | `fixtures/negative/cue_order` - knock on a text change then knock on a state swap |
+
+**Actual mix.** `build/mix-events.json` records each mixed cue and its motion ID, time and engine kind, including
+repeated layers. The comparison uses multiplicities, so an extra or missing copy fails. A missing WAV or event log
+stands down and does not count toward coverage. CI generates both without rendering video. A current MP4, when
+present, is compared with the normalized `mix.wav` for decoded-audio duration and RMS; an old or missing delivery
+is reported separately as not measured. The first caption and caption cues within 50 ms of a non-caption cue are
+recorded as suppressed in the plan. The mixer never moves cues, and the six-frame floor still applies between
+unrelated events.
+
+**Silence is declared.** A camera push (the object growing 100% to 102% inside its beat) is a motion with family
+`null`; the gates count it and the report names it, so "silent" is a decision that shows up rather than a gap.

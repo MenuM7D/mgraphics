@@ -164,9 +164,19 @@ def main():
                              "one gesture, all of it inside the window"
                              % (TRIPLE_WINDOW, t0, ", ".join("%s at %.2fs" % (d.get("kind"), float(d.get("t", 0)))
                                                              for d in far)))
-    frames = sorted((int(round(float(c.get("t", 0)) * FPS)), round(float(c.get("t", 0)), 3)) for c in cues)
-    for (a, ta), (b, tb) in zip(frames, frames[1:]):
-        if ta in grouped and tb in grouped:
+    verified_layers = set()
+    import _motions
+    plan = _motions.plan(project)
+    if plan:
+        from collections import Counter
+        planned = Counter((c["motion"], round(c["at"], 3), c["k"]) for c in plan["sfx"])
+        actual = Counter((c.get("motion"), round(float(c["t"]), 3), c["kind"]) for c in cues)
+        if planned == actual:
+            verified_layers = {m["i"] for m in plan["motions"] if m["layers"] > 1}
+    frames = sorted(((int(round(float(c.get("t", 0)) * FPS)), round(float(c.get("t", 0)), 3), c.get("motion"))
+                     for c in cues), key=lambda c: c[0])
+    for (a, ta, ma), (b, tb, mb) in zip(frames, frames[1:]):
+        if ma == mb and ma in verified_layers or not plan and ta in grouped and tb in grouped:
             continue
         if b - a < MIN_GAP_FRAMES:
             fails.append("two cues %d frames apart (%d and %d): the ear needs %d" % (b - a, a, b, MIN_GAP_FRAMES))

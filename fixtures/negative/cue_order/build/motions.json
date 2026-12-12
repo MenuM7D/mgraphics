@@ -1,0 +1,42 @@
+{
+ "film": "negative",
+ "motions": [
+  {
+   "i": 0,
+   "t": 5.0,
+   "type": "text_change",
+   "family": "knock",
+   "silent": false,
+   "layers": 1,
+   "label": ""
+  },
+  {
+   "i": 1,
+   "t": 6.0,
+   "type": "state_swap",
+   "family": "knock",
+   "silent": false,
+   "layers": 2,
+   "label": ""
+  }
+ ],
+ "sfx": [
+  {
+   "at": 5.0,
+   "k": "x",
+   "family": "knock",
+   "motion": 0,
+   "gain_db": -12,
+   "g": 0.1
+  },
+  {
+   "at": 6.0,
+   "k": "x",
+   "family": "knock",
+   "motion": 1,
+   "gain_db": -12,
+   "g": 0.1
+  }
+ ],
+ "silent": []
+}
