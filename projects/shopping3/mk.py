@@ -46,9 +46,9 @@ CHIPS = ["كتب", "موبايلات", "أجهزة", "ملابس", "ألعاب",
 MARKUP = [
     # 1  the three of them, named at once: the film's whole promise in one panel
     ('<div class="b1"><div class="panel">'
-     + el("عندك", '<span class="prow"><span class="mk" style="--w:206px; justify-content:center">' + icon("amazon") + '</span>'
+     + el("عندك", '<span class="prow"><span class="mk" style="--w:152px">' + icon("amazon") + '</span>'
                   '<span class="role">كل حاجة</span></span>', "prow")
-     + el("تلات", '<span class="prow"><span class="mk" style="--w:206px; justify-content:center">' + icon("olx") + '</span>'
+     + el("تلات", '<span class="prow"><span class="mk" style="--w:112px">' + icon("olx") + '</span>'
                   '<span class="role">مستعمل وجديد</span></span>', "prow")
      + el("منصات", '<span class="prow"><span class="mk" style="--w:206px">' + icon("alibaba") + '</span>'
                    '<span class="role">بالجملة</span></span>', "prow")
@@ -184,8 +184,8 @@ html, body { --accent: #2F5BEA; }
 """
 
 CSS += """
-#handle { padding-right:130px; }
-#handle:before { right:72px; }
+#handle { padding-right:72px; }
+#handle:before { right:0; }
 /* the push: every object moves under its own beat, slowly, from 100% to 103%. It is a camera move on the object, not a
    decoration drawn beside it - nothing floats in the ground and nothing appears that is not the object itself. */
 """
@@ -363,6 +363,9 @@ def main():
 
     engine = open(ENGINE, encoding="utf-8").read()
     style = re.search(r"<style>(.*?)</style>", engine, re.S).group(1)
+    # The engine film this one is built from carries NVIDIA's green as a leftover in its head. This film's accent is
+    # the violet the style lock names, and a colour nobody chose must not survive into the delivered file.
+    style = style.replace("#76B900", "#7C28E4")
     stage = "\n".join(r for r in re.split(r"(?<=\})\s*", style) if r.strip() and not re.search(r"\.b[1-7]\b", r))
 
     js = re.search(r"<script>(.*)</script>", engine, re.S).group(1)
