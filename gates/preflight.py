@@ -248,6 +248,12 @@ def main():
                 row[g] = {0: "pass", 77: "skip"}.get(rc, "FAIL")
             return subj, row, "\n".join(log)
 
+        # a cold runner can lose the very first browser boot of a step, and every measurer boots its own: warm one up
+        # here, with the same retry the measurers use, so the gates start against a browser that has already started
+        if stage in (None, "", "all", "render"):
+            warm = subprocess.run(["node", os.path.join(HERE, "warmup.mjs")], capture_output=True, text=True)
+            for line in (warm.stdout + warm.stderr).strip().splitlines()[-4:]:
+                print("warm-up: " + line)
         table = {}
         # One subject at a time. Coverage used to measure two at once, and on the runner the browser gates died there
         # ("could not sample the film") while the same gates passed when each subject ran in its own process: two
