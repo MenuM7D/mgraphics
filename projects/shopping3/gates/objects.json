@@ -1,0 +1,9 @@
+{
+ "note": "the four stage objects of this film, one per beat. docs/SCENE_OBJECTS.md: a beat is its own object, not a card with the content swapped inside it.",
+ "objects": [
+  {"beat": 1, "name": "the stack of three free bars", "selector": ".b1 .prow", "w": 820, "h": 152, "radius": 44},
+  {"beat": 2, "name": "the wide tray", "selector": ".b2 .panel", "w": 948, "h": 462, "radius": 28},
+  {"beat": 3, "name": "the pair that came apart", "selector": ".b3 .side", "w": 420, "h": 300, "radius": 44},
+  {"beat": 4, "name": "the tall ledger", "selector": ".b4 .panel", "w": 700, "h": 600, "radius": 64}
+ ]
+}

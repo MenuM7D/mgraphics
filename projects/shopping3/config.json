@@ -1,0 +1,134 @@
+{
+ "film": "film.html",
+ "image_policy": "smart",
+ "scenes": [
+  {
+   "beat": 1,
+   "kind": "three",
+   "comp": "scenes/beat_1.html",
+   "text": "لو عايز تشتري منتجات <span class=\"accent\">بجد</span> لو عايز تشتري منتجات بجد، والتسوق يبقى سهل، عندك تلات منصات أنصح بيهم.",
+   "subjects": [
+    {
+     "name": "Amazon",
+     "kind": "LOGO",
+     "file": "assets/icons/amazon.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "OLX",
+     "kind": "LOGO",
+     "file": "assets/icons/olx.svg",
+     "source": "https://www.olxgroup.com/",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "Alibaba",
+     "kind": "LOGO",
+     "file": "assets/icons/alibaba.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/4/41/Alibaba_en_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "kind": "amazon",
+   "comp": "scenes/beat_2.html",
+   "text": "أمازون فيها <span class=\"accent\">كل حاجة</span> أمازون، وطبعًا غنية عن التعريف، هتلاقي عليها كل حاجة تتخيلها ومتتخيلهاش.",
+   "subjects": [
+    {
+     "name": "Amazon",
+     "kind": "LOGO",
+     "file": "assets/icons/amazon.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "OLX",
+     "kind": "LOGO",
+     "file": "assets/icons/olx.svg",
+     "source": "https://www.olxgroup.com/",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "Alibaba",
+     "kind": "LOGO",
+     "file": "assets/icons/alibaba.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/4/41/Alibaba_en_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "kind": "olx",
+   "comp": "scenes/beat_3.html",
+   "text": "OLX مستعمل <span class=\"accent\">وجديد</span> و OLX، وهنا هتلاقي مستعمل وجديد، وكل حاجة نفسك فيها.",
+   "subjects": [
+    {
+     "name": "Amazon",
+     "kind": "LOGO",
+     "file": "assets/icons/amazon.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "OLX",
+     "kind": "LOGO",
+     "file": "assets/icons/olx.svg",
+     "source": "https://www.olxgroup.com/",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "Alibaba",
+     "kind": "LOGO",
+     "file": "assets/icons/alibaba.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/4/41/Alibaba_en_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "kind": "alibaba",
+   "comp": "scenes/beat_4.html",
+   "text": "Alibaba <span class=\"accent\">دارك ويب</span> المتاجر و Alibaba، وده تقدر تقول عليه دارك ويب المتاجر، هتلاقي عليه كل حاجة تتوقعها ومتتوقعهاش.",
+   "subjects": [
+    {
+     "name": "Amazon",
+     "kind": "LOGO",
+     "file": "assets/icons/amazon.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "OLX",
+     "kind": "LOGO",
+     "file": "assets/icons/olx.svg",
+     "source": "https://www.olxgroup.com/",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "Alibaba",
+     "kind": "LOGO",
+     "file": "assets/icons/alibaba.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/4/41/Alibaba_en_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    }
+   ]
+  }
+ ]
+}
