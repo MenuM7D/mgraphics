@@ -2,6 +2,15 @@ name: preflight
 
 # Every rule this repo has developed is enforced here or it is not enforced at all. This workflow re-implements no
 # check: it runs the same modules a local build runs, so green CI means what green on a laptop means.
+#
+# Two jobs, because two kinds of gate live here:
+#   gates         - the source gates. They read the repo and nothing else. No browser, fast, and this is the check
+#                   that must be green for a change to land.
+#   render-gates  - the gates that measure the running film. They need a browser, so they run in the Playwright image
+#                   where Chrome and its libraries are already there instead of being installed by hand on a bare
+#                   runner. Same modules, same thresholds.
+# Every failing step writes its diagnosis to $GITHUB_STEP_SUMMARY, so the reason is on the job page and not buried in
+# a log nobody can read from a phone.
 
 on:
   push:
@@ -9,60 +18,24 @@ on:
   pull_request:
 
 env:
-  NODE_PATH: /home/runner/.local/node_modules
+  NODE_PATH: /usr/lib/node_modules:/root/.local/node_modules
 
 jobs:
-  preflight:
+  gates:
+    name: gates (source)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+          python-version: "3.12"
       - name: toolchain
-        # The gates import what they import: numpy and scipy for the mix, Pillow for the frame measurements,
-        # websocket-client for the renderer's CDP client, and a real Chrome for the gates that drive a browser.
-        # A gate that cannot import is a failure, not a skip, so the runner has to be able to run every one of them.
         run: |
           python -m pip install --quiet numpy scipy pillow websocket-client
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          npm install --prefix ~/.local hyperframes@0.10.20 || true
-      - name: chrome, for the gates that measure the running film
-        # The python renderer looks for /usr/bin/google-chrome; the node measure scripts look for
-        # /usr/bin/google-chrome-stable and require puppeteer-core, which is not on the runner. Both are installed here,
-        # and the smoke test below proves the renderer answers before the gates are asked to trust it.
-        run: |
-          set -e
-          npm install --prefix "$HOME/.local" --silent puppeteer-core
-          npx --yes @puppeteer/browsers install chrome@stable --path "$HOME/chrome"
-          chrome_bin="$(find "$HOME/chrome" -type f -name chrome | head -1)"
-          test -n "$chrome_bin"
-          # Chrome for Testing needs these on a bare runner; without them it exits before it ever prints a version
-          sudo apt-get install -y -qq libgbm1 libasound2t64 libnss3 libxkbcommon0 libatk-bridge2.0-0 libgtk-3-0 ||             sudo apt-get install -y -qq libgbm1 libasound2 libnss3 libxkbcommon0 libatk-bridge2.0-0 libgtk-3-0
-          sudo ln -sf "$chrome_bin" /usr/bin/google-chrome
-          sudo ln -sf "$chrome_bin" /usr/bin/google-chrome-stable
-          echo "binary: $chrome_bin"
-          google-chrome --version
-          ldd "$chrome_bin" | grep "not found" && echo "::error::chrome is missing shared libraries" && exit 1 || true
-      - name: the renderer answers before any gate trusts it
-        env:
-          NODE_PATH: ${{ github.workspace }}/../../home/runner/.local/node_modules
-        run: |
-          set -e
-          export NODE_PATH="$HOME/.local/node_modules"
-          echo "NODE_PATH=$NODE_PATH"
-          cd projects/shopping3
-          python render.py --html film.html --dur 0 --out /tmp/smoke --env env.json --eval '1+1' | tee /tmp/smoke.txt
-          grep -q "EVAL: 2" /tmp/smoke.txt
-          cd ../..
-      - name: the fixture, and every gate proved to run somewhere
-        # One run does both jobs: the fixture is measured, then every current project, and the table at the end names
-        # which gate ran where. A gate that ran nowhere fails the step - green because nothing was measured is the one
-        # outcome worse than red. Archived projects are printed with their reason and skipped (projects/status.json).
-        run: python gates/preflight.py --coverage
+      - name: the fixture, and every source gate proved to run somewhere
+        run: python gates/preflight.py --stage source --coverage
       - name: config and provenance
         run: |
           set -e
@@ -76,7 +49,63 @@ jobs:
           if python gates/sound_source_gate.py --project fixtures/negative/hand_sound; then
             echo "::error::sound_source_gate passed a hand-written sound design"; exit 1
           fi
+      - name: standing rules
+        run: python tools/lint_config.py
+      - name: the builder wires a declared chain
+        run: python tools/test_builder.py
+      - name: the caption chunker breaks only at punctuation
+        run: python tools/test_captions.py
+      - name: what failed, on the job page
+        if: failure()
+        run: |
+          {
+            echo "### gates (source) failed"
+            echo '```'
+            python --version
+            python -c "import numpy, scipy, PIL, websocket; print('deps ok')" 2>&1 | tail -5
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  render-gates:
+    name: render-gates (the gates that measure the running film)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: mcr.microsoft.com/playwright:v1.49.0-jammy
+    steps:
+      - uses: actions/checkout@v4
+      - name: toolchain in the image
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq python3 python3-pip ffmpeg
+          python3 -m pip install --quiet numpy scipy pillow websocket-client
+      - name: the browser the image ships
+        run: |
+          set -e
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$chrome" || { echo "::error::no chrome in the playwright image"; exit 1; }
+          ln -sf "$chrome" /usr/bin/google-chrome
+          ln -sf "$chrome" /usr/bin/google-chrome-stable
+          "$chrome" --version
+      - name: the renderer answers before any gate trusts it
+        run: |
+          set -e
+          cd projects/shopping3
+          python3 render.py --html film.html --dur 0 --out /tmp/smoke --env env.json --eval '1+1' 2>&1 | tee /tmp/smoke.txt
+          grep -q "EVAL: 2" /tmp/smoke.txt
+      - name: every render gate proved to run somewhere
+        run: python3 gates/preflight.py --stage render --coverage
       - name: an eval run measures and a delivery render ships, and neither can pretend to be the other
-        run: python tools/test_eval_door.py
-      - name: tests
-        run: python -m pytest -q tests || true
+        run: python3 tools/test_eval_door.py
+      - name: what failed, on the job page
+        if: failure()
+        run: |
+          {
+            echo "### render-gates failed"
+            echo '```'
+            (google-chrome --version || google-chrome-stable --version) 2>&1 | tail -3
+            command -v google-chrome || true
+            ldd "$(readlink -f "$(command -v google-chrome || echo /usr/bin/google-chrome)")" 2>&1 | grep -i "not found" || echo "ldd: every library found"
+            echo '--- last 20 lines of the renderer smoke output'
+            tail -20 /tmp/smoke.txt 2>/dev/null || echo "(the smoke step did not run)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

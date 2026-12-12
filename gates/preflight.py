@@ -53,6 +53,17 @@ def pdir_of(project):
     return project if os.path.isabs(project) else os.path.join(ROOT, project)
 
 
+def stage_of(gate):
+    spec = NEEDS.get(gate) or {}
+    return "render" if (spec.get("browser") or spec.get("stage") == "render") else "source"
+
+
+def selected_gates(stage):
+    if stage in (None, "", "all"):
+        return list(GATES)
+    return [g for g in GATES if stage_of(g) == stage]
+
+
 def standing_down(pdir, gate):
     """The inputs this gate needs and this project does not have. Empty list = the gate can run."""
     spec = NEEDS.get(gate)
@@ -134,6 +145,10 @@ def current_projects():
 
 def main():
     argv = sys.argv[1:]
+    stage = None
+    if "--stage" in argv:
+        stage = argv[argv.index("--stage") + 1]
+    gates = selected_gates(stage)
     project = None
     if "--project" in argv:
         project = argv[argv.index("--project") + 1]
@@ -167,7 +182,7 @@ def main():
 
         def measure(subj):
             log, row = [], {}
-            for g in GATES:
+            for g in gates:
                 missing = standing_down(pdir_of(subj), g)
                 if missing:
                     log.append("\n=== %s\nSKIP %s: needs %s" % (g, g, ", ".join(missing)))
@@ -196,7 +211,7 @@ def main():
         head = "gate".ljust(24) + "".join(s.replace("projects/", "")[:14].ljust(15) for s in subjects)
         print(head)
         never, failed = [], []
-        for g in GATES:
+        for g in gates:
             row = table.get(g, {})
             cells = ""
             for s in subjects:
@@ -214,11 +229,11 @@ def main():
             print("COVERAGE: FAIL - %d gate(s) failed: %s" % (len(failed), ", ".join(failed)))
         if never or failed:
             return 1
-        print("COVERAGE: PASS - %d gates, every one ran on at least one subject, nothing failed" % len(GATES))
+        print("COVERAGE: PASS - %d gates, every one ran on at least one subject, nothing failed" % len(gates))
         return 0
 
     failed, skipped = [], []
-    for g in GATES:
+    for g in gates:
         missing = standing_down(pdir_of(project or FIXTURE), g)
         if missing:
             print("\n=== %s\nSKIP %s: needs %s" % (g, g, ", ".join(missing)))
@@ -228,14 +243,14 @@ def main():
         if run_gate(g, project) != 0:
             failed.append(g)
     print("\n" + "=" * 60)
-    ran = len(GATES) - len(skipped)
+    ran = len(gates) - len(skipped)
     if failed:
         print("PREFLIGHT: FAIL (%d of %d gates that ran)" % (len(failed), ran))
         for g in failed:
             print("  - " + g)
         return 1
-    print("PREFLIGHT: PASS - %d gates green on %s, %d stood down for missing inputs"
-          % (ran, project or "the fixture", len(skipped)))
+    print("PREFLIGHT: PASS - %d %s gates green on %s, %d stood down for missing inputs"
+          % (ran, stage or "all", project or "the fixture", len(skipped)))
     return 0
 
 
