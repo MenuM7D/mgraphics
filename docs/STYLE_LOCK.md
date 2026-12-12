@@ -305,7 +305,10 @@ The owner chose this on 12 Dec 2026 (option أ of three shown): the handle set i
 short accent dash beside it. The three dots are gone for good.
 
 1. **No browser chrome, ever.** No three dots, no window shape, no address bar, no traffic lights, no tab. The top
-   of the frame says "this is the channel", not "this is a screenshot of a phone".
+   of the frame says "this is the channel", not "this is a screenshot of a phone". And it stays inside the safe
+   area: the dash ends at x 903, the same right inset as the card (176 px from the edge), never at the frame edge,
+   because Reels and Shorts put the like and comment buttons over the bottom-right edge and a strip pinned there
+   would be covered or cropped. Measured on a rendered frame, not estimated.
 2. **The handle is the channel's handle, in the channel's font.** Kufi 700, right-aligned, `direction: ltr` so the
    Latin handle never reverses.
 3. **The dash takes the film's accent colour, from the film's own `--accent`.** Never a fixed green: a violet film
