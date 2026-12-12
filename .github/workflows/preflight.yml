@@ -35,7 +35,7 @@ jobs:
       - name: the fixture, and every source gate proved to run somewhere
         run: |
           set -o pipefail
-          python gates/preflight.py --stage source --coverage 2>&1 | tee /tmp/gates.txt
+          PYTHONUNBUFFERED=1 python gates/preflight.py --stage source --coverage 2>&1 | tee /tmp/gates.txt
       - name: config and provenance
         run: |
           set -e
@@ -120,7 +120,7 @@ jobs:
       - name: every render gate proved to run somewhere
         run: |
           set -o pipefail
-          python3 gates/preflight.py --stage render --coverage 2>&1 | tee /tmp/render.txt
+          PYTHONUNBUFFERED=1 python3 gates/preflight.py --stage render --coverage 2>&1 | tee /tmp/render.txt
       - name: what failed, on the job page
         if: failure()
         run: |
@@ -134,7 +134,11 @@ jobs:
             "$MG_HYPERFRAMES" --version 2>&1 | tail -2
             echo '--- last 20 lines of the renderer smoke output'
             tail -20 /tmp/smoke.txt 2>/dev/null || echo "(the smoke step did not run)"
-            echo '--- the render gates, last 80 lines'
-            tail -80 /tmp/render.txt 2>/dev/null || echo "(the coverage step did not run)"
+            echo '--- the render gates: every failing or verdict line'
+            grep -nE "FAIL|COVERAGE|Traceback|Error|Killed" /tmp/render.txt 2>/dev/null | tail -40 || echo "(no FAIL or verdict line)"
+            echo '--- the last 40 lines'
+            tail -40 /tmp/render.txt 2>/dev/null || echo "(the coverage step did not run)"
+            echo '--- lines written:' "$(wc -l < /tmp/render.txt 2>/dev/null || echo 0)"
+            free -m 2>/dev/null | head -2 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
