@@ -3,16 +3,12 @@
 <head>
 <meta charset="utf-8">
 <style>
-  /* Fixture beat 1: cream ground, one real raster subject, one accent word, the rail, a camera push in. */
+  /* Fixture beat 1: cream ground, one real raster subject, one accent word, a camera push in. */
   #root { background: #F9F5ED; }
   #subject { position: absolute; inset-inline-start: 96px; top: 470px; width: 888px; height: 520px; object-fit: cover; }
   #head { position: absolute; inset-inline-start: 96px; top: 1060px; width: 888px; height: 300px; }
   .hero { font-family: "Cairo", sans-serif; font-weight: 900; font-size: 132px; line-height: 1.28; color: #1A2240; }
   .accent { color: #DE764F; }
-  #chapter { position: absolute; inset-inline-start: 96px; top: 1570px; width: 888px; opacity: 1; }
-  .chapter-rule { height: 3px; background: #1A2240; opacity: 0.32; }
-  .chapter-num { margin-top: 24px; direction: ltr; font-family: "DejaVu Sans Mono", monospace; font-weight: 700;
-                 font-size: 44px; color: #DE764F; letter-spacing: 0.06em; }
 </style>
 </head>
 <body>
@@ -21,10 +17,6 @@
     <img id="subject" class="clip" src="assets/subject.png" data-start="0" data-duration="{{DUR}}">
     <div id="head" class="clip" data-start="0" data-duration="{{DUR}}">
       <div class="hero">البوابة <span class="accent">الأولى</span></div>
-    </div>
-    <div id="chapter" class="clip" data-start="0" data-duration="{{DUR}}">
-      <div class="chapter-rule"></div>
-      <div class="chapter-num">01 / 02</div>
     </div>
   </div>
 </div>

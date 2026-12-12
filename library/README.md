@@ -5,7 +5,7 @@ library cannot drift from the picture that passed: `library/build.py` reads the 
 component, the markup it carried, the CSS rules that actually reach that markup, and the timeline branch that animates
 it. Nothing here was redrawn by hand.
 
-    library/stage/                 the frame: type, ground, headline, caption pill, rail, handle
+    library/stage/                 the frame: type, ground, headline, caption pill, handle
     library/components/<slug>/     one object per beat kind
         component.json             the contract: trigger, active span, measured box, which gates it passed
         markup.html                the template, exactly as the film carried it

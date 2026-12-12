@@ -30,7 +30,7 @@ R5 12-18 s (generated images blooming). Every reel shows the thing itself, frame
 Gate: every beat must contain at least one raster asset (screenshot or photo), measured on the rendered frame as a
 non-typographic region larger than 15% of the frame.
 
-**D04 Numbered step rail.** R3 0-65 s, top of frame: six segments, the current one filled, plus `STEP 02 / 06 · ONE
+**D04 Numbered step rail. RETIRED 2026-12-12 by the owner.** R3 0-65 s, top of frame: six segments, the current one filled, plus `STEP 02 / 06 · ONE
 FOLDER`. It persists across every beat and accumulates, so the viewer always knows where they are.
 Gate: the rail must be visible in every beat, its active index must equal the beat's chapter, and it may never jump
 backwards.

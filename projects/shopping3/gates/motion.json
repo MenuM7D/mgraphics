@@ -32,7 +32,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 3.312,
-   "motion_end": 3.612
+   "motion_end": 3.612,
+   "moves": false
   },
   {
    "beat": 1,
@@ -46,7 +47,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 3.694,
-   "motion_end": 3.994
+   "motion_end": 3.994,
+   "moves": false
   },
   {
    "beat": 1,
@@ -60,7 +62,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 4.076,
-   "motion_end": 4.376
+   "motion_end": 4.376,
+   "moves": false
   },
   {
    "beat": 1,
@@ -74,7 +77,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 4.904,
-   "motion_end": 5.204
+   "motion_end": 5.204,
+   "moves": false
   },
   {
    "beat": 2,
@@ -88,7 +92,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 6.1,
-   "motion_end": 6.4
+   "motion_end": 6.4,
+   "moves": false
   },
   {
    "beat": 2,
@@ -102,7 +107,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 8.236,
-   "motion_end": 8.536
+   "motion_end": 8.536,
+   "moves": false
   },
   {
    "beat": 3,
@@ -116,7 +122,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 11.893,
-   "motion_end": 12.193
+   "motion_end": 12.193,
+   "moves": false
   },
   {
    "beat": 3,
@@ -130,7 +137,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 13.179,
-   "motion_end": 13.479
+   "motion_end": 13.479,
+   "moves": false
   },
   {
    "beat": 3,
@@ -144,7 +152,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 13.693,
-   "motion_end": 13.993
+   "motion_end": 13.993,
+   "moves": false
   },
   {
    "beat": 3,
@@ -158,7 +167,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 15.3,
-   "motion_end": 15.6
+   "motion_end": 15.6,
+   "moves": false
   },
   {
    "beat": 4,
@@ -172,7 +182,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 16.595,
-   "motion_end": 16.895
+   "motion_end": 16.895,
+   "moves": false
   },
   {
    "beat": 4,
@@ -186,7 +197,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 19.748,
-   "motion_end": 20.048
+   "motion_end": 20.048,
+   "moves": false
   },
   {
    "beat": 4,
@@ -200,7 +212,8 @@
    "motion_sec": 0.3,
    "prop": "opacity",
    "motion_start": 22.829,
-   "motion_end": 23.129
+   "motion_end": 23.129,
+   "moves": false
   }
  ]
 }

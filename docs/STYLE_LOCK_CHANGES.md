@@ -90,3 +90,20 @@ The owner approved the corrected film («كدا بيرفكت يلا بقا بي�
 | path | why |
 | --- | --- |
 | `gates/sound_gate.py` | it required a fixed nine-family cue vocabulary and an `assets/sfx/library/MANIFEST.md` the repo has never contained, so it could only ever be red for the wrong reason. The owner's rule is the opposite («مفيش حاجة اسمها هما الاساس»): no canonical set, per-film choice with the source and licence recorded. `gates/sfx_gate.py` enforces that instead, and the craft checks it did keep (no cue in the head or tail, no stutter, gain range) live there. |
+
+## 2026-12-12: the progress bar is gone
+
+The owner stopped the shopping film with «كلو تمام بس شريط التقدم الي ف كل المشاهد م عايزو». The accent rule that
+crossed every object read as a progress bar, so the device is removed rather than restyled, and it is removed from the
+template as well as from the film.
+
+| path | what changed and why |
+| --- | --- |
+| `docs/STYLE_LOCK.md` | new clause: «ممنوع أي شريط تقدم أو مؤشر طول في أي فيلم، بأي شكل». A thin flat bar whose length grows through a beat is banned; the object's own push is what is allowed instead. |
+| `gates/no_progress_gate.py` | new gate: measures the delivered frames beat by beat for a flat bar 2-8 px tall whose length grows monotonically, and fails the film. Proved both ways: v3 fails in all four beats, v4 passes. |
+| `gates/rail_gate.py` | deleted. It required a numbered step rail in every beat, which is the opposite of the rule. |
+| `fixtures/two_beats/scenes/scene-01.html`, `scene-02.html` | the rail is out of the template's two beats. |
+| `fixtures/negative/progress_rail/rail.mp4` | a rendered clip whose only content is a growing bar, so CI proves the gate still blocks. |
+| `docs/MOTION_DEVICES.md` | D04, the numbered step rail, is retired by the owner's decision. |
+| `library/README.md`, `library/build.py` | the shared frame is described without a rail. |
+| `gates/preflight.py`, `gates/run_all.py`, `.github/workflows/preflight.yml` | the new gate is in preflight, in the heavy set of `run_all.py`, and in the CI step that requires a real negative to fail. |

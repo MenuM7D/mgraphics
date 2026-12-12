@@ -46,6 +46,7 @@ GATES = [
     "contrast_gate.py",       # every word is readable against the colour actually behind it
     "collision_gate.py",      # a word may not sit on a box that is not its own container
     "clip_gate.py",           # nothing is cut by its container unless it is declared as a bleed
+    "no_progress_gate.py",    # no bar in a film may read as a progress bar or a length indicator
     "motion_rate_gate.py",    # 60 fps is measured on the frames: a 24 fps hold in a 60 fps file fails
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]

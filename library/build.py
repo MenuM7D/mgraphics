@@ -15,7 +15,7 @@ Writes, per component:
     library/components/<slug>/timeline.js      the applyAnim branch that drives it from the voice clock
 
 plus library/registry.json (the index a new film reads) and library/stage/base.css (frame, type, caption,
-headline, rail, handle: the parts every film shares).
+headline, handle: the parts every film shares).
 
 Why last-wins: film12.html carries five films of CSS. A selector defined in film9 and again in film12 is one
 component with one final value; shipping both would ship the mistake the later film fixed.

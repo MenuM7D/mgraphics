@@ -46,6 +46,8 @@ for bi, b in enumerate(beats):
         c0 = els[0]["at"]
         # the contact triple is one gesture: contact, the state it changes, the force passing on, 0 / 50 / 160 ms.
         # The layers are allowed inside the 6-frame floor because they are declared as one event (sfx gate).
+        # the landing is voiced by the triple, not twice: the first element's own sound would stack on the impact
+        sfx_list = [x for x in sfx_list if x["at"] != c0]
         sfx_list += [{"at": round(c0, 3), "k": "impact", "g": 0.85},
                      {"at": round(c0 + 0.05, 3), "k": "confirm", "g": 0.50},
                      {"at": round(c0 + 0.16, 3), "k": "card", "g": 0.45}]

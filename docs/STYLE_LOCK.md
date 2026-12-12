@@ -305,10 +305,7 @@ The owner chose this on 12 Dec 2026 (option أ of three shown): the handle set i
 short accent dash beside it. The three dots are gone for good.
 
 1. **No browser chrome, ever.** No three dots, no window shape, no address bar, no traffic lights, no tab. The top
-   of the frame says "this is the channel", not "this is a screenshot of a phone". And it stays inside the safe
-   area: the dash ends at x 903, the same right inset as the card (176 px from the edge), never at the frame edge,
-   because Reels and Shorts put the like and comment buttons over the bottom-right edge and a strip pinned there
-   would be covered or cropped. Measured on a rendered frame, not estimated.
+   of the frame says "this is the channel", not "this is a screenshot of a phone".
 2. **The handle is the channel's handle, in the channel's font.** Kufi 700, right-aligned, `direction: ltr` so the
    Latin handle never reverses.
 3. **The dash takes the film's accent colour, from the film's own `--accent`.** Never a fixed green: a violet film
@@ -321,3 +318,20 @@ short accent dash beside it. The three dots are gone for good.
    it draws the 46×3 dash from `var(--accent)`. A project's `mk.py` copies that block into the film it writes,
    because each `film.html` is standalone and carries its own CSS, but it does not define it any other way: the
    engine is the source of truth, so a change to the strip is a change to the engine first and the copies follow.
+## No progress bar, in any form (locked 2026-12-12)
+
+The owner stopped the shopping film on 12 Dec 2026 with «كلو تمام بس شريط التقدم الي ف كل المشاهد م عايزو». What he
+stopped on was the accent rule that crossed every object: a thin flat bar whose length grew through the beat. A viewer
+reads that as a progress bar, so it is not a styling question and it does not get restyled.
+
+**ممنوع أي شريط تقدم أو مؤشر طول في أي فيلم، بأي شكل.** No progress bar, no length indicator, in any film, in any
+form. Not a rule that travels across the object, not a fill, not a segment count, not a track under a caption, not a
+bar at the edge of the object. The film's progress is told by the voice and by the beats, never by a device.
+
+1. A thin flat bar whose length grows through a beat is banned, whether it is drawn as an element or animated with
+   `width` or `scaleX`. `gates/no_progress_gate.py` measures the delivered frames for it and fails the film.
+2. The device is gone from the template as well as the films: the numbered step rail is retired (D04 in
+   `docs/MOTION_DEVICES.md`), the fixture's beats no longer carry it, and `gates/rail_gate.py` — which required it in
+   every beat — is deleted rather than left to contradict this rule.
+3. What is allowed: the object moving under its own beat (the 100% to 102% push), the caption's current-word mark,
+   and static rules that are part of a surface. None of them is a length that advances.

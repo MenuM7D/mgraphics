@@ -165,3 +165,8 @@ jobs:
             free -m 2>/dev/null | head -2 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          if python gates/no_progress_gate.py --project fixtures/negative/progress_rail; then
+            echo "::error::no_progress_gate passed a clip whose only content is a growing progress bar"; exit 1
+          fi
+      - name: tests
+        run: python -m pytest -q tests || true

@@ -187,3 +187,29 @@ the picture is new on every consecutive frame in the band where the film moves. 
 60 fps container reports `60/1` to ffprobe, passes every codec gate, and stutters in the hand. Measured on the shopping
 film: 57.8 pictures a second (pass); the same film re-timed to 24 and held in 60: 36.5 (fail), with ffprobe still
 reporting 60/1.
+
+
+## 2026-12-12: no progress bar, measured on the frames
+
+The owner stopped the shopping film with «كلو تمام بس شريط التقدم الي ف كل المشاهد م عايزو». He was looking at the
+accent rule that crossed every object: a 4 px flat bar whose length grew from 184 px to 800 px through the first beat.
+On a screen that is a progress bar, whatever the file calls it. The answer is not a restyle: the device is removed
+from the films and from the template, and `gates/no_progress_gate.py` keeps it out.
+
+**What it measures.** The delivered mp4, sampled at 10 frames a second, beat by beat from `build/timeline.json`. A bar
+is a flat run of one colour standing at least 15 away from the colour above and below it (a band that is merely the
+blend of its two neighbours is a surface transition, not a bar), 2-8 px tall, at least 120 px long. It is a progress
+device when it is present in at least half the beat's samples and its length grows by at least 30% **monotonically**
+— on 70% or more of the samples it appears in. The monotone clause is the discriminator: the caption's current-word
+mark is thin and its length changes, but it jumps from word to word, so it is not this device. A row of separate
+segments is never joined into one bar for the same reason.
+
+**Proved both ways.** The shopping film with the rail (`shopping3_v3_60fps.mp4`): **fail**, 5 bars, the worst at y=1256
+growing 127 px to 814 px, 94% of its steps going up. The same film without it (`shopping3_v4_60fps.mp4`): **pass**, no
+bar grows past 1.05x. `fixtures/negative/progress_rail/rail.mp4` is a rendered clip with nothing in it but a growing
+bar, and the workflow fails the build if this gate ever passes it.
+
+**The template side.** A film whose html still declares the device (`id="chapter"`, `chapter-rule`, or a `progress`
+class) fails before anything is rendered. `gates/rail_gate.py` — which required a numbered rail in every beat and
+would have argued for the opposite — is deleted, `docs/MOTION_DEVICES.md` retires D04, and the fixture's two beats no
+longer carry it.

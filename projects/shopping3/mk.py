@@ -46,9 +46,9 @@ CHIPS = ["كتب", "موبايلات", "أجهزة", "ملابس", "ألعاب",
 MARKUP = [
     # 1  the three of them, named at once: the film's whole promise in one panel
     ('<div class="b1"><div class="panel">'
-     + el("عندك", '<span class="prow"><span class="mk" style="--w:152px">' + icon("amazon") + '</span>'
+     + el("عندك", '<span class="prow"><span class="mk" style="--w:206px; justify-content:center">' + icon("amazon") + '</span>'
                   '<span class="role">كل حاجة</span></span>', "prow")
-     + el("تلات", '<span class="prow"><span class="mk" style="--w:112px">' + icon("olx") + '</span>'
+     + el("تلات", '<span class="prow"><span class="mk" style="--w:206px; justify-content:center">' + icon("olx") + '</span>'
                   '<span class="role">مستعمل وجديد</span></span>', "prow")
      + el("منصات", '<span class="prow"><span class="mk" style="--w:206px">' + icon("alibaba") + '</span>'
                    '<span class="role">بالجملة</span></span>', "prow")
@@ -72,7 +72,8 @@ MARKUP = [
                    '<span class="pr">8500<i>ج.م</i></span><span class="sub">حالة زي الجديدة</span></span>', "used")
      + '<span class="div"></span>'
      + el("وجديد", '<span class="side new"><span class="tag">جديد</span><span class="ttl">آيفون 13</span>'
-                  '<span class="pr">21000<i>ج.م</i></span><span class="sub">ضمان سنة</span></span>', "new")
+                  '<span class="pr">21000<i>ج.م</i></span><span class="sub">ضمان سنة</span>'
+                  '</span>', "new")
      + '</span>'
      + el("فيها", '<span class="foot">نفس الموبايل سعرين</span>', "foot") +
      '</div></div>'),
@@ -107,7 +108,8 @@ SUBJECTS_ALL = [
 CSS = """
 /* the film's accent: the top strip, the accent words and the divider all read from here */
 html, body { --accent: #2F5BEA; }
-.b1, .b2, .b3, .b4 { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+.b1, .b2, .b3, .b4 { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  padding-top:30px; }   /* clearance for the push: the object grows 2% and must not reach the headline */
 .hl .accent { color:#2F5BEA; }
 .el { opacity:0; }
 .panel { position:relative; width:880px; border-radius:52px; background:#FFFFFF; overflow:hidden;
@@ -118,7 +120,7 @@ html, body { --accent: #2F5BEA; }
 /* 1  the three of them */
 .b1 .panel { width:auto; background:transparent; box-shadow:none; border:0; padding:0; overflow:visible;
   display:flex; flex-direction:column; align-items:center; gap:16px; }
-.b1 .prow { display:flex; align-items:center; gap:26px; height:152px; width:820px; padding:0 32px;
+.b1 .prow { position:relative; display:flex; align-items:center; gap:26px; height:152px; width:820px; padding:0 32px;
   border-radius:44px; background:#FFFFFF; box-shadow:0 20px 44px rgba(120,78,48,.13), 0 2px 6px rgba(120,78,48,.05); }
 .b1 .mk { width:206px; height:104px; flex:0 0 auto; display:flex; align-items:center; justify-content:flex-start; }
 .b1 .mk svg { display:block; width:var(--w); height:auto; }
@@ -126,27 +128,26 @@ html, body { --accent: #2F5BEA; }
 .b1 .role { font-family:"Kufi",sans-serif; font-weight:700; font-size:34px; color:#3B322B; }
 .b1 .cntw { display:flex; justify-content:center; margin-top:20px; }
 .b1 .cnt { display:flex; align-items:baseline; gap:12px; padding:8px 28px; border-radius:28px; background:#EAF0FF; }
-.b1 .cnt b { font-family:"Cairo",sans-serif; font-weight:900; font-size:46px; line-height:1.15; color:#2F5BEA; }
-.b1 .cnt i { font-family:"Kufi",sans-serif; font-style:normal; font-weight:700; font-size:26px; color:#2F5BEA; }
+.b1 .cnt b { font-family:"Cairo",sans-serif; font-weight:900; font-size:46px; line-height:1.15; color:#1F3FB0; }
+.b1 .cnt i { font-family:"Kufi",sans-serif; font-style:normal; font-weight:700; font-size:26px; color:#1F3FB0; }
 
 /* 2  the shelves that do not end */
 .b2 .panel { width:948px; border-radius:28px; padding:34px 34px 0; }
 .b2 .brand { display:flex; justify-content:center; padding:2px 0 26px; }
 .b2 .brand svg { width:292px; height:auto; display:block; }
-.b2 .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; height:306px; overflow:hidden; }
-.b2 .chip { height:96px; border-radius:26px; background:#FAF7F1; border:1px solid rgba(24,30,20,.06);
+.b2 .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; height:auto; }
+.b2 .chip { height:96px; border-radius:26px; background:#FFFFFF; border:1.5px solid rgba(24,30,20,.22);
   display:flex; align-items:center; justify-content:center; font-family:"Kufi",sans-serif; font-weight:700;
-  font-size:28px; color:#3B322B; }
-.b2 .chip.q { color:#2F5BEA; background:#EAF0FF; border-color:rgba(47,91,234,.22); }
-.b2 .fade { position:absolute; left:0; right:0; bottom:0; height:120px; pointer-events:none;
-  background:linear-gradient(180deg, rgba(255,255,255,0), #FFFFFF 76%); }
+  font-size:28px; color:#2A2320; }
+.b2 .chip.q { color:#FFFFFF; background:#2F5BEA; border-color:#2F5BEA; }
+.b2 .fade { display:none; }
 
 /* 3  one phone, two states */
 .b3 .panel { width:auto; background:transparent; box-shadow:none; border:0; padding:0; overflow:visible; }
 .b3 .brand { background:#FFFFFF; border-radius:40px; padding:16px 40px 12px; box-shadow:0 16px 36px rgba(120,78,48,.10); }
 .b3 .brand { display:flex; justify-content:center; padding-bottom:20px; }
 .b3 .brand svg { width:186px; height:auto; display:block; }
-.b3 .pair { display:flex; align-items:stretch; }
+.b3 .pair { position:relative; display:flex; align-items:stretch; }
 .b3 .side { flex:1 1 0; padding:28px 26px; border-radius:44px; background:#FFFFFF;
   box-shadow:0 22px 48px rgba(120,78,48,.13), 0 2px 6px rgba(120,78,48,.05);
   display:flex; flex-direction:column; gap:6px; }
@@ -156,14 +157,15 @@ html, body { --accent: #2F5BEA; }
 .b3 .ttl { font-family:"Cairo",sans-serif; font-weight:900; font-size:31px; color:#171211; direction:rtl; }
 .b3 .pr { font-family:"Cairo",sans-serif; font-weight:900; font-size:54px; line-height:1.1; color:#171211;
   font-variant-numeric:tabular-nums; display:flex; align-items:baseline; gap:8px; }
-.b3 .pr i, .b4 .p i { font-family:"Kufi",sans-serif; font-style:normal; font-weight:700; font-size:22px; opacity:.75; }
-.b3 .sub { font-family:"Kufi",sans-serif; font-weight:700; font-size:23px; color:#8A7E74; }
+.b3 .pr i, .b4 .p i { font-family:"Kufi",sans-serif; font-style:normal; font-weight:700; font-size:27px; opacity:1; }
+.b3 .sub { font-family:"Kufi",sans-serif; font-weight:700; font-size:23px; color:#6B5F55; }
 .b3 .div { width:6px; border-radius:3px; background:var(--accent); margin:0 14px; }
 .b3 .foot { display:block; text-align:center; margin-top:22px; font-family:"Kufi",sans-serif; font-weight:700;
-  font-size:27px; color:#6E625A; }
+  font-size:27px; color:#4A4038; }
 
 /* 4  the wholesale ladder */
-.b4 .panel { width:700px; border-radius:64px; background:#16161A; padding:34px 30px 38px; border-color:rgba(255,255,255,.06); }
+.b4 .panel { width:700px; border-radius:64px; background:#16161A; padding:34px 30px 38px; margin-top:56px;
+  border-color:rgba(255,255,255,.06); }
 .b4 .brand { display:flex; justify-content:center; padding-bottom:22px; }
 .b4 .brand .tile { width:306px; height:112px; border-radius:32px; background:#FFFFFF;
   display:flex; align-items:center; justify-content:center; }
@@ -178,11 +180,32 @@ html, body { --accent: #2F5BEA; }
 .b4 .tier.last { background:#2B1E18; box-shadow:inset 0 0 0 2px rgba(255,90,0,.45); }
 .b4 .tier.last .p { color:#FF5A00; }
 .b4 .foot { display:block; text-align:center; margin-top:20px; font-family:"Kufi",sans-serif; font-weight:700;
-  font-size:26px; color:#9A948E; }
+  font-size:27px; color:#F0EAE3; }
+"""
+
+CSS += """
+#handle { padding-right:130px; }
+#handle:before { right:72px; }
+/* the push: every object moves under its own beat, slowly, from 100% to 103%. It is a camera move on the object, not a
+   decoration drawn beside it - nothing floats in the ground and nothing appears that is not the object itself. */
 """
 
 WORLD = r"""
-/* the film moves only where the voice moves it; the panel itself is still */
+/* the film moves where the voice moves it: every object carries a rule that travels across it for its own beat */
+(function(){
+  const f = window.setTime;
+  window.setTime = function(t){
+    f(t);
+    document.querySelectorAll(".inner").forEach(function(layer){
+      const i = layer.id === "inA" ? "A" : "B";
+      const beat = (typeof BEATS !== "undefined" && built && built[i] >= 0) ? BEATS[built[i]] : null;
+      if(!beat) return;
+      const p = Math.max(0, Math.min(1, (t - beat.t0) / Math.max(0.2, beat.t1 - beat.t0)));
+      const obj = layer.querySelector(".panel");
+      if(obj) obj.style.transform = "scale(" + (1 + 0.02 * p).toFixed(4) + ")";
+    });
+  };
+})();
 """
 
 APPLY = r"""
@@ -206,7 +229,7 @@ function applyAnim(gRoot, iRoot, t, i){
     if(RESERVE && kid){
       /* nothing on screen is a grey placeholder: the real words and marks are there from the first frame,
          pale until the voice reaches them, then they come up to full strength on their own word */
-      kid.style.opacity = (0.40 + 0.60*a).toFixed(3);
+      kid.style.opacity = (0.80 + 0.20*a).toFixed(3);
       kid.style.transform = "none";
       e.style.opacity = "1";
       e.style.transform = "none";
@@ -359,9 +382,9 @@ def main():
     js = js.replace("""  const outO = Math.max(0, 1 - ph/0.5);
   const inO  = (prev === i) ? 1 : Math.max(0, (ph - 0.50)/0.50);""",
 """  const outO = (prev === i) ? 1 : (1 - ph);
-  const inO  = (prev === i) ? 1 : ph;
-  const hlIn = (prev === i) ? 1 : (ph >= 0.98 ? 1 : 0);
-  const hlOut = (prev === i) ? 1 : (ph >= 0.98 ? 0 : 1);""")
+  const inO  = (prev === i) ? 1 : Math.min(1, ph * 1.7);
+  const hlIn = (prev === i) ? 1 : (ph >= 0.62 ? 1 : 0);
+  const hlOut = (prev === i) ? 1 : (ph >= 0.62 ? 0 : Math.max(0, 1 - ph / 0.62));""")
     js = js.replace("gi.style.opacity = inO.toFixed(4); ii.style.opacity = inO.toFixed(4);",
                     "gi.style.opacity = hlIn.toFixed(4); ii.style.opacity = inO.toFixed(4);")
     js = js.replace("gp.style.opacity = outO.toFixed(4); ip.style.opacity = outO.toFixed(4);",
@@ -369,9 +392,9 @@ def main():
     js = js.replace("""  const outO = Math.max(0, 1 - ph/0.5);
   const inO  = (prev === i) ? 1 : Math.max(0, (ph - 0.50)/0.50);""",
 """  const outO = (prev === i) ? 1 : (1 - ph);
-  const inO  = (prev === i) ? 1 : ph;
-  const hlIn = (prev === i) ? 1 : (ph >= 0.98 ? 1 : 0);
-  const hlOut = (prev === i) ? 1 : (ph >= 0.98 ? 0 : 1);""")
+  const inO  = (prev === i) ? 1 : Math.min(1, ph * 1.7);
+  const hlIn = (prev === i) ? 1 : (ph >= 0.62 ? 1 : 0);
+  const hlOut = (prev === i) ? 1 : (ph >= 0.62 ? 0 : Math.max(0, 1 - ph / 0.62));""")
     js = js.replace("gi.style.opacity = inO.toFixed(4); ii.style.opacity = inO.toFixed(4);",
                     "gi.style.opacity = hlIn.toFixed(4); ii.style.opacity = inO.toFixed(4);")
     js = js.replace("gp.style.opacity = outO.toFixed(4); ip.style.opacity = outO.toFixed(4);",
