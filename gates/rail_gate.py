@@ -14,7 +14,7 @@ def main():
     beats = 0
     print("beat  rail  index printed  visible")
     for name in sorted(os.listdir(SCENES)):
-        if not re.match(r"scene-\d+\.html$", name):
+        if not re.match(r"(?:scene-\d+|beat_\d+)\.html$", name):
             continue
         beats += 1
         beat = int(re.search(r"(\d+)", name).group(1))

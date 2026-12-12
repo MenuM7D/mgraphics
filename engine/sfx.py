@@ -20,15 +20,21 @@ _OFFSET = {}                     # per-family rotation offset, set from the film
 
 def lib_files(cat):
     """Every file in a family: the vendored library (assets/sfx/library/<cat>) and the older examples in assets/sfx/<cat>."""
-    return sorted(glob.glob(str(ROOT / 'assets' / 'sfx' / 'library' / cat / '*.ogg'))) + \
-        sorted(glob.glob(str(ROOT / 'assets' / 'sfx' / cat / '*.ogg')))
+    out = []
+    for ext in ('ogg', 'wav', 'mp3', 'flac'):
+        out += sorted(glob.glob(str(ROOT / 'assets' / 'sfx' / 'library' / cat / ('*.' + ext))))
+        out += sorted(glob.glob(str(ROOT / 'assets' / 'sfx' / cat / ('*.' + ext))))
+    return out
 
 
 def set_film(name):
     """Seed the rotation from the film, so the same beat of two films does not get the same file."""
     global _OFFSET
     _OFFSET = {}
-    for cat in set(f.split('/')[-2] for f in glob.glob(str(ROOT / 'assets' / 'sfx' / 'library' / '*' / '*.ogg'))):
+    fams = set()
+    for ext in ('ogg', 'wav', 'mp3', 'flac'):
+        fams |= set(f.split('/')[-2] for f in glob.glob(str(ROOT / 'assets' / 'sfx' / 'library' / '*' / ('*.' + ext))))
+    for cat in fams:
         _OFFSET[cat] = sum(ord(c) for c in str(name) + cat) % 97
 
 
@@ -53,9 +59,9 @@ def pick(cat, fallback=None):
 
 
 # The families an interaction and a beat structure reach for, in the order a cue is planned.
-KIND_CAT = {'impact': 'impact', 'fall': 'fall', 'card': 'card', 'chip': 'chip', 'slide': 'slide',
-            'click': 'click', 'tick': 'tick', 'confirm': 'confirm', 'deny': 'deny',
-            'pop': 'pop', 'slam': 'slam', 'boom': 'boom', 'whoosh': 'swoosh', 'whoosh2': 'swoosh',
+KIND_CAT = {'impact': 'impact', 'fall': 'impact', 'card': 'paper', 'chip': 'click', 'slide': 'whoosh',
+            'click': 'click', 'tick': 'click', 'confirm': 'impact', 'deny': 'impact',
+            'pop': 'click', 'slam': 'impact', 'boom': 'impact', 'whoosh': 'whoosh', 'whoosh2': 'whoosh',
             'sparkle': 'celebrate', 'riser': 'riser', 'ding': 'ding', 'downer': 'downer'}
 
 
@@ -120,7 +126,18 @@ def make(kind, cfg, seed, params=None):
     params: per-event overrides from a scene sfx list (e.g. {"k":"ding","f":659.25,"d":0.55})."""
     P = (cfg.get('sfx_params') or {})
     cat = KIND_CAT[kind]
-    if cfg.get('sfx_source') == 'library' and lib(cat) and not params: return pick(cat, None)
+    # a cue is planned once (cue_plan) and voiced here: if the family exists in the CC0 library the real recording is
+    # used, and if it does not the synth voices it. The choice is the library's contents, never a per-film switch.
+    if lib(cat) and not params:
+        rec = pick(cat, None)
+        base = synth.sfx(k if (k := {'whoosh2': 'whoosh', 'whoosh': 'whoosh'}.get(kind, kind)) in synth.KINDS else 'pop',
+                         seed=seed, **({'d': .6} if kind in ('whoosh', 'whoosh2', 'slide') else {}))
+        n = max(len(rec), len(base))
+        out = np.zeros(n)
+        out[:len(rec)] += rec * 0.80
+        b = np.pad(base, (0, n - len(base))) if len(base) < n else base[:n]
+        out += b * 0.30
+        return out / (np.abs(out).max() + 1e-9)
     k = {'whoosh2': 'whoosh', 'whoosh': 'whoosh'}.get(kind, kind)
     p = dict({'whoosh2': {'up': False, 'd': .8}, 'whoosh': {'d': .6}, 'riser': {'d': .5}, 'pop': {'pitch': 560 + 110 * (seed % 4)}}.get(kind, {})); p.update(P.get(kind, P.get(k, {})))
     if params: p.update(params)

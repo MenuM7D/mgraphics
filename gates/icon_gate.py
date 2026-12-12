@@ -75,7 +75,14 @@ def main():
     if os.path.isdir(icon_dir):
         for f in sorted(os.listdir(icon_dir)):
             if f.endswith(".svg"):
-                lib[f[:-4]] = signature(open(os.path.join(icon_dir, f), encoding="utf-8").read())
+                # sign the vendored file the way the film inlines it: the root <svg> loses class/width/height when
+                # it is drawn, so signing the raw file would never match the shape that ships
+                raw = open(os.path.join(icon_dir, f), encoding="utf-8").read()
+                m = re.search(r"<svg\b[^>]*>", raw)
+                if m:
+                    tag = re.sub(r'\s(class|width|height)="[^"]*"', "", m.group(0))
+                    raw = raw[:m.start()] + tag + raw[m.end():]
+                lib[f[:-4]] = signature(raw)
 
     svgs = re.findall(r"<svg\b.*?</svg>", html, re.S)
     print("%s: %d inline icons, %d vendored files in %s" % (film, len(svgs), len(lib), ICONS))

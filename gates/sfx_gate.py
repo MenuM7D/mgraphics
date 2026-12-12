@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _project
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIELDS = ("t", "kind", "gain", "event", "source", "licence")
 FPS = 60
 MIN_GAP_FRAMES = 6
@@ -29,8 +30,86 @@ HEAD_CLEAN_FRAMES = 12
 TAIL_CLEAN_FRAMES = 18
 
 
+LIB_EXTS = (".ogg", ".wav", ".mp3", ".flac", ".m4a")
+LIB_REQ = ("source", "licence", "sha256")
+
+
+def library_record_check():
+    """Every sound file in assets/sfx/library carries a record: source, licence and hash.
+
+    The owner's rule (2026-12-12): the library may be added to, but nothing enters it unsigned - a file whose licence
+    nobody wrote down is a file that can end a channel. This runs whether the library is empty or full, so it is true
+    on the first day the folder exists, not only after someone remembers to check."""
+    import hashlib
+    root = os.path.join(ROOT, "assets", "sfx", "library")
+    if not os.path.isdir(root):
+        print("library: assets/sfx/library does not exist yet - no file can be unsigned")
+        return []
+    files = []
+    for base, _dirs, names in os.walk(root):
+        for n in names:
+            if n.lower().endswith(LIB_EXTS):
+                files.append(os.path.join(base, n))
+    if not files:
+        print("library: empty - the synth voices every cue, and nothing unsigned can enter")
+        return []
+    bad = []
+    # the library's own registry is the record: file, sha256, source, licence, author
+    reg_path = os.path.join(root, "registry.json")
+    registry = {}
+    if os.path.exists(reg_path):
+        try:
+            for e in json.load(open(reg_path, encoding="utf-8")).get("files", []):
+                registry[os.path.basename(e.get("file", ""))] = e
+        except Exception as ex:
+            bad.append("registry.json cannot be read (%s), so no file in the library is signed" % ex)
+    for f in files:
+        rec = os.path.join(os.path.dirname(f), "records.json")
+        man = os.path.join(root, "MANIFEST.md")
+        rel = os.path.relpath(f, root)
+        ok = False
+        e = registry.get(os.path.basename(f))
+        if e:
+            import hashlib as _h
+            digest = _h.sha256(open(f, "rb").read()).hexdigest()
+            if e.get("sha256") and digest != e["sha256"]:
+                bad.append("%s does not match its registry sha256 (%s on disk, %s recorded)"
+                           % (rel, digest[:12], e["sha256"][:12]))
+                continue
+            if all(e.get(k) for k in ("source_page", "license", "author")):
+                ok = True
+            else:
+                bad.append("%s has a registry row with no source, licence or author" % rel)
+                continue
+        if not ok and os.path.exists(rec):
+            try:
+                data = json.load(open(rec, encoding="utf-8"))
+                entries = data if isinstance(data, list) else data.get("files", [])
+                for e in entries:
+                    if os.path.basename(e.get("file", "")) == os.path.basename(f) and all(e.get(k) for k in LIB_REQ):
+                        ok = True
+            except Exception:
+                ok = False
+        if not ok and os.path.exists(man):
+            text = open(man, encoding="utf-8").read()
+            line = next((l for l in text.splitlines() if os.path.basename(f) in l), "")
+            if all(k in line.lower() for k in ("source", "licen", "sha")) or (
+                    "http" in line and "licen" in line.lower() and len(line) > 60):
+                ok = True
+        if not ok:
+            h = hashlib.sha256(open(f, "rb").read()).hexdigest()[:16]
+            bad.append("%s (%s) has no record: source, licence and hash" % (rel, h))
+    print("library: %d file(s), %d without a record" % (len(files), len(bad)))
+    return bad
+
+
 def main():
+    lib_bad = library_record_check()
     project = os.path.abspath(_project.path())
+    if lib_bad:
+        for m in lib_bad:
+            print("FAIL sfx: " + m)
+        return 1
     path = os.path.join(project, "sound", "cues.json")
     if not os.path.exists(path):
         print("sfx: %s declares no sound design (audio design is open, STYLE_LOCK 7)"

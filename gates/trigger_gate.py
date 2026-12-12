@@ -18,7 +18,16 @@ def main():
     if not d:
         print("no gates/motion.json in %s - nothing declared, nothing to check" % _project.rel(project))
         return 0
-    film = d["film"]
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if not d.get("decls"):
+        # a film that animates elements and declares none is not passing, it is unmeasured
+        html = os.path.join(ROOT, PROJECT, "film.html")
+        n = len(re.findall(r'class="el ', open(html, encoding="utf-8").read())) if os.path.exists(html) else 0
+        if n:
+            print("FAIL TRIGGER: the film animates %d elements and gates/motion.json declares none - "
+                  "nothing was measured" % n)
+            return 1
+    film = d.get("film") or "film.html"
     bad = 0
     for dec in d["decls"]:
         start = dec["t0"] + 0.25

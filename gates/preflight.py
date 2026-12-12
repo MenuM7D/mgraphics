@@ -27,6 +27,13 @@ GATES = [
     "phrase_gate.py",       # a meter spans the phrase it belongs to
     "timing_gate.py",
     "sfx_gate.py",
+    "sound_source_gate.py",   # the sound is planned and voiced by the engine, not written by hand
+    "object_gate.py",         # a beat is its own stage object, not a card with the content swapped
+    "header_gate.py",         # the strip is identity, never browser chrome, and takes the film accent
+    "deliverable_gate.py",    # the file that ships is the file the style promises
+    "no_state_gate.py",       # a frame is a pure function of time: no timers, no randomness, no CSS transitions
+    "keyword_gate.py",        # exactly one accent run per beat, measured where the line lives
+    "manifest_gate.py",       # every asset has a source, a licence and a native size
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]
 

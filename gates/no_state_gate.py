@@ -29,7 +29,7 @@ BANNED = [
 
 
 def main():
-    files = sorted(n for n in os.listdir(SCENES) if re.match(r"scene-\d+\.html$", n)) if os.path.isdir(SCENES) else []
+    files = sorted(n for n in os.listdir(SCENES) if re.match(r"(?:scene-\d+|beat_\d+)\.html$", n)) if os.path.isdir(SCENES) else []
     if not files:
         print("GATE no-state: FAIL - no scenes in %s" % SCENES)
         return 1

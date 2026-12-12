@@ -33,10 +33,38 @@ def used_assets():
     return names
 
 
+def unregistered(reg):
+    """Rasters that exist in a project and are in no registry: an asset nobody declared is an asset nobody sourced."""
+    import glob
+    known = {os.path.basename(a.get("file", "")) for a in reg.get("assets", {}).values()}
+    out = []
+    proj_dir = _project.path()
+    for f in glob.glob(os.path.join(proj_dir, "assets", "**", "*.*"), recursive=True):
+        if not f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+            continue
+        base = os.path.basename(f)
+        proj = os.path.basename(proj_dir)
+        own = os.path.join(HERE, "projects", proj, "assets", "registry.json")
+        if base in known:
+            continue
+        if os.path.exists(own):
+            try:
+                if base in {os.path.basename(a.get("file", "")) for a in json.load(open(own, encoding="utf-8")).get("assets", {}).values()}:
+                    continue
+            except Exception:
+                pass
+        out.append(os.path.relpath(f, HERE))
+    return out
+
+
 def main():
     reg = json.load(open(REG, encoding="utf-8"))
     mins = reg["min"]
     bad = []
+    for f in unregistered(reg):
+        bad.append("%s is a raster in the repo that no registry declares (no source, no size, no licence)" % f)
+    if not reg["assets"]:
+        print("assets: the root registry declares no shared raster; every project keeps its own")
     for name, a in reg["assets"].items():
         p = os.path.join(REG_BASE, a["file"])
         if not os.path.exists(p):

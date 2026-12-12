@@ -1,0 +1,5 @@
+{
+ "min": {"logo": 128, "icon": 96, "screenshot": 720, "photo": 720, "product": 480},
+ "assets": {},
+ "note": "the repo-root registry holds raster assets shared by more than one film. A project keeps its own assets/registry.json for what only it uses; a raster that is in neither is a gate failure, not a hidden asset."
+}

@@ -38,7 +38,46 @@ def intersects(a, b):
     return (ox, oy) if ox > 1 and oy > 1 else None
 
 
+def frame_fallback():
+    """The mk.py path has no DOM to measure. Measure the rendered frames instead: the ink of every sampled frame has to
+    sit inside the safe area, which is the part of this gate that does not need a box model. Overlap and clip-by-ancestor
+    are named as not measured here rather than passed silently."""
+    import _frames
+    from PIL import Image
+    import numpy as np
+    fs = _frames.files(os.path.join(ROOT, PROJECT))
+    if not fs:
+        print("FAIL centered: no build/hf and no rendered frames - nothing to measure")
+        return 1
+    bad = []
+    for f in fs[::max(1, len(fs) // 12)]:
+        im = Image.open(f).convert("RGB")
+        # the strip and the caption are furniture and sit at the frame edge by design: measure the stage band only
+        im = im.crop((0, 260, 1080, 1330))
+        a = np.asarray(im).astype(int)
+        small = im.resize((max(8, im.width // 40), max(8, im.height // 40)), Image.BILINEAR).resize(im.size, Image.BILINEAR)
+        mask = np.abs(a - np.asarray(small).astype(int)).sum(axis=2) > 90
+        if not mask.any():
+            continue
+        ys, xs = np.where(mask)
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        TOL = 2   # antialiasing on a box edge is not a violation; two pixels of it are
+        if x0 < SAFE["left"] - TOL or x1 > 1080 - SAFE["right"] + TOL:
+            bad.append("%s: the beat's content runs to x%d..%d, outside the 72 px side safe area"
+                       % (os.path.basename(f), x0, x1))
+    print("measured on %d rendered frames; overlap and clip-by-ancestor are NOT measured on the mk.py path"
+          % len(fs[::max(1, len(fs) // 12)]))
+    for m in bad:
+        print("FAIL centered: " + m)
+    if bad:
+        return 1
+    print("PASS centered: every sampled frame keeps its ink inside the safe area")
+    return 0
+
+
 def main():
+    if not os.path.exists(COMP):
+        return frame_fallback()
     fails = []
     print("safe area: %d / %d / %d / %d px of 1080x1920, %d moments per beat"
           % (SAFE["left"], SAFE["right"], SAFE["top"], SAFE["bottom"], SAMPLES))

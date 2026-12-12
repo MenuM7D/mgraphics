@@ -1,0 +1,5 @@
+{"objects":[
+ {"beat":1,"name":"the card","selector":".b1 .panel","w":880,"h":462,"radius":52},
+ {"beat":2,"name":"the card","selector":".b2 .panel","w":880,"h":462,"radius":52},
+ {"beat":3,"name":"the card","selector":".b3 .panel","w":880,"h":462,"radius":52},
+ {"beat":4,"name":"the card","selector":".b4 .panel","w":880,"h":462,"radius":52}]}

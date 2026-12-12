@@ -18,8 +18,7 @@ import _project
 
 PROJECT = _project.path()
 SCENES = os.path.join(PROJECT, "scenes")
-DECL = (os.path.join(PROJECT, "content", "carriers.json") if os.path.exists(os.path.join(PROJECT, "content", "carriers.json"))
-        else os.path.join(_project.ROOT, "content", "carriers.json"))
+DECL = os.path.join(PROJECT, "content", "carriers.json")
 
 
 def scene_ids(n):

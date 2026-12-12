@@ -50,14 +50,23 @@ def ink(path):
     import numpy as np
     im = Image.open(path).convert("RGB")
     a = np.asarray(im).astype(int)
-    bg = a[4, 4]
+    # the ground is not always one flat colour: a film with a gradient ground would read as 100% ink against its own
+    # corner pixel, which is how this gate could pass while measuring nothing. The background is estimated by
+    # shrinking the frame until only the ground survives and growing it back, then every pixel that differs from that
+    # estimate is ink.
+    # the strip and the caption are fixed furniture, not the beat's content: measure the stage band only
+    STAGE = (72, 260, 1008, 1330)
+    im = im.crop(STAGE)
+    a = np.asarray(im).astype(int)
+    small = im.resize((max(8, im.width // 40), max(8, im.height // 40)), Image.BILINEAR).resize(im.size, Image.BILINEAR)
+    bg = np.asarray(small).astype(int)
     d = np.abs(a - bg).sum(axis=2)
-    mask = d > 24
+    mask = d > 30
     if not mask.any():
         return {"x": 0, "y": 0, "w": 0, "h": 0, "area": 0.0, "cy": 0.5}
     ys, xs = np.where(mask)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
-    k = 1080.0 / a.shape[1]
+    k = 1.0
     return {"x": int(x0 * k), "y": int(y0 * k), "w": int((x1 - x0) * k), "h": int((y1 - y0) * k),
             "area": float(mask.sum()) / mask.size,
             "cy": float((y0 + y1) / 2) / a.shape[0]}
@@ -93,18 +102,40 @@ def main():
         master = [p for p in cands if p.name == "master.mp4"]
         video = master[0] if master else (cands[0] if len(cands) == 1 else None)
         if cands and video is None:
-            print("SKIP: several mp4 files in %s/out and no master.mp4 - pass --video" % PDIR.name)
-            return 0
-    print("measured on %s" % (video.name if video else "snapshots of build/hf"))
-    measure = subprocess.run(["node", str(ROOT / "gates" / "centering_measure.mjs"), str(PDIR / "build" / "hf" / "compositions")],
-                             capture_output=True, text=True, timeout=300, cwd=str(ROOT))
-    blocks = json.loads(measure.stdout) if measure.returncode == 0 else {}
-    files = frames_from_video(video, times) if video else snapshot(times)
+            print("FAIL presence: several mp4 files in %s/out and no master.mp4 - the gate cannot tell which file "
+                  "shipped, and a gate that cannot measure is a failure" % PDIR.name)
+            return 1
+    # the mk.py path renders PNGs and leaves no build/hf for a DOM reader: measure the frames it did produce, so no
+    # film escapes the gate by being built on the other pipeline
+    import _frames
+    fallback = _frames.beats(PDIR)
+    if video:
+        print("measured on %s" % video.name)
+    elif not os.path.exists(str(PDIR / "build" / "hf")):
+        if not fallback:
+            print("FAIL presence: no build/hf, no mp4 and no rendered frames in %s - nothing to measure" % PDIR.name)
+            return 1
+        print("measured on the rendered frames in %s" % os.path.relpath(_frames.dir_for(PDIR), ROOT))
+    else:
+        print("measured on snapshots of build/hf")
+    blocks = {}
+    comp = PDIR / "build" / "hf" / "compositions"
+    if comp.exists():
+        measure = subprocess.run(["node", str(ROOT / "gates" / "centering_measure.mjs"), str(comp)],
+                                 capture_output=True, text=True, timeout=300, cwd=str(ROOT))
+        if measure.returncode == 0:
+            blocks = json.loads(measure.stdout)
+    if video:
+        files = frames_from_video(video, times)
+    elif not os.path.exists(str(PDIR / "build" / "hf")):
+        files = [b[2] for b in fallback]          # each beat's last rendered frame
+    else:
+        files = snapshot(times)
     fails = []
     print("beat   W(usable)  A(frame)  CY      blocks  box")
     for i, f in enumerate(files, 1):
         k = ink(f)
-        n = len(blocks.get("scene-%02d.html" % i, []))
+        n = len(blocks.get("scene-%02d.html" % i, [])) if blocks else -1
         wshare = k["w"] / USABLE_W if USABLE_W else 0
         print("%3d    %6.1f%%   %6.1f%%  %5.2f     %2d     %dx%d at %d,%d"
               % (i, wshare * 100, k["area"] * 100, k["cy"], n, k["w"], k["h"], k["x"], k["y"]))

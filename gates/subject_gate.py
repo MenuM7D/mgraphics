@@ -41,7 +41,46 @@ def declared_real(pdir):
 NODE = os.path.join(ROOT, "gates", "subject_measure.mjs")
 
 
+def mk_path(pdir):
+    """The mk.py path has no build/hf and no node measurer. It declares its subjects in config.json instead, and the
+    smart image rule (docs/SOURCING.md) says a designed beat owes the frame nothing real. So on this path the gate
+    measures the declaration: every declared real subject must exist as a file and be drawn in its beat's page, and a
+    beat that declares one and shows none fails exactly as it would on the other path."""
+    cfg = os.path.join(pdir, "config.json")
+    if not os.path.exists(cfg):
+        return None
+    data = json.load(open(cfg, encoding="utf-8"))
+    bad, checked = [], 0
+    for i, sc in enumerate(data.get("scenes") or [], start=1):
+        real = [s for s in (sc.get("subjects") or []) if str(s.get("kind", "")).upper() in REAL_RASTER]
+        if not real:
+            continue
+        comp = os.path.join(pdir, sc.get("comp", ""))
+        body = open(comp, encoding="utf-8").read() if os.path.exists(comp) else ""
+        for s in real:
+            f = s.get("file") or ""
+            checked += 1
+            if not f or not os.path.exists(os.path.join(pdir, f)):
+                bad.append("beat %d declares a real %s (%s) that is not in the project" % (i, s.get("kind"), s.get("name")))
+            elif os.path.basename(f).split(".")[0] not in body:
+                bad.append("beat %d declares %s but its page never draws it" % (i, s.get("name")))
+    return checked, bad
+
+
 def main():
+    if not os.path.exists(COMP):
+        res = mk_path(os.path.join(ROOT, PROJECT))
+        if res is None:
+            print("FAIL subject: no build/hf/compositions and no config.json - nothing to measure")
+            return 1
+        checked, bad = res
+        for m in bad:
+            print("FAIL subject: " + m)
+        if bad:
+            return 1
+        print("PASS subject: %d declared real subject(s) on the mk.py path, each present and drawn "
+              "(the smart image rule owes a designed beat nothing real)" % checked)
+        return 0
     out = subprocess.run(["node", NODE, COMP], capture_output=True, text=True, timeout=600, cwd=ROOT)
     if out.returncode != 0:
         raise SystemExit("subject: the measurement failed\n" + out.stderr[-1500:])
