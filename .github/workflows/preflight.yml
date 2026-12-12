@@ -119,8 +119,24 @@ jobs:
           grep -q "EVAL: 2" /tmp/smoke.txt
       - name: every render gate proved to run somewhere
         run: |
+          set +e
           set -o pipefail
           PYTHONUNBUFFERED=1 python3 gates/preflight.py --stage render --coverage 2>&1 | tee /tmp/render.txt
+          rc=$?
+          echo "$rc" > /tmp/render.rc
+          echo "coverage exit: $rc"
+          exit $rc
+      - name: if that failed, each subject on its own, so the one that dies is named
+        if: failure()
+        run: |
+          subjects=$(python3 -c "import sys; sys.path.insert(0,'gates'); import preflight; print(' '.join(preflight.current_projects() + [preflight.FIXTURE, 'fixtures/golden']))")
+          echo "subjects: $subjects"
+          for subj in $subjects; do
+            log="/tmp/subj-$(echo "$subj" | tr '/' '_').txt"
+            PYTHONUNBUFFERED=1 python3 gates/preflight.py --stage render --project "$subj" > "$log" 2>&1
+            echo "=== $subj -> exit $? ($log)"
+            tail -3 "$log"
+          done
       - name: what failed, on the job page
         if: failure()
         run: |
@@ -134,11 +150,18 @@ jobs:
             "$MG_HYPERFRAMES" --version 2>&1 | tail -2
             echo '--- last 20 lines of the renderer smoke output'
             tail -20 /tmp/smoke.txt 2>/dev/null || echo "(the smoke step did not run)"
-            echo '--- the render gates: every failing or verdict line'
+            echo '--- the coverage step exit:' "$(cat /tmp/render.rc 2>/dev/null || echo '(no exit file)')"
+            echo '--- every failing or verdict line in the whole log'
             grep -nE "FAIL|COVERAGE|Traceback|Error|Killed" /tmp/render.txt 2>/dev/null | tail -40 || echo "(no FAIL or verdict line)"
-            echo '--- the last 40 lines'
-            tail -40 /tmp/render.txt 2>/dev/null || echo "(the coverage step did not run)"
-            echo '--- lines written:' "$(wc -l < /tmp/render.txt 2>/dev/null || echo 0)"
+            echo '--- the last 200 lines of the coverage log'
+            tail -200 /tmp/render.txt 2>/dev/null || echo "(the coverage step did not run)"
+            echo '--- each subject alone'
+            for f in /tmp/subj-*.txt; do
+              [ -e "$f" ] || continue
+              echo "== $f"
+              grep -nE "FAIL|COVERAGE|Traceback|Error|Killed" "$f" | tail -20 || true
+              tail -6 "$f"
+            done
             free -m 2>/dev/null | head -2 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
