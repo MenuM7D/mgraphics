@@ -172,3 +172,18 @@ channel's font with a short accent dash, and the dash takes each film's own `--a
 engine hides `#dots` outright, and `film12.html` is the only place the strip is defined. Why it is a gate-level rule
 and not a taste: three dots read as "this is a screenshot of a browser", which is the one thing the frame must never
 say. The full statement lives in `docs/STYLE_LOCK.md`.
+## 2026-12-12: the delivery review, and 60 fps measured instead of reported
+
+Two steps join the gates. Neither replaces a gate: they catch what a gate cannot.
+
+**A second pair of eyes on the finished file.** The film is opened cold and asked one question: what are the first three
+things you would fix? Not a design review - a finishing review. Its answers are recorded in `projects/<name>/REVIEW.md`
+with timecodes, next to the film, and quoted in the report that delivers it. The reason is in the record: the shopping
+film passed 22 green gates and still had a headline crossing into a card and a grey line on black. The gates measure the
+rules we wrote; the reviewer measures the film.
+
+**60 fps is a measurement, not a metadata field.** `gates/motion_rate_gate.py` decodes the delivered mp4 and asks whether
+the picture is new on every consecutive frame in the band where the film moves. A clip authored at 24 and saved into a
+60 fps container reports `60/1` to ffprobe, passes every codec gate, and stutters in the hand. Measured on the shopping
+film: 57.8 pictures a second (pass); the same film re-timed to 24 and held in 60: 36.5 (fail), with ffprobe still
+reporting 60/1.
