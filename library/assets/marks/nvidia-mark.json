@@ -1,0 +1,13 @@
+{
+ "id": "nvidia-mark",
+ "kind": "mark",
+ "file": "marks/nvidia-mark.svg",
+ "source": "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg",
+ "licence": "trademark, shown as the mark itself",
+ "date": "2026-12-11",
+ "what": "the NVIDIA wordmark, header of the profile mock-up",
+ "w": 0,
+ "h": 0,
+ "bytes": 665,
+ "sha256": "6dce22178611da6f25f8a518f63cb6030e42ef429e875ddfc9e6918a2cad6152"
+}

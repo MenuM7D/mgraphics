@@ -1,0 +1,33 @@
+{
+ "film": "film.html",
+ "max": 5,
+ "offers": [
+  {
+   "beat": 1,
+   "what": "لوجو Mistral",
+   "thing": "Mistral",
+   "kind": "LOGO",
+   "replaces": "الاسم في كارت win",
+   "why": "العلامة نفسها هي اللي المشاهد بيعرفها",
+   "n": 1
+  },
+  {
+   "beat": 6,
+   "what": "صفحة Nemotron-CC-v2 الحقيقية",
+   "thing": "Nemotron-CC-v2",
+   "kind": "SCREENSHOT",
+   "replaces": "كارت lic2 في بيت 6",
+   "why": "الصفحة هي الدليل اللي البيت بيبني عليه",
+   "n": 2
+  },
+  {
+   "beat": 6,
+   "what": "شاشة صفحة nvidia",
+   "thing": "nvidia",
+   "kind": "SCREENSHOT",
+   "replaces": "الصفحة المصمّمة في بيت 6",
+   "why": "البيت بيوصف الصفحة، فالشاشة الحقيقية هي اللي بتصدّقه",
+   "n": 3
+  }
+ ]
+}

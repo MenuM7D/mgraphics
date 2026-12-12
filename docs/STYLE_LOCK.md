@@ -298,3 +298,23 @@ for a page the viewer is about to visit, and keeping a screenshot whose only pro
 How it is checked: the real-image half is a gate (`docs/SOURCING.md`, `tools/sourcing.py` runs for every project, and
 a named thing without a real image and a provenance line fails the build). The clean-screenshot half is a review step
 on the beat, and the reviewer is whoever assembles the frame.
+
+## The top strip is identity, never browser chrome
+
+The owner chose this on 12 Dec 2026 (option أ of three shown): the handle set in the channel's own font, with a
+short accent dash beside it. The three dots are gone for good.
+
+1. **No browser chrome, ever.** No three dots, no window shape, no address bar, no traffic lights, no tab. The top
+   of the frame says "this is the channel", not "this is a screenshot of a phone".
+2. **The handle is the channel's handle, in the channel's font.** Kufi 700, right-aligned, `direction: ltr` so the
+   Latin handle never reverses.
+3. **The dash takes the film's accent colour, from the film's own `--accent`.** Never a fixed green: a violet film
+   gets a violet dash. The engine declares the default on `html, body` and each project overrides it in `mk.py` with
+   `html, body { --accent: #XXXXXX; }`. It must be set on `body` as well as `html`, because the strip inherits from
+   `body`, so an `html`-only override loses to the engine's `html, body` default.
+4. **The block is defined once, in the engine.** `engine/locked/template.html` carries the whole strip: it no
+   longer draws the three dots at all, it hides `#dots` outright (`display: none !important`) so markup that still
+   carries them cannot show them, it sets the handle in Kufi 700 at 30 px, right-aligned with `direction: ltr`, and
+   it draws the 46×3 dash from `var(--accent)`. A project's `mk.py` copies that block into the film it writes,
+   because each `film.html` is standalone and carries its own CSS, but it does not define it any other way: the
+   engine is the source of truth, so a change to the strip is a change to the engine first and the copies follow.

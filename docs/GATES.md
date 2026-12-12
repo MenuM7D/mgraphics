@@ -155,3 +155,20 @@ A project that generates its own `film.html` writes these next to it, in the sam
 | `content/acts.json` | `timing_gate.py` - one act per beat, the same count as the timeline |
 | `content/strings.json` | `strings_gate.py` - `approved` and `experiment` |
 | `assets/registry.json` | `assets_gate.py` - written by `tools/registry.py`, measured from the files |
+
+## 2026-12-12: an unsourced pick is a gate failure, and the strip is not chrome
+
+Two rules changed, both on the owner's word, both recorded here so neither reads as a rogue edit.
+
+**A subject the owner asked for but nobody has yet fails the build.** The owner's decision (12 Dec 2026): «هو بيختار
+إيه اللي يدخل، وأنا اللي أضمن إن الأصل من المصدر الرسمي والرخصة سليمة.» So `tools/sourcing.py` now refuses a
+subject whose `status` is `requested`: a pick is a promise to the viewer, and a promise with no file behind it is a
+designed placeholder wearing a real image's clothes. The build clears when `apply_choice.py --sourced` writes the
+file, source, licence and date. The library adds a second check of the same kind: 2 MB per asset, images only, a
+record with sha256 for every file.
+
+**The top strip is identity, never browser chrome.** The owner chose option أ (12 Dec 2026): the handle in the
+channel's font with a short accent dash, and the dash takes each film's own `--accent`, «متتثبتش على الأخضر». The
+engine hides `#dots` outright, and `film12.html` is the only place the strip is defined. Why it is a gate-level rule
+and not a taste: three dots read as "this is a screenshot of a browser", which is the one thing the frame must never
+say. The full statement lives in `docs/STYLE_LOCK.md`.

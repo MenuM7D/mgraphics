@@ -1,0 +1,13 @@
+{
+ "id": "huggingface-mark",
+ "kind": "mark",
+ "file": "marks/huggingface-mark.svg",
+ "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/huggingface.svg",
+ "licence": "CC0 1.0 (Simple Icons)",
+ "date": "2026-12-11",
+ "what": "the Hugging Face mark, favicon of the profile mock-up",
+ "w": 24,
+ "h": 24,
+ "bytes": 4747,
+ "sha256": "81e62105572f7075515d81bf5f131276ba9f53279a25cb31eeb11438b04cadf8"
+}

@@ -112,6 +112,8 @@ MARKUP = [
 ]
 
 CSS = """
+/* the film's accent: the top strip takes its colour from here, never from a fixed brand green */
+html, body { --accent: #76B900; }
 /* the pre-real-image system: cream ground, white mock-ups, one soft shadow, hairline borders, green as the only accent */
 .b1, .b2, .b3, .b4, .b5, .b6, .b7 { position:absolute; inset:0; display:flex; align-items:center;
   justify-content:center; }
@@ -369,6 +371,26 @@ for _n in ("DeepSeek", "Qwen", "Mistral"):
                          "why_designed": "the generator name is a chip in a list of names, no mark is shown"})
 
 
+def with_choices(subjects):
+    """The owner's picks from tools/offer.py become declarations; what he did not pick stays designed, with its reason.
+
+    A pick arrives as status "requested" and the sourcing gate refuses to ship the film until it is sourced, so a
+    request he made cannot quietly disappear between the conversation and the build.
+    """
+    p = os.path.join(HERE, "content", "choices.json")
+    if not os.path.exists(p):
+        return subjects
+    ch = json.load(open(p, encoding="utf-8"))
+    picked = ch.get("picked") or []
+    names = {str(c.get("thing", "")).lower() for c in picked}
+    out = [s for s in subjects if str(s.get("name", "")).lower() not in names]
+    for c in picked:
+        out.append({"name": c["thing"], "kind": c["kind"], "status": c.get("status", "requested"),
+                    "file": c.get("file", ""), "source": c.get("source", ""),
+                    "licence": c.get("licence", ""), "date": c.get("date", "")})
+    return out
+
+
 def write_config(beats):
     """Declare the film to the sourcing gate: one scene per beat, its script, its composition, its image decisions."""
     src = open(os.path.join(HERE, "timing.py"), encoding="utf-8").read()
@@ -379,7 +401,7 @@ def write_config(beats):
         line = script[k] if k < len(script) else ""          # a beat past the script's last line declares none
         scenes.append({"beat": n, "kind": b["kind"], "comp": "scenes/beat_%d.html" % n,
                        "text": " ".join(HEADLINES[k]) + " " + line.strip(),
-                       "subjects": SUBJECTS_ALL})
+                       "subjects": with_choices(SUBJECTS_ALL)})
     json.dump({"film": "film.html", "image_policy": "smart", "scenes": scenes},
               open(os.path.join(HERE, "config.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 

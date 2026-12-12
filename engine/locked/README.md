@@ -6,7 +6,7 @@ the reference implementation of `docs/STYLE_LOCK.md`: if a question comes up abo
 
 | file | what it does |
 | --- | --- |
-| `template.html` | the frame: ground gradient, logo dots, handle, headline box, card, caption pill. The bands are absolute pixels on 1080x1920, so a change here is a style change. |
+| `template.html` | the frame: ground gradient, the top strip (handle in Kufi plus the accent dash, no dots), headline box, card, caption pill. The bands are absolute pixels on 1080x1920, so a change here is a style change. |
 | `mk.py` | builds the scene HTML for one film from a beat list: headline lines, card rows, caption chunks. |
 | `render.py` | renders frames from the template and encodes with ffmpeg (60 fps, crf 18). |
 | `build_sfx.py` | builds an SFX track from cue times. The cue set in this copy is the one-off from the approved film, kept as an example of placement, **not as a default**: see `docs/SFX_REGISTRY.md`. |

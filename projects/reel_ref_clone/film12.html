@@ -8,7 +8,7 @@
 @font-face { font-family:"Mono"; src:url("assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
 
 * { margin:0; padding:0; box-sizing:border-box; }
-html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
+html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; --accent:#76B900; }
 #root { position:relative; width:1080px; height:1920px; overflow:hidden;
   background:
     radial-gradient(58% 34% at 82% 12%, rgba(253,214,186,0.95) 0%, rgba(253,214,186,0) 70%),
@@ -16,11 +16,16 @@ html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
     radial-gradient(70% 45% at 50% 46%, rgba(255,248,240,0.85) 0%, rgba(255,248,240,0) 75%),
     linear-gradient(168deg, #FEFAF4 0%, #FCF1E6 42%, #F8DFCB 100%);
 }
-#dots { position:absolute; left:150px; top:169px; width:114px; height:24px; }
-#dots i { position:absolute; top:0; width:24px; height:24px; border-radius:50%; background:#171211; }
-#dots i:nth-child(1){ left:0; } #dots i:nth-child(2){ left:45px; } #dots i:nth-child(3){ left:90px; }
-#handle { position:absolute; left:0; right:0; text-align:center; top:161px; font-family:"DejaVu Sans",sans-serif; font-weight:700;
-  font-size:44px; line-height:1; color:#171211; letter-spacing:-0.01em; direction:ltr; unicode-bidi:isolate; }
+/* The top strip is the channel's identity, never browser chrome: no dots, no traffic lights, no window shape.
+   The mark is a short accent rule whose colour comes from the film's own --accent, so a green film gets a green
+   rule and a violet film gets a violet one. Owner, 12 Dec 2026. This block is the one definition of the strip;
+   a project's mk.py copies it into the film it writes and does not invent its own. */
+#dots { display:none !important; }
+#handle { position:absolute; left:0; right:0; text-align:right; top:172px; padding-right:72px;
+  font-family:"Kufi",sans-serif; font-weight:700; font-size:30px; line-height:1; color:#171211; letter-spacing:0;
+  direction:ltr; unicode-bidi:isolate; }
+#handle:before { content:""; position:absolute; right:0; top:14px; width:46px; height:3px; border-radius:2px;
+  background:var(--accent, #7C28E4); }
 
 .hl { position:absolute; inset-inline-end:209px; top:412px; width:760px; text-align:right;
   font-family:"Cairo",sans-serif; font-weight:900; font-size:85px; line-height:113px; color:#171211; white-space:nowrap; }
@@ -277,7 +282,6 @@ html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
   <div class="hlg" id="gB"><div class="hl l1"></div><div class="hl l2"></div></div>
   <div class="inner" id="inA"></div>
   <div class="inner" id="inB"></div>
-  <div id="dots"><i></i><i></i><i></i></div>
   <div id="handle">@mesh3arf.official</div>
   <div id="capwrap"><div id="pill"></div></div>
 </div>

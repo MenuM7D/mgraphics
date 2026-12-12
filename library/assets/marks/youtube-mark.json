@@ -1,0 +1,13 @@
+{
+ "id": "youtube-mark",
+ "kind": "mark",
+ "file": "marks/youtube-mark.svg",
+ "source": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/youtube.svg",
+ "licence": "CC0 1.0 (Simple Icons)",
+ "date": "2026-12-11",
+ "what": "the YouTube mark, source line on the player",
+ "w": 24,
+ "h": 24,
+ "bytes": 459,
+ "sha256": "5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c"
+}

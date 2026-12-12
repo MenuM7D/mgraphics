@@ -108,6 +108,17 @@ def named_things(text, allow, brands=None):
     return out
 
 
+def library_record(asset_id):
+    """A library asset's own record: the file, and where it came from. One place, written once (tools/asset_add.py)."""
+    for folder in ('marks', 'screens'):
+        p = ROOT / 'library' / 'assets' / folder / (asset_id + '.json')
+        if p.exists():
+            rec = json.loads(p.read_text(encoding='utf-8'))
+            rec['file'] = str(Path('library') / 'assets' / folder / Path(rec['file']).name)
+            return rec
+    return None
+
+
 def sources_lines(pdir):
     p = pdir / 'SOURCES.md'
     if not p.exists():
@@ -162,6 +173,19 @@ def check_project(pdir, cfg=None):
                                  f'{MIN_WORDS_DRAWN} needed) - say why design carries it')
                 rows.append((name, kind, why))
                 continue
+            status = str(s.get('status') or '').strip().lower()
+            if status == 'requested':
+                fails.append(f'{where}: {name!r} was requested by the owner and is still not sourced - the film '
+                             f'cannot ship with an unsourced pick (tools/apply_choice.py --sourced)')
+                continue
+            lib = str(s.get('lib') or '').strip()
+            if lib:
+                rec = library_record(lib)
+                if not rec:
+                    fails.append(f'{where}: {name!r} points at library asset {lib!r}, which has no record')
+                    continue
+                s = dict(s, file=rec['file'], source=s.get('source') or rec['source'],
+                         licence=s.get('licence') or rec['licence'], date=s.get('date') or rec['date'])
             rel = str(s.get('file') or '').strip()
             if not rel:
                 fails.append(f'{where}: {name!r} declares no image file')

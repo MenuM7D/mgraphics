@@ -99,3 +99,37 @@ sees letters, the author knows the subject.
 
 Look at the image before it ships: open it at the size it will be shown. A small image that looks clean is fine; a
 blurry, pixelated or watermarked one is a defect even when every number passes.
+
+## The offer list: the owner picks, the repo guarantees the source
+
+The owner's decision, 12 Dec 2026: «هو بيختار إيه اللي يدخل، وأنا اللي أضمن إن الأصل من المصدر الرسمي والرخصة
+سليمة. يعني الجيت يمنع أي أصل من مصدر مش موثّق، والاختيار ليه.» The pick is his; the provenance is the repo's.
+
+The flow, in order:
+
+1. `python3 tools/offer.py projects/<p>` reads the beats, prints a numbered list of the things that could be shown
+   for real, and writes `content/offer.json`. At most **five** items, fewer when the film does not need five.
+2. The list goes to him **as a numbered text list, not as an image**. Each line says what the thing is, and which
+   beat it belongs to.
+3. He answers with numbers. `python3 tools/apply_choice.py projects/<p> --pick 1,3 --decline 2` records them in
+   `content/choices.json`. A pick lands as `status: "requested"`, a thing asked for but not yet in hand.
+4. A `requested` subject **fails the sourcing gate**: `tools/sourcing.py` refuses the build until the file arrives
+   with its source, licence and date (`apply_choice.py --sourced N --file … --source … --licence … --date …`). A
+   request cannot quietly disappear between the conversation and the film.
+5. Anything he did not pick stays designed and keeps its one-line reason (`declined` in `choices.json`). "He did not
+   pick it" is not the same as "nobody decided".
+6. `mk.py` merges `choices.json` into the config's subjects at build time (`with_choices`), so the film the gates
+   check is the film he chose.
+
+## The library and its cap
+
+The library lives in the repo, so an asset that ships is an asset anyone can re-render. The owner set the ceiling
+(12 Dec 2026): «المكتبة في الريبو، بشرط سقف: كل أصل لحد ٢ ميجا، ماركات وشاشات بس (مفيش فيديو)، وكل ملف معاه سجله
+(مصدر، رخصة، تاريخ، sha256).»
+
+- `library/assets/marks/` and `library/assets/screens/`, one file plus one `<id>.json` record per asset.
+- 2 MB per asset, images only, no video. `tools/asset_add.py` enforces all three and refuses the rest.
+- Every record carries source URL, licence, date, sha256, pixel size and what it is used for. `SOURCES.md` is the
+  human-readable index, appended on every add.
+- A subject may point at the library instead of a project path (`"lib": "<id>"`); `sourcing.py` resolves it through
+  the record, so the licence that ships is the licence recorded.
