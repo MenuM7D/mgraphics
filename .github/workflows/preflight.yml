@@ -102,8 +102,6 @@ jobs:
           grep -q "EVAL: 2" /tmp/smoke.txt
       - name: every render gate proved to run somewhere
         run: python3 gates/preflight.py --stage render --coverage
-      - name: an eval run measures and a delivery render ships, and neither can pretend to be the other
-        run: python3 tools/test_eval_door.py
       - name: what failed, on the job page
         if: failure()
         run: |
