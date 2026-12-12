@@ -6,6 +6,7 @@ in the strip, is shipping the old header.
 
     python3 gates/header_gate.py --project projects/shopping3
 """
+import json
 import os
 import re
 import sys
@@ -14,7 +15,19 @@ import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = _project.rel(_project.path())
-FILM = os.path.join(ROOT, PROJECT, "film.html")
+def _declared_film():
+    """The film the project declares in gates/motion.json, else film.html. A project whose deliverable is film12.html
+    must not be measured through a stale film.html sitting next to it."""
+    p = os.path.join(ROOT, PROJECT, "gates", "motion.json")
+    if os.path.exists(p):
+        try:
+            return os.path.join(ROOT, PROJECT, json.load(open(p, encoding="utf-8")).get("film") or "film.html")
+        except Exception:
+            pass
+    return os.path.join(ROOT, PROJECT, "film.html")
+
+
+FILM = _declared_film()
 
 
 def main():

@@ -7,211 +7,316 @@
    "t": 1.974,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.32
+   "gain": 0.32,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 3.312,
    "kind": "pop",
    "cat": "click",
-   "gain": 0.55
+   "gain": 0.55,
+   "event": "an element arrives on the word that names it",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 3.312,
+   "t": 3.412,
    "kind": "impact",
    "cat": "impact",
-   "gain": 0.85
+   "gain": 0.85,
+   "event": "an object lands: the contact",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 3.362,
+   "t": 3.512,
    "kind": "confirm",
    "cat": "impact",
-   "gain": 0.5
+   "gain": 0.5,
+   "event": "the state the contact changes",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 3.472,
+   "t": 3.612,
    "kind": "card",
    "cat": "paper",
-   "gain": 0.45
+   "gain": 0.45,
+   "event": "the force passing on after the contact",
+   "source": "https://opengameart.org/content/various-paper-sound-effects",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 3.694,
+   "t": 3.712,
    "kind": "pop",
    "cat": "click",
-   "gain": 0.55
+   "gain": 0.55,
+   "event": "an element arrives on the word that names it",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 4.076,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.32
+   "gain": 0.32,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 4.076,
+   "t": 4.176,
    "kind": "pop",
    "cat": "click",
-   "gain": 0.55
+   "gain": 0.55,
+   "event": "an element arrives on the word that names it",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 4.904,
    "kind": "ding",
    "cat": "ding",
-   "gain": 0.55
+   "gain": 0.55,
+   "event": "a state that lands: it is on",
+   "source": "",
+   "licence": ""
   },
   {
    "t": 5.725,
    "kind": "slide",
    "cat": "whoosh",
-   "gain": 0.5
+   "gain": 0.5,
+   "event": "a beat starts",
+   "source": "https://opengameart.org/content/wind-hit-time-morph",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 6.1,
    "kind": "sparkle",
    "cat": "celebrate",
-   "gain": 0.6
+   "gain": 0.6,
+   "event": "the brand reveal",
+   "source": "",
+   "licence": ""
   },
   {
-   "t": 6.1,
+   "t": 6.2,
    "kind": "impact",
    "cat": "impact",
-   "gain": 0.85
+   "gain": 0.85,
+   "event": "an object lands: the contact",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 6.15,
+   "t": 6.3,
    "kind": "confirm",
    "cat": "impact",
-   "gain": 0.5
+   "gain": 0.5,
+   "event": "the state the contact changes",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 6.26,
+   "t": 6.4,
    "kind": "card",
    "cat": "paper",
-   "gain": 0.45
+   "gain": 0.45,
+   "event": "the force passing on after the contact",
+   "source": "https://opengameart.org/content/various-paper-sound-effects",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 8.236,
    "kind": "whoosh",
    "cat": "whoosh",
-   "gain": 0.45
+   "gain": 0.45,
+   "event": "a beat starts",
+   "source": "https://opengameart.org/content/wind-hit-time-morph",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 8.698,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.32
+   "gain": 0.32,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 11.325,
    "kind": "slide",
    "cat": "whoosh",
-   "gain": 0.5
+   "gain": 0.5,
+   "event": "a beat starts",
+   "source": "https://opengameart.org/content/wind-hit-time-morph",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 11.893,
    "kind": "sparkle",
    "cat": "celebrate",
-   "gain": 0.6
+   "gain": 0.6,
+   "event": "the brand reveal",
+   "source": "",
+   "licence": ""
   },
   {
-   "t": 11.893,
+   "t": 11.993,
    "kind": "impact",
    "cat": "impact",
-   "gain": 0.85
+   "gain": 0.85,
+   "event": "an object lands: the contact",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 11.943,
+   "t": 12.093,
    "kind": "confirm",
    "cat": "impact",
-   "gain": 0.5
+   "gain": 0.5,
+   "event": "the state the contact changes",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 12.053,
+   "t": 12.193,
    "kind": "card",
    "cat": "paper",
-   "gain": 0.45
+   "gain": 0.45,
+   "event": "the force passing on after the contact",
+   "source": "https://opengameart.org/content/various-paper-sound-effects",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 13.179,
    "kind": "pop",
    "cat": "click",
-   "gain": 0.55
+   "gain": 0.55,
+   "event": "an element arrives on the word that names it",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 13.693,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.32
+   "gain": 0.32,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 13.693,
+   "t": 13.793,
    "kind": "ding",
    "cat": "ding",
-   "gain": 0.55
+   "gain": 0.55,
+   "event": "a state that lands: it is on",
+   "source": "",
+   "licence": ""
   },
   {
    "t": 15.3,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.3
+   "gain": 0.3,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 16.065,
    "kind": "slide",
    "cat": "whoosh",
-   "gain": 0.5
+   "gain": 0.5,
+   "event": "a beat starts",
+   "source": "https://opengameart.org/content/wind-hit-time-morph",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 16.595,
    "kind": "sparkle",
    "cat": "celebrate",
-   "gain": 0.6
+   "gain": 0.6,
+   "event": "the brand reveal",
+   "source": "",
+   "licence": ""
   },
   {
-   "t": 16.595,
+   "t": 16.695,
    "kind": "impact",
    "cat": "impact",
-   "gain": 0.85
+   "gain": 0.85,
+   "event": "an object lands: the contact",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 16.645,
+   "t": 16.795,
    "kind": "confirm",
    "cat": "impact",
-   "gain": 0.5
+   "gain": 0.5,
+   "event": "the state the contact changes",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 16.755,
+   "t": 16.895,
    "kind": "card",
    "cat": "paper",
-   "gain": 0.45
+   "gain": 0.45,
+   "event": "the force passing on after the contact",
+   "source": "https://opengameart.org/content/various-paper-sound-effects",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 18.53,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.32
+   "gain": 0.32,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 19.748,
    "kind": "slam",
    "cat": "impact",
-   "gain": 0.8
+   "gain": 0.8,
+   "event": "an element lands hard",
+   "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 21.037,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.32
+   "gain": 0.32,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 22.829,
    "kind": "tick",
    "cat": "click",
-   "gain": 0.3
+   "gain": 0.3,
+   "event": "a caption line changes",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
    "t": 23.16,
    "kind": "riser",
    "cat": "riser",
-   "gain": 0.45
+   "gain": 0.45,
+   "event": "the film ends",
+   "source": "",
+   "licence": ""
   }
  ]
 }

@@ -15,3 +15,13 @@ narration names; nothing else in the film is a real image, because nothing else 
 - **OLX**: the Wikimedia binary host answered HTTP 429 (rate limited) on every attempt, so the vector was taken from
   the group's own site, https://www.olxgroup.com/ , where the logo is inlined in the page. Commons' record for
   `File:OLX logo.svg` lists the same artwork as public domain; the trademark is OLX B.V.'s.
+| `icons/alibaba.svg` | icon (Lucide `alibaba`) | https://lucide.dev/icons/alibaba | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/amazon.svg` | icon (Lucide `amazon`) | https://lucide.dev/icons/amazon | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/check.svg` | icon (Lucide `check`) | https://lucide.dev/icons/check | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/file-audio.svg` | icon (Lucide `file-audio`) | https://lucide.dev/icons/file-audio | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/mic.svg` | icon (Lucide `mic`) | https://lucide.dev/icons/mic | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/olx.svg` | icon (Lucide `olx`) | https://lucide.dev/icons/olx | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/pause.svg` | icon (Lucide `pause`) | https://lucide.dev/icons/pause | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/play.svg` | icon (Lucide `play`) | https://lucide.dev/icons/play | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/square.svg` | icon (Lucide `square`) | https://lucide.dev/icons/square | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |
+| `icons/upload.svg` | icon (Lucide `upload`) | https://lucide.dev/icons/upload | ISC, Lucide Icons unknown version, licence text vendored at assets/icons/LICENSE-lucide.txt | vector |

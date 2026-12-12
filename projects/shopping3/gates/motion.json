@@ -22,7 +22,7 @@
  "decls": [
   {
    "beat": 1,
-   "selector": ".el.prow",
+   "selector": ".b1 .el.prow",
    "kind": "prow",
    "t0": 3.312,
    "trigger": 3.312,
@@ -32,7 +32,7 @@
   },
   {
    "beat": 1,
-   "selector": ".el.prow",
+   "selector": ".b1 .el.prow",
    "kind": "prow",
    "t0": 3.694,
    "trigger": 3.694,
@@ -42,7 +42,7 @@
   },
   {
    "beat": 1,
-   "selector": ".el.prow",
+   "selector": ".b1 .el.prow",
    "kind": "prow",
    "t0": 4.076,
    "trigger": 4.076,
@@ -52,7 +52,7 @@
   },
   {
    "beat": 1,
-   "selector": ".el.cntw",
+   "selector": ".b1 .el.cntw",
    "kind": "cntw",
    "t0": 4.904,
    "trigger": 4.904,
@@ -62,7 +62,7 @@
   },
   {
    "beat": 2,
-   "selector": ".el.brand",
+   "selector": ".b2 .el.brand",
    "kind": "brand",
    "t0": 6.1,
    "trigger": 6.1,
@@ -72,7 +72,7 @@
   },
   {
    "beat": 2,
-   "selector": ".el.shelf",
+   "selector": ".b2 .el.shelf",
    "kind": "shelf",
    "t0": 8.236,
    "trigger": 8.236,
@@ -82,7 +82,7 @@
   },
   {
    "beat": 3,
-   "selector": ".el.brand",
+   "selector": ".b3 .el.brand",
    "kind": "brand",
    "t0": 11.893,
    "trigger": 11.893,
@@ -92,7 +92,7 @@
   },
   {
    "beat": 3,
-   "selector": ".el.used",
+   "selector": ".b3 .el.used",
    "kind": "used",
    "t0": 13.179,
    "trigger": 13.179,
@@ -102,7 +102,7 @@
   },
   {
    "beat": 3,
-   "selector": ".el.new",
+   "selector": ".b3 .el.new",
    "kind": "new",
    "t0": 13.693,
    "trigger": 13.693,
@@ -112,7 +112,7 @@
   },
   {
    "beat": 3,
-   "selector": ".el.foot",
+   "selector": ".b3 .el.foot",
    "kind": "foot",
    "t0": 15.3,
    "trigger": 15.3,
@@ -122,7 +122,7 @@
   },
   {
    "beat": 4,
-   "selector": ".el.brand",
+   "selector": ".b4 .el.brand",
    "kind": "brand",
    "t0": 16.595,
    "trigger": 16.595,
@@ -132,7 +132,7 @@
   },
   {
    "beat": 4,
-   "selector": ".el.tiers",
+   "selector": ".b4 .el.tiers",
    "kind": "tiers",
    "t0": 19.748,
    "trigger": 19.748,
@@ -142,7 +142,7 @@
   },
   {
    "beat": 4,
-   "selector": ".el.foot",
+   "selector": ".b4 .el.foot",
    "kind": "foot",
    "t0": 22.829,
    "trigger": 22.829,

@@ -44,9 +44,11 @@ for bi, b in enumerate(beats):
     # interaction - the impact, the state it changes, and the force passing on, 50 and 160 ms behind it
     if els:
         c0 = els[0]["at"]
+        # 6 frames at 60 fps is the floor the ear needs between two cues (sfx gate), so the state change sits 100 ms
+        # behind the contact instead of 50 ms, and the force passes on 160 ms behind that. The order is unchanged.
         sfx_list += [{"at": round(c0, 3), "k": "impact", "g": 0.85},
-                     {"at": round(c0 + 0.05, 3), "k": "confirm", "g": 0.50},
-                     {"at": round(c0 + 0.16, 3), "k": "card", "g": 0.45}]
+                     {"at": round(c0 + 0.10, 3), "k": "confirm", "g": 0.50},
+                     {"at": round(c0 + 0.26, 3), "k": "card", "g": 0.45}]
     sc["sfx"] = sfx_list
     scenes.append(sc)
 
@@ -71,10 +73,35 @@ print("cue plan: %d structural cues %s" % (len(plan), sorted({c["kind"] for c in
 
 # The mix that ships, declared where the lint reads it. build/sfx_events.json is what the mixer actually placed, so
 # sound/cues.json is a record of the film's own mix and not a second plan: one row per event, with the family the
-# library voiced it from. This is the file docs/SOUND.md and the variety rule call "the mix that ships".
+# library voiced it from, the event that earned it, and that family's source and licence taken from the library's own
+# registry. This is the file docs/SOUND.md and the variety rule call "the mix that ships".
+EVENT = {
+    "pop": "an element arrives on the word that names it",
+    "ding": "a state that lands: it is on",
+    "sparkle": "the brand reveal",
+    "whoosh": "a beat starts",
+    "slide": "a beat starts",
+    "slam": "an element lands hard",
+    "tick": "a caption line changes",
+    "impact": "an object lands: the contact",
+    "confirm": "the state the contact changes",
+    "card": "the force passing on after the contact",
+    "riser": "the film ends",
+}
+registry = json.loads((ROOT / "assets" / "sfx" / "library" / "registry.json").read_text(encoding="utf-8"))
+by_family = {}
+for row in registry["files"]:
+    by_family.setdefault(row["family"], row)
+
 events = json.loads((build / "sfx_events.json").read_text(encoding="utf-8"))
-cues = [{"t": round(float(t), 3), "kind": k, "cat": sfxmod.KIND_CAT.get(k, k), "gain": round(float(g), 2)}
-        for t, k, g, _p in events]
+cues = []
+for t, k, g, _p in events:
+    fam = sfxmod.KIND_CAT.get(k, k)
+    rec = by_family.get(fam, {})
+    cues.append({"t": round(float(t), 3), "kind": k, "cat": fam, "gain": round(float(g), 2),
+                 "event": EVENT.get(k, k),
+                 "source": rec.get("source_page", ""),
+                 "licence": rec.get("license", "")})
 (HERE / "sound" / "cues.json").write_text(
     json.dumps({"film": "shopping3", "music": None, "source": "engine planner, voiced from assets/sfx/library",
                 "cues": sorted(cues, key=lambda c: c["t"])}, ensure_ascii=False, indent=1), encoding="utf-8")

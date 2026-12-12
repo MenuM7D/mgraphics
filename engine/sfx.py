@@ -143,6 +143,22 @@ def make(kind, cfg, seed, params=None):
     if params: p.update(params)
     return synth.sfx(k, seed=seed, **p)
 
+MIN_GAP = 0.10   # 6 frames at 60 fps: the floor the sfx gate asks for between two cues
+
+
+def space_events(ev, min_gap=MIN_GAP):
+    """No two cues inside the floor. Events keep their order; one that lands too soon after the previous moves to the
+    first frame that clears it. Layering two sounds on the same frame is what the gate refuses, so the mix obeys the
+    same floor the gate measures instead of the gate being taught to accept it."""
+    ev = sorted(ev, key=lambda e: e[0])
+    out = []
+    for e in ev:
+        if out and e[0] - out[-1][0] < min_gap:
+            e = (round(out[-1][0] + min_gap, 3),) + tuple(e[1:])
+        out.append(e)
+    return out
+
+
 def _place_events(cfg, buf, ev):
     """Place a prepared event list into the buffer. Shared by the scene-derived cue map and the structural plan."""
     _s = [0]
@@ -164,7 +180,7 @@ def sfx_track(cfg, tl, total, build_dir=None):
         # docs/SOUND.md, "A cue is an argument". The structural plan below is the fallback for films without one.
         for c in json.loads(planned.read_text(encoding='utf-8'))['cues']:
             ev.append((c['t'], c['kind'], c.get('gain', GAIN.get(c['kind'], .5)), {}))
-        return _place_events(cfg, buf, ev)
+        return _place_events(cfg, buf, space_events(ev))
     for c in cue_plan(cfg, durs=tl.get('durs')):
         ev.append((c['t'], c['kind'], GAIN.get(c['kind'], .5), {}))
     for i, sc in enumerate(cfg['scenes']):
@@ -186,6 +202,7 @@ def sfx_track(cfg, tl, total, build_dir=None):
         # the beat-start whoosh, the final riser and the interaction cues come from cue_plan above
     _s = [0]
     def get(k, p): _s[0] += 1; return make(k, cfg, _s[0], p)
+    ev = space_events(ev)
     for at, k, g, p in ev: _place(buf, get(k, p), at, g)
     return buf, ev
 

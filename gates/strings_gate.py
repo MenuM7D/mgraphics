@@ -11,13 +11,33 @@ def current():
     """The Arabic that actually reaches the screen: tags and attributes are stripped first, so a class name can
     never be mistaken for copy, and one line of type is one string however the markup wraps it."""
     out = set()
-    for f in sorted(__import__("glob").glob(os.path.join(_project.rel(_project.path()), "scenes", "*.html"))):
+    scenes = sorted(__import__("glob").glob(os.path.join(_project.rel(_project.path()), "scenes", "*.html")))
+    for f in scenes:
         src = open(os.path.join(HERE, f), encoding="utf-8").read()
         text = re.sub(r"<[^>]*>", "\n", src)
         for m in ARABIC_RUN.findall(text):
             m = " ".join(m.split()).strip(" .-")
             if len(m) > 1:
                 out.add(m)
+    if not scenes:
+        # A project that keeps its copy inside the film instead of scene pages is still measured: the beats are where
+        # its on-screen words live, so the same rule reads them there instead of passing over nothing.
+        for film in sorted(__import__("glob").glob(os.path.join(_project.rel(_project.path()), "film*.html"))):
+            src = open(os.path.join(HERE, film), encoding="utf-8").read()
+            i = src.find("const BEATS = ")
+            if i < 0:
+                continue
+            j = src.find(";\n", i)
+            try:
+                beats = json.loads(src[i + len("const BEATS = "):j])
+            except Exception:
+                continue
+            for b in beats:
+                text = " ".join(b.get("hl") or []) + " " + re.sub(r"<[^>]*>", "\n", b.get("html") or "")
+                for m in ARABIC_RUN.findall(text):
+                    m = " ".join(m.split()).strip(" .-")
+                    if len(m) > 1:
+                        out.add(m)
     return out
 
 

@@ -11,6 +11,16 @@ SCENES = os.path.join(ROOT, PROJECT, "scenes")
 ACCENT = "#DE764F"
 
 
+def _declared_film():
+    p = os.path.join(ROOT, PROJECT, "gates", "motion.json")
+    if os.path.exists(p):
+        try:
+            return json.load(open(p, encoding="utf-8")).get("film") or "film.html"
+        except Exception:
+            pass
+    return "film.html"
+
+
 def main():
     fails = []
     beats = 0
@@ -24,7 +34,7 @@ def main():
         body = src.split("<body>")[-1].split("<script>")[0]
         if "accent" not in body:
             # the mk.py path keeps the headline in the film's BEATS, not in the beat page: read the line where it lives
-            film = os.path.join(ROOT, PROJECT, "film.html")
+            film = os.path.join(ROOT, PROJECT, _declared_film())
             if os.path.exists(film):
                 fsrc = open(film, encoding="utf-8").read()
                 i = fsrc.index("const BEATS = ")
