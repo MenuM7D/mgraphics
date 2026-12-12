@@ -28,7 +28,7 @@ def decls(project):
     return json.load(open(p, encoding="utf-8"))
 
 
-SLOTS = int(os.environ.get("MG_RENDER_SLOTS", "2"))
+SLOTS = int(os.environ.get("MG_RENDER_SLOTS", "1"))
 
 
 @contextlib.contextmanager

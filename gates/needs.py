@@ -7,6 +7,8 @@ with no declaration, so a new gate cannot arrive without saying what it measures
   "all"  every pattern must match at least one path in the project
   "any"  at least one of the groups must match completely (a gate that has two ways to measure)
   "stage" "source" runs off the repo alone, "render" needs a rendered film (build/hf or an mp4 in out/)
+  "browser" the gate drives a browser, so the runner runs it alone: two browsers at once on a small runner is how a
+            gate ends up reporting "could not sample the film" instead of a verdict
 
 The owner's rule (2026-12-12): the fixture runs the gates that apply to it, and a gate that has never run on a real
 film is a failure, not a footnote.
@@ -33,15 +35,15 @@ NEEDS = {
     "no_state_gate.py":      {"all": ["scenes/*.html"]},
     "object_chain_gate.py":  {"all": ["scenes/*.html"]},
     "object_gate.py":        {"all": ["film.html", "gates/objects.json"]},
-    "phrase_gate.py":        {"all": ["film.html", "gates/motion.json"]},
+    "phrase_gate.py":        {"all": ["film.html", "gates/motion.json"], "browser": True},
     "presence_gate.py":      {"all": ["build/timeline.json"], "any": [["build/hf"], ["out/*.mp4"]], "stage": "render"},
     "rail_gate.py":          {"all": ["scenes/*.html"]},
-    "seek_gate.py":          {"all": [], "stage": "render"},
+    "seek_gate.py":          {"all": [], "stage": "render", "browser": True},
     "sfx_gate.py":           {"all": []},
     "sound_gate.py":         {"all": []},
     "sound_source_gate.py":  {"all": ["build/sfx_events.json", "build/cue_plan.json"]},
     "strings_gate.py":       {"any": [["scenes/*.html"], ["film*.html"]]},
     "subject_gate.py":       {"any": [["build/hf/compositions"], ["config.json"]]},
     "timing_gate.py":        {"all": ["build/timeline.json", "content/acts.json"]},
-    "trigger_gate.py":       {"all": ["film.html", "gates/motion.json"]},
+    "trigger_gate.py":       {"all": ["film.html", "gates/motion.json"], "browser": True},
 }

@@ -149,7 +149,14 @@ def main():
         # One subject at a time, subjects in parallel: the gates of one project share its build directory, so they
         # stay sequential, while four projects can be measured at once. The wall clock is what makes this runnable in
         # CI and on a laptop.
+        import threading
         from concurrent.futures import ThreadPoolExecutor
+
+        # A gate that drives a browser runs alone. Two browsers at once on a small runner is how a gate reports
+        # "could not sample the film" instead of a verdict, and a runner is where this has to hold, so the rule lives
+        # here and not in a local setting.
+        BROWSER = {g for g, spec in NEEDS.items() if spec.get("browser") or spec.get("stage") == "render"}
+        render_lock = threading.Lock()
 
         def measure(subj):
             log, row = [], {}
@@ -160,7 +167,11 @@ def main():
                     row[g] = "skip"
                     continue
                 log.append("\n=== %s" % g)
-                rc, out = run_gate(g, subj, quiet=True)
+                if g in BROWSER:
+                    with render_lock:
+                        rc, out = run_gate(g, subj, quiet=True)
+                else:
+                    rc, out = run_gate(g, subj, quiet=True)
                 log.append(out.rstrip())
                 row[g] = "pass" if rc == 0 else "FAIL"
             return subj, row, "\n".join(log)
