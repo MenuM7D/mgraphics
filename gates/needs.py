@@ -9,6 +9,9 @@ with no declaration, so a new gate cannot arrive without saying what it measures
   "stage" "source" runs off the repo alone, "render" needs a rendered film (build/hf or an mp4 in out/)
   "browser" the gate drives a browser, so the runner runs it alone: two browsers at once on a small runner is how a
             gate ends up reporting "could not sample the film" instead of a verdict
+  "browser_if" the gate drives a browser only where this path exists. subject_gate reads a declaration on the mk.py
+            path and needs no browser for it, but a built film it has to look at through Chrome. The source job runs
+            it on the subjects that need no browser, the render job on the ones that do.
 
 The owner's rule (2026-12-12): the fixture runs the gates that apply to it, and a gate that has never run on a real
 film is a failure, not a footnote.
@@ -43,7 +46,8 @@ NEEDS = {
     "sound_gate.py":         {"all": []},
     "sound_source_gate.py":  {"all": ["sound/cues.json"]},
     "strings_gate.py":       {"any": [["scenes/*.html"], ["film*.html"]]},
-    "subject_gate.py":       {"any": [["build/hf/compositions"], ["config.json"]]},
+    "subject_gate.py":       {"any": [["build/hf/compositions"], ["config.json"]],
+                              "browser_if": ["build/hf/compositions"]},
     "timing_gate.py":        {"all": ["build/timeline.json", "content/acts.json"]},
     "trigger_gate.py":       {"all": ["film.html", "gates/motion.json"], "browser": True},
 }

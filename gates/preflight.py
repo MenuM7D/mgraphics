@@ -61,7 +61,36 @@ def stage_of(gate):
 def selected_gates(stage):
     if stage in (None, "", "all"):
         return list(GATES)
-    return [g for g in GATES if stage_of(g) == stage]
+    if stage == "render":
+        # A gate that needs a browser only on some subjects belongs to both stages: the source job runs it where it
+        # reads a declaration, and this one measures the subjects it has to drive a browser for.
+        return [g for g in GATES if stage_of(g) == "render" or (NEEDS.get(g) or {}).get("browser_if")]
+    return [g for g in GATES if stage_of(g) == "source"]
+
+
+def needs_browser(gate, pdir):
+    """Does this gate drive a browser on this subject?
+
+    A gate declared "browser_if" needs one only where that input exists: subject_gate reads a declaration on the mk.py
+    path without a browser, and measures a built film through Chrome. That is what lets the source job stay
+    browser-free and still run the gate on the films that declare their subjects.
+    """
+    spec = NEEDS.get(gate) or {}
+    if spec.get("browser") or spec.get("stage") == "render":
+        return True
+    return any(glob.glob(os.path.join(pdir, p)) for p in spec.get("browser_if") or [])
+
+
+def wrong_stage(gate, pdir, stage):
+    """Why this gate does not run on this subject in this stage, or None when it does."""
+    if stage not in ("source", "render"):
+        return None
+    wants = needs_browser(gate, pdir)
+    if stage == "source" and wants:
+        return "measures this subject through a browser - the render job does that"
+    if stage == "render" and (NEEDS.get(gate) or {}).get("browser_if") and not wants:
+        return "needs no browser for this subject - the source job measures it"
+    return None
 
 
 def standing_down(pdir, gate):
@@ -188,8 +217,13 @@ def main():
                     log.append("\n=== %s\nSKIP %s: needs %s" % (g, g, ", ".join(missing)))
                     row[g] = "skip"
                     continue
+                off = wrong_stage(g, pdir_of(subj), stage)
+                if off:
+                    log.append("\n=== %s\nSKIP %s: %s" % (g, g, off))
+                    row[g] = "skip"
+                    continue
                 log.append("\n=== %s" % g)
-                if g in BROWSER:
+                if g in BROWSER or needs_browser(g, pdir_of(subj)):
                     with render_lock:
                         rc, out = run_gate(g, subj, quiet=True)
                 else:
@@ -237,6 +271,11 @@ def main():
         missing = standing_down(pdir_of(project or FIXTURE), g)
         if missing:
             print("\n=== %s\nSKIP %s: needs %s" % (g, g, ", ".join(missing)))
+            skipped.append(g)
+            continue
+        off = wrong_stage(g, pdir_of(project or FIXTURE), stage)
+        if off:
+            print("\n=== %s\nSKIP %s: %s" % (g, g, off))
             skipped.append(g)
             continue
         print("\n=== %s" % g)
