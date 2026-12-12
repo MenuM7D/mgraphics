@@ -76,6 +76,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: mcr.microsoft.com/playwright:v1.49.0-jammy
+    env:
+      # the image's node is 22.11, and the node measurers require() puppeteer-core, which is an ES module. From 22.12
+      # node allows that without a flag; this is the flag that turns it on in 22.11.
+      NODE_OPTIONS: --experimental-require-module
     defaults:
       run:
         # a job that runs in a container defaults to sh, and sh has no pipefail: the coverage step died on the option
@@ -100,9 +104,12 @@ jobs:
           ln -sf "$chrome" /usr/bin/google-chrome
           ln -sf "$chrome" /usr/bin/google-chrome-stable
           /usr/bin/google-chrome --version
-          mkdir -p "$PUPPETEER_PREFIX"
+          mkdir -p "$PUPPETEER_PREFIX" "$HOME/.local"
           npm install --prefix "$PUPPETEER_PREFIX" --no-audit --no-fund --loglevel=error puppeteer-core@25
           node -e "console.log('puppeteer-core ' + require(process.env.PUPPETEER_PREFIX + '/node_modules/puppeteer-core/package.json').version)"
+          # presence_gate drives the hyperframes binary the way a laptop does: $HOME/.local/node_modules/.bin/hyperframes
+          npm install --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error hyperframes@0.10.20
+          "$HOME/.local/node_modules/.bin/hyperframes" --version
       - name: the renderer answers before any gate trusts it
         run: |
           set -e
