@@ -141,8 +141,33 @@ def main():
             fails.append("cue %d at %.2fs: inside the clean head" % (i, t))
         if c.get("source") and not (str(c["source"]).startswith("http") or os.path.exists(os.path.join(project, str(c["source"])))):
             fails.append("cue %d: source %r is neither a URL nor a file in the project" % (i, c["source"]))
-    frames.sort()
-    for a, b in zip(frames, frames[1:]):
+    # The contact triple is one event heard as one hit, and its layers are declared to land inside TRIPLE_WINDOW, so
+    # they are exempt from the floor: the floor stops accidental collisions, it does not pull a gesture apart. Two
+    # layers of the same event that drift further apart than the window are the failure the window exists to catch.
+    TRIPLE, TRIPLE_WINDOW = ("confirm", "card"), 0.17
+    grouped = set()
+    times = sorted(float(c.get("t", 0)) for c in cues)
+    for c in cues:
+        if c.get("kind") != "impact":
+            continue
+        t0 = float(c.get("t", 0))
+        inside = [d for d in cues if 0 <= float(d.get("t", 0)) - t0 <= TRIPLE_WINDOW]
+        kinds = {d.get("kind") for d in inside}
+        if set(TRIPLE) <= kinds:
+            for d in inside:
+                if d.get("kind") in ("impact",) + TRIPLE:
+                    grouped.add(round(float(d.get("t", 0)), 3))
+        elif "confirm" in kinds or "card" in kinds:
+            far = [d for d in cues if d.get("kind") in TRIPLE and 0 < float(d.get("t", 0)) - t0 <= 0.60]
+            if far:
+                fails.append("the layers of one event are spread wider than %.2fs: impact at %.2fs and %s - one hit, "
+                             "one gesture, all of it inside the window"
+                             % (TRIPLE_WINDOW, t0, ", ".join("%s at %.2fs" % (d.get("kind"), float(d.get("t", 0)))
+                                                             for d in far)))
+    frames = sorted((int(round(float(c.get("t", 0)) * FPS)), round(float(c.get("t", 0)), 3)) for c in cues)
+    for (a, ta), (b, tb) in zip(frames, frames[1:]):
+        if ta in grouped and tb in grouped:
+            continue
         if b - a < MIN_GAP_FRAMES:
             fails.append("two cues %d frames apart (%d and %d): the ear needs %d" % (b - a, a, b, MIN_GAP_FRAMES))
     kinds = {c.get("kind") for c in cues}

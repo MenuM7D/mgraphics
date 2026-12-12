@@ -146,17 +146,39 @@ def make(kind, cfg, seed, params=None):
 MIN_GAP = 0.10   # 6 frames at 60 fps: the floor the sfx gate asks for between two cues
 
 
+TRIPLE = ("confirm", "card")
+TRIPLE_WINDOW = 0.17
+
+
 def space_events(ev, min_gap=MIN_GAP):
-    """No two cues inside the floor. Events keep their order; one that lands too soon after the previous moves to the
-    first frame that clears it. Layering two sounds on the same frame is what the gate refuses, so the mix obeys the
-    same floor the gate measures instead of the gate being taught to accept it."""
+    """No two unrelated cues inside the floor, and no cue dropped inside a contact triple.
+
+    The contact triple - impact, the state it changes, the force passing on - is one event heard as one hit, so its
+    three layers keep the exact offsets the film declared. Everything else keeps its order: a cue that lands inside a
+    triple's window moves to just after it, and a cue closer than the floor to the previous one moves to the first
+    frame that clears it. The floor exists to stop accidental collisions, not to pull a gesture apart."""
     ev = sorted(ev, key=lambda e: e[0])
+    locked, windows = set(), []
+    for i, (at, k, _g, _p) in enumerate(ev):
+        if k != "impact":
+            continue
+        inside = [j for j, (t, k2, _g2, _p2) in enumerate(ev)
+                  if 0 <= t - at <= TRIPLE_WINDOW and k2 in TRIPLE]
+        if inside:
+            locked.add(i)
+            locked.update(inside)
+            windows.append((at, at + TRIPLE_WINDOW))
     out = []
-    for e in ev:
-        if out and e[0] - out[-1][0] < min_gap:
-            e = (round(out[-1][0] + min_gap, 3),) + tuple(e[1:])
-        out.append(e)
-    return out
+    for i, e in enumerate(ev):
+        at, kind, g, p = e
+        if i not in locked:
+            for w0, w1 in windows:
+                if w0 <= at <= w1:
+                    at = round(w1 + min_gap, 3)
+        if out and i not in locked and at - out[-1][0] < min_gap and out[-1][1] not in ("impact",):
+            at = round(out[-1][0] + min_gap, 3)
+        out.append((at, kind, g, p))
+    return sorted(out, key=lambda e: e[0])
 
 
 def _place_events(cfg, buf, ev):

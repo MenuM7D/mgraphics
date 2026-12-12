@@ -130,6 +130,8 @@ def main():
     if '--repo' in args:
         out = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split()
         produced = [p for p in out if p.startswith(('out/', 'projects/')) and p.endswith(('.mp4', '.mov'))]
+        golden = [p for p in out if p.startswith('fixtures/golden/') and p.endswith(('.mp4', '.mov'))]
+        produced += golden
         if not produced:
             print('probe: no produced file is committed (by rule), nothing to probe')
             return 0

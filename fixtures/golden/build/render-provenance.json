@@ -1,0 +1,7 @@
+{
+ "mode": "delivery",
+ "frames": 90,
+ "html": "projects/shopping3/film.html",
+ "at": "2026-12-12T05:13:00",
+ "note": "the golden fixture: a real 1.5 s render, encoded the delivery way, kept in the repo so deliverable_gate measures a real file on every CI run. It is a fixture, not a delivery."
+}

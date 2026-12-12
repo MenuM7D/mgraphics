@@ -44,11 +44,11 @@ for bi, b in enumerate(beats):
     # interaction - the impact, the state it changes, and the force passing on, 50 and 160 ms behind it
     if els:
         c0 = els[0]["at"]
-        # 6 frames at 60 fps is the floor the ear needs between two cues (sfx gate), so the state change sits 100 ms
-        # behind the contact instead of 50 ms, and the force passes on 160 ms behind that. The order is unchanged.
+        # the contact triple is one gesture: contact, the state it changes, the force passing on, 0 / 50 / 160 ms.
+        # The layers are allowed inside the 6-frame floor because they are declared as one event (sfx gate).
         sfx_list += [{"at": round(c0, 3), "k": "impact", "g": 0.85},
-                     {"at": round(c0 + 0.10, 3), "k": "confirm", "g": 0.50},
-                     {"at": round(c0 + 0.26, 3), "k": "card", "g": 0.45}]
+                     {"at": round(c0 + 0.05, 3), "k": "confirm", "g": 0.50},
+                     {"at": round(c0 + 0.16, 3), "k": "card", "g": 0.45}]
     sc["sfx"] = sfx_list
     scenes.append(sc)
 

@@ -14,15 +14,6 @@
   },
   {
    "t": 3.312,
-   "kind": "pop",
-   "cat": "click",
-   "gain": 0.55,
-   "event": "an element arrives on the word that names it",
-   "source": "https://opengameart.org/content/interface-sounds",
-   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
-  },
-  {
-   "t": 3.412,
    "kind": "impact",
    "cat": "impact",
    "gain": 0.85,
@@ -31,7 +22,7 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 3.512,
+   "t": 3.362,
    "kind": "confirm",
    "cat": "impact",
    "gain": 0.5,
@@ -40,7 +31,7 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 3.612,
+   "t": 3.472,
    "kind": "card",
    "cat": "paper",
    "gain": 0.45,
@@ -49,7 +40,16 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 3.712,
+   "t": 3.582,
+   "kind": "pop",
+   "cat": "click",
+   "gain": 0.55,
+   "event": "an element arrives on the word that names it",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "licence": "CC0 1.0 Universal (Public Domain Dedication)"
+  },
+  {
+   "t": 3.694,
    "kind": "pop",
    "cat": "click",
    "gain": 0.55,
@@ -95,15 +95,6 @@
   },
   {
    "t": 6.1,
-   "kind": "sparkle",
-   "cat": "celebrate",
-   "gain": 0.6,
-   "event": "the brand reveal",
-   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
-   "licence": "CC0"
-  },
-  {
-   "t": 6.2,
    "kind": "impact",
    "cat": "impact",
    "gain": 0.85,
@@ -112,7 +103,7 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 6.3,
+   "t": 6.15,
    "kind": "confirm",
    "cat": "impact",
    "gain": 0.5,
@@ -121,13 +112,22 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 6.4,
+   "t": 6.26,
    "kind": "card",
    "cat": "paper",
    "gain": 0.45,
    "event": "the force passing on after the contact",
    "source": "https://opengameart.org/content/various-paper-sound-effects",
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
+  },
+  {
+   "t": 6.37,
+   "kind": "sparkle",
+   "cat": "celebrate",
+   "gain": 0.6,
+   "event": "the brand reveal",
+   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "licence": "CC0"
   },
   {
    "t": 8.236,
@@ -158,15 +158,6 @@
   },
   {
    "t": 11.893,
-   "kind": "sparkle",
-   "cat": "celebrate",
-   "gain": 0.6,
-   "event": "the brand reveal",
-   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
-   "licence": "CC0"
-  },
-  {
-   "t": 11.993,
    "kind": "impact",
    "cat": "impact",
    "gain": 0.85,
@@ -175,7 +166,7 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 12.093,
+   "t": 11.943,
    "kind": "confirm",
    "cat": "impact",
    "gain": 0.5,
@@ -184,13 +175,22 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 12.193,
+   "t": 12.053,
    "kind": "card",
    "cat": "paper",
    "gain": 0.45,
    "event": "the force passing on after the contact",
    "source": "https://opengameart.org/content/various-paper-sound-effects",
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
+  },
+  {
+   "t": 12.163,
+   "kind": "sparkle",
+   "cat": "celebrate",
+   "gain": 0.6,
+   "event": "the brand reveal",
+   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "licence": "CC0"
   },
   {
    "t": 13.179,
@@ -239,15 +239,6 @@
   },
   {
    "t": 16.595,
-   "kind": "sparkle",
-   "cat": "celebrate",
-   "gain": 0.6,
-   "event": "the brand reveal",
-   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
-   "licence": "CC0"
-  },
-  {
-   "t": 16.695,
    "kind": "impact",
    "cat": "impact",
    "gain": 0.85,
@@ -256,7 +247,7 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 16.795,
+   "t": 16.645,
    "kind": "confirm",
    "cat": "impact",
    "gain": 0.5,
@@ -265,13 +256,22 @@
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
   },
   {
-   "t": 16.895,
+   "t": 16.755,
    "kind": "card",
    "cat": "paper",
    "gain": 0.45,
    "event": "the force passing on after the contact",
    "source": "https://opengameart.org/content/various-paper-sound-effects",
    "licence": "CC0 1.0 Universal (Public Domain Dedication)"
+  },
+  {
+   "t": 16.865,
+   "kind": "sparkle",
+   "cat": "celebrate",
+   "gain": 0.6,
+   "event": "the brand reveal",
+   "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+   "licence": "CC0"
   },
   {
    "t": 18.53,

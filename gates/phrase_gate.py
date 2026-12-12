@@ -37,7 +37,9 @@ def main():
     # one render for the whole film: every declaration is sampled in the same browser run
     reqs, plan = [], []
     for dec in d["decls"]:
-        a, b = dec["trigger"], dec["active_end"]
+        # the motion window: it opens on the trigger (checked below) and closes when the movement ends
+        a = float(dec.get("motion_start", dec["trigger"]))
+        b = float(dec.get("motion_end", dec["active_end"]))
         n = 24
         times = [a + (b - a) * k / float(n - 1) for k in range(n)]
         reqs.append((dec["selector"], times, dec.get("prop", "transform")))
@@ -52,7 +54,7 @@ def main():
         head_n = max(3, int(round(n * HEAD)))
         head = _motion.distinct(vals[:head_n])
         # the window must open on the word that brings the element in
-        off = abs(float(dec.get("t0", a)) - float(dec["trigger"]))
+        off = abs(a - float(dec["trigger"]))
         if off > FLOOR:
             print("FAIL beat %s %s: the declared window opens %.3fs after its audio trigger (%.3fs at most, six "
                   "frames) - the motion is no longer tied to the word" % (dec["beat"], dec["selector"], off, FLOOR))

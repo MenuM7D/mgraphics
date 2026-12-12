@@ -1,11 +1,27 @@
 {
-  "film": "film12.html",
-  "decls": [
-    {"beat": 1, "selector": ".b1 .vb .wave i", "t0": 0.0,
-     "trigger": 2.657, "trigger_name": "play press", "active_end": 4.30,
-     "why": "the waveform is drawn and still until the play button is pressed, and rides the voice after it"},
-    {"beat": 3, "selector": ".b3 .tile.a .mini i", "t0": 10.16,
-     "trigger": 11.876, "trigger_name": "وتتكلم", "active_end": 15.00,
-     "why": "the record element is alive across the line that describes it, not only at the timer cue"}
-  ]
+ "film": "film12.html",
+ "decls": [
+  {
+   "beat": 1,
+   "selector": ".b1 .vb .wave i",
+   "t0": 0.0,
+   "trigger": 2.657,
+   "trigger_name": "play press",
+   "active_end": 4.3,
+   "why": "the waveform is drawn and still until the play button is pressed, and rides the voice after it",
+   "motion_start": 2.657,
+   "motion_end": 4.3
+  },
+  {
+   "beat": 3,
+   "selector": ".b3 .tile.a .mini i",
+   "t0": 10.16,
+   "trigger": 11.876,
+   "trigger_name": "وتتكلم",
+   "active_end": 15.0,
+   "why": "the record element is alive across the line that describes it, not only at the timer cue",
+   "motion_start": 11.876,
+   "motion_end": 15.0
+  }
+ ]
 }

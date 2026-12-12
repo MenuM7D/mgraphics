@@ -142,6 +142,9 @@ def main():
     if "--coverage" in argv:
         subjects = current_projects()
         subjects.append(FIXTURE)
+        # the golden fixture is a real encoded film kept in the repo, so the deliverable gate measures a real file
+        # on every run instead of standing down
+        subjects.append("fixtures/golden")
 
         # One subject at a time, subjects in parallel: the gates of one project share its build directory, so they
         # stay sequential, while four projects can be measured at once. The wall clock is what makes this runnable in
@@ -163,7 +166,7 @@ def main():
             return subj, row, "\n".join(log)
 
         table = {}
-        with ThreadPoolExecutor(max_workers=min(4, len(subjects))) as ex:
+        with ThreadPoolExecutor(max_workers=min(2, len(subjects))) as ex:
             results = list(ex.map(measure, subjects))
         for subj, row, log in results:
             print("\n" + "#" * 70 + "\n# %s\n" % subj)
