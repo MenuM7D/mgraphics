@@ -7,6 +7,7 @@ measuring the deliverable, not the intention.
     python3 gates/deliverable_gate.py --project projects/shopping3
 """
 import json
+import json
 import os
 import subprocess
 import sys

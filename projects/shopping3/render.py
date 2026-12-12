@@ -81,6 +81,13 @@ def main():
         if _pf.returncode != 0:
             sys.exit("RENDER REFUSED: preflight is red. Fix the gate; there is no override.")
 
+    if a.eval:
+        # An eval run measures the DOM for a gate. It is not a render: it may not write frames and it may not touch
+        # the delivery directory, so nothing it produces can ever be mistaken for a film that ships.
+        if a.stills or (a.dur or 0) > 0 or a.end:
+            sys.exit("REFUSED: --eval is a measurement; it does not render frames (drop --dur/--stills/--end)")
+        if os.path.abspath(a.out).startswith(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"))):
+            sys.exit("REFUSED: --eval may not write into out/ - that is where a delivered film lives")
     os.makedirs(a.out, exist_ok=True)
     if not a.keep:
         for f in os.listdir(a.out):
@@ -132,6 +139,13 @@ def main():
                          clip={"x":0,"y":0,"width":a.w,"height":a.h,"scale":1})
             open(os.path.join(a.out, "still_%05.2f.png" % s), "wb").write(base64.b64decode(shot["data"]))
         print(f"rendered {n} frames in {time.time()-t0:.1f}s")
+        if not a.eval:
+            # provenance for deliverable_gate: only a delivery render writes this, so a file with no record - or a
+            # record that says eval - is not a film that ships.
+            prov = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "render-provenance.json")
+            os.makedirs(os.path.dirname(prov), exist_ok=True)
+            json.dump({"mode": "delivery", "frames": n, "html": a.html,
+                       "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, open(prov, "w", encoding="utf-8"), indent=1)
     finally:
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGKILL)

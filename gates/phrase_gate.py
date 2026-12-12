@@ -33,13 +33,14 @@ def main():
             return 1
     film = d.get("film") or "film.html"
     bad = 0
+    FLOOR = 6 / 60.0     # six frames: the window has to open on the word, not later
     # one render for the whole film: every declaration is sampled in the same browser run
     reqs, plan = [], []
     for dec in d["decls"]:
         a, b = dec["trigger"], dec["active_end"]
         n = 24
         times = [a + (b - a) * k / float(n - 1) for k in range(n)]
-        reqs.append((dec["selector"], times, "transform"))
+        reqs.append((dec["selector"], times, dec.get("prop", "transform")))
         plan.append((dec, a, b, times, n))
     answers = _motion.sample_many(project, film, reqs) if reqs else []
     for (dec, a, b, times, n), vals in zip(plan, answers):
@@ -50,6 +51,21 @@ def main():
         whole = _motion.distinct(vals)
         head_n = max(3, int(round(n * HEAD)))
         head = _motion.distinct(vals[:head_n])
+        # the window must open on the word that brings the element in
+        off = abs(float(dec.get("t0", a)) - float(dec["trigger"]))
+        if off > FLOOR:
+            print("FAIL beat %s %s: the declared window opens %.3fs after its audio trigger (%.3fs at most, six "
+                  "frames) - the motion is no longer tied to the word" % (dec["beat"], dec["selector"], off, FLOOR))
+            bad += 1
+            continue
+        # a declaration wider than the motion it covers is a failure, not a pass over a still element
+        moved = [i for i in range(1, len(vals)) if vals[i] != vals[i - 1]]
+        if moved and moved[-1] < 0.85 * (len(vals) - 1):
+            print("FAIL beat %s %s: the motion stops at sample %d of %d - the declaration is wider than the motion "
+                  "(%.2fs declared, movement over %.2fs)"
+                  % (dec["beat"], dec["selector"], moved[-1] + 1, len(vals), b - a, (moved[-1]) * (b - a) / (n - 1)))
+            bad += 1
+            continue
         if len(whole) < MIN_STATES_WHOLE or len(head) < MIN_STATES_HEAD:
             print("FAIL beat %s %s: %d states across %.2f-%.2fs, %d of them in the first %.0f%% "
                   "(needs %d and %d) - %s"

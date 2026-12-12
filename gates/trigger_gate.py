@@ -36,7 +36,7 @@ def main():
         times = [start_t + (end_t - start_t) * k / 11.0 for k in range(12)] if end_t > start_t else []
         if not times:
             continue
-        reqs.append((dec["selector"], times, "transform"))
+        reqs.append((dec["selector"], times, dec.get("prop", "transform")))
         plan.append((dec, start_t, end_t, times))
     answers = _motion.sample_many(project, film, reqs) if reqs else []
     for (dec, start_t, end_t, times), vals in zip(plan, answers):

@@ -93,3 +93,7 @@ with mesh3arf content and the real Achird VO. Deliverable #1 = clip + stills + m
 
 Smoke test 2026-12-10 01:35: 60 frames from 0 render correctly, frame 30 shows
 the beat 1 card and the caption already colouring «الفويس».
+
+## film.html is pre-rule
+
+`film.html` predates the identity strip and the accent rule. It stays in the tree as a reference and it is not the deliverable: `gates/motion.json` declares `film12.html` as this project's film, and every gate reads the declared film. It is recorded as a pre-rule artifact in `projects/status.json` too, so nobody measures it again.

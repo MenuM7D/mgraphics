@@ -7,7 +7,10 @@
   },
   "reel_ref_clone": {
    "status": "current",
-   "reason": "the reference clone; film12.html is the base every mk.py film is generated from"
+   "reason": "the reference clone; film12.html is the base every mk.py film is generated from",
+   "pre_rule_files": {
+    "film.html": "the older clone film, kept for reference. It predates the identity strip and the accent rule, so the gates do not measure it: gates/motion.json declares film12.html as this project's film and the gates read that. Do not measure film.html, do not treat it as the deliverable."
+   }
   },
   "shopping3": {
    "status": "current",

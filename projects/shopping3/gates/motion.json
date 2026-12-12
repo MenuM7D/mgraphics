@@ -22,133 +22,159 @@
  "decls": [
   {
    "beat": 1,
-   "selector": ".b1 .el.prow",
+   "selector": ".b1 .el[data-t=\"3.312\"] > *",
    "kind": "prow",
    "t0": 3.312,
    "trigger": 3.312,
    "trigger_name": "the word that names it",
-   "active_end": 3.694,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 3.612,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 1,
-   "selector": ".b1 .el.prow",
+   "selector": ".b1 .el[data-t=\"3.694\"] > *",
    "kind": "prow",
    "t0": 3.694,
    "trigger": 3.694,
    "trigger_name": "the word that names it",
-   "active_end": 4.076,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 3.994,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 1,
-   "selector": ".b1 .el.prow",
+   "selector": ".b1 .el[data-t=\"4.076\"] > *",
    "kind": "prow",
    "t0": 4.076,
    "trigger": 4.076,
    "trigger_name": "the word that names it",
-   "active_end": 4.904,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 4.376,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 1,
-   "selector": ".b1 .el.cntw",
+   "selector": ".b1 .el[data-t=\"4.904\"] > *",
    "kind": "cntw",
    "t0": 4.904,
    "trigger": 4.904,
    "trigger_name": "the word that names it",
-   "active_end": 5.725,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 5.204,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 2,
-   "selector": ".b2 .el.brand",
+   "selector": ".b2 .el[data-t=\"6.100\"] > *",
    "kind": "brand",
    "t0": 6.1,
    "trigger": 6.1,
    "trigger_name": "the word that names it",
-   "active_end": 8.236,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 6.4,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 2,
-   "selector": ".b2 .el.shelf",
+   "selector": ".b2 .el[data-t=\"8.236\"] > *",
    "kind": "shelf",
    "t0": 8.236,
    "trigger": 8.236,
    "trigger_name": "the word that names it",
-   "active_end": 11.325,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 8.536,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 3,
-   "selector": ".b3 .el.brand",
+   "selector": ".b3 .el[data-t=\"11.893\"] > *",
    "kind": "brand",
    "t0": 11.893,
    "trigger": 11.893,
    "trigger_name": "the word that names it",
-   "active_end": 13.179,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 12.193,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 3,
-   "selector": ".b3 .el.used",
+   "selector": ".b3 .el[data-t=\"13.179\"] > *",
    "kind": "used",
    "t0": 13.179,
    "trigger": 13.179,
    "trigger_name": "the word that names it",
-   "active_end": 13.693,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 13.479,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 3,
-   "selector": ".b3 .el.new",
+   "selector": ".b3 .el[data-t=\"13.693\"] > *",
    "kind": "new",
    "t0": 13.693,
    "trigger": 13.693,
    "trigger_name": "the word that names it",
-   "active_end": 15.3,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 13.993,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 3,
-   "selector": ".b3 .el.foot",
+   "selector": ".b3 .el[data-t=\"15.300\"] > *",
    "kind": "foot",
    "t0": 15.3,
    "trigger": 15.3,
    "trigger_name": "the word that names it",
-   "active_end": 16.065,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 15.6,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 4,
-   "selector": ".b4 .el.brand",
+   "selector": ".b4 .el[data-t=\"16.595\"] > *",
    "kind": "brand",
    "t0": 16.595,
    "trigger": 16.595,
    "trigger_name": "the word that names it",
-   "active_end": 19.748,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 16.895,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 4,
-   "selector": ".b4 .el.tiers",
+   "selector": ".b4 .el[data-t=\"19.748\"] > *",
    "kind": "tiers",
    "t0": 19.748,
    "trigger": 19.748,
    "trigger_name": "the word that names it",
-   "active_end": 22.829,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 20.048,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   },
   {
    "beat": 4,
-   "selector": ".b4 .el.foot",
+   "selector": ".b4 .el[data-t=\"22.829\"] > *",
    "kind": "foot",
    "t0": 22.829,
    "trigger": 22.829,
    "trigger_name": "the word that names it",
-   "active_end": 23.76,
-   "why": "arrives on the word that brings it and holds until the next element takes over"
+   "active_end": 23.129,
+   "why": "arrives on the word that brings it and holds until the next element takes over",
+   "motion_sec": 0.3,
+   "prop": "opacity"
   }
  ]
 }
