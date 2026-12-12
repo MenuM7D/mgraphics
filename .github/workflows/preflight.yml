@@ -85,6 +85,11 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - name: node new enough for the tools the gates drive
+        # the image ships node 22.11, and the hyperframes CLI refuses anything under 22.19
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.20"
       - name: toolchain in the image
         run: |
           apt-get update -qq
