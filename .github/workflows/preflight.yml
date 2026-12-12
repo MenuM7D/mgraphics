@@ -131,6 +131,11 @@ jobs:
           cd projects/shopping3
           python3 render.py --html film.html --dur 0 --out /tmp/smoke --env env.json --eval '1+1' 2>&1 | tee /tmp/smoke.txt
           grep -q "EVAL: 2" /tmp/smoke.txt
+      - name: build the film the page gates measure
+        run: |
+          # build/timeline.json is produced by a build and never committed, and contrast, collision and clip read the
+          # running page against it, so the film is built here instead of standing those gates down in every run
+          python3 projects/shopping3/mk.py
       - name: every render gate proved to run somewhere
         run: |
           set +e
