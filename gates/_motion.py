@@ -98,7 +98,9 @@ def sample_many(project, film, requests, timeout=600):
         if line.startswith("EVAL: "):
             return json.loads(line[6:])
     sys.stderr.write(out or "")
-    raise SystemExit("could not sample the film")
+    tail = [l for l in (out or "").strip().splitlines() if l.strip()][-12:]
+    raise SystemExit("could not sample the film - the renderer said:\n  " +
+                     ("\n  ".join(tail) if tail else "(nothing at all)"))
 
 
 def sample(project, film, selector, times, prop="transform"):

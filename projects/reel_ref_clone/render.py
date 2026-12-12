@@ -3,21 +3,21 @@
 
     python3 render.py --html film.html --dur 6.5 --fps 60 --out frames [--stills 0.9,2.6,4.9]
 """
-import argparse, base64, json, os, subprocess, sys, time, urllib.request
+import argparse, base64, json, os, signal, subprocess, sys, time, urllib.request
 import websocket
 
-CHROME = "/usr/bin/google-chrome"
+CHROME = os.environ.get("MG_CHROME") or "/usr/bin/google-chrome"
 PORT = int(os.environ.get("CDP_PORT", "9333"))
 
 
 def launch(html_path, w, h):
     prof = "/tmp/chrome-prof-%d" % os.getpid()
     args = [CHROME, "--headless=new", f"--remote-debugging-port={PORT}", "--remote-allow-origins=*", "--hide-scrollbars",
-            "--allow-file-access-from-files", "--disable-gpu", "--no-first-run",
+            "--allow-file-access-from-files", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
             "--no-default-browser-check", "--force-device-scale-factor=1",
             "--disable-lcd-text", "--font-render-hinting=none",
             f"--window-size={w},{h}", f"--user-data-dir={prof}", "about:blank"]
-    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for _ in range(100):
         try:
             urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=0.5)
@@ -68,6 +68,26 @@ def main():
     ap.add_argument("--h", type=int, default=1920)
     a = ap.parse_args()
 
+    # No render starts with a red gate (docs/RULES.md 4). There is no flag to skip this: a red gate means the film
+    # does not ship, so the frames are not worth spending.
+    # A measurement run is not a render: --eval only samples the DOM for a gate, and the gates that sample are part of
+    # preflight. Running preflight from here on an --eval run re-entered the gate that called us (gate -> render ->
+    # preflight -> gate), which is how one phrase_gate run once left 249 browsers behind. Only a run that produces
+    # frames is refused when the gates are red.
+    if not a.eval:
+        import subprocess as _sp
+        _pf = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "gates", "preflight.py"),
+                       "--project", os.path.dirname(os.path.abspath(__file__))], cwd=os.path.dirname(os.path.abspath(__file__)))
+        if _pf.returncode != 0:
+            sys.exit("RENDER REFUSED: preflight is red. Fix the gate; there is no override.")
+
+    if a.eval:
+        # An eval run measures the DOM for a gate. It is not a render: it may not write frames and it may not touch
+        # the delivery directory, so nothing it produces can ever be mistaken for a film that ships.
+        if a.stills or (a.dur or 0) > 0 or a.end:
+            sys.exit("REFUSED: --eval is a measurement; it does not render frames (drop --dur/--stills/--end)")
+        if os.path.abspath(a.out).startswith(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"))):
+            sys.exit("REFUSED: --eval may not write into out/ - that is where a delivered film lives")
     os.makedirs(a.out, exist_ok=True)
     if not a.keep:
         for f in os.listdir(a.out):
@@ -108,19 +128,29 @@ def main():
         for i in range(a.start, end):
             t = i / a.fps
             c.ev(f"window.setTime && setTime({t:.5f})")
-            shot = c.cmd("Page.captureScreenshot", format="png",
+            shot = c.cmd("Page.captureScreenshot", format="png", optimizeForSpeed=True,
                          clip={"x":0,"y":0,"width":a.w,"height":a.h,"scale":1})
             open(os.path.join(a.out, "f%05d.png" % i), "wb").write(base64.b64decode(shot["data"]))
             if i % 60 == 0:
                 print(f"  {i}/{n}  {time.time()-t0:.1f}s", flush=True)
         for s in stills:
             c.ev(f"window.setTime && setTime({s:.5f})")
-            shot = c.cmd("Page.captureScreenshot", format="png",
+            shot = c.cmd("Page.captureScreenshot", format="png", optimizeForSpeed=True,
                          clip={"x":0,"y":0,"width":a.w,"height":a.h,"scale":1})
             open(os.path.join(a.out, "still_%05.2f.png" % s), "wb").write(base64.b64decode(shot["data"]))
         print(f"rendered {n} frames in {time.time()-t0:.1f}s")
+        if not a.eval:
+            # provenance for deliverable_gate: only a delivery render writes this, so a file with no record - or a
+            # record that says eval - is not a film that ships.
+            prov = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "render-provenance.json")
+            os.makedirs(os.path.dirname(prov), exist_ok=True)
+            json.dump({"mode": "delivery", "frames": n, "html": a.html,
+                       "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, open(prov, "w", encoding="utf-8"), indent=1)
     finally:
-        proc.terminate()
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except Exception:
+            proc.terminate()
 
 
 if __name__ == "__main__":
