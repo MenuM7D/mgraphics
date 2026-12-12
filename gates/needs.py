@@ -41,7 +41,7 @@ NEEDS = {
     "seek_gate.py":          {"all": [], "stage": "render", "browser": True},
     "sfx_gate.py":           {"all": []},
     "sound_gate.py":         {"all": []},
-    "sound_source_gate.py":  {"any": [["build/sfx_events.json", "build/cue_plan.json"], ["sound/cues.json"]]},
+    "sound_source_gate.py":  {"all": ["sound/cues.json"]},
     "strings_gate.py":       {"any": [["scenes/*.html"], ["film*.html"]]},
     "subject_gate.py":       {"any": [["build/hf/compositions"], ["config.json"]]},
     "timing_gate.py":        {"all": ["build/timeline.json", "content/acts.json"]},

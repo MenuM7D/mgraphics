@@ -141,6 +141,13 @@ def main():
 
     if "--coverage" in argv:
         subjects = current_projects()
+        # a current film that says nothing about its sound has not been measured, and a missing declaration is not a
+        # reason to stand the gate down: it is the failure the rule exists for
+        for subj in subjects:
+            if not os.path.exists(os.path.join(pdir_of(subj), "sound", "cues.json")):
+                print("FAIL: %s is current and has no sound/cues.json - a film declares its mix, and a silent film "
+                      "declares an empty one" % subj)
+                return 1
         subjects.append(FIXTURE)
         # the golden fixture is a real encoded film kept in the repo, so the deliverable gate measures a real file
         # on every run instead of standing down

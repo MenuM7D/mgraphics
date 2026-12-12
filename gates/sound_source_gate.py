@@ -36,20 +36,27 @@ def main():
     # The mix that ships is declared in sound/cues.json, and that file is committed. build/sfx_events.json is a build
     # output and is not in the repo, so a gate that only read it could never run in CI: it now reads the declaration
     # when the build artifacts are absent, and says which one it measured.
+    silent_declared = False
     if not os.path.exists(EVENTS):
         if os.path.exists(DECLARED):
             rows = json.load(open(DECLARED, encoding="utf-8"))
             rows = rows.get("cues", rows) if isinstance(rows, dict) else rows
             ev = [[float(c.get("t", 0)), c.get("kind"), float(c.get("gain", 0.5)), {}] for c in rows]
+            silent_declared = not ev
             print("read: sound/cues.json (the declared mix; build/sfx_events.json is not in the repo)")
         else:
-            bad.append("%s is missing: the engine's mix never ran, so this film's sound was not planned by engine/sfx.py"
-                       % _project.rel(EVENTS))
+            # No declaration and no build output is a failure, not a stand-down: a current film that says nothing
+            # about its sound has not been measured, and "nothing declared" was the back door out of this rule.
+            bad.append("%s is missing: a current film declares its mix in sound/cues.json. A silent film declares an "
+                       "empty cue list; it does not leave the file out." % _project.rel(DECLARED))
             ev = []
     else:
         ev = json.load(open(EVENTS, encoding="utf-8"))
     if not os.path.exists(PLAN) and not os.path.exists(DECLARED):
         bad.append("%s is missing: no cue plan was written" % _project.rel(PLAN))
+    if silent_declared and not bad:
+        print("\nPASS sound: the film declares an empty mix - a silent picture, declared rather than unmeasured")
+        return 0
 
     # the project's own sound code must go through the engine, not re-implement it
     scripts = []

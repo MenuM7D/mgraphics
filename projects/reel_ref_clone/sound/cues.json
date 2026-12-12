@@ -1,0 +1,6 @@
+{
+ "film": "reel_ref_clone",
+ "music": null,
+ "cues": [],
+ "note": "This film has no sound effects and no music: it is the picture reference the mk.py films are measured against, and the reference is the picture. The empty cue list is the declaration, not a missing one."
+}

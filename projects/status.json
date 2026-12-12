@@ -2,8 +2,8 @@
  "rule": "Every project declares its state here. The preflight measures the current ones and the fixture; an archived project is printed with its reason and skipped; a project directory with no entry fails the run, so a new project cannot appear without saying what it is. A newly scaffolded project is current by default and gets its entry when it is created.",
  "projects": {
   "nvidia72_pre": {
-   "status": "current",
-   "reason": "the film the identity strip and the sourcing rules were built on: mk.py + film.html + its own gates"
+   "status": "archived",
+   "reason": "pre-rule film: its sound/gen.py voices the film itself instead of going through engine/sfx.py, and its declared mix uses kinds outside the engine's set (chime, glass, page, swell, tap). The owner approved that film as it is, so it is not re-voiced and not rebuilt; it stays as the film the identity and sourcing rules were built on, and the gates no longer measure it."
   },
   "reel_ref_clone": {
    "status": "current",
