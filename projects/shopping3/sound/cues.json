@@ -1,0 +1,217 @@
+{
+ "film": "shopping3",
+ "music": null,
+ "source": "engine planner, voiced from assets/sfx/library",
+ "cues": [
+  {
+   "t": 1.974,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.32
+  },
+  {
+   "t": 3.312,
+   "kind": "pop",
+   "cat": "click",
+   "gain": 0.55
+  },
+  {
+   "t": 3.312,
+   "kind": "impact",
+   "cat": "impact",
+   "gain": 0.85
+  },
+  {
+   "t": 3.362,
+   "kind": "confirm",
+   "cat": "impact",
+   "gain": 0.5
+  },
+  {
+   "t": 3.472,
+   "kind": "card",
+   "cat": "paper",
+   "gain": 0.45
+  },
+  {
+   "t": 3.694,
+   "kind": "pop",
+   "cat": "click",
+   "gain": 0.55
+  },
+  {
+   "t": 4.076,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.32
+  },
+  {
+   "t": 4.076,
+   "kind": "pop",
+   "cat": "click",
+   "gain": 0.55
+  },
+  {
+   "t": 4.904,
+   "kind": "ding",
+   "cat": "ding",
+   "gain": 0.55
+  },
+  {
+   "t": 5.725,
+   "kind": "slide",
+   "cat": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 6.1,
+   "kind": "sparkle",
+   "cat": "celebrate",
+   "gain": 0.6
+  },
+  {
+   "t": 6.1,
+   "kind": "impact",
+   "cat": "impact",
+   "gain": 0.85
+  },
+  {
+   "t": 6.15,
+   "kind": "confirm",
+   "cat": "impact",
+   "gain": 0.5
+  },
+  {
+   "t": 6.26,
+   "kind": "card",
+   "cat": "paper",
+   "gain": 0.45
+  },
+  {
+   "t": 8.236,
+   "kind": "whoosh",
+   "cat": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 8.698,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.32
+  },
+  {
+   "t": 11.325,
+   "kind": "slide",
+   "cat": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 11.893,
+   "kind": "sparkle",
+   "cat": "celebrate",
+   "gain": 0.6
+  },
+  {
+   "t": 11.893,
+   "kind": "impact",
+   "cat": "impact",
+   "gain": 0.85
+  },
+  {
+   "t": 11.943,
+   "kind": "confirm",
+   "cat": "impact",
+   "gain": 0.5
+  },
+  {
+   "t": 12.053,
+   "kind": "card",
+   "cat": "paper",
+   "gain": 0.45
+  },
+  {
+   "t": 13.179,
+   "kind": "pop",
+   "cat": "click",
+   "gain": 0.55
+  },
+  {
+   "t": 13.693,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.32
+  },
+  {
+   "t": 13.693,
+   "kind": "ding",
+   "cat": "ding",
+   "gain": 0.55
+  },
+  {
+   "t": 15.3,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.3
+  },
+  {
+   "t": 16.065,
+   "kind": "slide",
+   "cat": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 16.595,
+   "kind": "sparkle",
+   "cat": "celebrate",
+   "gain": 0.6
+  },
+  {
+   "t": 16.595,
+   "kind": "impact",
+   "cat": "impact",
+   "gain": 0.85
+  },
+  {
+   "t": 16.645,
+   "kind": "confirm",
+   "cat": "impact",
+   "gain": 0.5
+  },
+  {
+   "t": 16.755,
+   "kind": "card",
+   "cat": "paper",
+   "gain": 0.45
+  },
+  {
+   "t": 18.53,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.32
+  },
+  {
+   "t": 19.748,
+   "kind": "slam",
+   "cat": "impact",
+   "gain": 0.8
+  },
+  {
+   "t": 21.037,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.32
+  },
+  {
+   "t": 22.829,
+   "kind": "tick",
+   "cat": "click",
+   "gain": 0.3
+  },
+  {
+   "t": 23.16,
+   "kind": "riser",
+   "cat": "riser",
+   "gain": 0.45
+  }
+ ]
+}

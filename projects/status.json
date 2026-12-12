@@ -1,0 +1,37 @@
+{
+ "rule": "Every project declares its state here. The preflight measures the current ones and the fixture; an archived project is printed with its reason and skipped; a project directory with no entry fails the run, so a new project cannot appear without saying what it is. A newly scaffolded project is current by default and gets its entry when it is created.",
+ "projects": {
+  "nvidia72_pre": {
+   "status": "current",
+   "reason": "the film the identity strip and the sourcing rules were built on: mk.py + film.html + its own gates"
+  },
+  "reel_ref_clone": {
+   "status": "current",
+   "reason": "the reference clone; film12.html is the base every mk.py film is generated from"
+  },
+  "shopping3": {
+   "status": "current",
+   "reason": "the shopping film, four stage objects, voiced by the engine and its library"
+  },
+  "pilot_20s": {
+   "status": "archived",
+   "reason": "the 20 s pilot on the HyperFrames path: layout.json + scenes + build/hf, no film.html and no mk.py, so the gates that read a film cannot measure it. Kept as the card-system reference its STATUS.md describes."
+  },
+  "starter": {
+   "status": "archived",
+   "reason": "a scaffold demo (gen_config.py + scenes + audio + script), no film.html and no mk.py - it shows the config shape, it is not a film"
+  },
+  "_starter": {
+   "status": "archived",
+   "reason": "the underscore scaffold: RUNBOOK.card.json + scenes + style.json and no config.json, so not even the config gates have a subject in it"
+  },
+  "chain-demo": {
+   "status": "archived",
+   "reason": "a demo of a declared chain (config.json + scenes + audio), no film.html, no mk.py"
+  },
+  "interaction-demo": {
+   "status": "archived",
+   "reason": "a demo of an interaction chain (config.json + scenes + audio), no film.html, no mk.py"
+  }
+ }
+}

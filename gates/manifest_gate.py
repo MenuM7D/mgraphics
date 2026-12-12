@@ -7,13 +7,20 @@ import _project
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = _project.rel(_project.path())
 ASSETS = os.path.join(ROOT, PROJECT, "assets")
-MANIFEST = os.path.join(ASSETS, "SOURCES.md")
+# docs/SOURCING.md puts the provenance line in projects/<name>/SOURCES.md; the newer films also keep a copy under
+# assets/. Either is the record - what is not allowed is assets with no record at all.
+MANIFEST = next((p for p in (os.path.join(ROOT, PROJECT, "SOURCES.md"), os.path.join(ASSETS, "SOURCES.md"))
+                 if os.path.exists(p)), os.path.join(ROOT, PROJECT, "SOURCES.md"))
 EXT = (".png", ".jpg", ".jpeg", ".svg", ".webp", ".mp4", ".mov")
 
 
 def main():
+    if not os.path.isdir(ASSETS):
+        print("GATE manifest: PASS - no assets/ directory in %s, nothing to record" % PROJECT)
+        return 0
     if not os.path.exists(MANIFEST):
-        print("GATE manifest: FAIL - no assets/SOURCES.md")
+        print("GATE manifest: FAIL - %s has assets/ and no SOURCES.md (looked in %s/SOURCES.md and %s/assets/SOURCES.md)"
+              % (PROJECT, PROJECT, PROJECT))
         return 1
     text = open(MANIFEST, encoding="utf-8").read()
     rows = {}

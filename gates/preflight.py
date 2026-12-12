@@ -1,17 +1,26 @@
-"""Preflight: run every gate. Any failure exits non-zero, so CI goes red.
+"""Preflight: run every gate that applies, and prove that every gate runs somewhere.
 
-    python3 gates/preflight.py                          # the fixture, what CI measures
-    python3 gates/preflight.py --project projects/reel_ref_clone   # measure a real film
+    python3 gates/preflight.py                          # the fixture, what CI measures first
+    python3 gates/preflight.py --project projects/reel_ref_clone   # measure one real film
+    python3 gates/preflight.py --coverage               # every current project + the fixture, and a table of which
+                                                        # gate ran where. A gate that ran nowhere fails the run.
 
-A gate that cannot run is a failure, not a skip: the only thing worse than a red gate is a green one that measured
-nothing.
+A gate that cannot run is not a pass: it stands down with the input it is missing, named. A gate that is not declared
+in gates/needs.py is a failure - a gate that does not say what it measures cannot be trusted to have measured it. And
+a gate that has never run on a real film is a failure too: green because nothing was measured is the one outcome
+worse than red.
 """
+import glob
+import json
 import os
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from needs import NEEDS  # noqa: E402
+
 GATES = [
     "assets_gate.py",
     "codedraw_gate.py",
@@ -34,28 +43,180 @@ GATES = [
     "no_state_gate.py",       # a frame is a pure function of time: no timers, no randomness, no CSS transitions
     "keyword_gate.py",        # exactly one accent run per beat, measured where the line lives
     "manifest_gate.py",       # every asset has a source, a licence and a native size
-    "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
+    "sound_gate.py",          # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]
 
-project = None
-argv = sys.argv[1:]
-if "--project" in argv:
-    project = argv[argv.index("--project") + 1]
-    os.environ["MG_PROJECT"] = project
+FIXTURE = "fixtures/two_beats"
 
-failed = []
-for g in GATES:
-    print("\n=== %s" % g)
-    cmd = [sys.executable, os.path.join(HERE, g)]
+
+def pdir_of(project):
+    return project if os.path.isabs(project) else os.path.join(ROOT, project)
+
+
+def standing_down(pdir, gate):
+    """The inputs this gate needs and this project does not have. Empty list = the gate can run."""
+    spec = NEEDS.get(gate)
+    if spec is None:
+        return ["(no declaration: add %s to gates/needs.py)" % gate]
+    missing = []
+    for pat in spec.get("all") or []:
+        if not glob.glob(os.path.join(pdir, pat)):
+            missing.append(pat)
+    groups = spec.get("any") or []
+    if groups:
+        ok = any(all(glob.glob(os.path.join(pdir, p)) for p in grp) for grp in groups)
+        if not ok:
+            missing.append(" or ".join("/".join(g) for g in groups))
+    return missing
+
+
+GATE_TIMEOUT = int(os.environ.get("MG_GATE_TIMEOUT", "240"))
+
+
+def run_gate(gate, project, quiet=False):
+    """Run one gate in its own process group, so a gate that hangs cannot hang the build and its children die with it."""
+    cmd = [sys.executable, os.path.join(HERE, gate)]
     if project:
         cmd += ["--project", project]
-    r = subprocess.run(cmd, cwd=ROOT)
-    if r.returncode != 0:
-        failed.append(g)
-print("\n%s" % ("=" * 60))
-if failed:
-    print("PREFLIGHT: FAIL (%d of %d gates)" % (len(failed), len(GATES)))
-    for g in failed:
-        print("  - " + g)
-    sys.exit(1)
-print("PREFLIGHT: PASS - %d gates green on %s" % (len(GATES), project or "the fixture"))
+    p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         start_new_session=True)
+    try:
+        out, _ = p.communicate(timeout=GATE_TIMEOUT)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(p.pid), 9)
+        except Exception:
+            p.kill()
+        out, _ = p.communicate()
+        rc = 124
+        out = (out or "") + "FAIL %s: still running after %d s - a gate that never finishes is not a pass\n" % (
+            gate, GATE_TIMEOUT)
+    out = out or ""
+    if rc != 0 and "Traceback (most recent call last)" in out:
+        last = [l for l in out.strip().splitlines() if l.strip()][-1]
+        out = out.split("Traceback (most recent call last)")[0]
+        out += "FAIL %s: crashed instead of naming what it was missing - %s\n" % (gate, last)
+    if quiet:
+        return rc, out
+    sys.stdout.write(out)
+    return rc
+
+
+def statuses():
+    p = os.path.join(ROOT, "projects", "status.json")
+    if not os.path.exists(p):
+        print("FAIL: projects/status.json is missing - every project declares current or archived with a reason")
+        sys.exit(1)
+    return json.load(open(p, encoding="utf-8"))["projects"]
+
+
+def current_projects():
+    st = statuses()
+    out = []
+    for name in sorted(os.listdir(os.path.join(ROOT, "projects"))):
+        d = os.path.join(ROOT, "projects", name)
+        if not os.path.isdir(d) or name.startswith("."):
+            continue
+        rec = st.get(name)
+        if rec is None:
+            print("FAIL: projects/%s has no entry in projects/status.json (current, or archived with a reason)" % name)
+            sys.exit(1)
+        if rec.get("status") == "archived":
+            print("archived: %-18s %s" % (name, rec.get("reason", "(no reason given)")))
+            continue
+        if rec.get("status") != "current":
+            print("FAIL: projects/%s has status %r, which is neither current nor archived" % (name, rec.get("status")))
+            sys.exit(1)
+        out.append("projects/" + name)
+    return out
+
+
+def main():
+    argv = sys.argv[1:]
+    project = None
+    if "--project" in argv:
+        project = argv[argv.index("--project") + 1]
+        os.environ["MG_PROJECT"] = project
+
+    if "--coverage" in argv:
+        subjects = current_projects()
+        subjects.append(FIXTURE)
+
+        # One subject at a time, subjects in parallel: the gates of one project share its build directory, so they
+        # stay sequential, while four projects can be measured at once. The wall clock is what makes this runnable in
+        # CI and on a laptop.
+        from concurrent.futures import ThreadPoolExecutor
+
+        def measure(subj):
+            log, row = [], {}
+            for g in GATES:
+                missing = standing_down(pdir_of(subj), g)
+                if missing:
+                    log.append("\n=== %s\nSKIP %s: needs %s" % (g, g, ", ".join(missing)))
+                    row[g] = "skip"
+                    continue
+                log.append("\n=== %s" % g)
+                rc, out = run_gate(g, subj, quiet=True)
+                log.append(out.rstrip())
+                row[g] = "pass" if rc == 0 else "FAIL"
+            return subj, row, "\n".join(log)
+
+        table = {}
+        with ThreadPoolExecutor(max_workers=min(4, len(subjects))) as ex:
+            results = list(ex.map(measure, subjects))
+        for subj, row, log in results:
+            print("\n" + "#" * 70 + "\n# %s\n" % subj)
+            print(log)
+            for g, v in row.items():
+                table.setdefault(g, {})[subj] = v
+        print("\n" + "=" * 78)
+        print("COVERAGE - which gate ran where")
+        head = "gate".ljust(24) + "".join(s.replace("projects/", "")[:14].ljust(15) for s in subjects)
+        print(head)
+        never, failed = [], []
+        for g in GATES:
+            row = table.get(g, {})
+            cells = ""
+            for s in subjects:
+                v = row.get(s, "skip")
+                cells += {"pass": "run", "FAIL": "FAIL", "skip": "-"}.get(v, v).ljust(15)
+            print(g.ljust(24) + cells)
+            if "FAIL" in row.values():
+                failed.append(g)
+            if not any(v in ("pass", "FAIL") for v in row.values()):
+                never.append(g)
+        print("=" * 78)
+        if never:
+            print("COVERAGE: FAIL - %d gate(s) never ran anywhere: %s" % (len(never), ", ".join(never)))
+        if failed:
+            print("COVERAGE: FAIL - %d gate(s) failed: %s" % (len(failed), ", ".join(failed)))
+        if never or failed:
+            return 1
+        print("COVERAGE: PASS - %d gates, every one ran on at least one subject, nothing failed" % len(GATES))
+        return 0
+
+    failed, skipped = [], []
+    for g in GATES:
+        missing = standing_down(pdir_of(project or FIXTURE), g)
+        if missing:
+            print("\n=== %s\nSKIP %s: needs %s" % (g, g, ", ".join(missing)))
+            skipped.append(g)
+            continue
+        print("\n=== %s" % g)
+        if run_gate(g, project) != 0:
+            failed.append(g)
+    print("\n" + "=" * 60)
+    ran = len(GATES) - len(skipped)
+    if failed:
+        print("PREFLIGHT: FAIL (%d of %d gates that ran)" % (len(failed), ran))
+        for g in failed:
+            print("  - " + g)
+        return 1
+    print("PREFLIGHT: PASS - %d gates green on %s, %d stood down for missing inputs"
+          % (ran, project or "the fixture", len(skipped)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -68,3 +68,14 @@ plan = sfxmod.cue_plan(cfg, HERE)
 (build / "cue_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
 sfxmod.mix(cfg, build, tl, str(voice44))
 print("cue plan: %d structural cues %s" % (len(plan), sorted({c["kind"] for c in plan})))
+
+# The mix that ships, declared where the lint reads it. build/sfx_events.json is what the mixer actually placed, so
+# sound/cues.json is a record of the film's own mix and not a second plan: one row per event, with the family the
+# library voiced it from. This is the file docs/SOUND.md and the variety rule call "the mix that ships".
+events = json.loads((build / "sfx_events.json").read_text(encoding="utf-8"))
+cues = [{"t": round(float(t), 3), "kind": k, "cat": sfxmod.KIND_CAT.get(k, k), "gain": round(float(g), 2)}
+        for t, k, g, _p in events]
+(HERE / "sound" / "cues.json").write_text(
+    json.dumps({"film": "shopping3", "music": None, "source": "engine planner, voiced from assets/sfx/library",
+                "cues": sorted(cues, key=lambda c: c["t"])}, ensure_ascii=False, indent=1), encoding="utf-8")
+print("sound/cues.json: %d events, %d families" % (len(cues), len({c["cat"] for c in cues})))

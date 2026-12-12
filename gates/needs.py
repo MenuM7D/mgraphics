@@ -1,0 +1,47 @@
+"""What each gate needs before it can measure anything.
+
+A gate that cannot run is not a pass and not a silent skip: preflight reads this table, and a gate whose inputs are
+not in the project prints why it stood down. Every gate file in gates/ must appear here; preflight fails on a gate
+with no declaration, so a new gate cannot arrive without saying what it measures.
+
+  "all"  every pattern must match at least one path in the project
+  "any"  at least one of the groups must match completely (a gate that has two ways to measure)
+  "stage" "source" runs off the repo alone, "render" needs a rendered film (build/hf or an mp4 in out/)
+
+The owner's rule (2026-12-12): the fixture runs the gates that apply to it, and a gate that has never run on a real
+film is a failure, not a footnote.
+"""
+NEEDS = {
+    "assets_gate.py":        {"all": ["config.json"]},
+    "band_gate.py":          {"all": ["build/timeline.json"], "any": [["build/hf/compositions"]]},
+    "camera_gate.py":        {"all": ["scenes/*.html"]},
+    "card_bounds.py":        {"all": ["build/hf/compositions"]},
+    "centering_gate.py":     {"all": ["build/hf"], "stage": "render"},
+    "codedraw_gate.py":      {"all": []},
+    "defects_gate.py":       {"all": []},
+    "deliverable_gate.py":   {"all": ["build/timeline.json"], "any": [["out/*.mp4"]], "stage": "render"},
+    "empty_region.py":       {"all": ["config.json", "build/timeline.json"], "any": [["out/*.mp4"]], "stage": "render"},
+    "encode_gate.py":        {"all": []},
+    "grid_gate.py":          {"all": ["layout.json", "build/timeline.json"], "any": [["build/hf/compositions"]]},
+    "handoff_gate.py":       {"all": ["build/timeline.json"], "any": [["build/hf/compositions"]]},
+    "header_gate.py":        {"all": ["film.html"]},
+    "icon_gate.py":          {"all": []},
+    "inversion_gate.py":     {"all": ["scenes/*.html"]},
+    "keyword_gate.py":       {"all": ["scenes/*.html"]},
+    "library_gate.py":       {"all": ["gates/motion.json"]},
+    "manifest_gate.py":      {"all": []},
+    "no_state_gate.py":      {"all": ["scenes/*.html"]},
+    "object_chain_gate.py":  {"all": ["scenes/*.html"]},
+    "object_gate.py":        {"all": ["film.html", "gates/objects.json"]},
+    "phrase_gate.py":        {"all": ["film.html", "gates/motion.json"]},
+    "presence_gate.py":      {"all": ["build/timeline.json"], "any": [["build/hf"], ["out/*.mp4"]], "stage": "render"},
+    "rail_gate.py":          {"all": ["scenes/*.html"]},
+    "seek_gate.py":          {"all": [], "stage": "render"},
+    "sfx_gate.py":           {"all": []},
+    "sound_gate.py":         {"all": []},
+    "sound_source_gate.py":  {"all": ["build/sfx_events.json", "build/cue_plan.json"]},
+    "strings_gate.py":       {"all": []},
+    "subject_gate.py":       {"any": [["build/hf/compositions"], ["config.json"]]},
+    "timing_gate.py":        {"all": ["build/timeline.json"]},
+    "trigger_gate.py":       {"all": ["film.html", "gates/motion.json"]},
+}

@@ -25,7 +25,7 @@ def main():
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if not d.get("decls"):
         # a film that animates elements and declares none is not passing, it is unmeasured
-        html = os.path.join(ROOT, PROJECT, "film.html")
+        html = os.path.join(project, "film.html")
         n = len(re.findall(r'class="el ', open(html, encoding="utf-8").read())) if os.path.exists(html) else 0
         if n:
             print("FAIL PHRASE: the film animates %d elements and gates/motion.json declares none - "

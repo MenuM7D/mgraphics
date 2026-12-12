@@ -24,17 +24,11 @@ jobs:
           python -m pip install --quiet numpy scipy
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm install --prefix ~/.local hyperframes@0.10.20 || true
-      - name: the fixture every gate can measure
-        run: python gates/preflight.py
-      - name: every film in the repo
-        run: |
-          set -e
-          for p in projects/*/; do
-            [ -f "$p/film.html" ] || [ -f "$p/config.json" ] || continue
-            echo "::group::preflight $p"
-            python gates/preflight.py --project "$p"
-            echo "::endgroup::"
-          done
+      - name: the fixture, and every gate proved to run somewhere
+        # One run does both jobs: the fixture is measured, then every current project, and the table at the end names
+        # which gate ran where. A gate that ran nowhere fails the step - green because nothing was measured is the one
+        # outcome worse than red. Archived projects are printed with their reason and skipped (projects/status.json).
+        run: python gates/preflight.py --coverage
       - name: config and provenance
         run: |
           set -e
