@@ -1,8 +1,12 @@
 # golden fixture
 
 One real film, 1.5 s, rendered from `projects/shopping3/film.html` and encoded the delivery way (1080x1920, 60 fps,
-h264/yuv420p, AAC). It exists so `gates/deliverable_gate.py` measures a real file on every CI run instead of standing
-down because no film in the repo has an encoded output.
+h264/yuv420p, AAC). It exists so `gates/deliverable_gate.py`, `gates/no_progress_gate.py` and `gates/motion_rate_gate.py`
+measure a real file on every CI run instead of standing down because no film in the repo has an encoded output.
+
+The window is frames 300-389 of the film (5.00-6.50 s), not the opening: the first 1.5 s is a still hold, and a motion
+measurement on it read 29.0 pictures a second while measuring nothing. The declared moving band is in
+`gates/motion_rate.json`; on this file the picture changes 53.3 times a second there.
 
 - `master.mp4` - the encoded film. It is a fixture, not a delivery.
 - `build/timeline.json` - the timeline it was built on, so the gate can check the duration against it.

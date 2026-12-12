@@ -40,6 +40,10 @@ jobs:
         run: |
           set -e
           for p in projects/*/; do python tools/lint_config.py "$p"; done
+      - name: the negative clip the no-progress gate is proved against
+        run: |
+          # a film may not live in the repo, so the fixture is built here: 3 s of a flat bar that grows
+          python fixtures/negative/progress_rail/make_rail.py
       - name: the gates must still block what they were written to block
         run: |
           set -e
@@ -51,6 +55,16 @@ jobs:
           fi
       - name: standing rules
         run: python tools/lint_config.py
+      - name: the film that ships is the film mk.py writes
+        run: |
+          set -e
+          python projects/shopping3/mk.py
+          if ! git diff --quiet -- projects/shopping3/film.html projects/shopping3/scenes; then
+            echo "::error::mk.py rewrote the delivered film: the build is not reproducible"
+            git diff --stat -- projects/shopping3/film.html projects/shopping3/scenes
+            exit 1
+          fi
+          echo "mk.py reproduces the delivered film byte for byte"
       - name: the builder wires a declared chain
         run: python tools/test_builder.py
       - name: the caption chunker breaks only at punctuation

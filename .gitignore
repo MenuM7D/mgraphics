@@ -15,3 +15,6 @@ projects/reel_ref_clone/out/*.mp4
 !assets/sfx/library/**
 # produced by a build, never committed
 projects/*/build/
+
+# built at run time by fixtures/negative/progress_rail/make_rail.py: a film may not live in the repo
+fixtures/negative/progress_rail/rail.mp4

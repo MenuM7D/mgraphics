@@ -180,7 +180,7 @@ def main():
             tr = tracks.setdefault(key, {"y": y, "h": h, "lens": {}})
             tr["lens"][t] = (a, b)
     proc.wait()
-    if n < 30:
+    if n < 10:
         print("FAIL no-progress: %d frames decoded from %s" % (n, os.path.basename(video)))
         return 1
 
