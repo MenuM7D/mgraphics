@@ -35,10 +35,6 @@
   "interaction-demo": {
    "status": "archived",
    "reason": "a demo of an interaction chain (config.json + scenes + audio), no film.html, no mk.py"
-  },
-  "chat_apps": {
-   "status": "current",
-   "reason": "the second film on the sound system: seven beats, one take, scored from the motion table through engine/motion_sound.py and its own palette (cinematic-dark). Its voice file is not in the repo, so CI measures its source gates and rebuilds the mix where the take is present."
   }
  }
 }

@@ -1,4 +1,0 @@
-{
- "note": "Libraries that are NOT in this repo. Only their identity and hash are recorded: the licences that allow free commercial use all forbid redistributing the files themselves, and a repo that carried them would be a redistribution. A library listed here is downloaded on the build machine, checked against its sha256, and never committed.",
- "libraries": []
-}

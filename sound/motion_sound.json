@@ -1,10 +1,8 @@
 {
- "version": 3,
- "measured_on": "video-edf769ed.mp4 (576x1024, 30 fps, 86.0 s), the reel the owner sent on 2026-12-12",
- "method": "Every one of the reel's 72 motion events was given a +-300 ms audio window and six measured features (onset offset, length, brightness, spectral spread, prominence over the window's own median, crest factor). k-means (k=6) grouped the windows; the names below are descriptions of each group's own medians. 41 of the 72 motions hold no transient at all (prominence under 3 dB) and are counted as 'no transient', not forced into a family.",
- "finding": "The matrix does NOT support one family per motion type: the best any type reaches is 44% (leaves -> tail), and appears 5%, moves 16%, text 20%. The reference's sound is therefore not typed by motion in any way these features can see. What the data does support is: a sound that exists on a motion starts inside the family's measured offset window, and most motions carry no sound of their own.",
- "gain": "absolute peak level of the cue in dBFS, never a share of the mix. Measured on the reference, the transients that do exist sit at -2.4 to +2.0 dBFS in a mix that peaks near 0 dBFS. Our films keep the voice at the top of the mix, so these levels are that shape moved 14 dB down to sit under the voice. The gate reads them on the delivered file. The whole set was moved down 3 dB on 2026-12-12 when the film's own mix clipped at +0.1 dBFS, and again to -14 LUFS on 2026-12-12 when the master target moved from -16 to -14.",
- "layers_note": "A cue is not one sound: it is an event built from layers (transient + body + tail, and a sub under the big impacts). The layers below are the design from the sound-identity report (docs/SOUND_IDENTITY.md), capped at three: more than that and two bodies fight for the same 200 Hz. A single-layer family is a family whose own waveform already carries its band - a tick, a swish, a sub drop.",
+ "version": 2,
+ "measured_on": "video-edf769ed.mp4 (576x1024, 30 fps, 86.0 s) - the reel the owner sent on 2026-12-12",
+ "why": "The owner: «عايز نظام SFX بيمشي مع كل حركة ليها علاقة بالفيديو، مش عشوائي. حرفيا كل حركة لها SFX والSFX متماشي مع الحركات بالميلي سلك». So a motion type names its sound: family, offset window, layer count and an ABSOLUTE peak level. Nothing in a film may make a sound that is not on this table.",
+ "gain": "Absolute peak level of the cue itself in dBFS, never a share of the mix. The reference's transients sit at -4.2..+2.0 dBFS in a mix that peaks near 0 dBFS; these numbers are that shape moved down to sit under the voice, and moved down 3 dB again when the film's own mix clipped at +0.1 dBFS. The gate measures them on each cue's own rendered stem.",
  "families": {
   "tick": {
    "engine_kind": "tick",
@@ -20,25 +18,10 @@
     -48,
     218
    ],
-   "n": 7,
+   "n": 8,
    "measured_dbfs": 0.4,
    "gain_db": -17.0,
-   "layers": [
-    {
-     "role": "transient",
-     "kind": "tick",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "d": [
-       0.022,
-       0.03,
-       0.038,
-       0.045
-      ]
-     }
-    }
-   ]
+   "what": "a short high click: 8 motions in the reel (the 7 of the tick cluster plus the single tick_3 motion at 20 ms / 6176 Hz, which is the same shape and was folded in here)"
   },
   "knock": {
    "engine_kind": "pop",
@@ -57,47 +40,7 @@
    "n": 8,
    "measured_dbfs": -2.4,
    "gain_db": -15.0,
-   "layers": [
-    {
-     "role": "transient",
-     "kind": "tick",
-     "rel_db": -7.0,
-     "off_ms": 0,
-     "variant": {
-      "d": [
-       0.02,
-       0.026,
-       0.032
-      ]
-     }
-    },
-    {
-     "role": "body",
-     "kind": "pop",
-     "rel_db": 0.0,
-     "off_ms": 25,
-     "variant": {
-      "pitch": [
-       420,
-       470,
-       520,
-       575,
-       630,
-       690,
-       740,
-       800
-      ],
-      "d": [
-       0.1,
-       0.11,
-       0.12,
-       0.13,
-       0.14,
-       0.15
-      ]
-     }
-    }
-   ]
+   "what": "a woody contact that starts before the motion"
   },
   "crack": {
    "engine_kind": "pop",
@@ -116,21 +59,7 @@
    "n": 2,
    "measured_dbfs": -4.2,
    "gain_db": -19.0,
-   "layers": [
-    {
-     "role": "transient",
-     "kind": "tick",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "d": [
-       0.014,
-       0.018,
-       0.022
-      ]
-     }
-    }
-   ]
+   "what": "a bright short hit (2 motions)"
   },
   "tail": {
    "engine_kind": "card",
@@ -149,37 +78,10 @@
    "n": 11,
    "measured_dbfs": 0.1,
    "gain_db": -16.0,
-   "layers": [
-    {
-     "role": "tail",
-     "kind": "card",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "pitch": [
-       300,
-       340,
-       380,
-       420,
-       470,
-       520,
-       570,
-       620
-      ],
-      "d": [
-       0.34,
-       0.4,
-       0.46,
-       0.52,
-       0.58,
-       0.64
-      ]
-     }
-    }
-   ]
+   "what": "a decay after the motion (11 motions)"
   },
   "impact": {
-   "engine_kind": "slam",
+   "engine_kind": "impact",
    "length_ms": [
     250,
     500
@@ -189,264 +91,13 @@
     3500
    ],
    "offset_ms": [
-    0,
+    280,
     280
    ],
    "n": 2,
    "measured_dbfs": 2.0,
    "gain_db": -13.0,
-   "layers": [
-    {
-     "role": "transient",
-     "kind": "tick",
-     "rel_db": -8.0,
-     "off_ms": 0,
-     "variant": {
-      "d": [
-       0.016,
-       0.02
-      ]
-     }
-    },
-    {
-     "role": "body",
-     "kind": "slam",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "depth": [
-       0.85,
-       1.0
-      ]
-     }
-    },
-    {
-     "role": "sub",
-     "kind": "boom",
-     "rel_db": -6.0,
-     "off_ms": 20,
-     "variant": {
-      "sub": [
-       34,
-       38,
-       42
-      ],
-      "d": [
-       0.9,
-       1.2
-      ]
-     }
-    }
-   ]
-  },
-  "whoosh": {
-   "engine_kind": "whoosh",
-   "length_ms": [
-    180,
-    800
-   ],
-   "centroid_hz": [
-    500,
-    3000
-   ],
-   "offset_ms": [
-    -600,
-    0
-   ],
-   "n": 0,
-   "measured_dbfs": null,
-   "gain_db": -17.0,
-   "evidence": "not in the reference. The family and its sync window come from the sound-identity report (docs/SOUND_IDENTITY.md 1.2): a band-pass that travels 300 Hz -> 5 kHz, its peak at 50-70% of its length, landing on the cut.",
-   "layers": [
-    {
-     "role": "body",
-     "kind": "whoosh",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "lo": [
-       260,
-       300,
-       340
-      ],
-      "hi": [
-       3800,
-       4600,
-       5400
-      ],
-      "d": [
-       0.3,
-       0.36,
-       0.42,
-       0.48,
-       0.54
-      ]
-     }
-    },
-    {
-     "role": "tail",
-     "kind": "card",
-     "rel_db": -9.0,
-     "off_ms": 120,
-     "variant": {
-      "pitch": [
-       360,
-       420
-      ],
-      "d": [
-       0.3,
-       0.4
-      ]
-     }
-    }
-   ]
-  },
-  "riser": {
-   "engine_kind": "riser",
-   "length_ms": [
-    800,
-    2500
-   ],
-   "centroid_hz": [
-    800,
-    6000
-   ],
-   "offset_ms": [
-    -2500,
-    0
-   ],
-   "n": 0,
-   "measured_dbfs": null,
-   "gain_db": -19.0,
-   "evidence": "not in the reference. Filter and pitch climb on an exponential curve and the sound ends ON the event (report 1.2); the window is the whole climb, so the cue's start is the earliest it may begin.",
-   "layers": [
-    {
-     "role": "body",
-     "kind": "riser",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "f0": [
-       170,
-       200,
-       240
-      ],
-      "f1": [
-       1500,
-       1900,
-       2400
-      ],
-      "d": [
-       0.8,
-       1.0,
-       1.3,
-       1.6,
-       1.9
-      ]
-     }
-    },
-    {
-     "role": "tail",
-     "kind": "card",
-     "rel_db": -11.0,
-     "off_ms": 0,
-     "variant": {
-      "pitch": [
-       320,
-       380
-      ],
-      "d": [
-       0.3
-      ]
-     }
-    }
-   ]
-  },
-  "swish": {
-   "engine_kind": "whoosh",
-   "length_ms": [
-    80,
-    250
-   ],
-   "centroid_hz": [
-    4000,
-    10000
-   ],
-   "offset_ms": [
-    -80,
-    40
-   ],
-   "n": 0,
-   "measured_dbfs": null,
-   "gain_db": -20.0,
-   "evidence": "not in the reference. A thin fast high-band move, 80-250 ms, on the quick motion itself (report 1.2).",
-   "layers": [
-    {
-     "role": "transient",
-     "kind": "whoosh",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "lo": [
-       2400,
-       3000
-      ],
-      "hi": [
-       8000,
-       9500
-      ],
-      "d": [
-       0.12,
-       0.16,
-       0.2
-      ]
-     }
-    }
-   ]
-  },
-  "subdrop": {
-   "engine_kind": "downer",
-   "length_ms": [
-    600,
-    1500
-   ],
-   "centroid_hz": [
-    40,
-    150
-   ],
-   "offset_ms": [
-    0,
-    60
-   ],
-   "n": 0,
-   "measured_dbfs": null,
-   "gain_db": -15.0,
-   "evidence": "not in the reference. A sine falling 100 Hz -> 35 Hz on an exponential curve, mono, no reverb; it starts on the event (report 1.2).",
-   "layers": [
-    {
-     "role": "sub",
-     "kind": "downer",
-     "rel_db": 0.0,
-     "off_ms": 0,
-     "variant": {
-      "f0": [
-       90,
-       110,
-       130
-      ],
-      "f1": [
-       32,
-       36,
-       40
-      ],
-      "d": [
-       0.6,
-       0.9,
-       1.2
-      ]
-     }
-    }
-   ]
+   "what": "the loudest kind of transient in the reel (2 motions)"
   }
  },
  "motions": {
@@ -512,34 +163,24 @@
    "gain_db": -23.0,
    "evidence": {
     "n": 0,
-    "verdict": "not in the reference - the parent's decision: the object pushes take the quietest tail so the beat has air, not silence"
+    "verdict": "not in the reference - the parent's decision: the four object pushes take the quietest tail so the beat has air, not silence"
    }
   }
  },
  "rules": [
-  "a family is a measured family from this table, or a family added from the sound-identity report with its source named in `evidence`; a motion type whose family is undetermined means the film must name the family for that motion, and the gate checks it is one of the nine",
+  "a family is one of the measured families in this table; a motion type whose family is undetermined means the film names the family for that motion, and the gate checks the name is measured",
   "the offset is inside the family's measured window in milliseconds, signed: negative means the sound starts before the motion",
   "no cue without a motion, and no motion without its cue",
-  "a motion type may carry its own gain_db, which overrides the family's; camera_push takes the quietest tail (-23 dBFS)",
-  "a cue is its family's layer recipe: every layer is a cue of its own, on the same motion, at the layer's own level and offset, and never more than three layers",
-  "the sample a layer plays is chosen by the film's palette (engine/palette.py): same film, same palette, same sound every time"
+  "the level is absolute dBFS, measured on each cue's own rendered stem",
+  "a motion type may carry its own gain_db, which overrides the family's; camera_push takes the quietest tail",
+  "silence is declared and counted; the reference itself leaves 41 of its 72 motions without a transient",
+  "no cue starts inside the clean head (the first 200 ms): the film opens in silence and a cue that lands there is suppressed by the planner and reported, not moved"
  ],
- "film_choices": {
-  "note": "Not from the reference: the reel gave no motion type a dominant family, so each film names the family it wants per motion type. Recorded here so a change after listening is a one-line edit, not a rebuild.",
-  "shopping3": {
-   "appears": "tail",
-   "brand": "tail",
-   "shelf": "tail",
-   "used": "tail",
-   "new": "tail",
-   "tiers": "impact",
-   "cntw": "knock",
-   "foot": "knock",
-   "caption_advance": "tick"
-  },
-  "chat_apps": {
-   "appears": "tail",
-   "caption_advance": "tick"
-  }
- }
+ "caption_policy": {
+  "keep_first_silent": true,
+  "suppress_within_ms_of_non_caption_cue": 50
+ },
+ "method": "Every one of the reel's 72 motion events was given a +-300 ms audio window and six measured features; k-means (k=6) grouped them and the names below describe each group's own medians. 41 of the 72 motions hold no transient at all and are counted as such. See docs/SFX_MATRIX.md.",
+ "finding": "The matrix does NOT support one family per motion type: the best any type reaches is 44% (leaves), appears 5%, moves 16%, text 20%. So every type is recorded as undetermined and the film names the family for each motion; the gates check the name is a measured family and that the offset is inside that family's measured window.",
+ "clean_head_ms": 200
 }

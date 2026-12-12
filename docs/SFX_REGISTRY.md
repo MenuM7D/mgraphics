@@ -1,15 +1,5 @@
 # SFX registry
 
-**Since 2026-12-13 the registry is measured, not written by hand.** `assets/sfx/library/registry.json` is written by
-`tools/ingest_sfx.py`, which is the only place a sound file is measured: sha256, duration, sample rate, channels, peak,
-onset, spectral centroid and LUFS. `gates/ingest_gate.py` refuses a file with no row, a row with no file, a row whose
-sha256 does not match the bytes, a file that clips, and a file that starts with more than 5 ms of silence (the ingest
-trims that once, in the file, instead of hiding it under a per-film gain). Libraries that are **not** in the repo are
-recorded in `sound/manifest.json` with their name, URL, licence and the archive's sha256 - the record, never the files,
-because every free commercial licence forbids redistributing the sounds themselves.
-
-Only CC0 files or sounds generated here may enter the repo (the owner's decision, 2026-12-12).
-
 **This is a registry, not a policy.** Nothing here says which sound a future clip must use: each clip picks whatever
 SFX suits it (`«احنا هنستخدم مع كل مقطع SFX مناسب»`, 2026-12-10). The registry exists so a sound that was used once
 can be found again, with its source and its licence, without re-downloading or guessing.
@@ -138,26 +128,3 @@ redistributed on its own or registered with a rights-management service):
 https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3 (click tone),
 `.../3124/3124-preview.mp3` (select), `.../1489/1489-preview.mp3` (air woosh), `.../1117/1117-preview.mp3` (soft tick),
 `.../1113/1113-preview.mp3` (interface check).
-
-## Film 2026-12-11 (scheduled messages, `projects/wa_scheduled`) - the SFX system
-
-This film does not use a set of sounds per beat. It uses one designed type per event type, built and placed by
-`sound/sfx_system.py`; the map and its design rules are in `docs/SFX_EVENT_MAP.md`. All ten sounds come from the
-vendored pack at `skills/media-use/audio/assets/sfx/`, whose `CREDITS.md` records the licence for every file:
-Pixabay Content License, commercial use and modification allowed, no attribution required.
-
-| type | file | source | licence | level |
-| --- | --- | --- | --- | --- |
-| `word` | `click-soft.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -36 dBFS |
-| `caption` | `click-soft.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -31 dBFS |
-| `element_in` | `pop.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -26 dBFS |
-| `element_out` | `whoosh-short.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -28 dBFS |
-| `press` | `click.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -25 dBFS |
-| `drag` | `whoosh-short.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -31 dBFS |
-| `check` | `chime.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -24 dBFS |
-| `clock` | `ping.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -30 dBFS |
-| `notify` | `notification.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -25 dBFS |
-| `cut` | `whoosh-short.mp3` | Pixabay, vendored in the pack | Pixabay Content License | -22 dBFS |
-
-Each cue's exact time, type, pitch variant and level is written to `sound/sfx_map.json` on every build, so a sound
-that was placed once can be found again without guessing.

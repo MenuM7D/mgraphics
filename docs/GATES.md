@@ -35,6 +35,7 @@ order the film uses: cue map, audio timeline and mix, then the compositions.
 | `codedraw_gate.py` | no beat substitutes drawn shapes for real imagery | names the element that draws its own art |
 | `strings_gate.py` | every on-screen Arabic string was reviewed | lists each unreviewed string with its beat |
 | `keyword_gate.py` | each beat has exactly one accent keyword | names the beat with none, or with more than one |
+| `rail_gate.py` | the progress rail is present, visible, and prints the beat's own index | names the beat whose rail is missing, hidden or mis-numbered |
 | `inversion_gate.py` | a declared chapter inversion really inverts the ground, and nothing inverts undeclared | names the beat |
 | `timing_gate.py` | every beat starts on its word, at the project's fps | prints the beat's audio time, expected time and frame delta |
 | `defects_gate.py` | every defect in `docs/defects/register.json` is closed, its guard still exists, and `docs/DEFECTS.md` matches the register | names the open row, the missing guard file, or the drift |
@@ -44,14 +45,6 @@ order the film uses: cue map, audio timeline and mix, then the compositions.
 | `trigger_gate.py` | nothing animates between a beat's start and its declared trigger | names the beat and the first frame that moved |
 | `phrase_gate.py` | a meter moves across the whole phrase it belongs to, not at its end | names the beat and how many distinct states it measured |
 | `sfx_gate.py` | every declared cue carries its event, source and licence, and sits clear of the head, the tail and its neighbours | names the cue and the field |
-| `motion_cue_gate.py` | every declared motion has its cue and every cue its motion, in both directions | names the motion with no cue, or the cue with no motion |
-| `cue_family_gate.py` | a cue's family is the one the motion table names for its motion type | names the motion, the family it used and the family the table names |
-| `cue_offset_gate.py` | each cue starts inside its family's window, and its level on its own stem is the table's | prints the offset in ms against the window, or the level against the table |
-| `palette_gate.py` | the film's palette reproduces from `sha256(slug:version)` and is not the last film's (over 30% shared fails) | names the field that did not reproduce, or the film it repeats |
-| `variety_gate.py` | no sample over three cues, no family over 40% of the cues, and eight seconds between two uses of one sample | names the sample, the count and the gap |
-| `sync_gate.py` | each cue's own measured onset lands inside its family's window, within two frames | prints the cue, its onset and the window it missed |
-| `ingest_gate.py` | every file in the repo library has a registry row with its sha256, and every external library is recorded in `sound/manifest.json` | names the unsigned file, the stale hash or the phantom row |
-| `loudness_gate.py` | the delivered file measures -15..-13 LUFS and at most -1 dBTP on `ebur128` | prints the measured integrated loudness and true peak |
 
 ## The heavy set (manual dispatch and tags)
 

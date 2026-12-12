@@ -168,10 +168,7 @@ def make(kind, cfg, seed, params=None):
     k = {'whoosh2': 'whoosh', 'whoosh': 'whoosh'}.get(kind, kind)
     p = dict({'whoosh2': {'up': False, 'd': .8}, 'whoosh': {'d': .6}, 'riser': {'d': .5}, 'pop': {'pitch': 560 + 110 * (seed % 4)}}.get(kind, {})); p.update(P.get(kind, P.get(k, {})))
     if params: p.update(params)
-    y = synth.sfx(k, seed=seed, **p)
-    # the film's palette chain, so two films with two seeds do not share a sound even from the same table
-    y = palette_chain(y, cfg.get('palette'))
-    return y / (np.abs(y).max() + 1e-9)
+    return synth.sfx(k, seed=seed, **p)
 
 MIN_GAP = 0.10   # 6 frames at 60 fps: the floor the sfx gate asks for between two cues
 
@@ -216,10 +213,7 @@ def _place_events(cfg, buf, ev):
     _s = [0]
     for at, k, g, p in ev:
         _s[0] += 1
-        p = dict(p or {})
-        seed = p.pop('_seed', _s[0])
-        p.pop('__motion__', None)      # carried for the record, not a synth parameter
-        _place(buf, make(k, cfg, seed, p), at, g)
+        _place(buf, make(k, cfg, _s[0], p), at, g)
     return buf, ev
 
 
@@ -249,15 +243,8 @@ def sfx_track(cfg, tl, total, build_dir=None):
         # engine/cues.py derived these from each scene's own tweens: every cue has a motion, a word and a frame.
         # docs/SOUND.md, "A cue is an argument". The structural plan below is the fallback for films without one.
         for c in json.loads(planned.read_text(encoding='utf-8'))['cues']:
-            p = dict(c.get('p') or {})
-            if c.get('seed') is not None:
-                p['_seed'] = c['seed']       # the palette's own seed for this variant
-            if c.get('motion') is not None:
-                p['__motion__'] = c['motion']   # the motion this cue answers, for build/mix-events.json
-            ev.append((c['t'], c['kind'], c.get('gain', GAIN.get(c['kind'], .5)), p))
-        # no space_events here: the plan already keeps separate events apart, and its layers are one event. Shifting a
-        # cue to satisfy the gap moves it off its motion, which is the failure the sync gate exists to catch.
-        return _place_events(cfg, buf, ev)
+            ev.append((c['t'], c['kind'], c.get('gain', GAIN.get(c['kind'], .5)), {}))
+        return _place_events(cfg, buf, space_events(ev))
     for c in cue_plan(cfg, durs=tl.get('durs')):
         ev.append((c['t'], c['kind'], GAIN.get(c['kind'], .5), {}))
     for i, sc in enumerate(cfg['scenes']):
@@ -345,117 +332,21 @@ def mix(cfg, build, tl, narration_wav):
     x = (np.clip(out, -1, 1) * 32767).astype(np.int16)
     p = build / 'mix.wav'; w = wave.open(str(p), 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(x.tobytes()); w.close()
     (build / 'sfx_events.json').write_text(json.dumps(ev))
-    events = []
-    for at, kind, _g, meta in ev:
-        m = (meta or {}).get('__motion__') if 'motion_plan' not in cfg else meta.get('motion')
-        events.append({'at': at, 'kind': kind, 'motion': m})
-    if events and all(e['motion'] is not None for e in events):
-        # the gate that compares the plan with the mix reads this file, so a film scored from sound/cues.json writes
-        # it too, not only a film scored from an explicit motion_plan
+    if 'motion_plan' in cfg:
+        events = [{'at': at, 'kind': kind, 'motion': meta['motion']} for at, kind, _, meta in ev]
         (build / 'mix-events.json').write_text(json.dumps(events, indent=1) + '\n')
-    if cfg.get('skip_master'):
-        # an isolation pass: one cue at a time, so the master chain is not run forty-five times for a file nobody hears
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(p), '-ar', '44100', '-c:a', 'aac',
-                        '-b:a', '128k', str(build / 'audio.m4a')], check=True)
-    else:
-        # two-pass loudnorm, then gain into a limiter, and the result is measured with ebur128 (see master())
-        master(p, build / 'audio.m4a')
+    normalizer = ['-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100']
+    if 'motion_plan' in cfg:
+        # Keep the completed WAV that the delivery audio is encoded from, not the pre-normalization intermediate.
+        master = build / 'mix-master.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(p), *normalizer,
+                        '-c:a', 'pcm_s16le', str(master)], check=True)
+        master.replace(p)
+        normalizer = []
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(p), *normalizer,
+                    '-c:a', 'aac', '-b:a', '160k', str(build / 'audio.m4a')], check=True)
     used = sorted(set(_PICKS))
     log('mix: music' if m else 'mix: no music',
         f'{len(ev)} sfx events, {len(used)} distinct sounds, peak {pk:.2f}')
     log('mix: sounds', ', '.join(used) if used else 'none')
 
-def palette_chain(y, pal):
-    """The film's processing chain, applied to every sound it owns: EQ tilt, drive, and the room.
-
-    This is what makes one film sound like one film. The chain is the palette's (engine/palette.py), so two films with
-    two seeds go through two different chains; nothing here picks a sound."""
-    if not pal:
-        return y
-    from scipy.signal import fftconvolve
-    proc = pal.get("processing") or {}
-    tilt = float(proc.get("eq_tilt_db", 0.0))
-    if tilt < 0:
-        y = y - (0.35 * min(2.0, -tilt)) * _lp(y, 3500)
-    elif tilt > 0:
-        y = y + (0.25 * min(2.0, tilt)) * _hp(y, 3200)
-    drive = float(proc.get("sat_drive_db", 0.0))
-    if drive > 0:
-        g = 1.0 + drive / 3.0
-        y = np.tanh(y * g) / np.tanh(g)
-    room = float(proc.get("room", 0.3))
-    rv = float(proc.get("reverb_db", -30.0))
-    if rv > -29.5:
-        n = max(64, int(0.35 * room * SR))
-        rng = np.random.default_rng(7)
-        ir = rng.standard_normal(n) * np.exp(-np.arange(n) / (0.16 * n))
-        ir = _lp(ir, 5200)
-        ir = ir / (np.abs(ir).max() + 1e-9)
-        wet = fftconvolve(y, ir)[:len(y) + n]
-        dry = np.pad(y, (0, max(0, len(wet) - len(y))))[:len(wet)]
-        y = dry + wet * (10 ** (rv / 20.0))
-    return y
-
-
-def ebur128(path):
-    """Integrated loudness, loudness range and true peak, read off ffmpeg's ebur128 meter.
-
-    ebur128 is the reference: `loudnorm` in measurement mode reported the same integrated value for files six dB
-    apart in one of our own tests, so the gate and the master chain both read this meter and nothing else."""
-    import re as _re
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-map', '0:a:0',
-                        '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True)
-    t = r.stdout + r.stderr
-    i = _re.findall(r'I:\s+(-?[0-9.]+) LUFS', t)
-    tp = _re.findall(r'Peak:\s+(-?[0-9.]+) dBFS', t)
-    lra = _re.findall(r'LRA:\s+(-?[0-9.]+) LU', t)
-    if not i or not tp:
-        return None
-    return {"i": float(i[-1]), "tp": float(tp[-1]), "lra": float(lra[-1]) if lra else None}
-
-
-def master(wav, out, I=-14.0, TP=-1.0, limit_dbfs=-1.4):
-    """Two-pass loudnorm, then a gain into a limiter that holds the ceiling - and the result is measured, not assumed.
-
-    A voice film with sparse cues carries a crest of about 19 dB: loudnorm alone stops at -15.6 LUFS because reaching
-    -14 would break its true-peak ceiling, so it gives up on the target instead. The answer is headroom before the
-    limiter, not a wider gate: the mix is lifted to the target and the limiter catches the peaks. Each attempt is
-    measured with ebur128, and the loop stops on the first master that is inside the target band and under the ceiling.
-    """
-    import re as _re
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(wav), '-map', '0:a:0',
-                        '-af', 'loudnorm=I=%s:TP=%s:LRA=11:print_format=json' % (I, TP), '-f', 'null', '-'],
-                       capture_output=True, text=True)
-    m = _re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stdout + r.stderr, _re.S)
-    ln = 'loudnorm=I=%s:TP=%s:LRA=11' % (I, TP)
-    if m:
-        d = json.loads(m.group(0))
-        ln += (':measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s'
-               % (d['input_i'], d['input_tp'], d['input_lra'], d['input_thresh'], d['target_offset']))
-    lim = 'alimiter=limit=%.3f:level=false:attack=2:release=80' % (10 ** (limit_dbfs / 20.0))
-    # first guess from the source itself, so the loop normally settles on its first pass
-    src = ebur128(wav)
-    gain = max(-6.0, min(14.0, I - src["i"])) if src else 0.0
-    best = None
-    for attempt in range(3):
-        af = ln + ((',volume=%.2fdB' % gain) if abs(gain) > 1e-6 else '') + ',' + lim
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af', af, '-ar', '44100',
-                        '-c:a', 'aac', '-b:a', '192k', str(out)], check=True)
-        meas = ebur128(out)
-        if meas is None:
-            break
-        log('master: attempt %d, gain %+.1f dB -> %.2f LUFS, %.2f dBTP, LRA %.1f'
-            % (attempt + 1, gain, meas['i'], meas['tp'], meas['lra'] or 0.0))
-        ok = (I - 1.0 <= meas['i'] <= I + 1.0) and meas['tp'] <= TP + 1e-9
-        if ok and (best is None or abs(meas['i'] - I) < abs(best['i'] - I)):
-            best = meas
-        elif best is None:
-            best = meas
-        if ok and abs(meas['i'] - I) <= 0.3:
-            break
-        # headroom before the limiter: the gap to the target, capped so the limiter is never asked for more than 8 dB
-        gain += max(-4.0, min(8.0, I - meas['i']))
-    if best is None or not ((I - 1.0 <= best['i'] <= I + 1.0) and best['tp'] <= TP + 1e-9):
-        raise SystemExit('master: %s cannot be mastered to %.0f LUFS under %.1f dBTP (best %.2f LUFS / %.2f dBTP)'
-                         % (out, I, TP, best['i'] if best else 0.0, best['tp'] if best else 0.0))
-    return best

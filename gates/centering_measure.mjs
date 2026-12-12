@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import {launchWithRetry, puppeteer, CHROME} from "./puppeteer.mjs";
+import {puppeteer, CHROME} from "./puppeteer.mjs";
 
 const dir = path.resolve(process.argv[2]);
 const samples = Number(process.argv[3] || 5);
-const browser = await launchWithRetry({executablePath: CHROME, headless: "new",
+const browser = await puppeteer.launch({executablePath: CHROME, headless: "new",
   args: ["--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--font-render-hinting=none"]});
 const gsapPath = path.join(dir, "..", "vendor", "gsap.min.js");
 // the compositions reference vendor/gsap.min.js relative to the build root; a bare file:// load cannot resolve it, and

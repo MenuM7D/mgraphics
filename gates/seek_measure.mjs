@@ -2,12 +2,12 @@
 // Loads each composition once, seeks a list of times ascending and then descending, and returns a sha256 per sample.
 import fs from "node:fs";
 import path from "node:path";
-import {launchWithRetry, puppeteer, CHROME} from "./puppeteer.mjs";
+import {puppeteer, CHROME} from "./puppeteer.mjs";
 
 const dir = path.resolve(process.argv[2]);
 const samples = Number(process.argv[3] || 5);
 const only = process.argv[4] ? new RegExp(process.argv[4]) : null;
-const browser = await launchWithRetry({executablePath: CHROME, headless: "new",
+const browser = await puppeteer.launch({executablePath: CHROME, headless: "new",
   args: ["--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--font-render-hinting=none", "--force-device-scale-factor=1"]});
 const gsapPath = path.join(dir, "..", "vendor", "gsap.min.js");
 const serveGsap = async (page) => {
