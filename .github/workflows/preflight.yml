@@ -40,9 +40,13 @@ jobs:
           npx --yes @puppeteer/browsers install chrome@stable --path "$HOME/chrome"
           chrome_bin="$(find "$HOME/chrome" -type f -name chrome | head -1)"
           test -n "$chrome_bin"
+          # Chrome for Testing needs these on a bare runner; without them it exits before it ever prints a version
+          sudo apt-get install -y -qq libgbm1 libasound2t64 libnss3 libxkbcommon0 libatk-bridge2.0-0 libgtk-3-0 ||             sudo apt-get install -y -qq libgbm1 libasound2 libnss3 libxkbcommon0 libatk-bridge2.0-0 libgtk-3-0
           sudo ln -sf "$chrome_bin" /usr/bin/google-chrome
           sudo ln -sf "$chrome_bin" /usr/bin/google-chrome-stable
+          echo "binary: $chrome_bin"
           google-chrome --version
+          ldd "$chrome_bin" | grep "not found" && echo "::error::chrome is missing shared libraries" && exit 1 || true
       - name: the renderer answers before any gate trusts it
         env:
           NODE_PATH: ${{ github.workspace }}/../../home/runner/.local/node_modules
