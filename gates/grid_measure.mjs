@@ -2,13 +2,11 @@
 // argv: compositions dir, JSON file of [{scene, time}] -> [{scene, time, boxes:[{sel, x, y, w, h, font, opacity}]}]
 import fs from "node:fs";
 import path from "node:path";
-import {createRequire} from "node:module";
-const require = createRequire("/home/sandbox/.local/");
-const puppeteer = require("puppeteer-core");
+import {puppeteer, CHROME} from "./puppeteer.mjs";
 
 const dir = path.resolve(process.argv[2]);
 const jobs = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
-const browser = await puppeteer.launch({executablePath: "/usr/bin/google-chrome-stable", headless: "new",
+const browser = await puppeteer.launch({executablePath: CHROME, headless: "new",
   args: ["--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--font-render-hinting=none", "--force-device-scale-factor=1"]});
 const gsapPath = path.join(dir, "..", "vendor", "gsap.min.js");
 const page = await browser.newPage();

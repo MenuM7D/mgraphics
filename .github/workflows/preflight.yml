@@ -17,9 +17,6 @@ on:
     branches: ["**"]
   pull_request:
 
-env:
-  # the node measurers ask for puppeteer-core from this prefix (createRequire in gates/*_measure.mjs)
-  PUPPETEER_PREFIX: /home/sandbox/.local
 
 jobs:
   gates:
@@ -77,9 +74,10 @@ jobs:
     timeout-minutes: 30
     container: mcr.microsoft.com/playwright:v1.49.0-jammy
     env:
-      # the image's node is 22.11, and the node measurers require() puppeteer-core, which is an ES module. From 22.12
-      # node allows that without a flag; this is the flag that turns it on in 22.11.
-      NODE_OPTIONS: --experimental-require-module
+      # the measurers resolve puppeteer-core from here and presence_gate takes the hyperframes CLI from here, so the
+      # job installs into a path it names out loud instead of hoping a laptop layout exists on a runner
+      MG_NODE_PREFIX: /opt/mg-node
+      MG_HYPERFRAMES: /opt/mg-node/node_modules/.bin/hyperframes
     defaults:
       run:
         # a job that runs in a container defaults to sh, and sh has no pipefail: the coverage step died on the option
@@ -92,7 +90,7 @@ jobs:
           apt-get update -qq
           apt-get install -y -qq python3 python3-pip ffmpeg
           python3 -m pip install --quiet numpy scipy pillow websocket-client
-      - name: the browser the image ships, and the node measurers' puppeteer
+      - name: the browser the image ships, and the node measurers' tools
         run: |
           set -e
           chrome="$(ls -d /ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null | head -1)"
@@ -104,12 +102,10 @@ jobs:
           ln -sf "$chrome" /usr/bin/google-chrome
           ln -sf "$chrome" /usr/bin/google-chrome-stable
           /usr/bin/google-chrome --version
-          mkdir -p "$PUPPETEER_PREFIX" "$HOME/.local"
-          npm install --prefix "$PUPPETEER_PREFIX" --no-audit --no-fund --loglevel=error puppeteer-core@25
-          node -e "console.log('puppeteer-core ' + require(process.env.PUPPETEER_PREFIX + '/node_modules/puppeteer-core/package.json').version)"
-          # presence_gate drives the hyperframes binary the way a laptop does: $HOME/.local/node_modules/.bin/hyperframes
-          npm install --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error hyperframes@0.10.20
-          "$HOME/.local/node_modules/.bin/hyperframes" --version
+          mkdir -p "$MG_NODE_PREFIX"
+          npm install --prefix "$MG_NODE_PREFIX" --no-audit --no-fund --loglevel=error puppeteer-core@25 hyperframes@0.10.20
+          node -e "console.log('puppeteer-core ' + require(process.env.MG_NODE_PREFIX + '/node_modules/puppeteer-core/package.json').version)"
+          "$MG_HYPERFRAMES" --version
       - name: the renderer answers before any gate trusts it
         run: |
           set -e
@@ -129,7 +125,8 @@ jobs:
             (/usr/bin/google-chrome --version || echo "no chrome at /usr/bin/google-chrome") 2>&1 | tail -3
             ls -d /ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null || echo "no chromium under /ms-playwright"
             ldd "$(readlink -f /usr/bin/google-chrome 2>/dev/null)" 2>&1 | grep -i "not found" || echo "ldd: every library found"
-            node -e "console.log('puppeteer-core ' + require(process.env.PUPPETEER_PREFIX + '/node_modules/puppeteer-core/package.json').version)" 2>&1 | tail -2
+            node -e "console.log('puppeteer-core ' + require(process.env.MG_NODE_PREFIX + '/node_modules/puppeteer-core/package.json').version)" 2>&1 | tail -2
+            "$MG_HYPERFRAMES" --version 2>&1 | tail -2
             echo '--- last 20 lines of the renderer smoke output'
             tail -20 /tmp/smoke.txt 2>/dev/null || echo "(the smoke step did not run)"
             echo '--- the render gates, last 80 lines'

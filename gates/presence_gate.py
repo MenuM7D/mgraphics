@@ -29,11 +29,38 @@ CY_BAND = (0.42, 0.64)   # the optical centre
 # that fills 70% of the width and sits in the middle is not an empty frame, a 60 px line in the upper third is.
 
 
+def hyperframes():
+    """The hyperframes CLI, asked in the order a machine answers: the declared path, then the PATH, then the prefixes
+    a laptop installs into. One hard-coded path is a bug that comes back on the next machine, so a machine that keeps
+    its node modules elsewhere only has to set MG_HYPERFRAMES, and a miss names everything that was tried."""
+    from shutil import which
+    tried = []
+    declared = os.environ.get("MG_HYPERFRAMES")
+    if declared:
+        tried.append(declared)
+        if os.path.exists(declared):
+            return declared
+    found = which("hyperframes")
+    if found:
+        return found
+    tried.append("PATH")
+    for prefix in (os.environ.get("HOME", ""), "/home/sandbox/.local"):
+        if not prefix:
+            continue
+        cand = os.path.join(prefix, ".local", "node_modules", ".bin", "hyperframes")
+        if os.path.basename(prefix) == ".local":
+            cand = os.path.join(prefix, "node_modules", ".bin", "hyperframes")
+        tried.append(cand)
+        if os.path.exists(cand):
+            return cand
+    raise SystemExit("presence: no hyperframes CLI. Tried: " + ", ".join(tried))
+
+
 def snapshot(times):
     out = PDIR / "build" / "presence"
     subprocess.run(["rm", "-rf", str(out)])
     out.mkdir(parents=True, exist_ok=True)
-    hf = os.path.join(os.environ.get("HOME", ""), ".local", "node_modules", ".bin", "hyperframes")
+    hf = hyperframes()
     r = subprocess.run([hf, "snapshot", str(PDIR / "build" / "hf"), "--at", ",".join("%.3f" % t for t in times),
                         "-o", str(out)], capture_output=True, text=True, timeout=600)
     if r.returncode != 0:
