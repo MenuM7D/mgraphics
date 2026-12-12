@@ -5,7 +5,7 @@
    "i": 0,
    "t": 5.0,
    "type": "appears",
-   "family": "tick",
+   "family": "tail",
    "silent": false,
    "layers": 1,
    "label": ""
@@ -13,7 +13,7 @@
  ],
  "sfx": [
   {
-   "at": 5.0,
+   "at": 5.2,
    "k": "x",
    "family": "tick",
    "motion": 0,

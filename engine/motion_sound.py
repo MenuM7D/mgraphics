@@ -23,18 +23,32 @@ def table():
 
 
 def family_for(t, motion_type, family=None):
-    """The family this motion type may take. A type with two families needs the film to say which one it is."""
+    """The family for a motion.
+
+    Where the reference gave a motion type a dominant family the table names it and the film cannot change it. Where it
+    did not - which is every type in this reel - the table says undetermined and the film must name the family for that
+    motion; the gate only checks that the name is one of the measured families.
+    """
     m = t["motions"].get(motion_type)
     if m is None:
         raise SystemExit("motion_sound: %r is not a motion type in the table (%s)"
                          % (motion_type, ", ".join(sorted(t["motions"]))))
-    fams = m["family"] if isinstance(m["family"], list) else ([m["family"]] if m["family"] else [])
-    if not fams:
+    if m.get("silent"):
         return None
+    named = m.get("family")
+    fams = named if isinstance(named, list) else ([named] if named else [])
+    if fams:
+        if family is None:
+            return fams[0]
+        if family not in fams:
+            raise SystemExit("motion_sound: %s is %s in the table, not %r" % (motion_type, "/".join(fams), family))
+        return family
     if family is None:
-        return fams[0]
-    if family not in fams:
-        raise SystemExit("motion_sound: %s may take %s, not %r" % (motion_type, "/".join(fams), family))
+        raise SystemExit("motion_sound: %s has no dominant family in the reference - the film must name one of %s"
+                         % (motion_type, ", ".join(sorted(t["families"]))))
+    if family not in t["families"]:
+        raise SystemExit("motion_sound: %r is not a measured family (%s)"
+                         % (family, ", ".join(sorted(t["families"]))))
     return family
 
 
@@ -58,18 +72,21 @@ def plan(motions, film="film", sfx_gain=1.0):
         rec = {"i": i, "t": round(float(m["t"]), 3), "type": mtype, "family": fam, "silent": silent,
                "label": m.get("label", ""), "layers": 0}
         if not silent:
-            off = spec["offset_ms"]
+            famspec = t["families"][fam]
+            off = famspec["offset_ms"]
             start = off[0] / 1000.0
-            kind = t["families"][fam]["engine_kind"]
-            layers = int(spec["layers"])
+            kind = famspec["engine_kind"]
+            layers = int(spec.get("layers", m.get("layers", 1)))
             for k in range(layers):
                 # the first layer starts at the table's offset; a second layer lands on the motion itself
                 at = round(float(m["t"]) + (start if k == 0 else 0.0), 3)
-                gain_db = float(spec["gain_db"]) - (3.0 if k else 0.0)
+                base = float(spec.get("gain_db", famspec["gain_db"]))
+                gain_db = base - (3.0 if k else 0.0)
                 cues.append({"at": max(0.0, at), "k": kind, "family": fam, "motion": i,
                              "gain_db": gain_db, "g": round(db_to_gain(gain_db) / max(1e-6, sfx_gain), 5)})
                 rec["layers"] += 1
         declared.append(rec)
+    head = float(t.get("clean_head_ms", 0)) / 1000.0
     policy = t["caption_policy"]
     limit = policy["suppress_within_ms_of_non_caption_cue"]
     first = next((m["i"] for m in declared if m["type"] == "caption_advance"), None)
@@ -88,6 +105,13 @@ def plan(motions, film="film", sfx_gain=1.0):
             suppressed.append(c)
         else:
             kept.append(c)
+    # nothing inside the clean head: the film opens in silence, and a cue that lands there is reported as suppressed
+    # with its reason instead of being moved (moving it would put a sound on a motion that has none)
+    in_head = [c for c in cues if c["at"] < head]
+    for c in in_head:
+        c["reason"] = "clean_head"
+    kept = [c for c in cues if c["at"] >= head]
+    suppressed.extend(in_head)
     cues = kept
     cues.sort(key=lambda c: c["at"])
     return {"film": film, "table": str(TABLE.relative_to(ROOT)), "motions": declared, "sfx": cues, "suppressed": suppressed,

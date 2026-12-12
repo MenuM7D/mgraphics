@@ -26,7 +26,6 @@ NEEDS = {
     "codedraw_gate.py":      {"all": []},
     "cue_family_gate.py":    {"all": ["build/motions.json"]},
     "cue_offset_gate.py":    {"all": ["build/motions.json", "build/mix-events.json", "build/mix.wav"]},
-    "cue_order_gate.py":     {"all": ["build/motions.json"]},
     "motion_cue_gate.py":    {"all": ["build/motions.json"]},
     "collision_gate.py":     {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
     "contrast_gate.py":      {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},

@@ -21,7 +21,6 @@ ROOT = os.path.dirname(HERE)
 # Fast: pure file and static checks. These run on every push and pull request.
 FAST = ["assets_gate.py", "manifest_gate.py", "codedraw_gate.py", "defects_gate.py", "encode_gate.py",
         "icon_gate.py", "library_gate.py", "strings_gate.py", "keyword_gate.py", "inversion_gate.py", "motion_cue_gate.py", "cue_family_gate.py",
-        "cue_order_gate.py",
         "object_chain_gate.py", "no_state_gate.py", "timing_gate.py", "sfx_gate.py",
         "sound_gate.py"]
 # Heavy: need Chrome with the real fonts, or a rendered master.

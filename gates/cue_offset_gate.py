@@ -11,6 +11,7 @@ import _motions
 import _project
 
 TOL_MS = 5
+LEVEL_DB = 1.5
 NOT_MEASURED = 77
 
 
@@ -19,6 +20,19 @@ def fail(problems):
     for problem in problems[:12]:
         print("  - " + problem)
     return 1
+
+
+def stem_stats(file):
+    """duration, RMS dBFS and peak dBFS of one stem."""
+    import numpy as np
+    result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(file), "-map", "0:a:0", "-ac", "1", "-ar", "48000",
+                             "-f", "f32le", "-"], capture_output=True)
+    if result.returncode or not result.stdout:
+        raise ValueError("no decodable audio")
+    x = np.frombuffer(result.stdout, dtype=np.float32).astype(float)
+    peak = 20 * math.log10(max(float(np.abs(x).max()), 1e-9))
+    rms = 20 * math.log10(max(float(np.sqrt((x ** 2).mean())), 1e-9))
+    return len(x) / 48000.0, rms, peak
 
 
 def audio_stats(file):
@@ -48,15 +62,40 @@ def main():
             continue
         motion = plan["motions"][motion_id]
         offset = round((cue["at"] - motion["t"]) * 1000)
-        win = table["motions"].get(motion["type"], {}).get("offset_ms")
+        win = table["families"].get(cue.get("family"), {}).get("offset_ms")
         if not win:
-            bad.append(f"{motion['type']} has no offset window in the table")
+            bad.append(f"family {cue.get('family')!r} has no measured offset window in the table")
         elif not (win[0] - TOL_MS <= offset <= win[1] + TOL_MS):
             bad.append(f"cue at {cue['at']:.2f}s ({motion['type']}): {offset:+d} ms from its motion, "
                        f"the table allows {win[0]:+d}..{win[1]:+d} ms")
         expected[round(cue["at"], 3), cue["k"], motion_id] += 1
     if bad or not expected:
         return fail(bad or ["no planned cues to check"])
+    # the level of a cue is read on the file that holds that cue and nothing else: a cue 50 ms from its neighbour
+    # shares a measurement window with it, and the voice is not part of the question at all
+    sdir = build / "stems"
+    if not sdir.is_dir():
+        return fail(["no build/stems - the film has no per-cue effects stems, so a cue's level cannot be measured "
+                     "apart from its neighbours and the voice"])
+    worst = 0.0
+    for i, cue in enumerate(plan["sfx"]):
+        stem = sdir / ("cue_%02d.wav" % i)
+        if not stem.is_file():
+            bad.append(f"cue at {cue['at']:.2f}s: no rendered stem ({stem.name})")
+            continue
+        try:
+            _d, _l, peak = stem_stats(stem)
+        except (OSError, ValueError) as exc:
+            bad.append(f"cue at {cue['at']:.2f}s: unreadable stem ({exc})")
+            continue
+        target = float(cue["gain_db"])
+        worst = max(worst, abs(peak - target))
+        if abs(peak - target) > LEVEL_DB:
+            bad.append(f"cue at {cue['at']:.2f}s ({cue['family']}): {peak:.1f} dBFS on its own stem, the table asks "
+                       f"for {target:.1f}")
+    if bad:
+        return fail(bad)
+    print("levels read on build/stems: %d cue(s), worst miss %.2f dB (allowed %.1f)" % (len(plan["sfx"]), worst, LEVEL_DB))
     events, wav = build / "mix-events.json", build / "mix.wav"
     missing = [p.name for p in (events, wav) if not p.is_file()]
     if missing:

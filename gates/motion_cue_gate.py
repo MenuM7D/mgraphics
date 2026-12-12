@@ -42,10 +42,13 @@ def main():
         if spec is None:
             bad.append("motion %d at %.2fs: %r is not a type in the table" % (m["i"], m["t"], m["type"]))
             continue
-        want = int(spec.get("layers") or 0)
+        # a type the reference did not settle has no layer count in the table; the plan's own count is then what the
+        # gate holds the film to, and cue_family_gate checks the family is one the table measured
+        want = int(spec.get("layers", m.get("layers", 1)) if not spec.get("silent") else 0)
         got = len([c for c in cues if c.get("motion") == m["i"]])
-        want -= sum(c["motion"] == m["i"] for c in suppressed)
-        if bool(m.get("silent")) != bool(spec.get("silent")):
+        # a cue the planner suppressed (caption policy, clean head) is not a missing sound: it is a recorded decision
+        want = max(0, want - sum(c["motion"] == m["i"] for c in suppressed))
+        if bool(m.get("silent")) != bool(spec.get("silent", False)):
             bad.append("motion %d (%s) overrides table silence" % (m["i"], m["type"]))
         if spec.get("silent"):
             if got:

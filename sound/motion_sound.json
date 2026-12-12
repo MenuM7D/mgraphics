@@ -1,178 +1,186 @@
 {
- "version": 1,
+ "version": 2,
  "measured_on": "video-edf769ed.mp4 (576x1024, 30 fps, 86.0 s) - the reel the owner sent on 2026-12-12",
  "why": "The owner: «عايز نظام SFX بيمشي مع كل حركة ليها علاقة بالفيديو، مش عشوائي. حرفيا كل حركة لها SFX والSFX متماشي مع الحركات بالميلي سلك». So a motion type names its sound: family, offset window, layer count and an ABSOLUTE peak level. Nothing in a film may make a sound that is not on this table.",
- "gain": "Cue target in dBFS before mix-bus and delivery normalization. The offset gate compares the scheduled and actual mixer events, and compares duration and RMS with the normalized WAV if a current MP4 is available.",
+ "gain": "Absolute peak level of the cue itself in dBFS, never a share of the mix. The reference's transients sit at -2.4..+2.0 dBFS in a mix that peaks near 0 dBFS; these numbers are that shape moved down to sit under the voice, and moved down 3 dB again when the film's own mix clipped at +0.1 dBFS. The gate measures them on each cue's own rendered stem.",
  "families": {
   "tick": {
    "engine_kind": "tick",
    "length_ms": [
-    10,
-    45
+    20,
+    60
    ],
    "centroid_hz": [
     3000,
     8000
    ],
-   "what": "a short high click: a word advancing, a small state change"
+   "offset_ms": [
+    -48,
+    218
+   ],
+   "n": 7,
+   "measured_dbfs": 0.4,
+   "gain_db": -17.0,
+   "what": "a short high click (7 motions in the reel)"
   },
   "knock": {
    "engine_kind": "pop",
    "length_ms": [
-    50,
-    100
+    80,
+    160
    ],
    "centroid_hz": [
-    800,
+    1500,
     3000
    ],
-   "what": "a woody contact: a line of text arriving, a chip lighting"
+   "offset_ms": [
+    -283,
+    -124
+   ],
+   "n": 8,
+   "measured_dbfs": -2.4,
+   "gain_db": -15.0,
+   "what": "a woody contact that starts before the motion"
   },
-  "thud": {
-   "engine_kind": "impact",
+  "crack": {
+   "engine_kind": "pop",
    "length_ms": [
-    40,
-    90
+    70,
+    140
    ],
    "centroid_hz": [
-    80,
-    600
+    5000,
+    7500
    ],
-   "what": "weight landing: a ground change, a heavy object"
-  },
-  "swish": {
-   "engine_kind": "whoosh",
-   "length_ms": [
-    120,
-    400
+   "offset_ms": [
+    -253,
+    -197
    ],
-   "centroid_hz": [
-    1000,
-    3500
-   ],
-   "what": "air moving: something entering, leaving or travelling"
-  },
-  "riser": {
-   "engine_kind": "riser",
-   "length_ms": [
-    250,
-    900
-   ],
-   "centroid_hz": [
-    500,
-    4000
-   ],
-   "what": "a build: the frame about to turn"
+   "n": 2,
+   "measured_dbfs": -4.2,
+   "gain_db": -19.0,
+   "what": "a bright short hit (2 motions)"
   },
   "tail": {
    "engine_kind": "card",
    "length_ms": [
-    300,
-    700
+    350,
+    650
    ],
    "centroid_hz": [
-    400,
+    1200,
     2500
    ],
-   "what": "a decay: something fading out, a consequence"
+   "offset_ms": [
+    120,
+    250
+   ],
+   "n": 11,
+   "measured_dbfs": 0.1,
+   "gain_db": -16.0,
+   "what": "a decay after the motion (11 motions)"
+  },
+  "impact": {
+   "engine_kind": "impact",
+   "length_ms": [
+    250,
+    500
+   ],
+   "centroid_hz": [
+    1500,
+    3500
+   ],
+   "offset_ms": [
+    280,
+    280
+   ],
+   "n": 2,
+   "measured_dbfs": 2.0,
+   "gain_db": -13.0,
+   "what": "the loudest kind of transient in the reel (2 motions)"
   }
  },
  "motions": {
   "appears": {
-   "family": "swish",
-   "offset_ms": [
-    0,
-    60
-   ],
-   "layers": 1,
-   "gain_db": -14
+   "family": null,
+   "evidence": {
+    "n": 19,
+    "best": "tail 1/19",
+    "confidence": 0.05,
+    "verdict": "undetermined"
+   }
   },
   "moves": {
-   "family": [
-    "tick",
-    "swish"
-   ],
-   "offset_ms": [
-    0,
-    0
-   ],
-   "layers": 1,
-   "gain_db": -16
+   "family": null,
+   "evidence": {
+    "n": 32,
+    "best": "tick 5/32",
+    "confidence": 0.16,
+    "verdict": "undetermined"
+   }
   },
   "leaves": {
-   "family": [
-    "swish",
-    "tail"
-   ],
-   "offset_ms": [
-    0,
-    80
-   ],
-   "layers": 1,
-   "gain_db": -15
+   "family": null,
+   "evidence": {
+    "n": 16,
+    "best": "tail 7/16",
+    "confidence": 0.44,
+    "verdict": "undetermined"
+   }
   },
   "text_change": {
-   "family": "knock",
-   "offset_ms": [
-    0,
-    0
-   ],
-   "layers": 1,
-   "gain_db": -12
+   "family": null,
+   "evidence": {
+    "n": 5,
+    "best": "knock/tail 1/5",
+    "confidence": 0.2,
+    "verdict": "undetermined"
+   }
   },
   "caption_advance": {
-   "family": "tick",
-   "offset_ms": [
-    0,
-    0
-   ],
-   "layers": 1,
-   "gain_db": -20
+   "family": null,
+   "evidence": {
+    "n": 0,
+    "verdict": "not in the reference"
+   }
   },
   "state_swap": {
-   "family": [
-    "knock",
-    "tick"
-   ],
-   "offset_ms": [
-    0,
-    0
-   ],
-   "layers": 2,
-   "gain_db": -12
+   "family": null,
+   "evidence": {
+    "n": 0,
+    "verdict": "not in the reference"
+   }
   },
   "ground_change": {
-   "family": [
-    "thud",
-    "riser"
-   ],
-   "offset_ms": [
-    -50,
-    0
-   ],
-   "layers": 2,
-   "gain_db": -10
+   "family": null,
+   "evidence": {
+    "n": 0,
+    "verdict": "not in the reference"
+   }
   },
   "camera_push": {
-   "family": null,
-   "offset_ms": null,
-   "layers": 0,
-   "gain_db": null,
-   "silent": true,
-   "why": "the object growing 100% to 102% inside its own beat: the bed and the voice carry it. Declared silent on purpose, and counted in the report so 'silent' is a decision, not a gap."
+   "family": "tail",
+   "gain_db": -23.0,
+   "evidence": {
+    "n": 0,
+    "verdict": "not in the reference - the parent's decision: the four object pushes take the quietest tail so the beat has air, not silence"
+   }
   }
  },
  "rules": [
-  "every declared motion has its cue(s); a cue with no motion is a defect, not a flourish",
-  "the family is the one this table names for that motion type, or one of the alternatives it lists",
-  "the offset is inside the window in milliseconds, signed: negative means the sound starts before the motion",
-  "the layer count is the table's; no motion takes a sound the table does not name",
-  "a family may not serve two different motion types back to back - that is what makes a track feel random",
-  "a silent motion is declared with family null and layers 0, and is reported by count",
-  "The first caption is already on screen and is silent. A caption cue within 50 ms of a non-caption cue is suppressed in the plan, never moved or suppressed during the mix."
+  "a family is one of the measured families in this table; a motion type whose family is undetermined means the film names the family for that motion, and the gate checks the name is measured",
+  "the offset is inside the family's measured window in milliseconds, signed: negative means the sound starts before the motion",
+  "no cue without a motion, and no motion without its cue",
+  "the level is absolute dBFS, measured on each cue's own rendered stem",
+  "a motion type may carry its own gain_db, which overrides the family's; camera_push takes the quietest tail",
+  "silence is declared and counted; the reference itself leaves 41 of its 72 motions without a transient",
+  "no cue starts inside the clean head (the first 200 ms): the film opens in silence and a cue that lands there is suppressed by the planner and reported, not moved"
  ],
  "caption_policy": {
   "keep_first_silent": true,
   "suppress_within_ms_of_non_caption_cue": 50
- }
+ },
+ "method": "Every one of the reel's 72 motion events was given a +-300 ms audio window and six measured features; k-means (k=6) grouped them and the names below describe each group's own medians. 41 of the 72 motions hold no transient at all and are counted as such. See docs/SFX_MATRIX.md.",
+ "finding": "The matrix does NOT support one family per motion type: the best any type reaches is 44% (leaves), appears 5%, moves 16%, text 20%. So every type is recorded as undetermined and the film names the family for each motion; the gates check the name is a measured family and that the offset is inside that family's measured window.",
+ "clean_head_ms": 200
 }

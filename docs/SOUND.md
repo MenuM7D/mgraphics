@@ -55,6 +55,7 @@ holds the plan to it. The rule in the owner's words: «حرفيا كل حركة 
 2. The family is the table's for that motion type; a type with two families must say which one it took.
 3. The offset is inside the window, signed. Sound starts with the motion; up to 50 ms of lead is normal for a swish.
 4. The gate compares scheduled cues with actual mixer events. If a current MP4 is available, the gate checks its decoded audio duration and RMS against the normalized mix WAV.
-5. One family may not serve two different motion types in a row. That repetition is what makes a track feel random.
+5. No rule here is invented: every number comes from `docs/SFX_MATRIX.md`, and a rule the matrix does not support is
+   not a gate. The one that was invented - a family may not serve two motion types in a row - is withdrawn.
 6. A motion the film deliberately leaves silent is declared (`family: null`) and counted in the report. The opening caption and caption advances within 50 ms of a non-caption cue are recorded as suppressed.
 7. A motion-table mix needs at least three sound families, none over 50%. Layers of one declared event may land together; the six-frame floor still applies to unrelated events.

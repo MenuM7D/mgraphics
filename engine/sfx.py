@@ -121,10 +121,37 @@ def word_time(build_dir, i, word, lead):
     return None
 
 
+def lib_one(name):
+    """One library file by its registry name (category/file), normalised the same way the family loader does."""
+    cache = _LIB.setdefault("__one__", {})
+    if name not in cache:
+        f = str(ROOT / 'assets' / 'sfx' / 'library' / name)
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 's16le', '-ar', str(SR), '-ac', '1', '-'],
+                           capture_output=True)
+        x = np.frombuffer(r.stdout, dtype=np.int16).astype(float) / 32768
+        cache[name] = x / (np.abs(x).max() + 1e-9) if len(x) else np.zeros(1)
+    return cache[name]
+
+
 def make(kind, cfg, seed, params=None):
     """One SFX sound for an event kind: library file if cfg sfx_source == 'library' and the category exists, else synth.
     params: per-event overrides from a scene sfx list (e.g. {"k":"ding","f":659.25,"d":0.55})."""
     P = (cfg.get('sfx_params') or {})
+    pin = (params or {}).get('__pin__')
+    if pin:
+        # the event was measured on its own stem; this renders the same file with the same seed, so the stem and the
+        # mix hold the same sound rather than the first sample of the same family
+        rec = lib_one(pin['file'])
+        seed = int(pin.get('seed', seed))
+        kk = {'whoosh2': 'whoosh', 'whoosh': 'whoosh'}.get(kind, kind)
+        base = synth.sfx(kk if kk in synth.KINDS else 'pop', seed=seed,
+                         **({'d': .6} if kind in ('whoosh', 'whoosh2', 'slide') else {}))
+        n = max(len(rec), len(base))
+        out = np.zeros(n)
+        out[:len(rec)] += rec * 0.80
+        b = np.pad(base, (0, n - len(base))) if len(base) < n else base[:n]
+        out += b * 0.30
+        return out / (np.abs(out).max() + 1e-9)
     cat = KIND_CAT[kind]
     # a cue is planned once (cue_plan) and voiced here: if the family exists in the CC0 library the real recording is
     # used, and if it does not the synth voices it. The choice is the library's contents, never a per-film switch.
@@ -240,7 +267,12 @@ def sfx_track(cfg, tl, total, build_dir=None):
     _s = [0]
     def get(k, p): _s[0] += 1; return make(k, cfg, _s[0], p)
     ev = space_events(ev)
-    for at, k, g, p in ev: _place(buf, get(k, p), at, g)
+    pins = cfg.get('sfx_pin') or {}
+    for at, k, g, p in ev:
+        pin = pins.get(round(at, 3)) or pins.get(str(round(at, 3)))
+        if pin:
+            p = dict(p); p['__pin__'] = pin
+        _place(buf, get(k, p), at, g)
     return buf, ev
 
 def music_file(m, total):
@@ -261,6 +293,10 @@ def read_wav(p):
 def mix(cfg, build, tl, narration_wav):
     total = tl['total']; n = int(total * SR)
     voice = read_wav(narration_wav)[:n]; voice = np.pad(voice, (0, n - len(voice)))
+    if cfg.get('absolute_levels'):
+        # the cues carry absolute levels, so the mix is not rescaled afterwards; the voice is brought to -2.5 dBFS
+        # instead, which leaves room for a cue landing on a voice peak without the sum clipping
+        voice = voice * (0.75 / (np.abs(voice).max() + 1e-9))
     # duck envelope from voice
     h = int(.02 * SR); e = np.sqrt(np.convolve(voice ** 2, np.ones(h) / h, 'same')); e = _lp(e, 6)
     duck = 1 - .72 * np.clip(e / 0.05, 0, 1)
@@ -278,9 +314,21 @@ def mix(cfg, build, tl, narration_wav):
         if gp.any():                                                  # music in pauses at most 7 dB under the voice (no pumping jump)
             grms = np.sqrt(((md * g)[gp] ** 2).mean()) + 1e-9; g *= min(1.0, vrms * 10 ** (-m.get('gap_db', 3.5) / 20) / grms)
         out += md * g
-    sf, ev = sfx_track(cfg, tl, total, build); sf = sf[:n] / (np.abs(sf).max() + 1e-9)
-    out += sf * cfg.get('sfx_gain', .4) * (1 - .5 * np.clip(e / 0.03, 0, 1))
-    pk = np.abs(out).max(); out = out / pk * .89 if pk > .89 else out
+    # no normalisation of the whole effects track: every cue carries its own absolute level, and normalising the sum
+    # would make each cue's level depend on the loudest one in the film
+    sf, ev = sfx_track(cfg, tl, total, build); sf = sf[:n]
+    stem = sf * cfg.get('sfx_gain', .4) * (1 - .5 * np.clip(e / 0.03, 0, 1))
+    out += stem
+    pk = np.abs(out).max()
+    # a film whose cues carry absolute levels is not rescaled: rescaling would move every target after the gains had
+    # been measured, which is what stopped the level loop from settling
+    k = 1.0 if cfg.get('absolute_levels') else ((.89 / pk) if pk > .89 else 1.0)
+    out = out * k
+    stem = stem * k
+    # the effects get their own stem, at the level they actually have in the mix: the gates measure this, not the
+    # mix, because the voice is not part of the question "is the cue at the level the table names"
+    ws = wave.open(str(build / 'sfx.wav'), 'wb'); ws.setnchannels(1); ws.setsampwidth(2); ws.setframerate(SR)
+    ws.writeframes((np.clip(stem, -1, 1) * 32767).astype(np.int16).tobytes()); ws.close()
     x = (np.clip(out, -1, 1) * 32767).astype(np.int16)
     p = build / 'mix.wav'; w = wave.open(str(p), 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(x.tobytes()); w.close()
     (build / 'sfx_events.json').write_text(json.dumps(ev))

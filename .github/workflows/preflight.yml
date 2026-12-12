@@ -75,9 +75,8 @@ jobs:
             grep -Fq -- "$3" "$tmp/result"
           }
           expect_failure motion_cue fixtures/negative/cue_missing 'needs 1 cue(s) and has 0'
-          expect_failure cue_family fixtures/negative/cue_family 'the table says swish'
-          expect_failure cue_offset "$tmp/late" '+400 ms from its motion'
-          expect_failure cue_order fixtures/negative/cue_order "both take 'knock'"
+          expect_failure cue_family fixtures/negative/cue_family "while its motion says 'tail'"
+          expect_failure cue_offset "$tmp/late" 'ms from its motion, the table allows'
       - name: standing rules
         run: python tools/lint_config.py
       - name: the film that ships is the film mk.py writes

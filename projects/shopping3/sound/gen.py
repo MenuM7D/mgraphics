@@ -24,29 +24,35 @@ chunks = json.loads(html[i + len("const CHUNKS_ALL = "):j])
 
 # What each element of this film IS, in the table's terms: the motion type, nothing about the sound. The sound comes
 # from sound/motion_sound.json through engine/motion_sound.py, so this file cannot pick a cue by hand any more.
-MOTION = {"prow": "appears", "brand": "appears", "shelf": "appears", "used": "appears", "new": "appears",
-          "tiers": "appears", "cntw": "state_swap", "foot": "text_change"}
+# The reference gave no motion type a dominant family (docs/SFX_MATRIX.md), so the film names one per element. These
+# are the film's choices from the measured families; the gates check each is a measured family and that its offset sits
+# inside that family's measured window. Nothing here picks a sound file: the family still goes through the table.
+FAMILY = {"prow": "tail", "brand": "tail", "shelf": "tail", "used": "tail", "new": "tail", "tiers": "impact",
+          "cntw": "knock", "foot": "knock"}
 
 motions = []
 for bi, b in enumerate(beats):
     for m in re.finditer(r'<div class="el ([a-z0-9]+)" data-t="([0-9.]+)"', b.get("html", "")):
         role = re.sub(r"\d+$", "", m.group(1))
-        motions.append({"t": round(float(m.group(2)), 3), "type": MOTION.get(role, "appears"),
-                        "label": "beat %d %s" % (bi + 1, role)})
+        motions.append({"t": round(float(m.group(2)), 3), "type": "appears",
+                        "family": FAMILY.get(role, "tail"), "label": "beat %d %s" % (bi + 1, role)})
     # the caption moving to its next line is its own motion, and it is scored like one
     for c in chunks:
         st = float(c["start"])
         if b["t0"] <= st < b["t1"]:
-            motions.append({"t": round(st, 3), "type": "caption_advance", "label": "beat %d caption" % (bi + 1)})
+            motions.append({"t": round(st, 3), "type": "caption_advance", "family": "tick",
+                            "label": "beat %d caption" % (bi + 1)})
     # the object's push inside its own beat: declared silent on purpose, so the report can count it
     motions.append({"t": round(b["t0"], 3), "type": "camera_push", "label": "beat %d push" % (bi + 1)})
 
 motions.sort(key=lambda m: m["t"])
-sfx_gain = 0.55
+# the engine trim is unity because the cues carry their own absolute level: a cue gain above 1 would
+# break the mixer's declared 0..1 range and mean the plan was asking the bus to make up the difference
+sfx_gain = 1.0
 plan = motion_sound.plan(motions, film="shopping3", sfx_gain=sfx_gain)
 
 cfg = {"name": "shopping3", "music": None, "scenes": [],
-       "sfx_gain": sfx_gain, "motion_plan": plan}
+       "sfx_gain": sfx_gain, "motion_plan": plan, "absolute_levels": True}
 tl = {"starts": [round(b["t0"], 3) for b in beats],
       "durs": [round(b["t1"] - b["t0"], 3) for b in beats],
       "lead": [0.0] * len(beats), "total": round(tm["dur"], 3)}
@@ -59,9 +65,61 @@ for n in range(len(beats)):
 voice44 = build / "voice44.wav"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(HERE / "voice.wav"), "-ar", "44100", "-ac", "1", str(voice44)],
                check=True)
+def reset():
+    sfxmod._CNT.clear(); sfxmod._PICKS.clear()
+
+
+def mix_plan(cues, pins=None):
+    """Mix one cue list through the engine, with the rotation reset so the picks are reproducible."""
+    reset()
+    sub = dict(plan); sub["sfx"] = cues
+    c = dict(cfg); c["motion_plan"] = sub
+    if pins:
+        c["sfx_pin"] = pins
+    sfxmod.mix(c, build, tl, str(voice44))
+    return list(sfxmod._PICKS)
+
+
+def whole_peak(path):
+    """The peak of the whole stem file. The gate measures exactly this, so the generator must too: a window around the
+    cue start and the file's own peak are different numbers whenever the sound runs past the window."""
+    import math
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ac", "1", "-ar", "48000",
+                        "-f", "f32le", "-"], capture_output=True)
+    a = np.frombuffer(r.stdout, dtype=np.float32)
+    return 20 * math.log10(max(float(np.abs(a).max()) if len(a) else 0.0, 1e-9))
+
+
+# 1 the full mix, once: it tells us which library file and which seed each cue was actually voiced with, so a stem can
+#   be the sound that was heard rather than the first sample of the same family
+picks = mix_plan(plan["sfx"])
+PIN = {}
+for i, c in enumerate(plan["sfx"]):
+    if i < len(picks):
+        PIN[round(c["at"], 3)] = {"file": picks[i], "seed": i + 1}
+
+# 2 each cue on its own, pinned, its own file peak read, its gain corrected by the difference
+for c in plan["sfx"]:
+    mix_plan([c], {round(c["at"], 3): PIN[round(c["at"], 3)]})
+    c["g"] = round(c["g"] * 10 ** ((c["gain_db"] - whole_peak(build / "sfx.wav")) / 20.0), 6)
+
+# 3 render each cue again with its corrected gain and keep that file as the cue's own stem
+import shutil
+stems = build / "stems"
+stems.mkdir(exist_ok=True)
+for f in stems.glob("*.wav"):
+    f.unlink()
+worst = 0.0
+for i, c in enumerate(plan["sfx"]):
+    mix_plan([c], {round(c["at"], 3): PIN[round(c["at"], 3)]})
+    shutil.copyfile(build / "sfx.wav", stems / ("cue_%02d.wav" % i))
+    worst = max(worst, abs(whole_peak(stems / ("cue_%02d.wav" % i)) - c["gain_db"]))
+print("per-cue stems: %d cue(s), worst miss %.2f dB" % (len(plan["sfx"]), worst))
+
 json.dump(plan, open(build / "motions.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 (build / "cue_plan.json").write_text(json.dumps(plan["sfx"], ensure_ascii=False, indent=1), encoding="utf-8")
-sfxmod.mix(cfg, build, tl, str(voice44))
+mix_plan(plan["sfx"], PIN)
 print("motion plan: %d motions, %d cues, %d silent" % (len(plan["motions"]), len(plan["sfx"]), len(plan["silent"])))
 expected = Counter((round(c["at"], 3), c["k"]) for c in plan["sfx"])
 actual = Counter((round(c["at"], 3), c["kind"]) for c in json.loads((build / "mix-events.json").read_text()))

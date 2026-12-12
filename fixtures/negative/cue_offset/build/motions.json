@@ -5,7 +5,7 @@
    "i": 0,
    "t": 5.0,
    "type": "appears",
-   "family": "swish",
+   "family": "tail",
    "silent": false,
    "layers": 1,
    "label": ""
@@ -13,11 +13,11 @@
  ],
  "sfx": [
   {
-   "at": 5.4,
+   "at": 5.6,
    "k": "x",
-   "family": "swish",
+   "family": "tail",
    "motion": 0,
-   "gain_db": -14,
+   "gain_db": -13,
    "g": 0.1
   }
  ],

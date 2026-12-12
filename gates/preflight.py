@@ -50,7 +50,6 @@ GATES = [
     "motion_cue_gate.py",     # every declared motion has its sound, and no sound is off the table
     "cue_family_gate.py",     # the family is the one the table names for that motion type
     "cue_offset_gate.py",     # the offset is inside the table window, and the level is on the file
-    "cue_order_gate.py",      # one family never serves two different motion types in a row
     "motion_rate_gate.py",    # 60 fps is measured on the frames: a 24 fps hold in a 60 fps file fails
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]

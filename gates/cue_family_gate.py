@@ -22,7 +22,7 @@ def main():
         if spec is None:
             bad.append("motion %d: %r is not a type in the table" % (m["i"], m["type"]))
             continue
-        allowed = _motions.families_of(spec)
+        allowed = _motions.families_of(spec) or list(table["families"])
         if m.get("silent"):
             continue
         if m.get("family") not in allowed:

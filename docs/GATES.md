@@ -235,7 +235,7 @@ gen.py` no longer contains a sound for any element, only the motion type each el
 | `motion_cue_gate.py` | every declared motion has exactly the layers the table names; no cue sits on no motion; silent motions are counted and printed | `fixtures/negative/cue_missing` - a motion with no sound |
 | `cue_family_gate.py` | the family is the one the table names for that motion type | `fixtures/negative/cue_family` - an appear voiced with a tick |
 | `cue_offset_gate.py` | the offset sits inside the table window, and the actual mixer log matches the plan | `fixtures/negative/cue_offset` - a swish 400 ms late |
-| `cue_order_gate.py` | one family never serves two different motion types in a row | `fixtures/negative/cue_order` - knock on a text change then knock on a state swap |
+| ~~`cue_order_gate.py`~~ | withdrawn the same day: it failed a family serving two different motion types in a row. The owner rejected it - «لي ممنوع نفس العائلة تخدم نوعين حركة مختلفين؟ شوف الفيديو جزء جزء وابني القاعدة على أساسه» - and he was right: the rule came from me, not from the reel. `docs/SFX_MATRIX.md` is what replaced it. | - |
 
 **Actual mix.** `build/mix-events.json` records each mixed cue and its motion ID, time and engine kind, including
 repeated layers. The comparison uses multiplicities, so an extra or missing copy fails. A missing WAV or event log
@@ -247,3 +247,17 @@ unrelated events.
 
 **Silence is declared.** A camera push (the object growing 100% to 102% inside its beat) is a motion with family
 `null`; the gates count it and the report names it, so "silent" is a decision that shows up rather than a gap.
+
+
+## 2026-12-12 (later): the table is what the reel measured
+
+The clustering in `docs/SFX_MATRIX.md` settled the table. Every one of the reel's 72 motion events got a +-300 ms audio
+window and six measured features; k-means grouped them into five families, and the matrix says no motion type has a
+dominant family (best 44%, appears 5%). So `sound/motion_sound.json` records every type as **undetermined**, the film
+names the family for each motion, and the gates check the name is one the reel measured.
+
+**The level is measured on each cue's own stem.** `engine/sfx.py` now writes `build/sfx.wav` and the film's `gen.py`
+writes one rendered stem per cue (`build/stems/cue_NN.wav`). `cue_offset_gate.py` reads the peak of each of those files
+and requires it within 1.5 dB of the table's absolute value. Cues 50 ms apart used to share a measurement window, and
+the voice used to sit on top of the measurement; neither can reach this number. Measured on the shopping film: 27 cues,
+worst miss 0.01 dB.
