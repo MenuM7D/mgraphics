@@ -40,7 +40,10 @@
    "trigger": 0.982,
    "trigger_name": "the word that names it",
    "active_end": 2.885,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 0.982,
+   "motion_end": 1.302,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -51,7 +54,10 @@
    "trigger": 1.607,
    "trigger_name": "the word that names it",
    "active_end": 2.885,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 1.607,
+   "motion_end": 1.927,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -62,7 +68,10 @@
    "trigger": 1.874,
    "trigger_name": "the word that names it",
    "active_end": 2.885,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 1.874,
+   "motion_end": 2.194,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -73,7 +82,10 @@
    "trigger": 3.36,
    "trigger_name": "the word that names it",
    "active_end": 4.88,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 3.36,
+   "motion_end": 3.68,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -84,7 +96,10 @@
    "trigger": 5.4,
    "trigger_name": "the word that names it",
    "active_end": 9.645,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 5.4,
+   "motion_end": 5.72,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -95,7 +110,10 @@
    "trigger": 5.767,
    "trigger_name": "the word that names it",
    "active_end": 9.645,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 5.767,
+   "motion_end": 6.087,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -106,7 +124,10 @@
    "trigger": 6.28,
    "trigger_name": "the word that names it",
    "active_end": 9.645,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 6.28,
+   "motion_end": 6.6,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -117,7 +138,10 @@
    "trigger": 10.776,
    "trigger_name": "the word that names it",
    "active_end": 13.115,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 10.776,
+   "motion_end": 11.096,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -128,7 +152,10 @@
    "trigger": 11.269,
    "trigger_name": "the word that names it",
    "active_end": 13.115,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 11.269,
+   "motion_end": 11.569,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.30 s entrance",
    "moves": false
   },
   {
@@ -139,7 +166,10 @@
    "trigger": 11.692,
    "trigger_name": "the word that names it",
    "active_end": 13.115,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 11.692,
+   "motion_end": 11.992,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.30 s entrance",
    "moves": false
   },
   {
@@ -150,7 +180,10 @@
    "trigger": 13.651,
    "trigger_name": "the word that names it",
    "active_end": 15.33,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 13.651,
+   "motion_end": 13.971,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -161,7 +194,10 @@
    "trigger": 14.024,
    "trigger_name": "the word that names it",
    "active_end": 15.33,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 14.024,
+   "motion_end": 14.324,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.30 s entrance",
    "moves": false
   },
   {
@@ -172,7 +208,10 @@
    "trigger": 14.398,
    "trigger_name": "the word that names it",
    "active_end": 15.33,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 14.398,
+   "motion_end": 14.698,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.30 s entrance",
    "moves": false
   },
   {
@@ -183,7 +222,10 @@
    "trigger": 15.64,
    "trigger_name": "the word that names it",
    "active_end": 18.15,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 15.64,
+   "motion_end": 15.96,
+   "prop": "opacity",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   },
   {
@@ -194,7 +236,10 @@
    "trigger": 18.43,
    "trigger_name": "the word that names it",
    "active_end": 21.36,
-   "why": "arrives on its own word and holds to the end of the beat",
+   "motion_start": 18.43,
+   "motion_end": 18.75,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
    "moves": false
   }
  ]

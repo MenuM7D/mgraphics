@@ -442,11 +442,19 @@ def write_gate_decls(beats, tm):
     decls = []
     for k, b in enumerate(beats):
         for role, t in sorted(list(b["roles"].items()) + list(b["leaves"].items()), key=lambda kv: kv[1]):
+            # the declaration covers the motion that is really there: an .el arrives over 0.32 s and an .lf over
+            # 0.30 s (film.html, applyAnim), and after that it holds. Declaring the whole beat as the motion window
+            # told phrase_gate the element moved for seconds when it moved for a third of one, which is the failure
+            # it reported; the window is now the entrance itself.
+            entrance = 0.30 if role in b["leaves"] else 0.32
             decls.append({"beat": k + 1, "selector": ".b%d .%s.%s"
                           % (k + 1, "lf" if role in b["leaves"] else "el", role), "kind": role,
                           "t0": round(b["t0"], 3), "trigger": round(t, 3),
                           "trigger_name": "the word that names it", "active_end": round(b["t1"], 3),
-                          "why": "arrives on its own word and holds to the end of the beat", "moves": False})
+                          "motion_start": round(t, 3), "motion_end": round(t + entrance, 3),
+                          "prop": "opacity" if (role in b["leaves"] or b.get("reserve")) else "transform",
+                          "why": "arrives on its own word: the move is its %.2f s entrance" % entrance,
+                          "moves": False})
     json.dump({"note": "every animated element, with the word it waits for: trigger_gate samples each one from the "
                        "beat's start to its trigger and fails if it moves early",
                "new_components": [{"kind": k, "why": w} for k, w in [
