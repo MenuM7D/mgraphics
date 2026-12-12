@@ -36,7 +36,9 @@ jobs:
           python -m pip install --quiet numpy scipy pillow websocket-client
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: the fixture, and every source gate proved to run somewhere
-        run: python gates/preflight.py --stage source --coverage
+        run: |
+          set -o pipefail
+          python gates/preflight.py --stage source --coverage 2>&1 | tee /tmp/gates.txt
       - name: config and provenance
         run: |
           set -e
@@ -64,6 +66,8 @@ jobs:
             echo '```'
             python --version
             python -c "import numpy, scipy, PIL, websocket; print('deps ok')" 2>&1 | tail -5
+            echo '--- the source gates, last 80 lines'
+            tail -80 /tmp/gates.txt 2>/dev/null || echo "(the coverage step did not run)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -101,7 +105,9 @@ jobs:
           python3 render.py --html film.html --dur 0 --out /tmp/smoke --env env.json --eval '1+1' 2>&1 | tee /tmp/smoke.txt
           grep -q "EVAL: 2" /tmp/smoke.txt
       - name: every render gate proved to run somewhere
-        run: python3 gates/preflight.py --stage render --coverage
+        run: |
+          set -o pipefail
+          python3 gates/preflight.py --stage render --coverage 2>&1 | tee /tmp/render.txt
       - name: what failed, on the job page
         if: failure()
         run: |
@@ -114,5 +120,7 @@ jobs:
             node -e "console.log('puppeteer-core ' + require(process.env.PUPPETEER_PREFIX + '/node_modules/puppeteer-core/package.json').version)" 2>&1 | tail -2
             echo '--- last 20 lines of the renderer smoke output'
             tail -20 /tmp/smoke.txt 2>/dev/null || echo "(the smoke step did not run)"
+            echo '--- the render gates, last 80 lines'
+            tail -80 /tmp/render.txt 2>/dev/null || echo "(the coverage step did not run)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
