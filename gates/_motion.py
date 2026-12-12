@@ -16,7 +16,7 @@ Two questions are asked of every declaration, and each has its own gate:
 The film is sampled through the project's own renderer, so the gate measures the
 same DOM the render measures, at exact times.
 """
-import json, os, subprocess, sys
+import contextlib, fcntl, json, os, signal, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,26 +28,82 @@ def decls(project):
     return json.load(open(p, encoding="utf-8"))
 
 
-def sample(project, film, selector, times, prop="transform"):
-    """One browser run, one JSON answer: the property string of `selector` at each time."""
-    times = [round(float(t), 4) for t in times]
+SLOTS = int(os.environ.get("MG_RENDER_SLOTS", "2"))
+
+
+@contextlib.contextmanager
+def _slot():
+    """A cross-process cap on how many films are rendered at once. Each slot is an flock'd file, so two gates running
+    side by side queue instead of both starting a browser."""
+    os.makedirs("/tmp/mg-render-slots", exist_ok=True)
+    deadline = time.time() + float(os.environ.get("MG_SLOT_WAIT", "120"))
+    while True:
+        if time.time() > deadline:
+            sys.stderr.write("warning: no render slot free after the wait, running anyway\n")
+            yield
+            return
+        for i in range(SLOTS):
+            f = open("/tmp/mg-render-slots/slot-%d" % i, "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                f.close()
+                continue
+            try:
+                yield
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
+                f.close()
+            return
+        time.sleep(0.2)
+
+
+def sample_many(project, film, requests, timeout=600):
+    """Every declaration in one browser run: requests = [(selector, times, prop), ...] -> a list of value lists.
+
+    One film, one render, one browser. The previous shape opened a browser per declaration, which on a 13-declaration
+    film left 249 chrome processes behind when the gate was interrupted. The child is killed by its process group in
+    the finally below, whatever happens, so nothing outlives the gate."""
+    payload = [{"sel": sel, "ts": [round(float(t), 4) for t in times], "prop": prop}
+               for sel, times, prop in requests]
     js = (
-        "(function(){var out=[];var ts=%s;var sel=%s;var prop=%s;"
-        "ts.forEach(function(t){setTime(t);var e=document.querySelector(sel);"
-        "if(!e){out.push('missing');return;}var s=getComputedStyle(e);"
-        "out.push(prop==='opacity'?s.opacity:(e.style.transform||s.transform));});"
-        "return JSON.stringify(out);})()"
-    ) % (json.dumps(times), json.dumps(selector), json.dumps(prop))
+        "(function(){var reqs=%s;var out=[];"
+        "reqs.forEach(function(r){var vals=[];r.ts.forEach(function(t){setTime(t);"
+        "var e=document.querySelector(r.sel);if(!e){vals.push('missing');return;}"
+        "var s=getComputedStyle(e);vals.push(r.prop==='opacity'?s.opacity:(e.style.transform||s.transform));});"
+        "out.push(vals);});return JSON.stringify(out);})()"
+    ) % json.dumps(payload)
+    project = os.path.abspath(project)
     cmd = [sys.executable, os.path.join(project, "render.py"),
            "--html", film, "--dur", "0", "--fps", "60",
            "--out", os.path.join("/tmp", "motion_gate_%d" % os.getpid()),
            "--env", os.path.join(project, "env.json"), "--eval", js]
-    r = subprocess.run(cmd, cwd=project, capture_output=True, text=True)
-    for line in r.stdout.splitlines():
+    with _slot():
+        p = subprocess.Popen(cmd, cwd=project, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)
+        try:
+            out, _ = p.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise SystemExit("the renderer did not answer in %d s" % timeout)
+        finally:
+            # the browser lives in the renderer's process group: kill the group, not just the parent
+            try:
+                os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+            except Exception:
+                pass
+            if p.poll() is None:
+                p.kill()
+            p.communicate()
+    for line in (out or "").splitlines():
         if line.startswith("EVAL: "):
             return json.loads(line[6:])
-    sys.stderr.write(r.stdout + r.stderr)
-    raise SystemExit("could not sample %s" % selector)
+    sys.stderr.write(out or "")
+    raise SystemExit("could not sample the film")
+
+
+def sample(project, film, selector, times, prop="transform"):
+    """One declaration, one render."""
+    return sample_many(project, film, [(selector, times, prop)])[0]
 
 
 def distinct(vals):

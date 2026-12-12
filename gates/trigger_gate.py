@@ -29,27 +29,31 @@ def main():
             return 1
     film = d.get("film") or "film.html"
     bad = 0
+    reqs, plan = [], []
     for dec in d["decls"]:
-        start = dec["t0"] + 0.25
-        end = dec["trigger"] - 0.05
-        times = [start + (end - start) * k / 11.0 for k in range(12)] if end > start else []
+        start_t = dec["t0"] + 0.25
+        end_t = dec["trigger"] - 0.05
+        times = [start_t + (end_t - start_t) * k / 11.0 for k in range(12)] if end_t > start_t else []
         if not times:
             continue
-        vals = _motion.sample(project, film, dec["selector"], times)
+        reqs.append((dec["selector"], times, "transform"))
+        plan.append((dec, start_t, end_t, times))
+    answers = _motion.sample_many(project, film, reqs) if reqs else []
+    for (dec, start_t, end_t, times), vals in zip(plan, answers):
         if "missing" in vals:
             print("FAIL beat %s %s: element not in the film" % (dec["beat"], dec["selector"]))
             bad += 1
             continue
         if len(_motion.distinct(vals)) != 1:
             print("FAIL beat %s %s: %d different states between %.2fs and %.2fs, before its trigger (%s at %.2fs)"
-                  % (dec["beat"], dec["selector"], len(_motion.distinct(vals)), start, end,
+                  % (dec["beat"], dec["selector"], len(_motion.distinct(vals)), start_t, end_t,
                      dec.get("trigger_name", "trigger"), dec["trigger"]))
             for t, v in list(zip(times, vals))[:6]:
                 print("    %.2fs %s" % (t, v))
             bad += 1
         else:
             print("ok   beat %s %s: still from %.2fs to %.2fs, trigger %s at %.2fs"
-                  % (dec["beat"], dec["selector"], start, end, dec.get("trigger_name", "?"), dec["trigger"]))
+                  % (dec["beat"], dec["selector"], start_t, end_t, dec.get("trigger_name", "?"), dec["trigger"]))
     if bad:
         print("\nTRIGGER GATE: FAIL (%d)" % bad)
         return 1

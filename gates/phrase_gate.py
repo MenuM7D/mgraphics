@@ -33,11 +33,16 @@ def main():
             return 1
     film = d.get("film") or "film.html"
     bad = 0
+    # one render for the whole film: every declaration is sampled in the same browser run
+    reqs, plan = [], []
     for dec in d["decls"]:
         a, b = dec["trigger"], dec["active_end"]
         n = 24
         times = [a + (b - a) * k / float(n - 1) for k in range(n)]
-        vals = _motion.sample(project, film, dec["selector"], times)
+        reqs.append((dec["selector"], times, "transform"))
+        plan.append((dec, a, b, times, n))
+    answers = _motion.sample_many(project, film, reqs) if reqs else []
+    for (dec, a, b, times, n), vals in zip(plan, answers):
         if "missing" in vals:
             print("FAIL beat %s %s: element not in the film" % (dec["beat"], dec["selector"]))
             bad += 1

@@ -3,7 +3,7 @@
 
     python3 render.py --html film.html --dur 6.5 --fps 60 --out frames [--stills 0.9,2.6,4.9]
 """
-import argparse, base64, json, os, subprocess, sys, time, urllib.request
+import argparse, base64, json, os, signal, subprocess, sys, time, urllib.request
 import websocket
 
 CHROME = "/usr/bin/google-chrome"
@@ -17,7 +17,7 @@ def launch(html_path, w, h):
             "--no-default-browser-check", "--force-device-scale-factor=1",
             "--disable-lcd-text", "--font-render-hinting=none",
             f"--window-size={w},{h}", f"--user-data-dir={prof}", "about:blank"]
-    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for _ in range(100):
         try:
             urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=0.5)
@@ -70,11 +70,16 @@ def main():
 
     # No render starts with a red gate (docs/RULES.md 4). There is no flag to skip this: a red gate means the film
     # does not ship, so the frames are not worth spending.
-    import subprocess as _sp
-    _pf = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "gates", "preflight.py"),
-                   "--project", os.path.dirname(os.path.abspath(__file__))], cwd=os.path.dirname(os.path.abspath(__file__)))
-    if _pf.returncode != 0:
-        sys.exit("RENDER REFUSED: preflight is red. Fix the gate; there is no override.")
+    # A measurement run is not a render: --eval only samples the DOM for a gate, and the gates that sample are part of
+    # preflight. Running preflight from here on an --eval run re-entered the gate that called us (gate -> render ->
+    # preflight -> gate), which is how one phrase_gate run once left 249 browsers behind. Only a run that produces
+    # frames is refused when the gates are red.
+    if not a.eval:
+        import subprocess as _sp
+        _pf = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "gates", "preflight.py"),
+                       "--project", os.path.dirname(os.path.abspath(__file__))], cwd=os.path.dirname(os.path.abspath(__file__)))
+        if _pf.returncode != 0:
+            sys.exit("RENDER REFUSED: preflight is red. Fix the gate; there is no override.")
 
     os.makedirs(a.out, exist_ok=True)
     if not a.keep:
@@ -128,7 +133,10 @@ def main():
             open(os.path.join(a.out, "still_%05.2f.png" % s), "wb").write(base64.b64decode(shot["data"]))
         print(f"rendered {n} frames in {time.time()-t0:.1f}s")
     finally:
-        proc.terminate()
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except Exception:
+            proc.terminate()
 
 
 if __name__ == "__main__":
