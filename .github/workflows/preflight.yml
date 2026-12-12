@@ -53,6 +53,9 @@ jobs:
           if python gates/sound_source_gate.py --project fixtures/negative/hand_sound; then
             echo "::error::sound_source_gate passed a hand-written sound design"; exit 1
           fi
+          if python gates/no_progress_gate.py --project fixtures/negative/progress_rail; then
+            echo "::error::no_progress_gate passed a clip whose only content is a growing progress bar"; exit 1
+          fi
       - name: standing rules
         run: python tools/lint_config.py
       - name: the film that ships is the film mk.py writes
@@ -184,8 +187,3 @@ jobs:
             free -m 2>/dev/null | head -2 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          if python gates/no_progress_gate.py --project fixtures/negative/progress_rail; then
-            echo "::error::no_progress_gate passed a clip whose only content is a growing progress bar"; exit 1
-          fi
-      - name: tests
-        run: python -m pytest -q tests || true
