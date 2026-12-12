@@ -129,8 +129,11 @@ outro. The owner deleted that beat («امسح الاوترو الي بيقول 
 
 ## 6. The voiceover
 
-Achird, natural, unslowed. Master: -16 LUFS integrated and a -1.5 dBTP ceiling (the approved film measures -16.81
-LUFS and -0.82 dBTP after limiting). Word timings come from the voice file itself, never from a guess.
+Achird, natural, unslowed. Master: **-14 LUFS integrated and a -1 dBTP ceiling**, read with `ffmpeg -af
+ebur128=peak=true` - ebur128 is the reference and `loudnorm` in measurement mode is not used to decide anything. The
+chain is loudnorm two-pass, then gain into a limiter, with the headroom added before the limiter and never a wider
+gate. The two films that ship measure -13.40 LUFS / -1.20 dBTP (chat_apps) and -13.50 / -1.00 (shopping3). Word
+timings come from the voice file itself, never from a guess.
 
 ## 7. The mix has a hierarchy, and it is measured
 

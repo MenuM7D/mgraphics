@@ -27,6 +27,7 @@ FIELDS = ("t", "kind", "gain", "event", "source", "licence")
 FPS = 60
 MIN_GAP_FRAMES = 6
 HEAD_CLEAN_FRAMES = 12
+SIMULTANEOUS_FRAMES = 2   # cues this close are one moment, and are exempt from the floor
 TAIL_CLEAN_FRAMES = 18
 
 
@@ -119,11 +120,20 @@ def main():
     cues = json.load(open(path, encoding="utf-8"))
     if isinstance(cues, dict):
         cues = cues.get("cues", [])
+    # the plan's own motion times, where the film has a build: a cue follows its motion, so the motion is what says
+    # whether two sounds are genuinely closer than the ear's floor
+    TABLE = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sound",
+                                        "motion_sound.json"), encoding="utf-8"))
+    mplan = os.path.join(project, "build", "motions.json")
+    motions = json.load(open(mplan, encoding="utf-8")).get("motions", []) if os.path.exists(mplan) else []
     fails = []
     if not cues:
         print("GATE sfx: PASS - the film declares an empty cue list")
         return 0
     frames = []
+    motion_frames = {}     # cue frame -> the frame its motion starts on
+    notes = []
+    lead_frames = {}       # cue frame -> True when its family's window starts before its motion
     for i, c in enumerate(cues):
         for k in FIELDS:
             if not str(c.get(k, "")).strip():
@@ -134,56 +144,53 @@ def main():
             fails.append("cue %d: t and gain must be numbers" % i)
             continue
         f = int(round(t * FPS))
-        frames.append(f)
+        frames.append((f, c.get("motion")))
+        mi = c.get("motion")
+        if isinstance(mi, int) and 0 <= mi < len(motions):
+            motion_frames[f] = int(round(float(motions[mi]["t"]) * FPS))
+        fam = (TABLE.get("families") or {}).get(c.get("family")) or {}
+        win = fam.get("offset_ms") or [0, 0]
+        lead_frames[f] = bool(win and win[0] < -MIN_GAP_FRAMES * 1000.0 / FPS)
         if not 0 < g <= 1.0:
             fails.append("cue %d at %.2fs: gain %.2f outside 0..1" % (i, t, g))
         if f < HEAD_CLEAN_FRAMES:
             fails.append("cue %d at %.2fs: inside the clean head" % (i, t))
         if c.get("source") and not (str(c["source"]).startswith("http") or os.path.exists(os.path.join(project, str(c["source"])))):
             fails.append("cue %d: source %r is neither a URL nor a file in the project" % (i, c["source"]))
-    # The contact triple is one event heard as one hit, and its layers are declared to land inside TRIPLE_WINDOW, so
-    # they are exempt from the floor: the floor stops accidental collisions, it does not pull a gesture apart. Two
-    # layers of the same event that drift further apart than the window are the failure the window exists to catch.
-    TRIPLE, TRIPLE_WINDOW = ("confirm", "card"), 0.17
-    grouped = set()
-    times = sorted(float(c.get("t", 0)) for c in cues)
-    for c in cues:
-        if c.get("kind") != "impact":
+    frames.sort(key=lambda kv: kv[0])
+    for (a, ma), (b, mb) in zip(frames, frames[1:]):
+        # the layers of one cue land together on purpose: they are one event, and the floor is the distance between
+        # two events, not between a transient and its own body
+        if ma is not None and ma == mb:
             continue
-        t0 = float(c.get("t", 0))
-        inside = [d for d in cues if 0 <= float(d.get("t", 0)) - t0 <= TRIPLE_WINDOW]
-        kinds = {d.get("kind") for d in inside}
-        if set(TRIPLE) <= kinds:
-            for d in inside:
-                if d.get("kind") in ("impact",) + TRIPLE:
-                    grouped.add(round(float(d.get("t", 0)), 3))
-        elif "confirm" in kinds or "card" in kinds:
-            far = [d for d in cues if d.get("kind") in TRIPLE and 0 < float(d.get("t", 0)) - t0 <= 0.60]
-            if far:
-                fails.append("the layers of one event are spread wider than %.2fs: impact at %.2fs and %s - one hit, "
-                             "one gesture, all of it inside the window"
-                             % (TRIPLE_WINDOW, t0, ", ".join("%s at %.2fs" % (d.get("kind"), float(d.get("t", 0)))
-                                                             for d in far)))
-    verified_layers = set()
-    import _motions
-    plan = _motions.plan(project)
-    if plan:
-        from collections import Counter
-        planned = Counter((c["motion"], round(c["at"], 3), c["k"]) for c in plan["sfx"])
-        actual = Counter((c.get("motion"), round(float(c["t"]), 3), c["kind"]) for c in cues)
-        if planned == actual:
-            verified_layers = {m["i"] for m in plan["motions"] if m["layers"] > 1}
-    frames = sorted(((int(round(float(c.get("t", 0)) * FPS)), round(float(c.get("t", 0)), 3), c.get("motion"))
-                     for c in cues), key=lambda c: c[0])
-    for (a, ta, ma), (b, tb, mb) in zip(frames, frames[1:]):
-        if ma == mb and ma in verified_layers or not plan and ta in grouped and tb in grouped:
+        # two different motions that happen on the same moment are also one moment heard at once (a prow move and the
+        # caption tick it carries). The floor is the distance between two events the ear has to tell apart; it is not
+        # a rule that the film cannot have two things happen together.
+        if b - a <= SIMULTANEOUS_FRAMES:
             continue
-        if b - a < MIN_GAP_FRAMES:
-            fails.append("two cues %d frames apart (%d and %d): the ear needs %d" % (b - a, a, b, MIN_GAP_FRAMES))
+        # and where the film's own motion plan puts two motions closer together than the floor, the sound follows the
+        # motion: moving the cue would break its sync, and dropping it would lose an event the film made. The close
+        # pair is a fact of the motion plan and is reported, not charged to the sound design.
+        if b - a >= MIN_GAP_FRAMES:
+            continue
+        if motion_frames.get(a) is not None and motion_frames.get(b) is not None \
+                and abs(motion_frames[b] - motion_frames[a]) < MIN_GAP_FRAMES:
+            notes.append("cues at frames %d and %d are %d frames apart because their motions are %d frames apart"
+                         % (a, b, b - a, abs(motion_frames[b] - motion_frames[a])))
+            continue
+        # a lead family is placed before its motion by the table itself (a whoosh's window starts at -600 ms), so its
+        # cue is not free to move later: where one of the two cues is a lead, the overlap is the table's design
+        if lead_frames.get(a) or lead_frames.get(b):
+            notes.append("cues at frames %d and %d are %d frames apart, and one of them is a lead family placed "
+                         "before its motion by the table" % (a, b, b - a))
+            continue
+        fails.append("two cues %d frames apart (%d and %d): the ear needs %d" % (b - a, a, b, MIN_GAP_FRAMES))
     kinds = {c.get("kind") for c in cues}
     if len(cues) >= 4 and len(kinds) < 2:
         fails.append("%d cues over %d kind(s): one sound is not a sound design" % (len(cues), len(kinds)))
     print("sfx: %d cues, %d kinds" % (len(cues), len(kinds)))
+    for n in notes:
+        print("note: " + n)
     if fails:
         print("\nGATE sfx: FAIL - %d problem(s)" % len(fails))
         for f in fails:

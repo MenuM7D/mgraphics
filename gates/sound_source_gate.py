@@ -100,6 +100,22 @@ def main():
             if from_table:
                 print("scored from the motion table: %d motions, %d cues, %d silent"
                       % (len(mp.get("motions", [])), len(cues), len(mp.get("silent", []))))
+        if not from_table:
+            # a film may declare its plan in sound/cues.json, which is committed: coverage runs without a build, and a
+            # film is not unmeasured because its build artifacts are not in the repo
+            declared = os.path.join(PROJECT, "sound", "cues.json")
+            if os.path.exists(declared):
+                tbl = json.load(open(os.path.join(ROOT, "sound", "motion_sound.json"), encoding="utf-8"))
+                fams = set(tbl["families"])
+                try:
+                    rows = json.load(open(declared, encoding="utf-8"))
+                except Exception:
+                    rows = []
+                rows = rows.get("cues", []) if isinstance(rows, dict) else rows
+                if rows and all(r.get("family") in fams for r in rows):
+                    from_table = True
+                    cues = [{"at": r.get("t"), "k": r.get("kind"), "family": r["family"]} for r in rows]
+                    print("declared from the motion table: %d cue(s) in sound/cues.json" % len(cues))
         if from_table:
             from collections import Counter
             planned = Counter((round(c["at"], 3), c["k"]) for c in cues)

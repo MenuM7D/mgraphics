@@ -51,6 +51,11 @@ GATES = [
     "cue_family_gate.py",     # the family is the one the table names for that motion type
     "cue_offset_gate.py",     # the offset is inside the table window, and the level is on the file
     "motion_rate_gate.py",    # 60 fps is measured on the frames: a 24 fps hold in a 60 fps file fails
+    "palette_gate.py",          # the film's palette reproduces from its seed and is not the last film's
+    "variety_gate.py",          # no sample over three cues, no family over 40%, eight seconds between repeats
+    "ingest_gate.py",           # every file in the repo is signed; every external library is hashed
+    "loudness_gate.py",         # the delivered file is at -14 LUFS and under -1 dBTP
+    "sync_gate.py",             # each cue's own onset lands inside its family's window
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]
 

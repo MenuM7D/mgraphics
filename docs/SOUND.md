@@ -23,7 +23,73 @@ Every pack is CC0 1.0: commercial use, no payment, no attribution required. Prov
 is in `assets/sfx/library/MANIFEST.md` and `assets/sfx/library/license/`. Nothing paid, no account needed. A film turns
 it on with `"sfx_source": "library"` in its config.
 
-## How a cue is placed
+## How a cue is placed (2026-12-13)
+
+A cue is not one sound: it is an event built from layers. `sound/motion_sound.json` (v3) names, for each motion type,
+the family, the offset window, the **layer recipe** (transient + body + tail, and a sub under the big impacts, never
+more than three layers) and an absolute peak level; `engine/motion_sound.py` turns each declared motion into those
+cues, and `gates/motion_cue_gate.py` holds both directions - no cue without a motion, no motion without its cue.
+
+The family's dBFS is the level of the **event**, not of each layer: the layers are placed so their sum lands on the
+table's number. Before that rule existed an impact overshot its own target by about 5 dB and the mix clipped.
+
+## Nine families
+
+| family | what it is | layers | sync window |
+|---|---|---|---|
+| `tick` | a short high click, no tail | 1 | -48..+218 ms |
+| `knock` | a wooden contact, body 200-600 Hz | 2 | -283..-124 ms |
+| `crack` | a bright pop with no bottom | 1 | -253..-197 ms |
+| `tail` | decay and air, no transient | 1 | +120..+250 ms |
+| `impact` | transient + body + sub + tail | 3 | 0..+280 ms |
+| `whoosh` | a band-pass that travels 300 Hz -> 5 kHz, peak at 50-70% of its length | 2 | -600..0 ms |
+| `riser` | filter and pitch climbing, ends on the event | 2 | -2500..0 ms |
+| `swish` | thin and fast, 2-10 kHz | 1 | -80..+40 ms |
+| `subdrop` | a sine falling 100 Hz -> 35 Hz, mono | 1 | 0..+60 ms |
+
+The first five are measured on the reference reel. The last four are not: their descriptions and windows come from
+`docs/SOUND_IDENTITY.md` (the sound-identity research), and each one says so in the table's own `evidence` field.
+
+## The film's palette
+
+Every film has its own sound. `engine/palette.py` builds it from `sha256("<slug>:<version>")` and nothing else:
+
+* an **archetype** (`dry-close`, `warm-analog`, `cinematic-dark`, `bright-plastic`) = the processing chain the whole
+  film goes through: pitch (+-1 semitone), EQ tilt, drive, room and reverb;
+* a **pool** of 10 variant ids per family out of a 48-variant space, shuffled by the seed;
+* the film's **fingerprint**, recorded in `projects/<film>/sound/palette.json` and in `sound/films/index.json`.
+
+The same film rebuilds the same palette every time. A film whose pool shares more than 30% with any of the last five
+films bumps its seed and re-rolls (up to eight attempts) - `gates/palette_gate.py` proves both halves: the palette
+reproduces from its seed, and it is not the last film's.
+
+## No repetition
+
+A sample (family/variant) takes at most three cues in a film, comes back no sooner than eight seconds later, and no
+family is more than 40% of the cues (`tick` is exempt: a tick is the film's punctuation). `gates/variety_gate.py`
+counts all three from the film's own cue plan. Two films today: chat_apps 45 cues over 32 samples, shopping3 34 cues
+over 32, busiest sample twice.
+
+## The master, and the meter
+
+**-14 LUFS integrated, -1 dBTP**, read with `ffmpeg -af ebur128=peak=true`. ebur128 is the reference: `loudnorm` in
+measurement mode reported the same integrated value for two of our own files six dB apart, so it is not used to decide
+anything. The chain is loudnorm two-pass, then gain **before** a limiter (`alimiter` at -1.4 dBFS), and it re-measures
+its own output: a voice film with sparse cues carries a crest near 19 dB, and loudnorm alone stops at -15.6 LUFS
+because reaching -14 would break its true-peak ceiling. `gates/loudness_gate.py` fails a delivered file outside
+-15..-13 LUFS or above -1 dBTP.
+
+## The gates
+
+`gates/preflight.py` runs all 35. The sound ones: `sfx` (the declaration), `sound_source` (the engine voiced it),
+`motion_cue`, `cue_family`, `cue_offset` (the level on each cue's own stem), `sync` (the onset inside the window),
+`palette`, `variety`, `ingest`, `loudness`. Every one has a negative fixture or a proven failing case; the five added
+on 2026-12-13 are wired into `.github/workflows/preflight.yml` with theirs.
+
+Music is separate and still code-generated per film (`engine/synth.py`, mood per video), and it stays at least 12 dB
+under the voice.
+
+
 
 `engine/sfx.py` plans the cues from the film's structure, not from a schedule: an interaction's contact (impact), the
 state it changes (confirm), the force passing on (card), a beat starting (slide), a caption line changing inside a beat
@@ -45,17 +111,14 @@ under the voice.
 
 
 
-## The motion table (2026-12-12)
+## The motion table, in the owner's words (2026-12-12)
 
-Sound is not chosen per element any more. `sound/motion_sound.json` names, for each motion type, the family, the offset
-window, the layer count and a dBFS target before final mix normalization; `engine/motion_sound.py` plans from it and `gates/cue_*_gate.py`
-holds the plan to it. The rule in the owner's words: «حرفيا كل حركة لها SFX والSFX متماشي مع الحركات بالميلي سلك».
-
-1. No cue without a motion. Every motion is voiced or records why it is silent or its caption cue was suppressed.
-2. The family is the table's for that motion type; a type with two families must say which one it took.
-3. The offset is inside the window, signed. Sound starts with the motion; up to 50 ms of lead is normal for a swish.
-4. The gate compares scheduled cues with actual mixer events. If a current MP4 is available, the gate checks its decoded audio duration and RMS against the normalized mix WAV.
-5. No rule here is invented: every number comes from `docs/SFX_MATRIX.md`, and a rule the matrix does not support is
-   not a gate. The one that was invented - a family may not serve two motion types in a row - is withdrawn.
-6. A motion the film deliberately leaves silent is declared (`family: null`) and counted in the report. The opening caption and caption advances within 50 ms of a non-caption cue are recorded as suppressed.
-7. A motion-table mix needs at least three sound families, none over 50%. Layers of one declared event may land together; the six-frame floor still applies to unrelated events.
+1. No cue without a motion, and no motion without its cue. Both directions are gated.
+2. The family is a family the table holds. Where the reference gave a motion type a dominant family the table names it
+   and the film cannot change it; where it did not - every type in this reel - the film names one and the gate checks
+   the name.
+3. The offset is inside the window, signed. Sound starts with the motion; a whoosh may lead it by 600 ms because its
+   peak, not its start, is what lands.
+4. The level is absolute dBFS, measured on each cue's own rendered stem.
+5. A motion the film deliberately leaves silent is declared and counted in the report.
+6. No rule here is invented: a rule the matrix does not support is not a gate.

@@ -1,0 +1,201 @@
+{
+ "note": "every animated element, with the word it waits for: trigger_gate samples each one from the beat's start to its trigger and fails if it moves early",
+ "new_components": [
+  {
+   "kind": "pair",
+   "why": "two app tiles and the word between them"
+  },
+  {
+   "kind": "scale",
+   "why": "a beam with the two marks as its weights"
+  },
+  {
+   "kind": "people",
+   "why": "a panel of dots that gather to one side"
+  },
+  {
+   "kind": "search_tg",
+   "why": "a search sheet that answers with nobody, Telegram"
+  },
+  {
+   "kind": "search_wa",
+   "why": "the same sheet on WhatsApp"
+  },
+  {
+   "kind": "safe",
+   "why": "the people you already have, with a check landing on it"
+  },
+  {
+   "kind": "both",
+   "why": "the two tiles level, at the same size, with their two labels"
+  }
+ ],
+ "film": "film.html",
+ "decls": [
+  {
+   "beat": 1,
+   "selector": ".b1 .el.tg",
+   "kind": "tg",
+   "t0": 0.0,
+   "trigger": 0.982,
+   "trigger_name": "the word that names it",
+   "active_end": 2.885,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 1,
+   "selector": ".b1 .el.mid",
+   "kind": "mid",
+   "t0": 0.0,
+   "trigger": 1.607,
+   "trigger_name": "the word that names it",
+   "active_end": 2.885,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 1,
+   "selector": ".b1 .el.wa",
+   "kind": "wa",
+   "t0": 0.0,
+   "trigger": 1.874,
+   "trigger_name": "the word that names it",
+   "active_end": 2.885,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 2,
+   "selector": ".b2 .el.box",
+   "kind": "box",
+   "t0": 2.885,
+   "trigger": 3.36,
+   "trigger_name": "the word that names it",
+   "active_end": 4.88,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 3,
+   "selector": ".b3 .el.g1",
+   "kind": "g1",
+   "t0": 4.88,
+   "trigger": 5.4,
+   "trigger_name": "the word that names it",
+   "active_end": 9.645,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 3,
+   "selector": ".b3 .el.g2",
+   "kind": "g2",
+   "t0": 4.88,
+   "trigger": 5.767,
+   "trigger_name": "the word that names it",
+   "active_end": 9.645,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 3,
+   "selector": ".b3 .el.g3",
+   "kind": "g3",
+   "t0": 4.88,
+   "trigger": 6.28,
+   "trigger_name": "the word that names it",
+   "active_end": 9.645,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 4,
+   "selector": ".b4 .el.box",
+   "kind": "box",
+   "t0": 9.645,
+   "trigger": 10.776,
+   "trigger_name": "the word that names it",
+   "active_end": 13.115,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 4,
+   "selector": ".b4 .lf.fld",
+   "kind": "fld",
+   "t0": 9.645,
+   "trigger": 11.269,
+   "trigger_name": "the word that names it",
+   "active_end": 13.115,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 4,
+   "selector": ".b4 .lf.res",
+   "kind": "res",
+   "t0": 9.645,
+   "trigger": 11.692,
+   "trigger_name": "the word that names it",
+   "active_end": 13.115,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 5,
+   "selector": ".b5 .el.box",
+   "kind": "box",
+   "t0": 13.115,
+   "trigger": 13.651,
+   "trigger_name": "the word that names it",
+   "active_end": 15.33,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 5,
+   "selector": ".b5 .lf.fld",
+   "kind": "fld",
+   "t0": 13.115,
+   "trigger": 14.024,
+   "trigger_name": "the word that names it",
+   "active_end": 15.33,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 5,
+   "selector": ".b5 .lf.res",
+   "kind": "res",
+   "t0": 13.115,
+   "trigger": 14.398,
+   "trigger_name": "the word that names it",
+   "active_end": 15.33,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 6,
+   "selector": ".b6 .el.box",
+   "kind": "box",
+   "t0": 15.33,
+   "trigger": 15.64,
+   "trigger_name": "the word that names it",
+   "active_end": 18.15,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  },
+  {
+   "beat": 7,
+   "selector": ".b7 .el.pair",
+   "kind": "pair",
+   "t0": 18.15,
+   "trigger": 18.43,
+   "trigger_name": "the word that names it",
+   "active_end": 21.36,
+   "why": "arrives on its own word and holds to the end of the beat",
+   "moves": false
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "note": "Four processing patches. A film picks one by its own seed, and every sound in the film goes through it: that shared chain is what makes one film sound like one film while two films never sound alike. The values are the design's, not a measurement - the report says so (docs/SOUND_IDENTITY.md 3.3).",
+ "bounds": {
+  "pitch_st": [-1.0, 1.0],
+  "eq_tilt_db": [-2.0, 2.0],
+  "room": [0.3, 0.5, 0.8],
+  "reverb_db": [-30.0, -18.0],
+  "sat_drive_db": [0.0, 6.0],
+  "trim_db": [-1.5, 1.5]
+ },
+ "archetypes": {
+  "dry-close": {
+   "why": "everything close and dry: a film whose sounds sit in the room the viewer is in",
+   "pitch_st": 0.0, "eq_tilt_db": 0.0, "room": 0.3, "reverb_db": -30.0, "sat_drive_db": 0.0,
+   "decay_scale": 0.9
+  },
+  "warm-analog": {
+   "why": "tape-soft: the top rolled off a little, the body driven gently",
+   "pitch_st": -0.5, "eq_tilt_db": -1.0, "room": 0.5, "reverb_db": -24.0, "sat_drive_db": 3.0,
+   "decay_scale": 1.05
+  },
+  "cinematic-dark": {
+   "why": "long and heavy: the largest room, the most drive, the lowest tuning",
+   "pitch_st": -1.0, "eq_tilt_db": -1.5, "room": 0.8, "reverb_db": -18.0, "sat_drive_db": 6.0,
+   "decay_scale": 1.2
+  },
+  "bright-plastic": {
+   "why": "clean and forward: the top lifted, no room, the tuning up",
+   "pitch_st": 1.0, "eq_tilt_db": 1.5, "room": 0.3, "reverb_db": -30.0, "sat_drive_db": 0.0,
+   "decay_scale": 0.85
+  }
+ }
+}
