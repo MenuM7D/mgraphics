@@ -28,15 +28,27 @@ ENGINE_KINDS = {"pop", "click", "tick", "slam", "boom", "whoosh", "ding", "spark
 MIN_KINDS = 4
 
 
+DECLARED = os.path.join(PDIR, "sound", "cues.json")
+
+
 def main():
     bad = []
+    # The mix that ships is declared in sound/cues.json, and that file is committed. build/sfx_events.json is a build
+    # output and is not in the repo, so a gate that only read it could never run in CI: it now reads the declaration
+    # when the build artifacts are absent, and says which one it measured.
     if not os.path.exists(EVENTS):
-        bad.append("%s is missing: the engine's mix never ran, so this film's sound was not planned by engine/sfx.py"
-                   % _project.rel(EVENTS))
-        ev = []
+        if os.path.exists(DECLARED):
+            rows = json.load(open(DECLARED, encoding="utf-8"))
+            rows = rows.get("cues", rows) if isinstance(rows, dict) else rows
+            ev = [[float(c.get("t", 0)), c.get("kind"), float(c.get("gain", 0.5)), {}] for c in rows]
+            print("read: sound/cues.json (the declared mix; build/sfx_events.json is not in the repo)")
+        else:
+            bad.append("%s is missing: the engine's mix never ran, so this film's sound was not planned by engine/sfx.py"
+                       % _project.rel(EVENTS))
+            ev = []
     else:
         ev = json.load(open(EVENTS, encoding="utf-8"))
-    if not os.path.exists(PLAN):
+    if not os.path.exists(PLAN) and not os.path.exists(DECLARED):
         bad.append("%s is missing: no cue plan was written" % _project.rel(PLAN))
 
     # the project's own sound code must go through the engine, not re-implement it

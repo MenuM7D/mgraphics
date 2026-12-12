@@ -6,14 +6,14 @@
 import argparse, base64, json, os, subprocess, sys, time, urllib.request
 import websocket
 
-CHROME = "/usr/bin/google-chrome"
+CHROME = os.environ.get("MG_CHROME") or "/usr/bin/google-chrome"
 PORT = int(os.environ.get("CDP_PORT", "9333"))
 
 
 def launch(html_path, w, h):
     prof = "/tmp/chrome-prof-%d" % os.getpid()
     args = [CHROME, "--headless=new", f"--remote-debugging-port={PORT}", "--hide-scrollbars",
-            "--allow-file-access-from-files", "--disable-gpu", "--no-first-run",
+            "--allow-file-access-from-files", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
             "--no-default-browser-check", "--force-device-scale-factor=1",
             "--disable-lcd-text", "--font-render-hinting=none",
             f"--window-size={w},{h}", f"--user-data-dir={prof}", "about:blank"]
