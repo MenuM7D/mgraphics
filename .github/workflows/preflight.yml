@@ -8,6 +8,9 @@ on:
     branches: ["**"]
   pull_request:
 
+env:
+  NODE_PATH: /home/runner/.local/node_modules
+
 jobs:
   preflight:
     runs-on: ubuntu-latest
@@ -28,13 +31,29 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm install --prefix ~/.local hyperframes@0.10.20 || true
       - name: chrome, for the gates that measure the running film
+        # The python renderer looks for /usr/bin/google-chrome; the node measure scripts look for
+        # /usr/bin/google-chrome-stable and require puppeteer-core, which is not on the runner. Both are installed here,
+        # and the smoke test below proves the renderer answers before the gates are asked to trust it.
         run: |
           set -e
+          npm install --prefix "$HOME/.local" --silent puppeteer-core
           npx --yes @puppeteer/browsers install chrome@stable --path "$HOME/chrome"
           chrome_bin="$(find "$HOME/chrome" -type f -name chrome | head -1)"
           test -n "$chrome_bin"
           sudo ln -sf "$chrome_bin" /usr/bin/google-chrome
+          sudo ln -sf "$chrome_bin" /usr/bin/google-chrome-stable
           google-chrome --version
+      - name: the renderer answers before any gate trusts it
+        env:
+          NODE_PATH: ${{ github.workspace }}/../../home/runner/.local/node_modules
+        run: |
+          set -e
+          export NODE_PATH="$HOME/.local/node_modules"
+          echo "NODE_PATH=$NODE_PATH"
+          cd projects/shopping3
+          python render.py --html film.html --dur 0 --out /tmp/smoke --env env.json --eval '1+1' | tee /tmp/smoke.txt
+          grep -q "EVAL: 2" /tmp/smoke.txt
+          cd ../..
       - name: the fixture, and every gate proved to run somewhere
         # One run does both jobs: the fixture is measured, then every current project, and the table at the end names
         # which gate ran where. A gate that ran nowhere fails the step - green because nothing was measured is the one
