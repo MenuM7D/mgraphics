@@ -26,8 +26,9 @@ number is the ceiling: `CEILING_S = 3.40`. A film that holds longer than the ref
 owner set, and the number it is failing against is the reference's own.
 
     python3 gates/still_frame_gate.py --project projects/gemini_transcribe
-    python3 gates/still_frame_gate.py --video fixtures/negative/still_frame/still.mp4 \\
-        --chunks fixtures/negative/still_frame/caption_chunks.json        # must fail
+    python3 fixtures/negative/still_frame/make_still.py /tmp/still
+    python3 gates/still_frame_gate.py --video /tmp/still/still.mp4 \\
+        --chunks /tmp/still/caption_chunks.json        # must fail
 """
 import argparse
 import json
@@ -60,6 +61,24 @@ def video_for(project):
         return None
     names.sort(key=lambda n: os.path.getmtime(os.path.join(project, n)), reverse=True)
     return os.path.join(project, names[0])
+
+
+def delivered_films():
+    """The films this repo delivers: the projects the manifest lists as current, plus the golden master.
+
+    projects/status.json is the manifest of what this repo ships, and a film is delivered when it is current there.
+    The other fixtures are not films with narration over a stage: fixtures/soundcheck is a 4.5 s tone built for the
+    master rule, and the negatives are built to be failed on purpose, so this rule does not judge them.
+    """
+    try:
+        status = json.load(open(os.path.join(ROOT, "projects", "status.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    films = {"fixtures/golden"}
+    for name, meta in (status.get("projects") or {}).items():
+        if isinstance(meta, dict) and meta.get("status") == "current":
+            films.add(os.path.join("projects", name))
+    return films
 
 
 def grey(path, crop=None, w=W, h=H):
@@ -127,6 +146,16 @@ def main():
     a = ap.parse_args()
 
     project = os.path.abspath(a.project) if a.project else _project.path()
+    if not a.video:
+        # scope: this rule judges delivered films, so only a project the manifest lists as current (or the golden
+        # master) is measured. Any mp4 in the tree is not a subject: fixtures/soundcheck is a flat tone built for the
+        # master rule, and measuring it here reported the gate's own fixture as a broken film.
+        films = delivered_films()
+        rel = os.path.relpath(project, ROOT)
+        if films is not None and rel not in films:
+            print("SKIP still-frame: %s is not a delivered film (projects/status.json) - this rule does not judge it"
+                  % rel)
+            return 77
     video = a.video or video_for(project)
     if not video or not os.path.exists(video):
         print("still-frame: no .mp4 in %s - nothing has been delivered to measure"
