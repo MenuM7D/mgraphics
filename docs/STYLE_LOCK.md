@@ -338,3 +338,29 @@ bar at the edge of the object. The film's progress is told by the voice and by t
    every beat — is deleted rather than left to contradict this rule.
 3. What is allowed: the object moving under its own beat (the 100% to 102% push), the caption's current-word mark,
    and static rules that are part of a surface. None of them is a length that advances.
+
+## Every spoken line is drawn (locked 2026-12-13)
+
+The owner reviewed the Gemini Transcribe film on 13 Dec 2026 and stopped it with:
+
+«هو تمام جدا التصميم والموشن جرافيك حلو بس ليه مش كل الكلام اللي بيتكلم بيبتشرح بالموشن جرافيك، يعني كاتم معين
+بس اللي بيتشرح، وده بيسبب وجود فريمات ثابتة لوقت طويل. المفروض ميبقاش في كلام بيتكلم مش بيتشرحش على الشاشة، من
+أقل تفصيلة لأكبر تفصيلة.»
+
+**كل جملة في الفويس ليها عنصر على الشاشة بيشرحها، وكل تفصيلة جوه الجملة ليها تمثيل بصري. مفيش فريم ثابت، ومفيش
+جملة صوت شغالة والكادر ساكن.** Every line the voice speaks has an element on screen that explains it, and every
+detail inside the line — a number, a name, a comparison, a verb — has a visual representation. There is no still
+frame, and no line of narration runs while the frame sits still.
+
+1. The unit is the line, not the beat. A beat that carries six spoken lines owes six things to look at; one object
+   that arrives on the first word and holds is the defect this rule names, however good the object is.
+2. A detail is not explained by the sentence's subject. "8 ساعات" is the number on screen, not a card that says
+   recording; "وتكتب وراه" is a hand or a line being written, not the same wave that was already there.
+3. An element that has done its job hands the frame on: it transforms into what the next line needs, or it leaves
+   as the next one arrives. Nothing holds the frame alone for more than a line.
+4. The build order changes with this rule: the line map comes first — every caption line, its timecode, the element
+   that explains it and the motion it makes — and the film is built from that map. A beat is not designed and then
+   narrated over; `projects/gemini_transcribe/docs/LINE_MAP.md` is the first one written this way.
+5. What a still frame is measured against: `gates/no_progress_gate.py` and `gates/presence_gate.py` already measure
+   the frame, but neither of them can see a sentence with nothing happening. The map is the check for that until a
+   gate measures motion per caption chunk.

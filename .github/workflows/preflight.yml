@@ -90,6 +90,14 @@ jobs:
           expect_failure motion_cue fixtures/negative/cue_missing 'needs 1 cue(s) and has 0'
           expect_failure cue_family fixtures/negative/cue_family "while its motion says 'tail'"
           expect_failure cue_offset "$tmp/late" 'ms from its motion, the table allows'
+      - name: the still-frame gate fails a film whose stage never changes
+        run: |
+          # the fixture is 6 s of one still frame with three caption lines: the caption swaps, the film does not
+          if python gates/still_frame_gate.py --video fixtures/negative/still_frame/still.mp4 \
+               --chunks fixtures/negative/still_frame/caption_chunks.json; then
+            echo "::error::still_frame_gate passed a film whose stage never changes"; exit 1
+          fi
+          echo "still_frame_gate blocked the still fixture"
       - name: the five sound-identity gates fail what they were written to catch
         shell: bash
         run: |

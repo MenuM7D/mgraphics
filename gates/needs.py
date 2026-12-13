@@ -31,6 +31,8 @@ NEEDS = {
     "variety_gate.py":       {"all": ["build/motions.json"]},
     "ingest_gate.py":        {"all": []},
     "loudness_gate.py":      {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    # no line of narration runs over a still frame: measured on the delivered file and on its caption chunks
+    "still_frame_gate.py":   {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "sync_gate.py":          {"all": ["build/motions.json", "build/stems"]},
     "collision_gate.py":     {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
     "contrast_gate.py":      {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},

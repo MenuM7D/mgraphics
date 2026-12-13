@@ -55,6 +55,7 @@ GATES = [
     "variety_gate.py",          # no sample over three cues, no family over 40%, eight seconds between repeats
     "ingest_gate.py",           # every file in the repo is signed; every external library is hashed
     "loudness_gate.py",         # the delivered file is at -14 LUFS and under -1 dBTP
+    "still_frame_gate.py",      # no line of narration runs over a still frame (ceiling: the reference film)
     "sync_gate.py",             # each cue's own onset lands inside its family's window
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]
