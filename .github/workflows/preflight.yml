@@ -190,6 +190,28 @@ jobs:
           npm install --prefix "$MG_NODE_PREFIX" --no-audit --no-fund --loglevel=error puppeteer-core@25 hyperframes@0.10.20
           node -e "console.log('puppeteer-core ' + require(process.env.MG_NODE_PREFIX + '/node_modules/puppeteer-core/package.json').version)"
           "$MG_HYPERFRAMES" --version
+      - name: what the browser environment actually is
+        # branch diagnostic, kept because a browser that will not start has to say why: node, the puppeteer browser
+        # list, the binary the renderer will use, whether there is a display, and every variable that steers a launch
+        run: |
+          set +e
+          echo "node: $(node --version 2>&1)  npm: $(npm --version 2>&1)"
+          echo "--- npx puppeteer browsers list"
+          npx --yes puppeteer@25 browsers list 2>&1 | head -20
+          echo "--- the binary the renderer uses"
+          echo "MG_CHROME=${MG_CHROME:-(unset)}"
+          for b in /usr/bin/google-chrome /usr/bin/google-chrome-stable /usr/bin/chromium /usr/bin/chromium-browser; do
+            [ -e "$b" ] && echo "$b -> $(readlink -f "$b") ($("$b" --version 2>&1 | head -1))"
+          done
+          ls -d /ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null || echo "no chromium under /ms-playwright"
+          echo "--- display"
+          echo "DISPLAY=${DISPLAY:-(unset)}  WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-(unset)}"
+          echo "--- every variable that steers a launch"
+          env | grep -E "^(PUPPETEER|CHROME|MG_|PLAYWRIGHT)" | sort || echo "(none set)"
+          echo "--- a bare boot, with the same command the renderer builds"
+          /usr/bin/google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu \
+            --user-data-dir=/tmp/diag-prof --dump-dom about:blank 2>&1 | head -15
+          echo "bare boot exit: $?"
       - name: the renderer answers before any gate trusts it
         run: |
           set -e
