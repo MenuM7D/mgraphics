@@ -3,7 +3,7 @@
 
     python3 render.py --html film.html --dur 6.5 --fps 60 --out frames [--stills 0.9,2.6,4.9]
 """
-import argparse, base64, json, os, signal, subprocess, sys, time, urllib.request
+import argparse, base64, json, os, shutil, signal, signal, subprocess, sys, time, urllib.request
 import websocket
 
 CHROME = os.environ.get("MG_CHROME") or "/usr/bin/google-chrome"
@@ -11,20 +11,51 @@ PORT = int(os.environ.get("CDP_PORT", "9333"))
 
 
 def launch(html_path, w, h):
+    """Start the browser, and say exactly why it did not start when it does not.
+
+    The same retry the puppeteer measurers use (gates/puppeteer.mjs): three attempts, one, three and seven seconds
+    apart, with the profile directory cleared and the dead process group killed between them. On a cold runner the
+    first boot of a step can lose its race with the container, and a bare "chrome did not start" turned that into a
+    guessing game: the browser's own output, its exit code and the exact command are printed instead.
+    """
     prof = "/tmp/chrome-prof-%d" % os.getpid()
-    args = [CHROME, "--headless=new", f"--remote-debugging-port={PORT}", "--remote-allow-origins=*", "--hide-scrollbars",
-            "--allow-file-access-from-files", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
-            "--no-default-browser-check", "--force-device-scale-factor=1",
-            "--disable-lcd-text", "--font-render-hinting=none",
+    args = [CHROME, "--headless=new", f"--remote-debugging-port={PORT}", "--remote-allow-origins=*",
+            "--hide-scrollbars", "--allow-file-access-from-files", "--disable-gpu", "--no-sandbox",
+            "--disable-dev-shm-usage", "--no-first-run", "--no-default-browser-check",
+            "--force-device-scale-factor=1", "--disable-lcd-text", "--font-render-hinting=none",
             f"--window-size={w},{h}", f"--user-data-dir={prof}", "about:blank"]
-    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    for _ in range(100):
-        try:
-            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=0.5)
-            return p
-        except Exception:
-            time.sleep(0.15)
-    raise RuntimeError("chrome did not start")
+    log_path = "/tmp/chrome-launch-%d.log" % os.getpid()
+    why, code = "", None
+    for attempt in range(1, 4):
+        if attempt > 1:
+            shutil.rmtree(prof, ignore_errors=True)
+            time.sleep((1, 3, 7)[attempt - 2])
+        with open(log_path, "w+") as log:
+            p = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            for _ in range(100):
+                if p.poll() is not None:
+                    break
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=0.5)
+                    if attempt > 1:
+                        sys.stderr.write("chrome: started on attempt %d\n" % attempt)
+                    return p
+                except Exception:
+                    time.sleep(0.15)
+            code = p.poll()
+            if code is None:                      # still running but never answered: kill its group before retrying
+                try:
+                    os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+                except Exception:
+                    pass
+                code = "still running, never answered on port %d" % PORT
+            log.seek(0)
+            why = (log.read() or "").strip()[-1200:] or "(the browser wrote nothing)"
+        sys.stderr.write("chrome: attempt %d of 3 failed (exit %s): %s\n"
+                         % (attempt, code, why.splitlines()[-1] if why else ""))
+    raise RuntimeError("chrome did not start after 3 attempts\n"
+                       "  command: %s\n  exit code: %s\n  browser output (%s):\n%s"
+                       % (" ".join(args), code, log_path, why))
 
 
 class CDP:

@@ -1,0 +1,9 @@
+{
+ "region": {
+  "x": 0,
+  "y": 0,
+  "w": 1080,
+  "h": 1920
+ },
+ "why": "the whole frame is measured: every beat's object pushes from 100% to 102% across its own beat and the caption's words change colour on every word, so a 60 fps film has a new picture on every frame"
+}

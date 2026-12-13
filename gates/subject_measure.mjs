@@ -1,10 +1,10 @@
 // Which real assets are on screen in each beat's page, at the beat's midpoint, and how much of the frame they cover.
 import fs from "node:fs";
 import path from "node:path";
-import {puppeteer, CHROME} from "./puppeteer.mjs";
+import {launchWithRetry, puppeteer, CHROME} from "./puppeteer.mjs";
 
 const dir = path.resolve(process.argv[2]);
-const browser = await puppeteer.launch({executablePath: CHROME, headless: "new",
+const browser = await launchWithRetry({executablePath: CHROME, headless: "new",
   args: ["--no-sandbox", "--disable-gpu", "--hide-scrollbars"]});
 const page = await browser.newPage();
 await page.setViewport({width: 1080, height: 1920, deviceScaleFactor: 1});

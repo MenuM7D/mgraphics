@@ -1,0 +1,174 @@
+{
+ "film": "film.html",
+ "image_policy": "smart",
+ "scenes": [
+  {
+   "beat": 1,
+   "kind": "pair",
+   "comp": "scenes/beat_1.html",
+   "text": "تليجرام ولا <span class=\"accent\">واتساب</span> محتار تستخدم تليجرام ولا واتساب",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, shown as the mark itself; the decorative drop shadow removed, the mark unchanged",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "kind": "scale",
+   "comp": "scenes/beat_2.html",
+   "text": "اللي <span class=\"kf\">محتاجه</span> <span class=\"accent\">أكتر</span> استخدم اللي انت محتاجه أكتر",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, shown as the mark itself; the decorative drop shadow removed, the mark unchanged",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "kind": "people",
+   "comp": "scenes/beat_3.html",
+   "text": "شوف صحابك بيستخدموا <span class=\"accent\">إيه</span> شوف صحابك وقرايبك والناس القريبة منك بيستخدموا إيه أكتر واستقر عليه",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, shown as the mark itself; the decorative drop shadow removed, the mark unchanged",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "kind": "search_tg",
+   "comp": "scenes/beat_4.html",
+   "text": "تخش تليجرام <span class=\"accent\">مفيش حد</span> عشان متخشش على تليجرام وتلاقي مفيش حد من صحابك عليه",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, shown as the mark itself; the decorative drop shadow removed, the mark unchanged",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 5,
+   "kind": "search_wa",
+   "comp": "scenes/beat_5.html",
+   "text": "ولا واتساب <span class=\"accent\">مفيش حد</span> أو على واتساب وتلاقي مفيش حد عليه",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, shown as the mark itself; the decorative drop shadow removed, the mark unchanged",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 6,
+   "kind": "safe",
+   "comp": "scenes/beat_6.html",
+   "text": "<span class=\"accent\">المضمون</span> اللي بيحبو استخدم المضمون واللي صحابك بيحبو أكتر",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, shown as the mark itself; the decorative drop shadow removed, the mark unchanged",
+     "date": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "beat": 7,
+   "kind": "both",
+   "comp": "scenes/beat_7.html",
+   "text": "الاتنين <span class=\"accent\">بيرفكت</span> هما كتطبيقات شات وتواصل، الاتنين بيرفكت",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+     "licence": "trademark, shown as the mark itself",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, shown as the mark itself; the decorative drop shadow removed, the mark unchanged",
+     "date": "2026-12-12"
+    }
+   ]
+  }
+ ]
+}

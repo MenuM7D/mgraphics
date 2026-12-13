@@ -36,6 +36,19 @@ jobs:
         run: |
           python projects/shopping3/sound/gen.py
           git diff --exit-code -- projects/shopping3/sound/cues.json
+      - name: the second film, where its voice is available
+        shell: bash
+        run: |
+          # chat_apps is the second film on the sound system. Its voice file is not in the repo (a take is never
+          # committed), so where the voice is absent this step says so and the film is measured on its source gates
+          # only. Where it is present, the film is rebuilt and its cue plan is checked against the committed one.
+          if [ -f projects/chat_apps/voice.wav ]; then
+            python projects/chat_apps/mk.py
+            python projects/chat_apps/sound/gen.py
+            git diff --exit-code -- projects/chat_apps/sound/cues.json projects/chat_apps/film.html
+          else
+            echo "chat_apps: no voice.wav in the checkout - source gates only, the mix is not rebuilt here"
+          fi
       - name: the fixture, and every source gate proved to run somewhere
         run: |
           set -o pipefail
@@ -77,6 +90,34 @@ jobs:
           expect_failure motion_cue fixtures/negative/cue_missing 'needs 1 cue(s) and has 0'
           expect_failure cue_family fixtures/negative/cue_family "while its motion says 'tail'"
           expect_failure cue_offset "$tmp/late" 'ms from its motion, the table allows'
+      - name: the five sound-identity gates fail what they were written to catch
+        shell: bash
+        run: |
+          set -eu
+          if python gates/palette_gate.py --project fixtures/negative/bad_palette; then
+            echo "::error::palette_gate passed a palette whose fingerprint does not reproduce from its seed"; exit 1
+          fi
+          if python gates/variety_gate.py --project fixtures/negative/repeat_sound; then
+            echo "::error::variety_gate passed one sample played five times inside four seconds"; exit 1
+          fi
+          # both film fixtures are generated here, in a temp dir: no video lives in the repo
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          python fixtures/negative/late_cue/make_late.py "$tmp/late"
+          python fixtures/negative/quiet_master/make_quiet.py "$tmp/quiet"
+          if python gates/sync_gate.py --project "$tmp/late"; then
+            echo "::error::sync_gate passed an onset 500 ms after its motion"; exit 1
+          fi
+          if python gates/loudness_gate.py --project "$tmp/quiet"; then
+            echo "::error::loudness_gate passed a delivered file well under the master target"; exit 1
+          fi
+          cp assets/sfx/library/click/click_01_toggle.wav assets/sfx/library/click/unsigned_probe.wav
+          rc=0
+          python gates/ingest_gate.py --project projects/chat_apps || rc=$?
+          rm -f assets/sfx/library/click/unsigned_probe.wav
+          if [ "$rc" -eq 0 ]; then
+            echo "::error::ingest_gate passed a file in the library with no registry row"; exit 1
+          fi
       - name: standing rules
         run: python tools/lint_config.py
       - name: the film that ships is the film mk.py writes
@@ -149,6 +190,28 @@ jobs:
           npm install --prefix "$MG_NODE_PREFIX" --no-audit --no-fund --loglevel=error puppeteer-core@25 hyperframes@0.10.20
           node -e "console.log('puppeteer-core ' + require(process.env.MG_NODE_PREFIX + '/node_modules/puppeteer-core/package.json').version)"
           "$MG_HYPERFRAMES" --version
+      - name: what the browser environment actually is
+        # branch diagnostic, kept because a browser that will not start has to say why: node, the puppeteer browser
+        # list, the binary the renderer will use, whether there is a display, and every variable that steers a launch
+        run: |
+          set +e
+          echo "node: $(node --version 2>&1)  npm: $(npm --version 2>&1)"
+          echo "--- npx puppeteer browsers list"
+          npx --yes puppeteer@25 browsers list 2>&1 | head -20
+          echo "--- the binary the renderer uses"
+          echo "MG_CHROME=${MG_CHROME:-(unset)}"
+          for b in /usr/bin/google-chrome /usr/bin/google-chrome-stable /usr/bin/chromium /usr/bin/chromium-browser; do
+            [ -e "$b" ] && echo "$b -> $(readlink -f "$b") ($("$b" --version 2>&1 | head -1))"
+          done
+          ls -d /ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null || echo "no chromium under /ms-playwright"
+          echo "--- display"
+          echo "DISPLAY=${DISPLAY:-(unset)}  WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-(unset)}"
+          echo "--- every variable that steers a launch"
+          env | grep -E "^(PUPPETEER|CHROME|MG_|PLAYWRIGHT)" | sort || echo "(none set)"
+          echo "--- a bare boot, with the same command the renderer builds"
+          /usr/bin/google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu \
+            --user-data-dir=/tmp/diag-prof --dump-dom about:blank 2>&1 | head -15
+          echo "bare boot exit: $?"
       - name: the renderer answers before any gate trusts it
         run: |
           set -e
@@ -160,6 +223,11 @@ jobs:
           # build/timeline.json is produced by a build and never committed, and contrast, collision and clip read the
           # running page against it, so the film is built here instead of standing those gates down in every run
           python3 projects/shopping3/mk.py
+      - name: the soundcheck film, the one the master rule measures
+        run: |
+          # 4.5 s, engine sound, a real palette and the real master chain: an integrated loudness needs 3 s of audio
+          # before ebur128 will report one, and the golden fixture is 1.5 s by design
+          python3 fixtures/soundcheck/make_soundcheck.py
       - name: every render gate proved to run somewhere
         run: |
           set +e
@@ -172,7 +240,10 @@ jobs:
       - name: if that failed, each subject on its own, so the one that dies is named
         if: failure()
         run: |
-          subjects=$(python3 -c "import sys; sys.path.insert(0,'gates'); import preflight; print(' '.join(preflight.current_projects() + [preflight.FIXTURE, 'fixtures/golden']))")
+          # current_projects() prints the archived projects and their reasons as it goes, and that output was being
+          # word-split into the subject list: the loop then measured the words of the reasons ("the", "no", "film.html")
+          # and reached the real subjects only at the end. The notices go to a buffer, so the list comes back clean.
+          subjects=$(python3 -c "import contextlib,io,sys; sys.path.insert(0,'gates'); import preflight; b=io.StringIO(); r=contextlib.redirect_stdout(b); r.__enter__(); s=preflight.current_projects(); r.__exit__(None,None,None); print(' '.join(s+[preflight.FIXTURE,'fixtures/golden','fixtures/soundcheck']))")
           echo "subjects: $subjects"
           for subj in $subjects; do
             log="/tmp/subj-$(echo "$subj" | tr '/' '_').txt"

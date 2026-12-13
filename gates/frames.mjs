@@ -1,10 +1,10 @@
 // Render one composition to a PNG sequence: argv scene dur fps outdir [w h]
-import fs from "node:fs"; import path from "node:path"; import {puppeteer, CHROME} from "./puppeteer.mjs";
+import fs from "node:fs"; import path from "node:path"; import {launchWithRetry, puppeteer, CHROME} from "./puppeteer.mjs";
 const [scene, durS, fpsS, outdir] = process.argv.slice(2);
 const dir = "/downloads/mgraphics/projects/pilot_20s/build/hf/compositions";
 const dur = parseFloat(durS), fps = parseInt(fpsS, 10);
 fs.mkdirSync(outdir, {recursive: true});
-const b = await puppeteer.launch({executablePath: CHROME, headless: "new",
+const b = await launchWithRetry({executablePath: CHROME, headless: "new",
   args: ["--no-sandbox","--disable-gpu","--hide-scrollbars","--font-render-hinting=none","--force-device-scale-factor=1"]});
 const p = await b.newPage();
 await p.setViewport({width: 1080, height: 1920, deviceScaleFactor: 1});

@@ -51,6 +51,11 @@ GATES = [
     "cue_family_gate.py",     # the family is the one the table names for that motion type
     "cue_offset_gate.py",     # the offset is inside the table window, and the level is on the file
     "motion_rate_gate.py",    # 60 fps is measured on the frames: a 24 fps hold in a 60 fps file fails
+    "palette_gate.py",          # the film's palette reproduces from its seed and is not the last film's
+    "variety_gate.py",          # no sample over three cues, no family over 40%, eight seconds between repeats
+    "ingest_gate.py",           # every file in the repo is signed; every external library is hashed
+    "loudness_gate.py",         # the delivered file is at -14 LUFS and under -1 dBTP
+    "sync_gate.py",             # each cue's own onset lands inside its family's window
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
 ]
 
@@ -204,6 +209,9 @@ def main():
         # the golden fixture is a real encoded film kept in the repo, so the deliverable gate measures a real file
         # on every run instead of standing down
         subjects.append("fixtures/golden")
+        # and the soundcheck: a real 4.5 s film built by the job, because an integrated loudness needs 3 s and the
+        # golden fixture is 1.5 s by design
+        subjects.append("fixtures/soundcheck")
 
         # One subject at a time, subjects in parallel: the gates of one project share its build directory, so they
         # stay sequential, while four projects can be measured at once. The wall clock is what makes this runnable in
@@ -240,9 +248,18 @@ def main():
                 row[g] = {0: "pass", 77: "skip"}.get(rc, "FAIL")
             return subj, row, "\n".join(log)
 
+        # a cold runner can lose the very first browser boot of a step, and every measurer boots its own: warm one up
+        # here, with the same retry the measurers use, so the gates start against a browser that has already started
+        if stage in (None, "", "all", "render"):
+            warm = subprocess.run(["node", os.path.join(HERE, "warmup.mjs")], capture_output=True, text=True)
+            for line in (warm.stdout + warm.stderr).strip().splitlines()[-4:]:
+                print("warm-up: " + line)
         table = {}
-        with ThreadPoolExecutor(max_workers=min(2, len(subjects))) as ex:
-            results = list(ex.map(measure, subjects))
+        # One subject at a time. Coverage used to measure two at once, and on the runner the browser gates died there
+        # ("could not sample the film") while the same gates passed when each subject ran in its own process: two
+        # Chromes and two Python processes on a small runner is the whole difference. Serial costs wall clock and buys
+        # a verdict, which is the trade this job exists to make.
+        results = [measure(subj) for subj in subjects]
         for subj, row, log in results:
             print("\n" + "#" * 70 + "\n# %s\n" % subj)
             print(log)
