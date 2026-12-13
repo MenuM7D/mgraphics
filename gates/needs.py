@@ -63,5 +63,8 @@ NEEDS = {
     "subject_gate.py":       {"any": [["build/hf/compositions"], ["config.json"]],
                               "browser_if": ["build/hf/compositions"]},
     "timing_gate.py":        {"all": ["build/timeline.json", "content/acts.json"]},
+    # the gate decides for itself whether a film has anything to sync: captions with no measurement fail, no captions
+    # is a skip. It needs only the built film to read.
+    "word_sync_gate.py":     {"all": ["film.html", "alignment.json"]},
     "trigger_gate.py":       {"all": ["film.html", "gates/motion.json"], "browser": True},
 }

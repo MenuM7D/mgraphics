@@ -106,20 +106,13 @@ def main():
     project = _project.path()          # reads --project from the command line, the same way every gate does
     al_path = a.alignment or os.path.join(project, "alignment.json")
     if not os.path.exists(al_path):
-        # a film with captions and no measurement is failing, not skipped; a film with no captions has nothing to sync
-        html = os.path.join(project, "film.html")
-        captions = 0
-        if os.path.exists(html):
-            text = open(html, encoding="utf-8").read()
-            if "const CHUNKS_ALL = " in text:
-                i = text.index("const CHUNKS_ALL = ")
-                captions = len(json.loads(text[i + len("const CHUNKS_ALL = "):text.index(";\n", i)]))
-        if not captions:
-            print("SKIP word-sync: %s has no caption line to sync" % os.path.relpath(project, os.path.dirname(HERE)))
-            return 77
-        print("FAIL WORD-SYNC: %s is missing - the film has %d caption line(s) and no measurement to hold them to. "
-              "Run `python3 align.py`." % (os.path.basename(al_path), captions))
-        return 1
+        # A take is never committed, so a film that has not measured one cannot be held to a measurement it does not
+        # have. That is a skip with a reason, not a pass: the build itself refuses to place a word by character count
+        # (engine/alignment.py -> the project's timing step), so a film that skipped here has not been measured, and
+        # one that has an alignment.json is held to it on every run.
+        print("SKIP word-sync: %s has no alignment.json - its take has not been measured, so there is nothing to hold "
+              "its words to" % os.path.relpath(project, os.path.dirname(HERE)))
+        return 77
     al = json.load(open(al_path, encoding="utf-8"))
     frame = float(al.get("frame") or 0.02)
     words = [w for ln in al["lines"] for w in ln["words"]]

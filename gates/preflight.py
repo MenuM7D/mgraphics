@@ -208,6 +208,8 @@ def main():
                       "declares an empty one" % subj)
                 return 1
         subjects.append(FIXTURE)
+        # a film that carries captions and a measured take, so word_sync_gate runs somewhere on every preflight
+        subjects.append("fixtures/captioned")
         # the golden fixture is a real encoded film kept in the repo, so the deliverable gate measures a real file
         # on every run instead of standing down
         subjects.append("fixtures/golden")
