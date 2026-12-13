@@ -75,7 +75,6 @@ function envFileText(path) {
 const PROJECT_ENV_KEYS = new Set([
   "HEYGEN_API_KEY",
   "HYPERFRAMES_API_KEY",
-  "ELEVENLABS_API_KEY",
   "GEMINI_API_KEY",
   "GOOGLE_API_KEY",
   "HYPERFRAMES_TTS_CONCURRENCY",
@@ -103,7 +102,6 @@ const HEYGEN_KEYS = ["HEYGEN_API_KEY", "HYPERFRAMES_API_KEY"];
 const SPEECH_CREDENTIALS = [
   "HEYGEN_ACCESS_TOKEN",
   ...HEYGEN_KEYS,
-  "ELEVENLABS_API_KEY",
   ...GEMINI_CREDENTIALS,
 ];
 // The provider keys a project .env may set.
@@ -111,7 +109,6 @@ const PROJECT_PROVIDER_KEYS = [
   ...HEYGEN_KEYS,
   "GEMINI_API_KEY",
   "GOOGLE_API_KEY",
-  "ELEVENLABS_API_KEY",
 ];
 
 // The hyperframes CLI names the folder whose .env set each key it passes on, so a key it loaded is not the shell's.
@@ -217,9 +214,6 @@ export function noteProjectProviderKey(name, use) {
   );
 }
 
-export function noteProjectElevenLabsKey() {
-  noteProjectProviderKey("ELEVENLABS_API_KEY", "speech goes to that key's ElevenLabs account");
-}
 
 const ENV_WALK_DIRS = 5;
 

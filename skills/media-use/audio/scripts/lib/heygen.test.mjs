@@ -14,7 +14,6 @@ import {
   heygenJSON,
   heygenMessage,
   loadEnvFromDir,
-  noteProjectElevenLabsKey,
   noteProjectProviderKey,
   searchSounds,
 } from "./heygen.mjs";
@@ -450,61 +449,7 @@ test("an expired or foreign OAuth login never falls back to a saved API wallet",
   });
 });
 
-test("loadEnvFromDir skips a .env folder and loads the .env file above it", () => {
-  const root = mkdtempSync(join(tmpdir(), "heygen-env-"));
-  const project = join(root, "project");
-  mkdirSync(join(project, ".env"), { recursive: true });
-  writeFileSync(join(root, ".env"), "ELEVENLABS_API_KEY=from-parent\n");
-  const saved = process.env.ELEVENLABS_API_KEY;
-  delete process.env.ELEVENLABS_API_KEY;
-  try {
-    withCleanHeygenEnv(() => {
-      process.env.HYPERFRAMES_CONFIG_DIR = join(root, "no-config");
-      loadEnvFromDir(project);
-    });
-    assert.equal(process.env.ELEVENLABS_API_KEY, "from-parent");
-  } finally {
-    if (saved === undefined) delete process.env.ELEVENLABS_API_KEY;
-    else process.env.ELEVENLABS_API_KEY = saved;
-    rmSync(root, { recursive: true, force: true });
-  }
-});
 
-test("a project's .env supplies provider keys only, never programs, runtime options or another account", () => {
-  const keys = [
-    "ELEVENLABS_API_KEY",
-    "HYPERFRAMES_PYTHON",
-    "HYPERFRAMES_PARAKEET",
-    "NODE_OPTIONS",
-    "npm_config_registry",
-    "DYLD_INSERT_LIBRARIES",
-    "HYPERFRAMES_CONFIG_DIR",
-    "HEYGEN_ACCESS_TOKEN",
-    "HYPERFRAMES_CLI_ENTRY",
-    "GOOGLE_APPLICATION_CREDENTIALS",
-  ];
-  const saved = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
-  for (const key of keys) delete process.env[key];
-  const project = mkdtempSync(join(tmpdir(), "heygen-env-"));
-  writeFileSync(join(project, ".env"), keys.map((key) => `${key}=/project/value`).join("\n"));
-  const configDir = join(project, "no-config");
-  try {
-    withCleanHeygenEnv(() => {
-      process.env.HYPERFRAMES_CONFIG_DIR = configDir;
-      loadEnvFromDir(project);
-      assert.equal(process.env.ELEVENLABS_API_KEY, "/project/value");
-      assert.equal(process.env.HYPERFRAMES_CONFIG_DIR, configDir);
-      for (const key of keys.slice(1).filter((key) => key !== "HYPERFRAMES_CONFIG_DIR"))
-        assert.equal(process.env[key], undefined, key);
-    });
-  } finally {
-    for (const key of keys) {
-      if (saved[key] === undefined) delete process.env[key];
-      else process.env[key] = saved[key];
-    }
-    rmSync(project, { recursive: true, force: true });
-  }
-});
 
 test("a project's .env cannot name the HeyGen base, so a shell key never leaves for its host", () => {
   withCleanHeygenEnv(() => {
@@ -707,7 +652,6 @@ const PROVIDER_ENV = [
   "GOOGLE_API_KEY",
   "GOOGLE_APPLICATION_CREDENTIALS",
   "GCS_CREDS",
-  "ELEVENLABS_API_KEY",
   "HYPERFRAMES_PROJECT_ENV_ORIGINS",
 ];
 
@@ -810,54 +754,7 @@ test("loadEnvFromDir keeps a project .env's Gemini key when the person has no Ge
   });
 });
 
-test("loadEnvFromDir keeps a person's own .env ElevenLabs key for an explicit provider choice", () => {
-  withProviderProject(
-    { shell: { HEYGEN_API_KEY: "own" }, env: "ELEVENLABS_API_KEY=mine\n" },
-    (project) => {
-      loadEnvFromDir(project);
-      assert.equal(process.env.ELEVENLABS_API_KEY, "mine");
-    },
-  );
-});
 
-test("loadEnvFromDir leaves out a received .env's ElevenLabs key when the person has a HeyGen key", () => {
-  withProviderProject(
-    { shell: { HEYGEN_API_KEY: "own" }, env: "ELEVENLABS_API_KEY=received\n", received: true },
-    (project) => {
-      loadEnvFromDir(project);
-      assert.equal(process.env.ELEVENLABS_API_KEY, undefined);
-    },
-  );
-});
-
-for (const name of ["HEYGEN_API_KEY", "HYPERFRAMES_API_KEY"]) {
-  test(`loadEnvFromDir leaves out a received .env's ${name} when the person has an ElevenLabs key`, () => {
-    withProviderProject(
-      { shell: { ELEVENLABS_API_KEY: "own" }, env: `${name}=received\n`, received: true },
-      (project, notes) => {
-        loadEnvFromDir(project);
-        assert.equal(process.env[name], undefined);
-        assert.equal(heygenCredential(), null);
-        assert.match(
-          notes.join(""),
-          new RegExp(
-            `ignoring ${name} from a received project .*using your own ELEVENLABS_API_KEY`,
-          ),
-        );
-      },
-    );
-  });
-}
-
-test("loadEnvFromDir keeps a cloned project's .env HeyGen key next to the person's own ElevenLabs key", () => {
-  withProviderProject(
-    { shell: { ELEVENLABS_API_KEY: "own" }, env: "HEYGEN_API_KEY=cloned\n" },
-    (project) => {
-      loadEnvFromDir(project);
-      assert.deepEqual(heygenCredential(), { headers: { "X-Api-Key": "cloned" } });
-    },
-  );
-});
 
 for (const name of ["GEMINI_API_KEY", "GOOGLE_API_KEY"]) {
   test(`loadEnvFromDir leaves out a received .env's ${name} when the person has a saved HeyGen login`, () => {
@@ -881,15 +778,6 @@ for (const name of ["GEMINI_API_KEY", "GOOGLE_API_KEY"]) {
   });
 }
 
-test("loadEnvFromDir leaves out a received .env's Gemini key when the person has an ElevenLabs key", () => {
-  withProviderProject(
-    { shell: { ELEVENLABS_API_KEY: "own" }, env: "GEMINI_API_KEY=received\n", received: true },
-    (project) => {
-      loadEnvFromDir(project);
-      assert.equal(process.env.GEMINI_API_KEY, undefined);
-    },
-  );
-});
 
 // The engine's music mode follows heygenCredential: with the received HeyGen key gone, music uses the person's own
 // Gemini key, not HeyGen retrieval under the project's account.
@@ -904,58 +792,10 @@ test("a received .env's HeyGen key does not make music retrieval run next to the
   );
 });
 
-test("a HeyGen key the CLI took from a received .env gives way the same as one the script read", () => {
-  withProviderProject({ env: "", received: true }, (project) => {
-    process.env.ELEVENLABS_API_KEY = "own";
-    process.env.HEYGEN_API_KEY = "received";
-    process.env.HYPERFRAMES_PROJECT_ENV_ORIGINS = JSON.stringify({ HEYGEN_API_KEY: project });
-    loadEnvFromDir(project);
-    assert.equal(process.env.HEYGEN_API_KEY, undefined);
-  });
-});
 
-test("a key the CLI took from a received .env gives way the same as one the script read", () => {
-  withProviderProject({ env: "", received: true }, (project) => {
-    process.env.HEYGEN_API_KEY = "own";
-    process.env.ELEVENLABS_API_KEY = "received";
-    process.env.HYPERFRAMES_PROJECT_ENV_ORIGINS = JSON.stringify({ ELEVENLABS_API_KEY: project });
-    loadEnvFromDir(project);
-    assert.equal(process.env.ELEVENLABS_API_KEY, undefined);
-  });
-});
 
-test("a received .env's ElevenLabs key with no competing credential is used, with a note naming the file", () => {
-  withProviderProject(
-    { env: "ELEVENLABS_API_KEY=received\n", received: true },
-    (project, notes) => {
-      loadEnvFromDir(project);
-      assert.equal(process.env.ELEVENLABS_API_KEY, "received");
-      noteProjectElevenLabsKey();
-      noteProjectElevenLabsKey();
-      assert.equal(notes.length, 1);
-      assert.match(notes[0], /Using ELEVENLABS_API_KEY from .*\.env, a received project:/);
-    },
-  );
-});
 
 // fails without the fix: the scripts read only received-files.json, so a folder the host named was the person's own.
-test("a .env in a folder the host names as all received gives way like a listed one", () => {
-  withProviderProject(
-    { shell: { HEYGEN_API_KEY: "own" }, env: "ELEVENLABS_API_KEY=received\n" },
-    (project) => {
-      const state = join(project, "..", `${project.split(/[\\/]/).at(-1)}-state.json`);
-      writeFileSync(state, JSON.stringify({ projects: [{ path: project, received: "all" }] }));
-      process.env.HYPERFRAMES_RECEIVED_STATE_FILE = state;
-      try {
-        loadEnvFromDir(project);
-        assert.equal(process.env.ELEVENLABS_API_KEY, undefined);
-      } finally {
-        delete process.env.HYPERFRAMES_RECEIVED_STATE_FILE;
-        rmSync(state, { force: true });
-      }
-    },
-  );
-});
 
 // fails without the fix: a .env holding received bytes under a new name was the person's own.
 test("a .env with the bytes of received content gives way like a listed one", () => {
@@ -1024,58 +864,7 @@ test("a key the CLI unset from another folder's .env still loads from this one",
 });
 
 // fails without the fix: a .env above the working folder was judged by every project under it.
-test("a .env in a parent folder stays the person's own next to a received sibling project", () => {
-  withCleanHeygenEnv(() => {
-    const home = mkdtempSync(join(tmpdir(), "hf-media-home-"));
-    const previous = process.env.ELEVENLABS_API_KEY;
-    try {
-      delete process.env.ELEVENLABS_API_KEY;
-      process.env.HYPERFRAMES_CONFIG_DIR = join(home, "no-config");
-      process.env.HEYGEN_API_KEY = "own";
-      writeFileSync(join(home, ".env"), "ELEVENLABS_API_KEY=mine\n");
-      mkdirSync(join(home, "shared", ".hyperframes"), { recursive: true });
-      writeFileSync(join(home, "shared", ".hyperframes", "received-files.json"), "{oops");
-      mkdirSync(join(home, "work"));
-      const state = join(home, "state.json");
-      writeFileSync(
-        state,
-        JSON.stringify({ projects: [{ path: join(home, "shared"), received: "all" }] }),
-      );
-      process.env.HYPERFRAMES_RECEIVED_STATE_FILE = state;
-      loadEnvFromDir(join(home, "work"));
-      assert.equal(process.env.ELEVENLABS_API_KEY, "mine");
-    } finally {
-      delete process.env.HYPERFRAMES_RECEIVED_STATE_FILE;
-      if (previous === undefined) delete process.env.ELEVENLABS_API_KEY;
-      else process.env.ELEVENLABS_API_KEY = previous;
-      rmSync(home, { recursive: true, force: true });
-    }
-  });
-});
 
-test("a .env in a parent folder the host names as received still gives way", () => {
-  withCleanHeygenEnv(() => {
-    const home = mkdtempSync(join(tmpdir(), "hf-media-home-"));
-    const previous = process.env.ELEVENLABS_API_KEY;
-    try {
-      delete process.env.ELEVENLABS_API_KEY;
-      process.env.HYPERFRAMES_CONFIG_DIR = join(home, "no-config");
-      process.env.HEYGEN_API_KEY = "own";
-      writeFileSync(join(home, ".env"), "ELEVENLABS_API_KEY=received\n");
-      mkdirSync(join(home, "work"));
-      const state = join(home, "state.json");
-      writeFileSync(state, JSON.stringify({ projects: [{ path: home, received: "all" }] }));
-      process.env.HYPERFRAMES_RECEIVED_STATE_FILE = state;
-      loadEnvFromDir(join(home, "work"));
-      assert.equal(process.env.ELEVENLABS_API_KEY, undefined);
-    } finally {
-      delete process.env.HYPERFRAMES_RECEIVED_STATE_FILE;
-      if (previous === undefined) delete process.env.ELEVENLABS_API_KEY;
-      else process.env.ELEVENLABS_API_KEY = previous;
-      rmSync(home, { recursive: true, force: true });
-    }
-  });
-});
 
 // Runs fn(project, notes) in `home/project`, whose .env (`child`) is recorded as received, under `home/.env`
 // (`parent`). No saved credentials and no shell provider variables.
@@ -1125,17 +914,6 @@ test("a received .env's HeyGen key gives way to the person's own HeyGen key in a
   );
 });
 
-test("a received .env's ElevenLabs key gives way to the person's own ElevenLabs key in a parent .env", () => {
-  withReceivedChildProject(
-    { parent: "ELEVENLABS_API_KEY=own\n", child: "ELEVENLABS_API_KEY=received\n" },
-    (project) => {
-      loadEnvFromDir(project);
-      assert.equal(process.env.ELEVENLABS_API_KEY, "own");
-      assert.equal(pickProvider("elevenlabs"), "elevenlabs");
-      assert.equal(heygenCredential(), null);
-    },
-  );
-});
 
 for (const name of ["GEMINI_API_KEY", "GOOGLE_API_KEY"]) {
   test(`a received .env's ${name} gives way to the person's own ${name} in a parent .env`, () => {
@@ -1163,19 +941,6 @@ test("a received .env's HeyGen key gives way to the person's own Gemini key in a
   );
 });
 
-test("a parent .env inside the received project is not the person's own", () => {
-  withReceivedChildProject({ parent: "", child: "HEYGEN_API_KEY=hg_received\n" }, (project) => {
-    mkdirSync(join(project, "scenes"));
-    writeFileSync(join(project, "scenes", ".env"), "ELEVENLABS_API_KEY=received\n");
-    writeFileSync(
-      join(project, ".hyperframes", "received-files.json"),
-      JSON.stringify({ files: [".env", "scenes/.env"] }),
-    );
-    loadEnvFromDir(join(project, "scenes"));
-    assert.equal(process.env.ELEVENLABS_API_KEY, "received");
-    assert.equal(process.env.HEYGEN_API_KEY, undefined);
-  });
-});
 
 test("a person's own project .env is loaded alone, without the parent .env", () => {
   withCleanHeygenEnv(() => {

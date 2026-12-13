@@ -55,7 +55,7 @@ HeyGen is not signed in or has nothing:
 | `resolve`    | voice | HeyGen TTS via `generate` (credits) → Kokoro                             |
 | `resolve`    | video | Avatar 6 via `generate` (credits, `--avatar-id`) → LTX (if installed)    |
 | `resolve`    | sfx   | HeyGen sounds → Openverse → bundled library → local sound index          |
-| audio engine | voice | HeyGen → ElevenLabs (`$ELEVENLABS_API_KEY`) → Kokoro                     |
+| audio engine | voice | HeyGen → Kokoro                                                          |
 | audio engine | music | HeyGen catalog when signed in; else Lyria (Gemini key) → MusicGen        |
 
 To keep a run on HeyGen, pass `--provider heygen`: `resolve` then uses HeyGen

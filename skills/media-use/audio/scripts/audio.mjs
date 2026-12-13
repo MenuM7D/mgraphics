@@ -8,13 +8,13 @@
 // TTS and BGM degrade on ONE switch — whether HeyGen is configured (credential
 // present, NOT the CLI). SFX needs no credential. This mirrors ../SKILL.md:
 //
-//   TTS : HeyGen REST → ElevenLabs → Kokoro (CLI)
+//   TTS : HeyGen REST → Kokoro (CLI)
 //   BGM : HeyGen retrieve  → (no credential) Lyria/MusicGen generate
 //   SFX : Openverse (CC0 / CC BY) → (offline, rate limited, no match) bundled library
 //
 // ── audio_request.json (input) ────────────────────────────────────────────────
 //   {
-//     "provider": "auto",          // auto|heygen|elevenlabs|kokoro|gemini (override: --provider)
+//     "provider": "auto",          // auto|heygen|kokoro|gemini (override: --provider)
 //     "lang": "en", "speed": 1.0,
 //     "lines": [                   // one TTS unit each; id joins back to the caller's model
 //       { "id": "01", "text": "...", "sfx": ["whoosh", "ui click"] }
@@ -71,7 +71,7 @@ Options:
   --request <path>        Default: <project>/audio_request.json
   --out <path>            Default: <project>/audio_meta.json
   --only <parts>          comma list of tts,bgm,sfx; merges into an existing --out
-  --provider <name>       auto | heygen | elevenlabs | kokoro | gemini
+  --provider <name>       auto | heygen | kokoro | gemini
   --voice <id>            voice for every line
   --lang <code>           language. Default: the request's, else en
   --speed <n>             above 0, at most 3. Default: the request's, else 1

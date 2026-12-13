@@ -1,7 +1,6 @@
 // voice-credit.mjs — the credits line for a run's voices, naming where each voice really came from.
 const VENDORS = {
   heygen: "HeyGen",
-  elevenlabs: "ElevenLabs",
   gemini: "Google Gemini",
   kokoro: "Kokoro (open-source, run locally)",
 };

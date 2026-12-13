@@ -1,6 +1,6 @@
 // python.mjs — resolve which Python 3 executable to spawn, per platform.
 //
-// The audio engine (tts.mjs, bgm.mjs) shells out to `python3` for ElevenLabs
+// The audio engine (tts.mjs, bgm.mjs) shells out to `python3` for the TTS
 // TTS and the local Lyria/MusicGen BGM paths. `python3` is the right name on
 // macOS/Linux, but on Windows the python.org installer only creates
 // `python.exe` plus the `py` launcher — there is no `python3.exe` (only the
