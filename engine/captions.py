@@ -165,3 +165,139 @@ def build(cfg, pdir, build, max_words=MAX_WORDS):
                 cur += share
         caps.append(_chunk(phrases, max_words) or None)
     return caps if any_caps else None
+
+
+# ── where a caption line may end ────────────────────────────────────────────────────────────────────────────────────
+# The owner's rule (2026-12-13): «المفروض ميبقاش في كلام بيتكلم مش بيتشرح على الشاشة» and, for the caption itself, a
+# line ends on a content word. A line that ends on a word pointing forward («مع», «من خلال», «زي») leaves the viewer
+# waiting for the rest of a sentence that has already been spoken, and reads as a mistake.
+DANGLING = ("من", "على", "في", "أو", "و", "اللي", "ولا", "خلال", "ما", "لو", "مع", "زي", "بين", "لحد",
+            "كما", "قد", "عشان", "علشان", "لأن", "إن", "أن")
+DANGLING_PAIRS = ("من خلال", "بدل ما")
+# A name and the number after it are one word to the viewer: «Live 1» is not two tokens, and no line may cut through
+# it, nor through a number and the noun it counts.
+ATOMS = (("Live", "1"), ("Transcribe", "1"), ("AI", "Studio"), ("Gemini", "API"), ("8", "ساعات"),
+         ("ألف", "مصطلح"), ("Google", "AI"))
+_STRIP = re.compile("[\u060c.,\u061f!\u2026:\u061b\u0640\"'\u00ab\u00bb\u064B-\u0652\u0670]")
+
+
+def bare(word):
+    return _STRIP.sub("", str(word)).strip()
+
+
+def dangling_ending(text):
+    """The forward-pointing word a caption line ends on, or None."""
+    w = [bare(x) for x in str(text).split() if bare(x)]
+    if not w:
+        return None
+    if w[-1] in DANGLING:
+        return w[-1]
+    if len(w) >= 2 and ("%s %s" % (w[-2], w[-1])) in DANGLING_PAIRS:
+        return " ".join(w[-2:])
+    return None
+
+
+def _may_end(words, p):
+    """May a caption line end after words[p-1]?"""
+    last = bare(words[p - 1]["w"] if isinstance(words[p - 1], dict) else words[p - 1])
+    if last in DANGLING:
+        return False
+    prev = bare(words[p - 2]["w"] if isinstance(words[p - 2], dict) else words[p - 2])
+    return not (p >= 2 and ("%s %s" % (prev, last)) in DANGLING_PAIRS)
+
+
+def _inside_atom(words, p):
+    """Is position p inside a run that has to stay on one line?"""
+    txt = [bare(w["w"] if isinstance(w, dict) else w).lower() for w in words]
+    for atom in ATOMS:
+        n = len(atom)
+        for start in range(max(0, p - n + 1), min(p + 1, len(words) - n + 1)):
+            if all(txt[start + k].lstrip("\u0648") == atom[k].lower().lstrip("\u0648") for k in range(n)):
+                if start < p < start + n:
+                    return True
+    return False
+
+
+def split_line(words, max_words=MAX_WORDS):
+    """Split one spoken line into caption lines: as few as the word limit allows, cut at the widest measured pauses.
+
+    Two rules, in this order. A line may not end on a word that points forward and may not cut through a name or a
+    number - that is hard. Among the splits that satisfy it, the one chosen cuts where the take is actually silent.
+    `words` is a list of {"w", "s", "e"} (times in seconds) or plain strings; a string list falls back to even cuts
+    inside the rules, because with no measured gap there is nothing to prefer.
+    """
+    n = len(words)
+    if n <= 1:
+        return [(0, n)] if n else []
+    timed = isinstance(words[0], dict)
+    gap = (lambda p: words[p]["s"] - words[p - 1]["e"]) if timed else (lambda p: 0.0)
+    for k in range(max(1, -(-n // max_words)), n + 1):
+        NEG = -1e9
+        best = [[NEG] * (n + 1) for _ in range(k + 1)]
+        back = [[0] * (n + 1) for _ in range(k + 1)]
+        best[0][0] = 0.0
+        for j in range(1, k + 1):
+            for i in range(1, n + 1):
+                for p in range(max(0, i - max_words), i):
+                    if best[j - 1][p] <= NEG / 2 or (p > 0 and (not _may_end(words, p) or _inside_atom(words, p))):
+                        continue
+                    score = best[j - 1][p] + (gap(p) if p > 0 else 0.0)
+                    if score > best[j][i]:
+                        best[j][i], back[j][i] = score, p
+        if best[k][n] > NEG / 2:
+            cuts, i = [], n
+            for j in range(k, 0, -1):
+                p = back[j][i]
+                cuts.append((p, i))
+                i = p
+            return list(reversed(cuts))
+    return [(0, n)]
+
+
+def caption_lines(line_words, max_words=MAX_WORDS):
+    """Every caption line of a film, from its spoken lines: [{"first", "start", "w"}] in order."""
+    out, first = [], 0
+    for words in line_words:
+        for a, b in split_line(words, max_words):
+            seg = words[a:b]
+            start = round(seg[0]["s"], 3) if isinstance(seg[0], dict) else None
+            out.append({"first": first + a, "start": start,
+                        "w": [(w["w"] if isinstance(w, dict) else w) for w in seg]})
+        first += len(words)
+    return out
+
+
+def measure_pauses(wav, floor=0.035, pause_min=0.25):
+    """The pauses in a take, and its duration - measured in the audio, used as evidence for a line boundary."""
+    sr, nch, nfr = None, None, None
+    with wave.open(str(wav), "rb") as w:
+        sr, nch, nfr = w.getframerate(), w.getnchannels(), w.getnframes()
+        raw = w.readframes(nfr)
+    import array as _array
+    pcm = _array.array("h")
+    pcm.frombytes(raw[:len(raw) - (len(raw) % 2)])
+    if nch > 1:
+        pcm = _array.array("h", pcm[0::nch])
+    dur = len(pcm) / sr
+    hop = int(sr * 0.01)
+    rms = []
+    for k in range(0, len(pcm) - hop, hop):
+        s = 0
+        for v in pcm[k:k + hop]:
+            s += v * v
+        rms.append((s / hop) ** 0.5)
+    peak = max(rms) or 1
+    voiced = [r / peak > floor for r in rms]
+    first = next((k for k, v in enumerate(voiced) if v), 0)
+    last = len(voiced) - 1 - next((k for k, v in enumerate(reversed(voiced)) if v), 0)
+    pauses, run = [], None
+    for k in range(first, last + 1):
+        if not voiced[k]:
+            run = k if run is None else run
+        elif run is not None:
+            if (k - run) * 0.01 >= 0.20:
+                pauses.append((round(run * 0.01, 3), round(k * 0.01, 3)))
+            run = None
+    if run is not None and (last + 1 - run) * 0.01 >= 0.20:
+        pauses.append((round(run * 0.01, 3), round((last + 1) * 0.01, 3)))
+    return dur, pauses, [p for p in pauses if (p[1] - p[0]) >= pause_min]
