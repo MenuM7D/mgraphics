@@ -102,6 +102,13 @@ jobs:
             echo "::error::still_frame_gate passed a film whose stage never changes"; exit 1
           fi
           echo "still_frame_gate blocked the still fixture"
+      - name: the word-sync gate fails a caption that opens off its word
+        run: |
+          # the fixture's second caption line opens 190 ms after the word it starts with: the gate must refuse it
+          if python gates/word_sync_gate.py --project fixtures/negative/word_sync; then
+            echo "::error::word_sync_gate passed a caption line that opens off its measured word"; exit 1
+          fi
+          echo "word_sync_gate blocked the shifted caption"
       - name: the five sound-identity gates fail what they were written to catch
         shell: bash
         run: |

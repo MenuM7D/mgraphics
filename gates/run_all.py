@@ -22,7 +22,7 @@ ROOT = os.path.dirname(HERE)
 FAST = ["assets_gate.py", "manifest_gate.py", "codedraw_gate.py", "defects_gate.py", "encode_gate.py",
         "icon_gate.py", "library_gate.py", "strings_gate.py", "keyword_gate.py", "inversion_gate.py", "motion_cue_gate.py", "cue_family_gate.py",
         "object_chain_gate.py", "no_state_gate.py", "timing_gate.py", "sfx_gate.py",
-        "sound_gate.py"]
+        "sound_gate.py", "word_sync_gate.py"]
 # Heavy: need Chrome with the real fonts, or a rendered master.
 HEAVY = ["centering_gate.py", "presence_gate.py", "subject_gate.py", "camera_gate.py", "seek_gate.py",
          "handoff_gate.py", "no_progress_gate.py", "cue_offset_gate.py"]
