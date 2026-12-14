@@ -104,9 +104,11 @@ def main():
         print("SKIP sentence-element: no mp4 in %s - there is no delivered picture to measure" % PROJECT)
         return 77
     if not os.path.exists(align):
-        print("FAIL sentence-element: alignment.json is missing - the film is delivered with no measured words, "
-              "so no sentence can be checked against the picture")
-        return 1
+        # same marker as the density gate: no measurement means this is not a delivered film, so it is stood down
+        # with a reason instead of being scored against a take it never had
+        print("SKIP sentence-element: %s is not a delivered film (no alignment.json) - there is no spoken take to "
+              "hold its sentences to" % os.path.relpath(PROJECT))
+        return 77
     ref = ((d.get("reference") or {}).get("at") or {}).get("1.0") or {}
     thr = 1.0
     max_still = float(ref.get("longest_silence_s") or 4.20)

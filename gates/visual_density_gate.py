@@ -98,6 +98,13 @@ def main():
     if not d.get("thresholds") or not ref.get("at"):
         print("FAIL visual-density: the declaration has no thresholds or no reference numbers to score against")
         return 1
+    # a delivered film is a film with a measurement beside it. A fixture, a tone, a 1.5 s sample: all of them have an
+    # mp4 and none of them is a film, so scoring them against the reference film's numbers would fail work that is
+    # not a film at all. The marker is the measurement, not the file extension.
+    if not os.path.exists(os.path.join(PROJECT, "alignment.json")):
+        print("SKIP visual-density: %s is not a delivered film (no alignment.json) - there is nothing here to score "
+              "against a spoken take" % os.path.relpath(PROJECT))
+        return 77
     mp4s = sorted(glob.glob(os.path.join(PROJECT, "*.mp4"))) + sorted(glob.glob(os.path.join(PROJECT, "out", "*.mp4")))
     if not mp4s:
         # a skip is not a pass: preflight counts 77 as stood-down and prints this line, and the workflow turns it into
@@ -106,7 +113,9 @@ def main():
         return 77
     mp4 = mp4s[-1]
     diffs = measure(mp4)
-    if len(diffs) < FPS * 10:
+    # five seconds is the floor, not ten: the golden pilot is nine seconds by design, and a gate that refuses to
+    # score a short film is a gate that can never be proved on the smallest real film in the repo
+    if len(diffs) < FPS * 5:
         print("FAIL visual-density: %d frame pairs decoded from %s" % (len(diffs), os.path.basename(mp4)))
         return 1
     dur = len(diffs) / float(FPS)

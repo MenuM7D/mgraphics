@@ -1,0 +1,38 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<title>golden pilot</title>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#FBF3EA; }
+  #blk { position:absolute; width:620px; height:620px; border-radius:44px;
+         background:linear-gradient(160deg,#8B3BF0,#5A18B8); box-shadow:0 30px 60px rgba(90,55,30,.22); }
+  #cap { position:absolute; left:0; right:0; top:1400px; text-align:center;
+         font-family:"DejaVu Sans",sans-serif; font-size:62px; color:#171211;
+         text-shadow:0 3px 10px rgba(255,255,255,.9); }
+  #lab { position:absolute; left:60px; top:110px; font-family:"DejaVu Sans",sans-serif; font-size:40px; color:#6B5B4E; }
+</style>
+</head>
+<body>
+  <div id="lab">golden pilot · the two picture gates run on this film every push</div>
+  <div id="blk"></div>
+  <div id="cap"></div>
+<script>
+/* The renderer's whole contract with a page is setTime(t): the pilot needs nothing else. One block travels the frame
+   for the whole nine seconds, so the picture answers the voice without a single decorative loop, and the caption
+   swaps on the first word of each line. */
+var LINES = [[0.60, "one block, one move"], [3.20, "it never holds still"], [6.00, "the picture answers the take"]];
+window.setTime = function (t) {
+  var p = Math.max(0, Math.min(1, t / 9.0));
+  var b = document.getElementById("blk");
+  b.style.left = (40 + 380 * p).toFixed(1) + "px";
+  b.style.top  = (300 + 520 * Math.abs(Math.sin(t * 1.15))).toFixed(1) + "px";
+  b.style.transform = "rotate(" + (p * 18).toFixed(2) + "deg)";
+  var cur = "";
+  for (var i = 0; i < LINES.length; i++) { if (t >= LINES[i][0]) { cur = LINES[i][1]; } }
+  document.getElementById("cap").textContent = cur;
+};
+window.setTime(0);
+</script>
+</body>
+</html>

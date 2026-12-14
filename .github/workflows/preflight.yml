@@ -247,29 +247,13 @@ jobs:
           # 4.5 s, engine sound, a real palette and the real master chain: an integrated loudness needs 3 s of audio
           # before ebur128 will report one, and the golden fixture is 1.5 s by design
           python3 fixtures/soundcheck/make_soundcheck.py
-      - name: every render gate proved to run somewhere
+      - name: the golden pilot, a real film the picture gates are proved on
+        # Nine seconds, rendered here, never committed. The two gates that score the delivered picture cannot be
+        # proved on a fixture that is not a film, and they cannot be "covered" by a run that never measured one.
         run: |
-          set +e
-          set -o pipefail
-          PYTHONUNBUFFERED=1 python3 gates/preflight.py --stage render --coverage 2>&1 | tee /tmp/render.txt
-          rc=$?
-          echo "$rc" > /tmp/render.rc
-          echo "coverage exit: $rc"
-          exit $rc
-      - name: if that failed, each subject on its own, so the one that dies is named
-        if: failure()
-        run: |
-          # current_projects() prints the archived projects and their reasons as it goes, and that output was being
-          # word-split into the subject list: the loop then measured the words of the reasons ("the", "no", "film.html")
-          # and reached the real subjects only at the end. The notices go to a buffer, so the list comes back clean.
-          subjects=$(python3 -c "import contextlib,io,sys; sys.path.insert(0,'gates'); import preflight; b=io.StringIO(); r=contextlib.redirect_stdout(b); r.__enter__(); s=preflight.current_projects(); r.__exit__(None,None,None); print(' '.join(s+[preflight.FIXTURE,'fixtures/golden','fixtures/soundcheck']))")
-          echo "subjects: $subjects"
-          for subj in $subjects; do
-            log="/tmp/subj-$(echo "$subj" | tr '/' '_').txt"
-            PYTHONUNBUFFERED=1 python3 gates/preflight.py --stage render --project "$subj" > "$log" 2>&1
-            echo "=== $subj -> exit $? ($log)"
-            tail -3 "$log"
-          done
+          set -e
+          python3 fixtures/golden_pilot/make.py
+
       - name: the delivered picture is measured (density and sentence coverage)
         # Called here as well as through preflight, because this is the stage where a rendered film exists and the
         # two gates that score the picture itself must not be reachable only from a coverage run. A project with no
@@ -304,8 +288,40 @@ jobs:
             done
             measured=$((measured+1))
           done
+          # the pilot is the proof film: it must PASS here, because a gate that cannot pass a film it was built for
+          # is broken, and this is the only film in the repo on every push
+          for g in visual_density_gate sentence_element_gate; do
+            rc=0
+            PYTHONUNBUFFERED=1 python3 "gates/${g}.py" --project fixtures/golden_pilot || rc=$?
+            if [ $rc -ne 0 ]; then
+              echo "::error file=fixtures/golden_pilot::${g} did not pass the golden pilot"
+              echo "- \`fixtures/golden_pilot\` ${g}: **FAIL** (the proof film)" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            echo "- \`fixtures/golden_pilot\` ${g}: **pass** (the proof film)" >> "$GITHUB_STEP_SUMMARY"
+          done
           echo "measured: ${measured} project(s); skipped for having no rendered film: ${skipped}"
 
+      - name: every render gate proved to run somewhere
+        run: |
+          set +e
+          set -o pipefail
+          PYTHONUNBUFFERED=1 python3 gates/preflight.py --stage render --coverage 2>&1 | tee /tmp/render.txt
+          rc=$?
+          echo "$rc" > /tmp/render.rc
+          echo "coverage exit: $rc"
+          exit $rc
+      - name: if that failed, each subject on its own, so the one that dies is named
+        if: failure()
+        run: |
+          subjects=$(python3 -c "import sys; sys.path.insert(0,'gates'); import preflight; print(' '.join(preflight.current_projects() + [preflight.FIXTURE, 'fixtures/golden']))")
+          echo "subjects: $subjects"
+          for subj in $subjects; do
+            log="/tmp/subj-$(echo "$subj" | tr '/' '_').txt"
+            PYTHONUNBUFFERED=1 python3 gates/preflight.py --stage render --project "$subj" > "$log" 2>&1
+            echo "=== $subj -> exit $? ($log)"
+            tail -3 "$log"
+          done
       - name: what failed, on the job page
         if: failure()
         run: |

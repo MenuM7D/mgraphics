@@ -215,6 +215,10 @@ def main():
         # the golden fixture is a real encoded film kept in the repo, so the deliverable gate measures a real file
         # on every run instead of standing down
         subjects.append("fixtures/golden")
+        # a real film built in the job: the only subject where the gates that score a delivered picture can run, so
+        # without it a green coverage run would be green because those two gates never ran at all
+        if os.path.isdir(os.path.join(ROOT, "fixtures", "golden_pilot")):
+            subjects.append("fixtures/golden_pilot")
         # and the soundcheck: a real 4.5 s film built by the job, because an integrated loudness needs 3 s and the
         # golden fixture is 1.5 s by design
         subjects.append("fixtures/soundcheck")
