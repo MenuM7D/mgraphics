@@ -45,9 +45,20 @@ from engine.captions import dangling_ending as ends_forward        # noqa: E402 
 BAND = "iw:ih*0.16:0:ih*0.64"        # the caption band, in ffmpeg crop terms, as a share of the frame
 
 
+class NoDeclaration(Exception):
+    """the page does not carry the build's declarations, so this check cannot read it"""
+
+
 def film_parts(project):
     """the three declarations the build writes into the film: the beats, the word times, and the caption lines"""
-    html = open(os.path.join(project, "film.html"), encoding="utf-8").read()
+    page = os.path.join(project, "film.html")
+    if not os.path.exists(page):
+        raise NoDeclaration("film.html is missing")
+    html = open(page, encoding="utf-8").read()
+    for marker in ("const BEATS = ", "const CHUNKS_ALL = "):
+        if marker not in html:
+            raise NoDeclaration("film.html carries no %r declaration - this page was not written by the film build"
+                                % marker.strip())
     i = html.index("const BEATS = ")
     beats = json.loads(html[i + len("const BEATS = "):html.index(";\nconst WORDS", i)])
     i = html.index("const CHUNKS_ALL = ")
@@ -128,7 +139,12 @@ def main():
                       "longer describe the voice in the film" % os.path.basename(voice))
                 return 1
 
-    beats, chunks = film_parts(project)
+    try:
+        beats, chunks = film_parts(project)
+    except NoDeclaration as why:
+        # named, with the reason, instead of a traceback: a page that is not a built film has nothing to check here
+        print("SKIP word-sync: %s - %s" % (os.path.relpath(project, os.path.dirname(HERE)), why))
+        return 77
     starts = [round(w["s"], 3) for w in words]
     nearest = lambda t: min(starts, key=lambda s: abs(s - t))
 

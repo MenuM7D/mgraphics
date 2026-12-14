@@ -189,6 +189,28 @@ def current_projects():
     return out
 
 
+# Fixtures that are subjects of a coverage run, with the stage each one belongs to. A fixture listed with a stage is
+# invisible to the other stage: the golden pilot is a film built to be MEASURED, so it has no header, no strings and
+# no accent by design, and letting the source stage see it would fail it for not being a film it was never meant to be.
+FIXTURE_SUBJECTS = [
+    (FIXTURE, None),                       # the two-beat build fixture: every source gate, both stages
+    ("fixtures/captioned", None),          # captions and a measured take, so word_sync_gate runs somewhere
+    ("fixtures/golden", None),             # a real encoded film, so deliverable_gate measures a real file
+    ("fixtures/golden_pilot", "render"),   # the proof film for the gates that score the delivered picture
+]
+
+
+def coverage_subjects(stage):
+    out = []
+    for subj, only in FIXTURE_SUBJECTS:
+        if not os.path.isdir(os.path.join(ROOT, subj)):
+            continue
+        if only and only != stage:
+            continue
+        out.append(subj)
+    return out
+
+
 def main():
     argv = sys.argv[1:]
     stage = None
@@ -209,16 +231,7 @@ def main():
                 print("FAIL: %s is current and has no sound/cues.json - a film declares its mix, and a silent film "
                       "declares an empty one" % subj)
                 return 1
-        subjects.append(FIXTURE)
-        # a film that carries captions and a measured take, so word_sync_gate runs somewhere on every preflight
-        subjects.append("fixtures/captioned")
-        # the golden fixture is a real encoded film kept in the repo, so the deliverable gate measures a real file
-        # on every run instead of standing down
-        subjects.append("fixtures/golden")
-        # a real film built in the job: the only subject where the gates that score a delivered picture can run, so
-        # without it a green coverage run would be green because those two gates never ran at all
-        if os.path.isdir(os.path.join(ROOT, "fixtures", "golden_pilot")):
-            subjects.append("fixtures/golden_pilot")
+        subjects.extend(coverage_subjects(stage))
         # and the soundcheck: a real 4.5 s film built by the job, because an integrated loudness needs 3 s and the
         # golden fixture is 1.5 s by design
         subjects.append("fixtures/soundcheck")

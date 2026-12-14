@@ -29,7 +29,7 @@ def main():
         if n < 500:
             sys.exit("REFUSED: the capturer produced %d frames, a 9 s 60 fps film needs 540" % n)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "60",
-                        "-i", os.path.join(frames, "f%05d.png"),
+                        "-i", os.path.join(frames, "%04d.png"),
                         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-shortest",
                         "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p",
                         "-c:a", "aac", "-b:a", "96k", out], check=True)
