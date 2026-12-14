@@ -270,6 +270,42 @@ jobs:
             echo "=== $subj -> exit $? ($log)"
             tail -3 "$log"
           done
+      - name: the delivered picture is measured (density and sentence coverage)
+        # Called here as well as through preflight, because this is the stage where a rendered film exists and the
+        # two gates that score the picture itself must not be reachable only from a coverage run. A project with no
+        # rendered film prints a warning annotation and the job keeps its verdict: a skip is never reported as a pass,
+        # and the step says out loud which project was not measured.
+        run: |
+          set -uo pipefail
+          measured=0
+          skipped=0
+          for p in projects/*/; do
+            p="${p%/}"
+            shopt -s nullglob
+            mp4s=("$p"/*.mp4 "$p"/out/*.mp4)
+            shopt -u nullglob
+            if [ ${#mp4s[@]} -eq 0 ]; then
+              echo "::warning file=${p}::no rendered film in ${p} - visual_density and sentence_element were SKIPPED, not passed"
+              echo "- \`${p}\`: no rendered film, both picture gates **SKIPPED (not passed)**" >> "$GITHUB_STEP_SUMMARY"
+              skipped=$((skipped+1))
+              continue
+            fi
+            for g in visual_density_gate sentence_element_gate; do
+              rc=0
+              PYTHONUNBUFFERED=1 python3 "gates/${g}.py" --project "$p" || rc=$?
+              case $rc in
+                0)  echo "- \`${p}\` ${g}: **pass**" >> "$GITHUB_STEP_SUMMARY" ;;
+                77) echo "::warning file=${p}::${g} SKIPPED on ${p}"
+                    echo "- \`${p}\` ${g}: **SKIPPED** (no film it can measure)" >> "$GITHUB_STEP_SUMMARY" ;;
+                *)  echo "::error file=${p}::${g} FAILED on ${p}"
+                    echo "- \`${p}\` ${g}: **FAIL**" >> "$GITHUB_STEP_SUMMARY"
+                    exit 1 ;;
+              esac
+            done
+            measured=$((measured+1))
+          done
+          echo "measured: ${measured} project(s); skipped for having no rendered film: ${skipped}"
+
       - name: what failed, on the job page
         if: failure()
         run: |

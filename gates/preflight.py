@@ -57,6 +57,8 @@ GATES = [
     "loudness_gate.py",         # the delivered file is at -14 LUFS and under -1 dBTP
     "still_frame_gate.py",      # no line of narration runs over a still frame (ceiling: the reference film)
     "sync_gate.py",             # each cue's own onset lands inside its family's window
+    "visual_density_gate.py",  # the picture answers the voice as often as the approved film does, at every threshold
+    "sentence_element_gate.py",  # every spoken sentence has an element that reacts on its own measured words
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
     "word_sync_gate.py",        # every word on screen appears on its measured start in the take
 ]

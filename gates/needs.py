@@ -66,5 +66,9 @@ NEEDS = {
     # the gate decides for itself whether a film has anything to sync: captions with no measurement fail, no captions
     # is a skip. It needs only the built film to read.
     "word_sync_gate.py":     {"all": ["film.html", "alignment.json"]},
+    # both score the delivered picture, so both are render-stage and stand down on a project with no film at all.
+    # They read the reference numbers from the project's declaration or, failing that, the repo's own copy.
+    "sentence_element_gate.py": {"all": ["alignment.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "visual_density_gate.py":   {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "trigger_gate.py":       {"all": ["film.html", "gates/motion.json"], "browser": True},
 }
