@@ -329,7 +329,7 @@ jobs:
           python3 gates/loudness_gate.py --project "$tmp" > "$tmp/out" 2>&1 || rc=$?
           cat "$tmp/out"
           test "$rc" -eq 1
-          grep -Fq 'from the reference' "$tmp/out"
+          grep -Eq 'integrated loudness is -2[0-9]\.[0-9]+ LUFS, the target is -14' "$tmp/out"
           echo "loudness_gate passed the pilot and refused the same film 8 dB under it"
 
       - name: the sync gate refuses captions that open off their word, and names the direction
