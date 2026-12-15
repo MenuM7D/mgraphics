@@ -25,8 +25,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RATE = 22050
-FRAME = 0.010          # the envelope's step: 10 ms, so a 13 ms arrival offset is inside one frame either way
+RATE = 48000          # 22 kHz decimation drops a short click entirely, which is how a silent tail was invented
+FRAME = 0.005          # the envelope's step: 5 ms, so a 13 ms arrival offset is inside a couple of frames
 RISE = 0.06            # an onset rises to 6% of the bus peak (-24 dB): below that a cue is not audible in the mix
 # The window is the sound table's own, not a taste: a family's offset is how far its cue sits from the motion it
 # answers, and coverage asks only whether an element HAS a cue - whether that cue is in time is cue_offset_gate's job.
@@ -115,12 +115,14 @@ def main():
     # test is energy at the cue's own moment against the bus's own quiet: a window that does not stand above the
     # median is a cue that was planned and not made.
     import statistics
-    peak_med = statistics.median(env) if env else 0.0
+    peak_med = 0.02 if not env else max(0.02, statistics.median([x for x in env if x > 0]) if any(env) else 0.02)
     def rms_at(t):
-        i0 = max(0, int(t / FRAME))
-        seg = env[i0:i0 + int(0.20 / FRAME)]
-        return (sum(x * x for x in seg) / len(seg)) ** 0.5 if seg else 0.0
-    matched = [t for t in plan_t if rms_at(t) > max(1.5 * peak_med, 1e-6)]
+        # a cue is in the file when there is energy anywhere in its own short window: a click is 20-40 ms long, and a
+        # window that starts after its attack measures the silence behind it
+        i0 = max(0, int((t - 0.04) / FRAME))
+        seg = env[i0:i0 + int(0.16 / FRAME)]
+        return max(seg) if seg else 0.0
+    matched = [t for t in plan_t if rms_at(t) > peak_med]
     unplanned = []
     audible = matched if plan_t else on
     silent = []
