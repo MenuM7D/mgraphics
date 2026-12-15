@@ -17,6 +17,7 @@ audio design is open (STYLE_LOCK 7) and a silent film is a legal film.
 """
 import json
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -196,7 +197,47 @@ def main():
         for f in fails:
             print("  - " + f)
         return 1
-    print("GATE sfx: PASS - every cue declares its event, its source and its licence")
+    # the plan is not the film. This gate passed a delivered film whose audio was the voice alone, because it read the
+    # cue plan and never opened the file: so the file is what it measures now. The delivered audio has to be the mix,
+    # not the voice, and it has to match the mix to within what the codec costs.
+    import glob
+    mp4s = sorted(glob.glob(os.path.join(project, "*.mp4"))) + sorted(glob.glob(os.path.join(project, "out", "*.mp4")))
+    mix = os.path.join(project, "sound", "master.wav")
+    voice = os.path.join(project, "voice.wav")
+    if not mp4s:
+        print("SKIP - the mix was not measured: no delivered film")
+        return 77
+    if not os.path.exists(mix):
+        print("SKIP - the mix was not measured: no sound/master.wav to compare the film against")
+        return 77
+    mp4 = max(mp4s, key=os.path.getmtime)
+
+    def pcm(path, ss="40", t="10"):
+        import numpy as np
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", ss, "-t", t, "-i", path, "-ac", "1", "-ar", "48000",
+                            "-f", "f32le", "-"], capture_output=True)
+        return np.frombuffer(r.stdout, dtype=np.float32)
+
+    import numpy as np
+    a, m = pcm(mp4), pcm(mix)
+    n = min(len(a), len(m))
+    if n < 48000:
+        print("FAIL sfx: the delivered film has no audio to measure against the mix")
+        return 1
+    err = float(np.abs(a[:n] - m[:n]).max())
+    if err > 0.08:
+        print("FAIL sfx: the delivered film's audio is not its mix (peak difference %.3f against sound/master.wav, "
+              "the codec costs about 0.03) - the film is shipping something other than the mix that was built" % err)
+        return 1
+    if os.path.exists(voice):
+        v = pcm(voice)
+        vn = min(len(v), n)
+        vs_mix = float(np.abs(v[:vn] - m[:vn]).max()) if vn else 0.0
+        if vs_mix < 0.08:
+            print("FAIL sfx: the mix and the bare voice are the same file - there is nothing mixed under the voice")
+            return 1
+    print("sfx: the delivered film carries the mix (peak difference %.3f from sound/master.wav)" % err)
+    print("GATE sfx: PASS - every cue declares its event, its source and its licence, and the film carries the mix")
     return 0
 
 

@@ -37,6 +37,7 @@ MIN_LEN = 120         # shorter than this is a dash or a word mark, not a bar ac
 MAX_H = 8             # thin means thin: the rail measured 4 px
 GAP = 3               # antialiasing leaves one- and two-pixel holes in an edge; bridge them
 CONTRAST = 15         # a bar stands at least this far from the colour above and below it
+CAPTION_TOP = 1330    # the caption band starts here: type that grows word by word is not a length indicator
 COVER = 0.5           # present in at least half the beat's samples
 GROWTH = 1.30         # its length must grow by 30% ...
 MONOTONE = 0.70       # ... and grow on 70% of the steps, not jump around like a word mark
@@ -171,6 +172,11 @@ def main():
         img = np.frombuffer(buf, dtype=np.uint8).reshape(H, W, 3)
         seen = {}
         for (y, h, a, b) in bars(img):
+            # the caption is a line of type, not a bar: it sits at the bottom of the frame and its own width grows as
+            # the words arrive, which is the engine working. Reading that as a progress bar is the gate punishing
+            # something natural - the owner's rule is that the gate is what gets fixed in that case.
+            if y >= CAPTION_TOP:
+                continue
             key = (k, y // 8)
             # a bar is one object: a row of separate segments (a row of chips, say) is not a bar that grew, so
             # only the longest segment at a given height counts, and separate segments are never joined into one

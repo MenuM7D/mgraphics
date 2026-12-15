@@ -33,9 +33,67 @@ jobs:
           python -m pip install --quiet numpy scipy pillow websocket-client
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: build the motion-sound mix without rendering video
+        # The repo carries improvements, not films, so nothing here may depend on a file under projects/* that git does
+        # not carry. A project whose declared sources are missing is skipped and recorded as "skipped: missing source";
+        # a missing voice is not a broken change. The only contract that fails this run is the golden pilot.
         run: |
-          python projects/shopping3/sound/gen.py
-          git diff --exit-code -- projects/shopping3/sound/cues.json
+          set -e
+          for p in $(python3 tools/project_sources.py --current); do
+            gen="$p/sound/gen.py"
+            [ -f "$gen" ] || continue
+            rc=0
+            python3 tools/project_sources.py "$p" --for sound/gen.py || rc=$?
+            if [ "$rc" -eq 10 ]; then
+              echo "::warning file=$p::skipped: missing source - its mix cannot be rebuilt on a checkout"
+              echo "- \`$p\`: mix rebuild **skipped: missing source**" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            [ "$rc" -eq 0 ] || exit "$rc"
+            python3 "$gen"
+            git diff --exit-code -- "$p/sound/cues.json"
+          done
+      - name: the film that ships is the film mk.py writes
+        # Per project, and only where its sources are in the checkout: the same skip-and-record rule as the mix step.
+        run: |
+          set -e
+          for p in $(python3 tools/project_sources.py --current); do
+            mk="$p/mk.py"
+            [ -f "$mk" ] || continue
+            rc=0
+            python3 tools/project_sources.py "$p" --for mk.py || rc=$?
+            if [ "$rc" -eq 10 ]; then
+              echo "- \`$p\`: mk.py reproducibility **skipped: missing source**" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            [ "$rc" -eq 0 ] || exit "$rc"
+            python3 "$mk"
+            if ! git diff --quiet -- "$p/film.html" "$p/scenes"; then
+              echo "::error file=$p::mk.py rewrote the delivered film: the build is not reproducible"
+              git diff --stat -- "$p/film.html" "$p/scenes"
+              exit 1
+            fi
+            echo "$p: mk.py reproduces the delivered film byte for byte"
+          done
+      - name: the motion-sound fixture the three sound gates are measured on
+        # build/motions.json, the per-cue stems, mix-events.json and mix.wav are build output and never committed, so
+        # on a checkout motion_cue, cue_family and cue_offset had nothing to measure. The fixture builds them out of
+        # the engine and the sound table alone: no project, no voice, no picture. Then the same fixture with one cue
+        # 400 ms past its window has to be refused, or the gate has never been shown to measure anything.
+        run: |
+          set -e
+          python3 fixtures/motion_sound/make_mix.py
+          for g in motion_cue_gate cue_family_gate cue_offset_gate; do
+            python3 "gates/$g.py" --project fixtures/motion_sound
+          done
+          python3 fixtures/motion_sound/make_mix.py --late 400
+          rc=0
+          python3 gates/cue_offset_gate.py --project fixtures/motion_sound > /tmp/late.txt 2>&1 || rc=$?
+          cat /tmp/late.txt
+          test "$rc" -eq 1
+          grep -Fq 'ms from its motion, the table allows' /tmp/late.txt
+          grep -Eq '\+[0-9]+ ms from its motion' /tmp/late.txt
+          python3 fixtures/motion_sound/make_mix.py
+          echo "the three sound gates pass the fixture and refuse a cue 400 ms late"
       - name: the second film, where its voice is available
         shell: bash
         run: |
@@ -139,16 +197,6 @@ jobs:
           fi
       - name: standing rules
         run: python tools/lint_config.py
-      - name: the film that ships is the film mk.py writes
-        run: |
-          set -e
-          python projects/shopping3/mk.py
-          if ! git diff --quiet -- projects/shopping3/film.html projects/shopping3/scenes; then
-            echo "::error::mk.py rewrote the delivered film: the build is not reproducible"
-            git diff --stat -- projects/shopping3/film.html projects/shopping3/scenes
-            exit 1
-          fi
-          echo "mk.py reproduces the delivered film byte for byte"
       - name: the builder wires a declared chain
         run: python tools/test_builder.py
       - name: the caption chunker breaks only at punctuation
@@ -238,10 +286,24 @@ jobs:
           python3 render.py --html film.html --dur 0 --out /tmp/smoke --env env.json --eval '1+1' 2>&1 | tee /tmp/smoke.txt
           grep -q "EVAL: 2" /tmp/smoke.txt
       - name: build the film the page gates measure
+        # build/timeline.json is produced by a build and never committed, and contrast, collision and clip read the
+        # running page against it, so the film is built here instead of standing those gates down in every run. A
+        # project whose sources are not in the checkout is skipped and recorded, never failed.
         run: |
-          # build/timeline.json is produced by a build and never committed, and contrast, collision and clip read the
-          # running page against it, so the film is built here instead of standing those gates down in every run
-          python3 projects/shopping3/mk.py
+          set -e
+          for p in $(python3 tools/project_sources.py --current); do
+            mk="$p/mk.py"
+            [ -f "$mk" ] || continue
+            rc=0
+            python3 tools/project_sources.py "$p" --for mk.py || rc=$?
+            if [ "$rc" -eq 10 ]; then
+              echo "::warning file=$p::skipped: missing source - its film cannot be built on a checkout"
+              echo "- \`$p\`: film build **skipped: missing source**" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            [ "$rc" -eq 0 ] || exit "$rc"
+            python3 "$mk"
+          done
       - name: the soundcheck film, the one the master rule measures
         run: |
           # 4.5 s, engine sound, a real palette and the real master chain: an integrated loudness needs 3 s of audio
@@ -254,11 +316,62 @@ jobs:
           set -e
           python3 fixtures/golden_pilot/make.py
 
+      - name: the delivered audio, on the pilot and on a film that ships it too low
+        # The gate the owner asked for: the film that is handed over is the file that is measured. The proof film has
+        # to pass it, and the same film 8 dB down has to fail it, or the gate has never been shown to work.
+        run: |
+          set -e
+          python3 gates/loudness_gate.py --project fixtures/golden_pilot
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          ffmpeg -v error -y -i fixtures/golden_pilot/master.mp4 -af volume=-8dB -c:v copy -c:a aac "$tmp/quiet.mp4"
+          rc=0
+          python3 gates/loudness_gate.py --project "$tmp" > "$tmp/out" 2>&1 || rc=$?
+          cat "$tmp/out"
+          test "$rc" -eq 1
+          grep -Fq 'from the reference' "$tmp/out"
+          echo "loudness_gate passed the pilot and refused the same film 8 dB under it"
+
+      - name: the sync gate refuses captions that open off their word, and names the direction
+        # The controlled case the owner asked for: the pilot with only its captions moved, declared on the words. The
+        # gate has to refuse it and print the offset with the sign it measured, +250 late and -250 early, never the
+        # other way round.
+        run: |
+          set -e
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          for pair in "250 late" "-250 early"; do
+            delay="${pair%% *}"
+            word="${pair##* }"
+            python3 fixtures/negative/caption_delay/make_delay.py "$tmp/d$delay" "$delay"
+            rc=0
+            python3 gates/word_shot_sync_gate.py --project "$tmp/d$delay" > "$tmp/r$delay" 2>&1 || rc=$?
+            cat "$tmp/r$delay"
+            test "$rc" -eq 1
+            grep -Eq "[+-]2[0-9]0 ms $word" "$tmp/r$delay"
+          done
+          echo "word_shot_sync refused the late pilot and the early pilot, each with its own signed offset"
+
+      - name: the collision gate refuses type that a card has been laid over
+        # The failure the owner rejected: the title's second line was still on screen, still inside the frame, and
+        # unreadable because a card sat on it. Bounds gates cannot see it and motion gates cannot either. The proof film
+        # has to pass it, and a page with a card laid over a line of type has to fail it, or the gate is a decoration.
+        run: |
+          set -e
+          python3 gates/element_collision_gate.py --project fixtures/golden_pilot
+          rc=0
+          python3 gates/element_collision_gate.py --html fixtures/negative/overlap/page.html > /tmp/col.txt 2>&1 || rc=$?
+          cat /tmp/col.txt
+          test "$rc" -eq 1
+          grep -Fq 'sits' /tmp/col.txt
+          echo "element_collision passed the pilot and refused a card laid over a line of type"
+
       - name: the delivered picture is measured (density and sentence coverage)
         # Called here as well as through preflight, because this is the stage where a rendered film exists and the
         # two gates that score the picture itself must not be reachable only from a coverage run. A project with no
         # rendered film prints a warning annotation and the job keeps its verdict: a skip is never reported as a pass,
-        # and the step says out loud which project was not measured.
+        # and the step says out loud which project was not measured. A project's verdict is a record and never fails
+        # the run (the owner's rule: the project is recorded, the pilot fails), so only the pilot block below exits.
         run: |
           set -uo pipefail
           measured=0
@@ -281,9 +394,8 @@ jobs:
                 0)  echo "- \`${p}\` ${g}: **pass**" >> "$GITHUB_STEP_SUMMARY" ;;
                 77) echo "::warning file=${p}::${g} SKIPPED on ${p}"
                     echo "- \`${p}\` ${g}: **SKIPPED** (no film it can measure)" >> "$GITHUB_STEP_SUMMARY" ;;
-                *)  echo "::error file=${p}::${g} FAILED on ${p}"
-                    echo "- \`${p}\` ${g}: **FAIL**" >> "$GITHUB_STEP_SUMMARY"
-                    exit 1 ;;
+                *)  echo "::warning file=${p}::${g} FAILED on ${p} - recorded, not fatal: the proof film is the contract"
+                    echo "- \`${p}\` ${g}: **FAIL (recorded)** - a delivered film is a record, not a contract" >> "$GITHUB_STEP_SUMMARY" ;;
               esac
             done
             measured=$((measured+1))

@@ -206,9 +206,18 @@ def _may_end(words, p):
     return not (p >= 2 and ("%s %s" % (prev, last)) in DANGLING_PAIRS)
 
 
+LATIN_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.,%:+\-]*$")
+
+
 def _inside_atom(words, p):
     """Is position p inside a run that has to stay on one line?"""
     txt = [bare(w["w"] if isinstance(w, dict) else w).lower() for w in words]
+    # a Latin name or a number is one unit whatever it is called: "GPT 6.3 Astra" and "Persistent Mode" are never
+    # split across two caption lines, and a line never opens on the second half of one (the owner read it as a
+    # scrambled caption, which it was)
+    if 0 < p < len(words) and LATIN_TOKEN.match(bare(words[p - 1]["w"] if isinstance(words[p - 1], dict) else words[p - 1])) \
+            and LATIN_TOKEN.match(bare(words[p]["w"] if isinstance(words[p], dict) else words[p])):
+        return True
     for atom in ATOMS:
         n = len(atom)
         for start in range(max(0, p - n + 1), min(p + 1, len(words) - n + 1)):

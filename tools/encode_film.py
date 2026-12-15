@@ -75,7 +75,7 @@ def encode(frames, audio, out, fps, crf, preset, segment, cache=None):
     segs, start = [], first
     while start < first + total:
         n = min(segment, first + total - start)
-        seg = tmp / f'seg_{start}.mp4'
+        seg = tmp / f'seg_{start:05d}.mp4'
         if seg.exists():
             try:
                 pix, profile = assert_deliverable(seg)

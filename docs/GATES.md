@@ -43,7 +43,7 @@ order the film uses: cue map, audio timeline and mix, then the compositions.
 | `library_gate.py` | every component kind in the film is in `library/registry.json` or declared new in `gates/motion.json` | names the kind that was invented in a corner |
 | `trigger_gate.py` | nothing animates between a beat's start and its declared trigger | names the beat and the first frame that moved |
 | `phrase_gate.py` | a meter moves across the whole phrase it belongs to, not at its end | names the beat and how many distinct states it measured |
-| `sfx_gate.py` | every declared cue carries its event, source and licence, and sits clear of the head, the tail and its neighbours | names the cue and the field |
+| `sfx_gate.py` | every declared cue carries its event, source and licence, and sits clear of the head, the tail and its neighbours; and the delivered film's audio is the mix, not the voice | names the cue and the field, or the film that ships something other than its mix |
 | `motion_cue_gate.py` | every declared motion has its cue and every cue its motion, in both directions | names the motion with no cue, or the cue with no motion |
 | `cue_family_gate.py` | a cue's family is the one the motion table names for its motion type | names the motion, the family it used and the family the table names |
 | `cue_offset_gate.py` | each cue starts inside its family's window, and its level on its own stem is the table's | prints the offset in ms against the window, or the level against the table |
@@ -61,6 +61,7 @@ order the film uses: cue map, audio timeline and mix, then the compositions.
 | `presence_gate.py` | measures each beat 70% in: the content's width share, its height share, its optical centre and its block count. Measures the encoded master when the project has `out/master.mp4`, otherwise Chrome snapshots, and says which | prints the beat and the measured value against the rule |
 | `subject_gate.py` | every beat shows a raster asset covering at least 15% of the frame, drawn no larger than its native size | names the beat with no subject, or the asset drawn above native |
 | `camera_gate.py` | every beat declares a non-zero camera transform | names the beat that only fades |
+| `loudness_gate.py` | measures the audio of the delivered film: mean within 1.5 dB of the reference film's -13.8 dB, peak at or under -1.0 dB | prints the measured mean, the distance from the reference and the peak |
 
 ## Why the split
 
@@ -268,3 +269,69 @@ writes one rendered stem per cue (`build/stems/cue_NN.wav`). `cue_offset_gate.py
 and requires it within 1.5 dB of the table's absolute value. Cues 50 ms apart used to share a measurement window, and
 the voice used to sit on top of the measurement; neither can reach this number. Measured on the shopping film: 25 cues,
 worst miss 0.00 dB.
+
+
+## 2026-12-14: the delivered file is the thing that ships, so the delivered file is what is measured
+
+The owner caught this one in the shipped film, not in the plan: «الفيلم المسلَّم هيتشال ويتسلّم بدله». Three things
+followed.
+
+**`sfx_gate.py` opens the film now.** It passed a delivery whose audio was the voice alone, because it read
+`sound/cues.json` and never decoded anything. It still checks the declaration (six fields, the clean head and tail,
+the six-frame floor, the two-kind rule), and then it decodes ten seconds of the delivered mp4 and compares them with
+`sound/master.wav`: a peak difference over 0.08 fails, and so does a mix that is the bare voice. Proved on the film
+that shipped voice-only: peak difference 0.266.
+
+**`loudness_gate.py` is new.** The reference film reads mean -13.8 dB and peak -1.0 dB on volumedetect. A delivery has
+to sit within 1.5 dB of that mean with its peak at or under -1.0. The old film read -20.5 dB, 6.7 dB under the
+reference, which is the half-volume playback the owner heard. The pilot passes at mean -14.0 and peak -1.2, and CI
+builds a copy of it 8 dB down and requires the gate to refuse that copy, so the gate is proved both ways on the proof
+film itself.
+
+The pilot's own audio moved with it. `make.py` normalised pink noise to -14 LUFS integrated, and the same noise reads
+-16.4 dB mean on volumedetect, so the proof film failed the gate it exists to prove. It is normalised on the gate's
+meter now: mean -13.8, with the limiter at -1.5 dBFS so the AAC overshoot still lands under the -1.0 ceiling.
+
+**`word_shot_sync_gate.py` names the direction.** The owner's demand: «البوابة لازم ترفضه وتطلّع الإزاحة في الاتجاه الصح
+(+250 مش −250)». A failure now searches the band over 600 ms either side and prints the signed offset it found
+(`+240 ms late`, `-260 ms early`), instead of only saying that nothing changed inside the tolerance. The controlled
+case is `fixtures/negative/caption_delay/make_delay.py`: the golden pilot with every caption line moved and the
+declaration left on the words, so the film is late and the declaration is right. Built at +250 ms, all three lines
+read +240 ms late (the band is sampled at 50 fps, so the grid is 20 ms). Built at -250 ms, all three read -260 ms
+early. The pilot and the delivered film both still pass, and CI runs both directions.
+
+The caption floor moved from 0.25 to 0.50 for the same reason: the delayed pilot slipped one line through on a 0.35
+background change that happened to fall inside the tolerance window. The reference film's 199 caption changes read
+0.58 at p10 and 0.90 at the median, so 0.50 still sits under its quietest real swap and six times its background.
+
+**CI may not depend on a file under `projects/*`.** The repo carries improvements, not films: a project's voice, its
+media and its renders stay out of git, so the steps that rebuild a project's mix or run its `mk.py` used to die on a
+fresh checkout for want of a file that was never going to be there. A project now declares the sources it needs and
+git cannot carry in `sources.json` beside its config (`projects/shopping3/sources.json` is `{"sources": ["voice.wav"]}`),
+`tools/project_sources.py` answers whether they are here, and every step that builds a project skips a project whose
+sources are missing and records it as **skipped: missing source**. Nothing is reported as a pass that was not measured,
+and nothing fails because a film is not in the repo. The golden pilot is the only contract that can fail the run.
+
+**A gate that cannot run on a checkout is not a gate.** Three of them were in exactly that state:
+`motion_cue_gate`, `cue_family_gate` and `cue_offset_gate` read `build/motions.json`, the per-cue stems,
+`build/mix-events.json` and `build/mix.wav`, all of which are build output and never committed, so on a fresh checkout
+they measured nothing anywhere and the coverage run failed saying so. `fixtures/motion_sound/make_mix.py` builds those
+files out of the engine and the sound table alone: seven motions over eight seconds, no project, no voice, no picture,
+per-cue stems corrected to the table's dBFS (worst miss 0.00 dB). The three gates run on it in CI, and the same
+fixture with one cue moved 400 ms past its family's window has to be refused - `+520 ms from its motion, the table
+allows +120..+250 ms` - so the gates are proved both ways on a film that exists on every run.
+
+**The project is recorded, the pilot fails.** `preflight` used to make a verdict on `projects/*` fatal for two gates
+only; the rule now covers every gate and every project, because the repo carries improvements and not films. A project's
+failure is printed and written to the job summary as **FAIL (recorded)**, and the run stays green. The golden pilot is
+the only subject whose verdict can fail the build.
+
+**The no-progress negative was drawing its bar in the wrong place.** `fixtures/negative/progress_rail/rail.mp4` put its
+growing bar at y=1500, inside the caption band the gate deliberately ignores (caption type grows word by word and
+reading that as a progress bar would be the gate punishing something natural). So the "negative" proved nothing and CI
+was red for it. The bar is at y=700 now and the gate refuses it again: a 4 px bar growing 140 px to 988 px through the
+beat, 100% of its steps going up.
+
+`needed_by` in a project's `sources.json` says which build step needs which source: shopping3 needs `voice.wav` to
+rebuild its mix, and does not need it to rebuild `film.html` from the timing file that is committed. So the mix step
+skips and records, and the reproducibility check still runs.

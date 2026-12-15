@@ -35,6 +35,16 @@ NEEDS = {
     "still_frame_gate.py":   {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "sync_gate.py":          {"all": ["build/motions.json", "build/stems"]},
     "collision_gate.py":     {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
+    "element_collision_gate.py": {"all": ["film.html"], "stage": "render", "browser": True},
+    # the three picture gates score a delivered film against the reference's own numbers, beat by beat, so they need a
+    # film AND its beats. No subject in the repo carries both today (the golden pilot is a film without a beat
+    # timeline, and a timeline in build/ is build output), which is why they stand down everywhere and why
+    # docs/GATE_GAPS.md names the fixture they are waiting for instead of registering them in the coverage table.
+    "vertical_balance_gate.py": {"all": ["build/timeline.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "layout_variety_gate.py":   {"all": ["build/timeline.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "static_tint_gate.py":      {"all": ["build/timeline.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    # coverage reads the arrivals off the page and the sound off the film's own effects bus
+    "sfx_coverage_gate.py":     {"all": ["film.html", "sound/sfx.wav"]},
     "contrast_gate.py":      {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
     "defects_gate.py":       {"all": []},
     "deliverable_gate.py":   {"all": ["build/timeline.json"], "any": [["out/*.mp4"], ["*.mp4"]], "stage": "render"},
@@ -56,7 +66,10 @@ NEEDS = {
     "phrase_gate.py":        {"all": ["film.html", "gates/motion.json"], "browser": True},
     "presence_gate.py":      {"all": ["build/timeline.json"], "any": [["build/hf"], ["out/*.mp4"]], "stage": "render"},
     "seek_gate.py":          {"all": [], "stage": "render", "browser": True},
+    # sfx reads the declaration everywhere and, where a film exists, the delivered audio against the mix; loudness
+    # measures nothing but a delivered film, so both stand down on a project with no picture to open
     "sfx_gate.py":           {"all": []},
+    "loudness_gate.py":      {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "sound_gate.py":         {"all": []},
     "sound_source_gate.py":  {"all": ["sound/cues.json"]},
     "strings_gate.py":       {"any": [["scenes/*.html"], ["film*.html"]]},
@@ -70,5 +83,7 @@ NEEDS = {
     # They read the reference numbers from the project's declaration or, failing that, the repo's own copy.
     "sentence_element_gate.py": {"all": ["alignment.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "visual_density_gate.py":   {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "ink_gate.py":              {"any": [["*.mp4"], ["out/*.mp4"], ["build/frames/f00000.png"]], "stage": "render"},
+    "word_shot_sync_gate.py":   {"all": ["alignment.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "trigger_gate.py":       {"all": ["film.html", "gates/motion.json"], "browser": True},
 }

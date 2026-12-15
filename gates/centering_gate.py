@@ -42,6 +42,24 @@ def frame_fallback():
     """The mk.py path has no DOM to measure. Measure the rendered frames instead: the ink of every sampled frame has to
     sit inside the safe area, which is the part of this gate that does not need a box model. Overlap and clip-by-ancestor
     are named as not measured here rather than passed silently."""
+    # the ink is the wrong measure: a card's drop shadow is 30 px of soft gradient that belongs to the card's box, not
+    # to a letter that left the safe area. The owner's rule is about content, so this measures the BORDER BOX of every
+    # element in the page, which is what the zoom can actually move.
+    import _layout
+    tl = os.path.join(ROOT, PROJECT, "build", "timeline.json")
+    if os.path.exists(tl):
+        data = json.load(open(tl, encoding="utf-8"))
+        times = [round(s + 0.8, 2) for s in data["starts"]]
+        defs = [d for d in _layout.checks(os.path.join(ROOT, PROJECT), "film.html", times) if d["kind"] == "safe"]
+        print("measured on %d rendered times; border boxes, not ink" % len(times))
+        for d in defs[:12]:
+            print("FAIL centered: %.2fs .%s «%s» runs %d..%d, outside the 72 px side safe area"
+                  % (d["t"], d["cls"], d.get("text", ""), d["x"], d["y"]))
+        if defs:
+            print("GATE centered: FAIL - %d element(s) leave the safe area" % len(defs))
+            return 1
+        print("PASS centered: every element's border box keeps its ink inside the safe area")
+        return 0
     import _frames
     from PIL import Image
     import numpy as np

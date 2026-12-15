@@ -36,6 +36,7 @@ GATES = [
     "phrase_gate.py",       # a meter spans the phrase it belongs to
     "timing_gate.py",
     "sfx_gate.py",
+    "loudness_gate.py",       # the delivered audio sits where the reference film sits
     "sound_source_gate.py",   # the sound is planned and voiced by the engine, not written by hand
     "object_gate.py",         # a beat is its own stage object, not a card with the content swapped
     "header_gate.py",         # the strip is identity, never browser chrome, and takes the film accent
@@ -59,6 +60,9 @@ GATES = [
     "sync_gate.py",             # each cue's own onset lands inside its family's window
     "visual_density_gate.py",  # the picture answers the voice as often as the approved film does, at every threshold
     "sentence_element_gate.py",  # every spoken sentence has an element that reacts on its own measured words
+    "ink_gate.py",               # a frame uses enough of its scene band to read as a composition
+    "word_shot_sync_gate.py",    # every caption line and declared element lands on its measured word
+    "element_collision_gate.py", # no line of type sits on a card that is not its own
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
     "word_sync_gate.py",        # every word on screen appears on its measured start in the take
 ]
@@ -129,6 +133,21 @@ def standing_down(pdir, gate):
 
 GATE_TIMEOUT = int(os.environ.get("MG_GATE_TIMEOUT", "240"))
 
+# The proof film is the contract; a delivered film is a record. A gate is blocking on the golden pilot, because a gate
+# that cannot pass the film it was built for is broken. On projects/* every verdict is a record, not a contract: the
+# repo carries improvements, not films, so a film the owner has already accepted with measured deviations is not a
+# reason to keep main red. The deviation is written down and the next render of that film answers it. The owner's rule
+# (2026-12-14): «المشروع بيتسجل، البايلوت بيفشّل».
+
+
+def recorded(gate, subject):
+    """Is this gate's verdict on this subject a record rather than a verdict?
+
+    Any gate, on any delivered film: the pilot is the only subject whose verdict can fail the build. `gate` is unused
+    on purpose - the distinction is the subject, not the gate, and keeping the parameter means a future exception has
+    one place to live."""
+    return str(subject).startswith("projects/")
+
 
 def run_gate(gate, project, quiet=False):
     """Run one gate in its own process group, so a gate that hangs cannot hang the build and its children die with it."""
@@ -197,6 +216,10 @@ FIXTURE_SUBJECTS = [
     ("fixtures/captioned", None),          # captions and a measured take, so word_sync_gate runs somewhere
     ("fixtures/golden", None),             # a real encoded film, so deliverable_gate measures a real file
     ("fixtures/golden_pilot", "render"),   # the proof film for the gates that score the delivered picture
+    # the motion-sound fixture: build/motions.json, the per-cue stems, mix-events.json and mix.wav, built by
+    # fixtures/motion_sound/make_mix.py before this run. Those files are build output and are never committed, so
+    # without this subject motion_cue, cue_family and cue_offset had nothing to measure on a checkout at all.
+    ("fixtures/motion_sound", "source"),
 ]
 
 
@@ -268,6 +291,11 @@ def main():
                 else:
                     rc, out = run_gate(g, subj, quiet=True)
                 log.append(out.rstrip())
+                if rc not in (0, 77) and recorded(g, subj):
+                    log.append("RECORDED %s: the findings above are recorded, not fatal - the proof film is the "
+                               "contract, a delivered film is a record" % g)
+                    row[g] = "record"
+                    continue
                 row[g] = {0: "pass", 77: "skip"}.get(rc, "FAIL")
             return subj, row, "\n".join(log)
 
@@ -298,7 +326,7 @@ def main():
             cells = ""
             for s in subjects:
                 v = row.get(s, "skip")
-                cells += {"pass": "run", "FAIL": "FAIL", "skip": "-"}.get(v, v).ljust(15)
+                cells += {"pass": "run", "FAIL": "FAIL", "skip": "-", "record": "rec"}.get(v, v).ljust(15)
             print(g.ljust(24) + cells)
             if "FAIL" in row.values():
                 failed.append(g)
@@ -314,7 +342,7 @@ def main():
         print("COVERAGE: PASS - %d gates, every one ran on at least one subject, nothing failed" % len(gates))
         return 0
 
-    failed, skipped = [], []
+    failed, skipped, recorded_gates = [], [], []
     for g in gates:
         missing = standing_down(pdir_of(project or FIXTURE), g)
         if missing:
@@ -330,6 +358,9 @@ def main():
         rc = run_gate(g, project)
         if rc == 77:
             skipped.append(g)
+        elif rc != 0 and recorded(g, project or ""):
+            print("RECORDED %s: the findings above are recorded, not fatal on a delivered film" % g)
+            recorded_gates.append(g)
         elif rc != 0:
             failed.append(g)
     print("\n" + "=" * 60)
@@ -339,8 +370,9 @@ def main():
         for g in failed:
             print("  - " + g)
         return 1
-    print("PREFLIGHT: PASS - %d %s gates green on %s, %d stood down"
-          % (ran, stage or "all", project or "the fixture", len(skipped)))
+    print("PREFLIGHT: PASS - %d %s gates green on %s, %d stood down%s"
+          % (ran, stage or "all", project or "the fixture", len(skipped),
+             (", %d recorded" % len(recorded_gates)) if recorded_gates else ""))
     return 0
 
 

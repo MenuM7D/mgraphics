@@ -21,3 +21,6 @@ fixtures/negative/progress_rail/rail.mp4
 fixtures/golden_pilot/master.mp4
 fixtures/soundcheck/*.mp4
 fixtures/soundcheck/build/
+
+# built by fixtures/motion_sound/make_mix.py: build output, never committed
+fixtures/*/build/

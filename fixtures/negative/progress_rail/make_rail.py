@@ -4,6 +4,11 @@ A film is not allowed in this repo (docs/RULES.md), and a fixture that proves a 
 so the clip is built at the moment it is needed: 3 s at 60 fps of a dark frame whose only content is one flat bar that
 grows from 60 px to 996 px. That is exactly the device the owner stopped the shopping film for.
 
+The bar sits at y=700, above the caption band. `no_progress_gate` ignores anything at or below CAPTION_TOP (1330),
+because a line of caption type grows word by word and reading that as a progress bar would be the gate punishing
+something natural. This clip used to draw its bar at y=1500 - inside that band - so the gate was right to ignore it and
+the "negative" proved nothing. A negative has to be a bar where a bar can be.
+
     python3 fixtures/negative/progress_rail/make_rail.py     # writes rail.mp4 next to this file
 """
 import os
@@ -14,7 +19,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H, FPS, SECS = 1080, 1920, 60, 3
-BAR_Y, BAR_H = 1500, 4
+BAR_Y, BAR_H = 700, 4
 START, END = 60, 996
 
 
