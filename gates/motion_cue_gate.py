@@ -1,12 +1,15 @@
 """GATE motion cue: every motion a film declares has its sound, and no sound exists that is not on a motion.
 
-The owner, 2026-12-12: «حرفيا كل حركة لها SFX» - and on 2026-12-15 he sharpened it: what he hears is that some
-ELEMENTS arrive with a sound and some arrive silently, and that reads as unprofessional. So the rule this gate holds is
-the one about the picture: every element that appears has a sound of its own. A film declares its motions in
-build/motions.json (written by engine/motion_sound.py from sound/motion_sound.json); this gate holds both directions at
-once - an element that arrives with no cue is a missed sound, a cue with no motion is a random one.
+The owner, 2026-12-12: «حرفيا كل حركة لها SFX». On 2026-12-15 (12:36) he named what he actually noticed in the film:
+not every element that appears has a sound effect - some do and some do not - and he called that unprofessional. That
+is his rule, and it is the rule this gate holds: every element that appears has a sound of its own. A film declares its
+motions in build/motions.json (written by engine/motion_sound.py from sound/motion_sound.json); this gate holds both
+directions at once - an element that arrives with no cue is a missed sound, a cue with no motion is a random one.
 
-OUT OF SCOPE, on purpose, and written here so it does not get re-opened as a hole:
+OUT OF SCOPE, on purpose, and written here so it does not get re-opened as a hole. The boundary is a project decision,
+not the owner's sentence: he spoke about elements that appear, and these are not elements appearing. The reason is the
+measured sound-placement study (2026-12-14): the big moves belong to the music and the effects belong to the small
+arrivals.
 
   * camera_push - the frame moving under an element is not an element appearing. The measured sound-placement study
     (2026-12-14) is explicit that the big moves belong to the music and the effects belong to the small arrivals, so a
