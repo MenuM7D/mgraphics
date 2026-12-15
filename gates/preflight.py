@@ -223,6 +223,18 @@ FIXTURE_SUBJECTS = [
 ]
 
 
+# Documented stand-downs: a gate that cannot hold a subject for a reason we can name, listed here instead of being
+# quietly skipped or forced to pass. A stand-down is not a pass and not a failure; it is printed in the table and
+# repeated in the summary, and the gate still has to run somewhere else or the coverage run fails for it.
+# The reason for each row lives in docs/GATE_GAPS.md, which is the file a person reads.
+STANDDOWN = {
+    ("ink_gate.py", "fixtures/golden"):
+        "a 1.5 s encoded fixture: too thin to carry reference-grade ink (0.052 of the scene band at 0.50 s, floor 0.090)",
+    ("ink_gate.py", "fixtures/soundcheck"):
+        "a 4.5 s soundcheck built for loudness: it carries no composition to measure ink on",
+}
+
+
 def coverage_subjects(stage):
     out = []
     for subj, only in FIXTURE_SUBJECTS:
@@ -274,6 +286,11 @@ def main():
         def measure(subj):
             log, row = [], {}
             for g in gates:
+                down = STANDDOWN.get((g, subj))
+                if down:
+                    log.append("\n=== %s\nSTANDDOWN %s on %s: %s" % (g, g, subj, down))
+                    row[g] = "standdown"
+                    continue
                 missing = standing_down(pdir_of(subj), g)
                 if missing:
                     log.append("\n=== %s\nSKIP %s: needs %s" % (g, g, ", ".join(missing)))
@@ -326,13 +343,17 @@ def main():
             cells = ""
             for s in subjects:
                 v = row.get(s, "skip")
-                cells += {"pass": "run", "FAIL": "FAIL", "skip": "-", "record": "rec"}.get(v, v).ljust(15)
+                cells += {"pass": "run", "FAIL": "FAIL", "skip": "-", "record": "rec",
+                          "standdown": "down"}.get(v, v).ljust(15)
             print(g.ljust(24) + cells)
             if "FAIL" in row.values():
                 failed.append(g)
             if not any(v in ("pass", "FAIL") for v in row.values()):
                 never.append(g)
         print("=" * 78)
+        downs = [(g, s2, why) for (g, s2), why in sorted(STANDDOWN.items()) if s2 in subjects]
+        for g, s2, why in downs:
+            print("STAND-DOWN (documented, not a pass): %s on %s - %s" % (g, s2, why))
         if never:
             print("COVERAGE: FAIL - %d gate(s) never ran anywhere: %s" % (len(never), ", ".join(never)))
         if failed:

@@ -37,3 +37,25 @@ Every element that appears gets a sound, no exceptions. On top of that, the timi
 and from the sound-placement study: an arrival's sound lands about 13 ms after the element settles and never before; an
 impact sits on the start of a movement; a whoosh peaks 100-250 ms before the cut it leads into; the effects sit under
 the music; and the delivered mix keeps the reference's loudness with a peak no higher than -1 dBFS.
+
+## ink_gate.py
+
+Built and calibrated on the reference film, and it passes the proof film: `fixtures/golden_pilot` reads 18 frames,
+median 0.413 against the reference's 0.336, min 0.300 against the reference's floor of 0.090.
+
+**Standing down, documented, on two fixtures** (see `STANDDOWN` in `gates/preflight.py`):
+
+- `fixtures/golden` — a 1.5 s encoded fixture built for `deliverable_gate`. Too thin to carry reference-grade
+  composition: at 0.50 s it uses 0.052 of the scene band against the floor of 0.090. The gate is right to refuse it;
+  the fixture was never built to be a composed film.
+- `fixtures/soundcheck` — a 4.5 s film built for the loudness rule. It carries sound, not composition, so there is
+  nothing for an ink measurement to judge.
+
+A stand-down is not a pass and not a failure: it is printed as `down` in the coverage table and repeated in the summary
+with its reason. The gate still runs, and has to pass somewhere, or the coverage run fails for it.
+
+**Blocked on:** the same fixture film the three picture gates above need — one that carries the reference's own bands.
+Until it exists, making either thin fixture pass by adding ink would be the fudge these gates exist to prevent, and
+lowering the floor to the fixture would be worse.
+
+The threshold does not move. The pilot's composition does not move.
