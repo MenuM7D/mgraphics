@@ -84,7 +84,9 @@ def make_cfg(pl):
             lost.append(c)
     if lost:
         raise SystemExit("a cue at %.3f s sits outside every beat: %s" % (lost[0]["at"], lost[0]["family"]))
-    return {"name": "wa_tg", "music": None, "scenes": scenes, "palette": pal,
+    return {"name": "wa_tg", "music": {"files": ["projects/wa_tg/assets/music/wa_tg_bed.wav"],
+                                       "under_db": 18, "gap_db": 3.5, "eq_cut": 0.68, "duck": 0.88},
+            "scenes": scenes, "palette": pal,
             "sfx_gain": sfx_gain, "no_final_riser": False}
 
 
@@ -137,25 +139,36 @@ def mix_with(cues, final=False):
 
 
 stems = build / "stems"
-if stems.exists():
-    for f in stems.glob("*.wav"):
-        f.unlink()
+# the stems are kept between runs: a pass over ninety cues outlasts one tool call, and wiping them made every run
+# start the measurement again from the first cue
 stems.mkdir(exist_ok=True)
 
 # pass A: every cue on its own, its own peak read, its gain corrected by the difference. One cue at a time, because
 # cues 50 ms apart share a measurement window and correcting one used to move the other.
+import json as _json
+GAINS = build / "gains.json"
+done = _json.loads(GAINS.read_text(encoding="utf-8")) if GAINS.exists() else {}
 for i, c in enumerate(plan["sfx"]):
+    key = "%d|%.3f|%s" % (i, c["at"], c["family"])
+    if key in done:
+        c["g"] = done[key]
+        continue
     mix_with([c])
     lv = peak_db(build / "sfx.wav")
     c["g"] = round(c["g"] * 10 ** ((c["gain_db"] - lv) / 20.0), 6)
+    done[key] = c["g"]
+    GAINS.write_text(_json.dumps(done, indent=1), encoding="utf-8")
+print("pass A: %d cue(s) with a measured gain" % len(done))
 
 # pass B: render each cue again with its corrected gain, keep that as the cue's own stem, and report what it measures
 import shutil
 worst = 0.0
 for i, c in enumerate(plan["sfx"]):
-    mix_with([c])
-    shutil.copyfile(build / "sfx.wav", stems / ("cue_%02d.wav" % i))
-    lv = peak_db(stems / ("cue_%02d.wav" % i))
+    stem_i = stems / ("cue_%02d.wav" % i)
+    if not stem_i.exists():                 # a pass that outlasts one tool call continues where it stopped
+        mix_with([c])
+        shutil.copyfile(build / "sfx.wav", stem_i)
+    lv = peak_db(stem_i)
     worst = max(worst, abs(lv - c["gain_db"]))
     print("  %6.2fs %-5s target %+5.1f  stem %+5.1f  gain %.4f" % (c["at"], c["family"], c["gain_db"], lv, c["g"]))
 print("per-cue stems: worst miss %.2f dB" % worst)
