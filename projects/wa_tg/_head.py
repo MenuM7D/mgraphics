@@ -569,18 +569,18 @@ PUSH = [0.55, 5.35, 9.90, 12.95, 15.55, 19.30, 22.70, 27.85, 32.05, 36.10, 41.95
 # what each motion of the film IS: the type the table knows, and the family this film names for it
 MOTION_TYPE = {
     "wa": ("appears", "whoosh"), "tg": ("appears", "whoosh"), "chat": ("appears", "swish"),
-    "div": ("moves", "tick"), "box": ("appears", "tail"), "small": ("appears", "knock"),
-    "prem": ("state_swap", "impact"), "phone": ("appears", "tail"), "lift": ("moves", "whoosh"),
+    "div": ("moves", "swish"), "box": ("appears", "tail"), "small": ("appears", "knock"),
+    "prem": ("state_swap", "impact"), "phone": ("appears", "tail"), "lift": ("moves", "swish"),
     "cloud": ("appears", "swish"), "devs": ("appears", "swish"), "main": ("appears", "tail"),
     "bridge": ("moves", "whoosh"), "link": ("appears", "knock"), "seal": ("state_swap", "impact"),
     "sec": ("state_swap", "impact"), "call": ("text_change", "tick"), "ppl": ("appears", "swish"),
     "ring": ("state_swap", "subdrop"),
     "day": ("text_change", "tick"), "rows": ("appears", "tail"), "pair": ("appears", "whoosh"),
     "c1": ("text_change", "tick"), "c2": ("text_change", "tick"), "split": ("moves", "tick"),
-    "wave": ("moves", "whoosh"), "walk": ("moves", "whoosh"), "answer": ("state_swap", "impact"),
+    "wave": ("moves", "tail"), "walk": ("moves", "swish"), "answer": ("state_swap", "impact"),
     "double": ("moves", "knock"), "premium": ("state_swap", "impact"), "all": ("state_swap", "subdrop"),
     "secret": ("state_swap", "impact"), "pickwa": ("state_swap", "knock"), "picktg": ("state_swap", "knock"),
-    "level": ("moves", "knock"), "tie": ("moves", "whoosh"), "push": ("camera_push", "tail"),
+    "level": ("moves", "knock"), "tie": ("moves", "swish"), "push": ("camera_push", "tail"),
 }
 FAMILY_OVERRIDE = {}
 
