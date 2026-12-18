@@ -120,14 +120,16 @@ html, body { --accent:#7C28E4; margin:0; padding:0; width:1080px; height:1920px;
   padding:14px 26px; border-radius:22px; white-space:nowrap; }
 .dot { width:44px; height:44px; border-radius:22px; background:rgba(124,40,228,0.55); }
 .line { height:8px; border-radius:4px; background:rgba(124,40,228,0.45); transform-origin:100% 50%; width:150px; }
-/* the caption: one line, on the ground, above 72% of the frame */
-.capwrap { position:absolute; left:0; right:0; top:1250px; height:97px; display:flex; align-items:center;
-  justify-content:center; }
-#cap { display:flex; align-items:center; gap:14px; direction:rtl; font-family:"Kufi",sans-serif; font-weight:700;
-  font-size:45px; color:#171211; white-space:nowrap; text-shadow:0 2px 0 rgba(255,252,248,0.95); }
-#cap .w { position:relative; }
-#cap .w .mk { position:absolute; left:-10px; right:-10px; top:-14px; bottom:-6px; border-radius:14px;
+/* the caption: two layers, so a line arrives by cross-fading into the next one instead of being replaced */
+.capwrap { position:absolute; left:0; right:0; top:1250px; height:97px; }
+.capline { position:absolute; left:0; right:0; top:0; height:97px; display:flex; align-items:center;
+  justify-content:center; gap:14px; direction:rtl; font-family:"Kufi",sans-serif; font-weight:700;
+  font-size:45px; color:#171211; white-space:nowrap; text-shadow:0 2px 0 rgba(255,252,248,0.95); opacity:0; }
+.capline .w { position:relative; }
+.capline .w .mk { position:absolute; left:-10px; right:-10px; top:-14px; bottom:-6px; border-radius:14px;
   background:rgba(124,40,228,0.16); opacity:0; transform:rotate(-1.2deg); }
+/* the headline: one layer per state, so a beat swaps its line by cross-fading rather than by replacing text */
+.hlstate { position:absolute; left:0; top:0; width:760px; height:1920px; opacity:0; }
 """
 
 JS = r"""
@@ -138,6 +140,13 @@ TL.forEach(function(e){ (TL_BY[e.s] = TL_BY[e.s] || []).push(e); });
 Object.keys(TL_BY).forEach(function(k){ TL_BY[k].sort(function(a,b){ return a.t - b.t; }); });
 const WORDS = __WORDS__;
 const FADE = 0.18;
+// the attention standard's entrances: a change of state travels across its whole window, easing at both ends, so
+// the movement is spread over 320 ms instead of landing in the first 100 ms of it.
+const STATE = [0.33, 0.0, 0.67, 1.0];
+const WORD_S = 0.32;    // a word's colour takes 320 ms to arrive
+const MARK_S = 0.26;    // and the marker under it goes as it is said
+const LINE_S = 0.32;    // a caption line cross-fades in over 320 ms
+const HL_S = 0.32;      // a headline state cross-fades over 320 ms
 
 function bez(p1x,p1y,p2x,p2y){
   return function(t){
@@ -166,7 +175,9 @@ function applyEntry(el, t, entry){
   if(w !== 1) tr += "scaleX(" + w.toFixed(4) + ") ";
   if(r) tr += "rotate(" + r.toFixed(2) + "deg) ";
   el.style.transform = tr || "none";
-  if("o" in pr) el.style.opacity = v("o", 1).toFixed(3);
+  if("o" in pr) el.style.opacity = ((entry.lin && entry.lin.indexOf("o") >= 0)
+      ? (pr.o[0] + (pr.o[1]-pr.o[0]) * Math.max(0, Math.min(1, (t - entry.t) / entry.d)))
+      : v("o", 1)).toFixed(3);
 }
 
 function beatAt(t){
@@ -174,26 +185,45 @@ function beatAt(t){
   return BEATS.length-1;
 }
 
+const INK = [23,18,17], UNSAID = [150,140,130];
+let capCur = null, capPrev = null, capAt = -9, capChunk = null;
+
+function mix(a,b,p){
+  return "rgb(" + Math.round(a[0]+(b[0]-a[0])*p) + "," + Math.round(a[1]+(b[1]-a[1])*p) + ","
+       + Math.round(a[2]+(b[2]-a[2])*p) + ")";
+}
+
 function setCaption(t){
-  const cap = document.getElementById("cap");
-  let bi = beatAt(t);
-  const b = BEATS[bi];
+  const b = BEATS[beatAt(t)];
   const chunk = b.chunks.find(c => t >= c.t0 - 0.001 && t < c.t1 + 0.001) || b.chunks[b.chunks.length-1];
-  if(!chunk) { cap.innerHTML = ""; return; }
-  if(cap.dataset.chunk !== String(chunk.id)){
-    cap.dataset.chunk = String(chunk.id);
-    cap.innerHTML = chunk.words.map(function(w,k){
-      return '<span class="w" id="w'+chunk.id+'_'+k+'"><i class="mk"></i>'+w.t+'</span>';
-    }).join("");
+  if(!chunk) return;
+  // a new line: it is rendered into the free layer and the two cross-fade, so no line ever blinks in or out
+  if(!capChunk || capChunk.id !== chunk.id){
+    const next = (capCur === "A") ? "B" : "A";
+    const el = document.getElementById("cap" + next);
+    if(el){
+      el.innerHTML = chunk.words.map(function(w,k){
+        return '<span class="w" id="w'+next+'_'+k+'"><i class="mk"></i>'+w.t+'</span>';
+      }).join("");
+    }
+    capPrev = capCur; capCur = next; capAt = chunk.t0; capChunk = chunk;
   }
+  const p = curve(STATE)(Math.max(0, Math.min(1, (t - capAt) / LINE_S)));
+  const cur = document.getElementById("cap" + capCur);
+  if(cur) cur.style.opacity = p.toFixed(3);
+  if(capPrev){
+    const old = document.getElementById("cap" + capPrev);
+    if(old) old.style.opacity = (1 - p).toFixed(3);
+  }
+  // a word is drawn as it is said: its colour and its marker travel over 320 ms from the word's own onset
+  const ease = curve(STATE);
   chunk.words.forEach(function(w,k){
-    const el = document.getElementById("w"+chunk.id+"_"+k);
+    const el = document.getElementById("w" + capCur + "_" + k);
     if(!el) return;
-    const spoken = t >= w.s;
-    const cur = spoken && t < w.e;
-    el.style.color = spoken ? "#171211" : "rgb(150,140,130)";
-    el.style.fontWeight = cur ? "700" : "700";
-    el.querySelector(".mk").style.opacity = cur ? "1" : "0";
+    const a = ease(Math.max(0, Math.min(1, (t - w.s) / WORD_S)));
+    el.style.color = mix(UNSAID, INK, a);
+    const m = ease(Math.max(0, Math.min(1, (t - w.e) / MARK_S)));
+    el.querySelector(".mk").style.opacity = (a * (1 - m)).toFixed(3);
   });
 }
 
@@ -208,22 +238,22 @@ window.setTime = function(t){
     else if(t >= b.t0 + FADE && t < b.t1 - FADE) o = 1;            // holding
     else if(t >= b.t1 - FADE && t < b.t1) o = Math.max(0, (b.t1 - t)/FADE);  // leaving
     el.style.opacity = o.toFixed(3);
-    // the headline rides the same window, one line at a time
-    const h1 = document.getElementById("h" + (i+1) + "a"), h2 = document.getElementById("h" + (i+1) + "b");
-    [h1,h2].forEach(function(h){ if(h) h.style.opacity = o.toFixed(3); });
-  });
-  // a beat may carry more than one headline: it swaps them on its own clock, one line at a time
-  BEATS.forEach(function(b, i){
-    if(!b.swaps || !b.swaps.length) return;
-    let state = 0;
-    for(let k=0;k<b.swaps.length;k++){ if(t >= b.swaps[k].t) state = k; }
-    const g = document.getElementById("hb" + (i+1));
-    if(!g) return;
-    if(g.dataset.state !== String(state)){
-      g.dataset.state = String(state);
-      const l = b.swaps[state].l;
-      g.querySelector(".l1").innerHTML = l[0] || "";
-      g.querySelector(".l2").innerHTML = l[1] || "";
+    // the headline rides the same window; a beat with more than one headline cross-fades between its states on
+    // its own clock, so a line change is a 320 ms change and never a text swap inside one frame
+    const st = (b.swaps && b.swaps.length) ? b.swaps : null;
+    const ease = curve(STATE);
+    const n = st ? st.length : 1;
+    let k = 0;
+    if(st){ for(let j=0;j<st.length;j++){ if(t >= st[j].t) k = j; } }
+    for(let j=0;j<n;j++){
+      const e = document.getElementById("hs" + (i+1) + "_" + j);
+      if(!e) continue;
+      let so;
+      if(!st) so = 1;
+      else if(j === k) so = ease(Math.max(0, Math.min(1, (t - st[j].t) / HL_S)));
+      else if(j === k - 1) so = 1 - ease(Math.max(0, Math.min(1, (t - st[k].t) / HL_S)));
+      else so = 0;
+      e.style.opacity = (o * so).toFixed(3);
     }
   });
   // the chapter turn: a band of the film's accent wipes across the frame on the boundary, so a chapter change is a
@@ -232,7 +262,7 @@ window.setTime = function(t){
   BEATS.forEach(function(b, i){
     if(i === 0) return;
     const d = Math.abs(t - b.t0);
-    if(d < 0.20) turn = Math.max(turn, 1 - d/0.20);
+    if(d < 0.34) turn = Math.max(turn, 1 - d/0.34);
   });
   const te = document.getElementById("turn");
   if(te) te.style.opacity = (turn*0.9).toFixed(3);
@@ -320,17 +350,18 @@ def build():
             prev_end = ev["t_end"]
 
         # the caption: the beat's words in chunks that break at a comma and never run past six words
+        beat_words = [x for x in words if t0 - 0.001 <= x["s"] < t1 + 0.001]
         chunks, cur = [], []
-        for x in words:
-            if not (t0 - 0.001 <= x["s"] < t1 + 0.001):
-                continue
-            cur.append({"t": clean(x["w"]), "s": x["s"], "e": x["e"], "raw": x["w"]})
-            pass
-            if (x["w"].endswith(("،", ":", "؟")) and len(cur) >= 2) or len(cur) >= 6:
+        if len(beat_words) <= 9:
+            chunks = [[{"t": clean(x["w"]), "s": x["s"], "e": x["e"]} for x in beat_words]]
+        else:
+            for x in beat_words:
+                cur.append({"t": clean(x["w"]), "s": x["s"], "e": x["e"]})
+                if (x["w"].endswith(("،", ":", "؟")) and len(cur) >= 6) or len(cur) >= 7:
+                    chunks.append(cur)
+                    cur = []
+            if cur:
                 chunks.append(cur)
-                cur = []
-        if cur:
-            chunks.append(cur)
         js_chunks = []
         for k, ch in enumerate(chunks):
             js_chunks.append({"id": "%d_%d" % (i + 1, k), "t0": ch[0]["s"], "t1": ch[-1]["e"],
@@ -344,16 +375,28 @@ def build():
 
     tl = motion3.plan(events, tm["dur"])
 
+    def acc(line):
+        return '<span class="accent">%s</span>' % line
+
     head = []
     for i, b in enumerate(beat_js):
-        l1 = b["hl"][0]
-        l2 = b["hl"][1]
-        if b["accent"] == 0 and l1:
-            l1 = '<span class="accent">%s</span>' % l1
-        elif b["accent"] == 1 and l2:
-            l2 = '<span class="accent">%s</span>' % l2
-        head.append('<div class="hl" id="hb%d"><div class="l1" id="h%da" style="opacity:0">%s</div>'
-                    '<div class="l2" id="h%db" style="opacity:0">%s</div></div>' % (i + 1, i + 1, l1, i + 1, l2))
+        swaps = BEATS[i].get("hl_swaps") or []
+        if swaps:
+            states = [sw["l"] for sw in swaps]
+        else:
+            l1, l2 = b["hl"][0], b["hl"][1]
+            if b["accent"] == 0 and l1:
+                l1 = acc(l1)
+            elif b["accent"] == 1 and l2:
+                l2 = acc(l2)
+            states = [[l1, l2]]
+        parts = []
+        for k, pair in enumerate(states):
+            a = pair[0] or ""
+            c = (pair[1] if len(pair) > 1 else "") or ""
+            parts.append('<div class="hlstate" id="hs%d_%d"><div class="l1">%s</div>'
+                         '<div class="l2">%s</div></div>' % (i + 1, k, a, c))
+        head.append('<div class="hl" id="hb%d">%s</div>' % (i + 1, "".join(parts)))
 
     js = (JS.replace("__BEATS__", json.dumps(beat_js, ensure_ascii=False))
             .replace("__TL__", json.dumps(tl, ensure_ascii=False))
@@ -370,7 +413,8 @@ def build():
            '<div class="turn" id="turn"></div>\n'
            '<div id="dots"><i></i><i></i><i></i></div><div id="handle">mgraphics</div>\n'
            + "\n".join(head) + '\n<div class="stage">' + "".join(markup) + "</div>\n"
-           '<div class="capwrap"><div id="cap"></div></div>\n</div>\n'
+           '<div class="capwrap"><div class="capline" id="capA"></div>'
+           '<div class="capline" id="capB"></div></div>\n</div>\n'
            "<script>\n" + js + "</script>\n</body></html>\n")
     open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(out)
 

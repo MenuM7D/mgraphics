@@ -58,7 +58,10 @@ for b in mov["beats"]:
         motions.append({"t": round(c["t0"], 3), "type": "caption_advance", "family": "tick",
                         "label": "the caption turns"})
 for b in beats[1:]:
-    motions.append({"t": round(b["t0"], 3), "type": "text_change", "family": "swish",
+    # the chapter turn is voiced at the end of the pause it sits in, not in the middle of it: a transient on the
+    # midpoint would split the pause in two and neither half would measure as one
+    end = min([p["t1"] for p in tm["pauses"] if p["t0"] <= b["t0"] <= p["t1"]] or [b["t0"]])
+    motions.append({"t": round(end + 0.005, 3), "type": "text_change", "family": "swish",
                     "label": "the chapter turns at %.2fs" % b["t0"]})
 motions.sort(key=lambda m: m["t"])
 # no cue inside the clean head or tail

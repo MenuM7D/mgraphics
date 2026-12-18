@@ -82,9 +82,11 @@ def event(kind, t, group=None, items=(), move_ms=140, hold_ms=140, gap_ms=75, it
     for i, sel in enumerate(items):
         d = (hold_ms + gap_ms * i) / 1000.0
         props = {"y": [item_travel[1], 0.0], "s": [item_scale[0], item_scale[1]]}
+        entry = {"s": sel, "t": round(t_move + d, 3), "d": item_ms / 1000.0, "e": ENTER, "p": props}
         if fade:
             props["o"] = [0.0, 1.0]
-        ev["entries"].append({"s": sel, "t": round(t_move + d, 3), "d": item_ms / 1000.0, "e": ENTER, "p": props})
+            entry["lin"] = ["o"]
+        ev["entries"].append(entry)
     ev["t_end"] = round(t_move + (hold_ms + gap_ms * max(0, len(items) - 1) + item_ms) / 1000.0, 3)
     return ev
 
