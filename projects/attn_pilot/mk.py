@@ -139,7 +139,7 @@ const TL_BY = {};
 TL.forEach(function(e){ (TL_BY[e.s] = TL_BY[e.s] || []).push(e); });
 Object.keys(TL_BY).forEach(function(k){ TL_BY[k].sort(function(a,b){ return a.t - b.t; }); });
 const WORDS = __WORDS__;
-const FADE = 0.18;
+const FADE = 0.28;
 // the attention standard's entrances: a change of state travels across its whole window, easing at both ends, so
 // the movement is spread over 320 ms instead of landing in the first 100 ms of it.
 const STATE = [0.33, 0.0, 0.67, 1.0];
@@ -337,14 +337,15 @@ def build():
                 items = ["#b%d-%s" % (i + 1, s) for s in sels]
                 ev = motion3.event("wave", at, group=None, items=items, item_ms=320, gap_ms=80,
                                    item_travel=(0, float(travel[1]) * 1.5), item_scale=(0.84, 1.0))
-                # the card itself carries the group move, so the beat arrives as one object
-                ev["entries"].insert(0, {"s": "#b%d .card" % (i + 1), "t": round(at, 3), "d": 0.16,
-                                         "e": motion3.ENTER, "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}})
+                # the card itself carries the group move, so the beat arrives as one object - over 320 ms, easing at
+                # both ends, because a 160 ms arrival is a pop the entrance gate is right to call one
+                ev["entries"].insert(0, {"s": "#b%d .card" % (i + 1), "t": round(at, 3), "d": 0.32,
+                                         "e": motion3.STATE, "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}})
             elif kind == "reorder":
                 items = ["#b%d-%s" % (i + 1, s) for s in sels]
                 ev = motion3.event("reorder", at, items=items, travel=(-150.0, 0.0), item_scale=(0.92, 1.0))
             else:  # wash
-                ev = motion3.event("wash", at, group="#b%d" % (i + 1), item_ms=260)
+                ev = motion3.event("wash", at, group="#b%d" % (i + 1), item_ms=320)
             motion3.validate(ev)
             events.append(ev)
             prev_end = ev["t_end"]

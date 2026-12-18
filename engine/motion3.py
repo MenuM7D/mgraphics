@@ -25,6 +25,10 @@ Every duration is a number in milliseconds, because the gates measure seconds an
 """
 ENTER = [0.16, 1.0, 0.3, 1.0]
 REORDER = [0.4, 0.0, 0.2, 1.0]
+# STATE is for a change that is not an arrival: a colour landing, a wash covering a group, an item drifting into
+# place. It eases at both ends, so the change is spread across its whole window instead of landing in the first
+# tenth of a second - the difference between a move and a pop that the entrance gate measures.
+STATE = [0.33, 0.0, 0.67, 1.0]
 
 MOVE_MS = (120, 160)
 HOLD_MS = (120, 160)
@@ -59,12 +63,12 @@ def event(kind, t, group=None, items=(), move_ms=140, hold_ms=140, gap_ms=75, it
 
     if kind == "wash":
         # the colour lands last: a filled shape over the group, growing from its own centre
-        ev["entries"].append({"s": group + " .wash", "t": round(t_move, 3), "d": item_ms / 1000.0, "e": ENTER,
+        ev["entries"].append({"s": group + " .wash", "t": round(t_move, 3), "d": item_ms / 1000.0, "e": STATE,
                               "p": {"o": [0.0, 1.0], "s": [0.94, 1.0]}})
         ev["t_end"] = round(t_move + (item_ms + settle_ms) / 1000.0, 3)
         return ev
 
-    ease = ENTER if kind == "wave" else REORDER
+    ease = STATE if kind == "wave" else REORDER
     if kind == "reorder":
         # the trade: every item travels its own long distance, the last one leaves as the first arrives
         for i, sel in enumerate(items):
@@ -82,7 +86,7 @@ def event(kind, t, group=None, items=(), move_ms=140, hold_ms=140, gap_ms=75, it
     for i, sel in enumerate(items):
         d = (hold_ms + gap_ms * i) / 1000.0
         props = {"y": [item_travel[1], 0.0], "s": [item_scale[0], item_scale[1]]}
-        entry = {"s": sel, "t": round(t_move + d, 3), "d": item_ms / 1000.0, "e": ENTER, "p": props}
+        entry = {"s": sel, "t": round(t_move + d, 3), "d": item_ms / 1000.0, "e": ease, "p": props}
         if fade:
             props["o"] = [0.0, 1.0]
             entry["lin"] = ["o"]
@@ -107,8 +111,8 @@ def validate(ev, strict=True):
         if not (rng[0] <= v <= rng[1]):
             bad.append("%s %d ms is outside %d-%d" % (key, v, rng[0], rng[1]))
     for e in ev["entries"]:
-        if list(e["e"]) not in (ENTER, REORDER):
-            bad.append("easing %s is not one of the two named curves" % (e["e"],))
+        if list(e["e"]) not in (ENTER, REORDER, STATE):
+            bad.append("easing %s is not one of the three named curves" % (e["e"],))
     if bad:
         msg = "%s event at %.3fs: %s" % (ev["kind"], ev["t"], "; ".join(bad))
         if strict:
