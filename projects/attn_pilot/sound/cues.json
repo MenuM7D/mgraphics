@@ -144,18 +144,6 @@
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },
  {
-  "t": 5.525,
-  "kind": "whoosh",
-  "gain": 0.0927,
-  "sample": "swish/v39",
-  "role": "transient",
-  "motion": 10,
-  "family": "swish",
-  "event": "the chapter turns at 5.61s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
   "t": 6.075,
   "kind": "card",
   "gain": 0.1469,
@@ -264,18 +252,6 @@
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },
  {
-  "t": 8.005,
-  "kind": "whoosh",
-  "gain": 0.0927,
-  "sample": "swish/v37",
-  "role": "transient",
-  "motion": 18,
-  "family": "swish",
-  "event": "the chapter turns at 8.09s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
   "t": 8.555,
   "kind": "card",
   "gain": 0.1469,
@@ -372,18 +348,6 @@
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },
  {
-  "t": 9.465,
-  "kind": "whoosh",
-  "gain": 0.0927,
-  "sample": "swish/v35",
-  "role": "transient",
-  "motion": 25,
-  "family": "swish",
-  "event": "the chapter turns at 9.54s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
   "t": 10.325,
   "kind": "card",
   "gain": 0.1469,
@@ -428,18 +392,6 @@
   "motion": 29,
   "family": "tail",
   "event": "#b4-you enters",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
-  "t": 11.542,
-  "kind": "tick",
-  "gain": 0.1309,
-  "sample": "tick/v16",
-  "role": "transient",
-  "motion": 31,
-  "family": "tick",
-  "event": "the caption turns",
   "source": "sound/gen.py",
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },
@@ -492,42 +444,6 @@
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },
  {
-  "t": 12.862,
-  "kind": "tick",
-  "gain": 0.1309,
-  "sample": "tick/v31",
-  "role": "transient",
-  "motion": 36,
-  "family": "tick",
-  "event": "the caption turns",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
-  "t": 12.91,
-  "kind": "slam",
-  "gain": 0.1093,
-  "sample": "impact/v34",
-  "role": "body",
-  "motion": 35,
-  "family": "impact",
-  "event": "the accent lands, 12.91s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
-  "t": 12.91,
-  "kind": "tick",
-  "gain": 0.0435,
-  "sample": "impact/v21",
-  "role": "transient",
-  "motion": 35,
-  "family": "impact",
-  "event": "the accent lands, 12.91s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
   "t": 12.93,
   "kind": "boom",
   "gain": 0.0591,
@@ -536,18 +452,6 @@
   "motion": 35,
   "family": "impact",
   "event": "the accent lands, 12.91s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
-  "t": 14.195,
-  "kind": "whoosh",
-  "gain": 0.0927,
-  "sample": "swish/v31",
-  "role": "transient",
-  "motion": 37,
-  "family": "swish",
-  "event": "the chapter turns at 14.28s",
   "source": "sound/gen.py",
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },
@@ -605,18 +509,6 @@
   "gain": 0.0966,
   "sample": "whoosh/v13",
   "role": "body",
-  "motion": 42,
-  "family": "whoosh",
-  "event": "the group arrives, 15.69s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
-  "t": 15.206,
-  "kind": "card",
-  "gain": 0.0343,
-  "sample": "whoosh/v02",
-  "role": "tail",
   "motion": 42,
   "family": "whoosh",
   "event": "the group arrives, 15.69s",
@@ -708,18 +600,6 @@
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },
  {
-  "t": 17.075,
-  "kind": "whoosh",
-  "gain": 0.0927,
-  "sample": "swish/v19",
-  "role": "transient",
-  "motion": 48,
-  "family": "swish",
-  "event": "the chapter turns at 17.16s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
   "t": 18.353,
   "kind": "tick",
   "gain": 0.1309,
@@ -776,30 +656,6 @@
   "motion": 53,
   "family": "tail",
   "event": "#b6-c2 enters",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
-  "t": 19.5,
-  "kind": "card",
-  "gain": 0.1469,
-  "sample": "tail/v08",
-  "role": "tail",
-  "motion": 54,
-  "family": "tail",
-  "event": "the group arrives, 19.38s",
-  "source": "sound/gen.py",
-  "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
- },
- {
-  "t": 19.64,
-  "kind": "card",
-  "gain": 0.1469,
-  "sample": "tail/v12",
-  "role": "tail",
-  "motion": 55,
-  "family": "tail",
-  "event": "#b6-chk enters",
   "source": "sound/gen.py",
   "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"
  },

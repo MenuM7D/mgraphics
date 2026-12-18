@@ -43,7 +43,7 @@ BEATS = [
                ("ph2", "tile", ("icon", "smartphone.svg")), ("arr", "line", ()),
                ("tag", "chip", ("text", "نص ثانية"))],
      "events": [("wave", None, ["ph1", "bub", "ph2"], (0, 120)),
-                ("wave", "الرسالة", ["arr", "tag", "ph2"], (0, 70)),
+                ("wave", "الرسالة", ["arr", "tag", "ph2"], (0, 34)),
                 ("wash", "وتوصل", [])]},
     {"headline": ["تطبيق", "بيبعت وتاني بيستقبل"], "accent": 0,
      "stage": [("wa", "tile", ("icon", "whatsapp.svg")), ("tg", "tile", ("icon", "telegram.svg")),
@@ -77,6 +77,10 @@ BEATS = [
 
 CSS = """
 html, body { --accent:#7C28E4; margin:0; padding:0; width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
+/* the chapter turn is a full-frame inversion in the film's own accent: the reference marks a chapter change with
+   an inversion, and a change the eye can miss is a change the film did not make. 0.4 s wide, peaking on the boundary. */
+.turn { position:absolute; inset:0; opacity:0;
+  background:linear-gradient(168deg, rgba(124,40,228,0.34), rgba(124,40,228,0.18) 60%, rgba(124,40,228,0.30)); }
 #frame { position:absolute; left:0; top:0; width:1080px; height:1920px; overflow:hidden;
   background:linear-gradient(168deg,#FEFAF4 0%,#FBF1E6 62%,#F8DFCB 100%); }
 .washbg { position:absolute; inset:0; background:
@@ -222,6 +226,16 @@ window.setTime = function(t){
       g.querySelector(".l2").innerHTML = l[1] || "";
     }
   });
+  // the chapter turn: a band of the film's accent wipes across the frame on the boundary, so a chapter change is a
+  // change the eye (and the detector) can see, not a card quietly replaced by another card
+  let turn = 0;
+  BEATS.forEach(function(b, i){
+    if(i === 0) return;
+    const d = Math.abs(t - b.t0);
+    if(d < 0.20) turn = Math.max(turn, 1 - d/0.20);
+  });
+  const te = document.getElementById("turn");
+  if(te) te.style.opacity = (turn*0.9).toFixed(3);
   // the timeline: one entry per selector at a time - the last one that has started - so a later entrance cannot
   // blank out an element that is already on screen
   for(const sel in TL_BY){
@@ -291,11 +305,11 @@ def build():
                 continue
             if kind == "wave":
                 items = ["#b%d-%s" % (i + 1, s) for s in sels]
-                ev = motion3.event("wave", at, group=None, items=items,
-                                   item_travel=(0, float(travel[1])), item_scale=(0.86, 1.0))
+                ev = motion3.event("wave", at, group=None, items=items, item_ms=320, gap_ms=80,
+                                   item_travel=(0, float(travel[1]) * 1.5), item_scale=(0.84, 1.0))
                 # the card itself carries the group move, so the beat arrives as one object
-                ev["entries"].insert(0, {"s": "#b%d .card" % (i + 1), "t": round(at, 3), "d": 0.14,
-                                         "e": motion3.ENTER, "p": {"x": [120.0, 0.0], "o": [0.0, 1.0]}})
+                ev["entries"].insert(0, {"s": "#b%d .card" % (i + 1), "t": round(at, 3), "d": 0.16,
+                                         "e": motion3.ENTER, "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}})
             elif kind == "reorder":
                 items = ["#b%d-%s" % (i + 1, s) for s in sels]
                 ev = motion3.event("reorder", at, items=items, travel=(-150.0, 0.0), item_scale=(0.92, 1.0))
@@ -352,7 +366,8 @@ def build():
            "font-weight:700;}\n"
            "@font-face{font-family:'Mono';src:url('assets/fonts/DejaVuSansMono-Bold.ttf') format('truetype');"
            "font-weight:700;}\n" + CSS + "</style>\n</head>\n<body>\n"
-           '<div id="frame"><div class="washbg"></div><div class="grid"></div>\n'
+           '<div id="frame"><div class="washbg"></div><div class="grid"></div>'
+           '<div class="turn" id="turn"></div>\n'
            '<div id="dots"><i></i><i></i><i></i></div><div id="handle">mgraphics</div>\n'
            + "\n".join(head) + '\n<div class="stage">' + "".join(markup) + "</div>\n"
            '<div class="capwrap"><div id="cap"></div></div>\n</div>\n'

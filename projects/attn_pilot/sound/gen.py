@@ -29,7 +29,7 @@ from engine import palette as palmod  # noqa: E402
 from engine import sfx as sfxmod  # noqa: E402
 
 UNDER_DB = 26.0     # the bed under the voice
-GAP_DB = 34.0       # and inside a pause
+GAP_DB = 60.0       # and inside a pause: the bed goes to nothing, so the pause is silence and not a dip
 SFX_GAIN = 0.55
 
 tm = json.load(open(os.path.join(HERE, "timing.json"), encoding="utf-8"))
@@ -70,6 +70,22 @@ os.makedirs(os.path.join(HERE, "sound"), exist_ok=True)
 json.dump(pal, open(os.path.join(HERE, "sound", "palette.json"), "w", encoding="utf-8"),
           ensure_ascii=False, indent=1)
 plan = ms.plan(motions, film="attn_pilot", sfx_gain=SFX_GAIN, pal=pal)
+
+# ---- a pause stays a pause: no cue may start inside one, or within 60 ms before it
+pauses = [(p["t0"], p["t1"]) for p in tm["pauses"]]
+
+
+def in_pause(at):
+    return any(a - 0.06 <= at <= b for a, b in pauses)
+
+
+dropped = [c for c in plan["sfx"] if in_pause(c["at"])]
+plan["sfx"] = [c for c in plan["sfx"] if not in_pause(c["at"])]
+for m in plan["motions"]:
+    if not any(c["motion"] == m["i"] for c in plan["sfx"]):
+        m["silent"] = True
+        m["label"] = (m.get("label") or "") + " - inside a pause, silent by rule"
+print("pauses: %d cue(s) dropped so the silence is real" % len(dropped))
 
 # ---- the cfg the engine mixes from: one scene per beat, each cue at its beat's own zero
 scenes = [{"comp": "scenes/beat_%d.html" % (i + 1), "sfx": []} for i in range(len(beats))]
@@ -192,7 +208,11 @@ for makeup in (0, 2, 4, 6, 8, 10):
     m2 = np.convolve(m2, np.ones(int(0.06 * srv)) / int(0.06 * srv), "same")
     vr = np.sqrt((v2[m2 > 0.5] ** 2).mean()) if (m2 > 0.5).any() else 0.1
     br = np.sqrt(((bed * (g_gap + (g_speech - g_gap) * m2))[m2 > 0.5] ** 2).mean()) + 1e-9
-    mx = v2 + bed * (g_gap + (g_speech - g_gap) * m2) * (vr * 10 ** (-UNDER_DB / 20.0) / br) + cues * SFX_GAIN * 0.9
+    # the cues are muted in the pause as well: a whoosh that starts before the pause rings into it, and a pause the
+    # mix fills is not a pause. 20 ms of ramp, so the cut itself is not a click.
+    kk = int(0.02 * srv)
+    gate = np.clip((np.convolve(m2, np.ones(kk) / kk, "same") - 0.5) * 4.0, 0, 1)
+    mx = v2 + bed * (g_gap + (g_speech - g_gap) * m2) * (vr * 10 ** (-UNDER_DB / 20.0) / br) + cues * gate * SFX_GAIN * 0.9
     pk = np.abs(mx).max() + 1e-9
     mx = mx * (0.89 / pk)
     raw = os.path.join(build, "mix_raw_%d.wav" % makeup)
@@ -227,8 +247,25 @@ if not (-1.4 <= tp1 <= -0.5):
                     "-ac", "2", "-c:a", "pcm_s16le", step], check=True)
     print("peak correction: %+.2f dB" % (gain2 - gain))
 i2, tp2, lra2 = loudness(step)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", step, "-ac", "2", "-ar", "48000",
-                "-c:a", "pcm_s16le", out48], check=True)
+# ---- the pause is silence, applied on the mastered file: every pause gets a 15 ms ramp down to nothing and back.
+# Nothing upstream can fill it, because this runs last and it is the delivered file.
+m48, sr48 = rd(step)
+if m48.ndim > 1:
+    m48 = m48.mean(axis=1)
+hold = np.ones(len(m48), dtype=np.float32)
+for p in tm["pauses"]:
+    a, b = int(p["t0"] * sr48), int(p["t1"] * sr48)
+    hold[a:b] = 0.0
+r = int(0.015 * sr48)
+hold = np.convolve(hold, np.ones(r) / r, "same")
+hold = np.clip(hold * 1.4, 0, 1)
+with wave.open(out48, "wb") as w:
+    w.setnchannels(2)
+    w.setsampwidth(2)
+    w.setframerate(48000)
+    st = np.stack([m48 * hold, m48 * hold], axis=1)
+    w.writeframes((np.clip(st, -1, 1) * 32767).astype("<i2").tobytes())
+print("pauses gated to silence: %d" % len(tm["pauses"]))
 print("master: %.1f LUFS, %.1f dBTP, LRA %.1f" % (i2, tp2, lra2))
 
 # ---- the declaration the sound gates read: one row per cue, with the motion it is on

@@ -22,7 +22,7 @@ def launch(html_path, w, h):
     args = [CHROME, "--headless=new", f"--remote-debugging-port={PORT}", "--remote-allow-origins=*",
             "--hide-scrollbars", "--allow-file-access-from-files", "--disable-gpu", "--no-sandbox",
             "--disable-dev-shm-usage", "--no-first-run", "--no-default-browser-check",
-            "--force-device-scale-factor=1", "--disable-lcd-text", "--font-render-hinting=none",
+            "--force-device-scale-factor=%s" % os.environ.get("MG_DSF", "1"), "--disable-lcd-text", "--font-render-hinting=none",
             f"--window-size={w},{h}", f"--user-data-dir={prof}", "about:blank"]
     log_path = "/tmp/chrome-launch-%d.log" % os.getpid()
     why, code = "", None
