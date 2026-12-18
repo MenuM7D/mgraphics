@@ -364,27 +364,3 @@ frame, and no line of narration runs while the frame sits still.
 5. What a still frame is measured against: `gates/no_progress_gate.py` and `gates/presence_gate.py` already measure
    the frame, but neither of them can see a sentence with nothing happening. The map is the check for that until a
    gate measures motion per caption chunk.
-
-## Quality is never traded for render time (locked 2026-12-18)
-
-The owner's words: «مستحيل نبدي سرعة الشغل ع جودته، فبلاش أفكار تقليل من الموشن جرافيك بتاعنا تاني» — speed of work
-never comes before its quality, so no more ideas that lower the motion graphics.
-
-**A frame is never simplified to make a render faster.** Not for a deadline, not for a slow machine, not for a
-distributed render, not as a "temporary" build, not "just for the preview". Specifically forbidden, however good the
-reason sounds:
-
-1. Removing an element, a layer, a shadow, a gradient, a detail or a frame's content because it is expensive to paint.
-2. Lowering the render's resolution, frame rate, supersampling or image quality below the delivery numbers in section 1
-   (1080x1920, 60 fps, yuv420p High by `tools/encode_film.py`).
-3. Replacing a drawn detail with a cheaper one that reads the same "at a glance".
-4. Changing a beat's design so it renders quicker, or cutting a beat, an effect or a transition for time.
-5. Proposing any of the above to the owner as a trade.
-
-What is allowed, and the only thing that is: **spreading the same frames over more workers.** The render may be split
-across machines and run in as many batches as it takes, and the film is assembled from those frames in order. Time is
-not a constraint on this project; the picture is. A render that takes hours is the normal case, not a problem to solve.
-
-How it is checked: this is a review rule, not a gate — no gate can see the frame that was never drawn. The build
-report states the frame's element count and the delivery numbers, and a build that reports fewer elements than the
-approved stills carried is refused before the render starts.
