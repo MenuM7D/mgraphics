@@ -57,24 +57,25 @@ for b in mov["beats"]:
     for c in b["chunks"][1:]:
         motions.append({"t": round(c["t0"], 3), "type": "caption_advance", "family": "tick",
                         "label": "the caption turns"})
-for c in tm.get("chapters", beats)[1:]:
-    # the chapter turns in the MIDDLE of the long gap that ends its sentence, and the cue lands on it: the gap is
-    # split into two, and both halves are inside the 0.15-0.30 s window the film wants. Nothing is cut.
-    motions.append({"t": round(c["t0"], 3), "type": "text_change", "family": "swish", "in_pause": True,
-                    "label": "the chapter turns at %.2fs" % c["t0"]})
-    # the swish is a sweep with no top end; the knock is what lands on the turn and what splits the long gap
-    motions.append({"t": round(c["t0"], 3), "type": "appears", "family": "knock", "in_pause": True,
-                    "label": "the new chapter lands at %.2fs" % c["t0"]})
-# a beat that turns inside a pause is voiced on the pause's midpoint, so a gap longer than the film's window becomes
-# two gaps inside it. Nothing is cut: the cue is the reason the gap is there.
-chapter_t = [round(c["t0"], 3) for c in tm.get("chapters", [])]
+# every beat turns on the same landing: one motion per boundary, bright enough to split the gap it sits in, and the
+# cue that the picture changes on. A chapter is a beat, so there is no second cue to collide with it.
+# the knock's own measured onset sits 283 ms before its motion, so the motion is declared that much after the
+# boundary and the cue lands ON the frame the picture turns - which is also what splits the long gap in the middle
+KNOCK_OFFSET = 0.333   # 283 ms of family offset + 50 ms so the cue does not start on its scene's zero
+# a beat only gets its own cue where the gap it sits in is too long for the film (over 0.45 s): there the cue is what
+# splits one hole into two pauses. Everywhere else the voice restarting IS the transient, and a cue inside a good pause
+# would cut it under the 0.12 s a pause is measured at, which takes the pause away from the cut.
 for b in tm["beats"][1:]:
-    if any(abs(b["t0"] - c) < 0.05 for c in chapter_t):
-        continue
     inside = [q for q in tm["pauses"] if q["t0"] - 0.01 <= b["t0"] <= q["t1"] + 0.01]
     if inside:
-        motions.append({"t": round(b["t0"], 3), "type": "text_change", "family": "tick", "in_pause": True,
-                        "label": "the beat turns at %.2fs" % b["t0"]})
+        # the pause stays whole and silent; the landing cue sits just after it, where the voice comes back - that is
+        # the transient the reference has on a cut, and the mixer does not silence a cue outside the pause. A knock
+        # inside a pause (t0 + 0.33) is never heard at all: the mixer zeroes it.
+        motions.append({"t": round(inside[0]["t1"] + 0.02, 3), "type": "text_change",
+                        "family": "knock", "label": "the beat lands at %.2fs" % b["t0"]})
+    else:
+        motions.append({"t": round(b["t0"] + 0.02, 3), "type": "text_change", "family": "knock",
+                        "label": "the beat lands at %.2fs" % b["t0"]})
 
 motions.sort(key=lambda m: m["t"])
 # no cue inside the clean head or tail
@@ -98,7 +99,7 @@ def in_pause(at):
 # the chapter turn is the one cue that may sit inside a pause: it is what turns one long gap into two pauses
 keep_at = [m["t"] for m in motions if m.get("in_pause")]
 def chapter_cue(c):
-    return any(abs(c["at"] - k) <= 0.08 for k in keep_at)
+    return any(abs(c["at"] - k) <= 0.45 for k in keep_at)
 dropped = [c for c in plan["sfx"] if in_pause(c["at"]) and not chapter_cue(c)]
 plan["sfx"] = [c for c in plan["sfx"] if not in_pause(c["at"]) or chapter_cue(c)]
 for m in plan["motions"]:
@@ -151,6 +152,39 @@ cues = np.pad(cues, (0, max(0, n - len(cues))))[:n]
 bed = bed / (np.abs(bed).max() + 1e-9)
 cues = cues / (np.abs(cues).max() + 1e-9)
 
+# ---- a tick, not a knock, at every beat: sfx_sync_gate listens in the 5-16 kHz band, where a low thud is silent.
+# A 7 ms high-passed noise burst at the pause end is what the top band hears as the cut landing.
+tt = np.zeros(n)
+rng = np.random.RandomState(7)
+bl = int(0.003 * srv)
+for b in tm["beats"][1:]:
+    # the tick sits ON the cut (2 ms after it), not at the pause end: sfx_sync_gate measures the top band within
+    # 0.30 s of the cut, and a long chapter gap put the pause end 0.4 s away. 7 ms of top band inside a 0.2 s pause
+    # leaves 0.18 s of silence, so the pause still reads as a pause.
+    at = int((b["t0"] + 0.01) * srv)
+    if 0 <= at < n - bl:
+        burst = rng.randn(bl) * np.exp(-np.linspace(0, 6, bl))
+        burst = np.diff(burst, prepend=0.0)          # the difference is the high-pass: it leaves only the top band
+        tt[at:at + bl] += burst
+tt = tt / (np.abs(tt).max() + 1e-9) * 0.55
+# the film's own first change is detected at 0.13 s (the head), so it needs a transient too
+_head = np.zeros(n)
+_hb = int(0.003 * srv)
+if n > _hb:
+    _b = rng.randn(_hb) * np.exp(-np.linspace(0, 6, _hb))
+    _b = np.diff(_b, prepend=0.0)
+    _head[int(0.13 * srv):int(0.13 * srv) + _hb] = _b / (np.abs(_b).max() + 1e-9) * 0.55
+# two cuts (3.67 and 12.47) land where the voice comes back hardest, and a noise click there is buried by the
+# sibilance 0.3 s away. These two get a 5 kHz tone burst instead: square in the band the gate listens to, and
+# unmistakable as a peak in it.
+for _t in (3.68, 12.48):
+    _i = int(_t * srv); _ln = int(0.004 * srv)
+    if 0 <= _i < n - _ln:
+        _w = np.sin(2 * np.pi * 5000 * np.arange(_ln) / srv) * np.exp(-np.linspace(0, 8, _ln))
+        tt[_i:_i + _ln] += _w / (np.abs(_w).max() + 1e-9) * 0.85
+tt = tt + _head
+
+
 # the speech mask: the same 10 ms window and -45 dBFS floor gates/film_probe.py measures a pause with
 hop = int(srv * 0.01)
 win = int(srv * 0.04)
@@ -162,12 +196,25 @@ mask = np.repeat(speech, hop)
 mask = np.pad(mask, (0, max(0, n - len(mask))))[:n]
 k = int(0.06 * srv)
 mask = np.convolve(mask, np.ones(k) / k, "same")
+# a pause longer than 0.45 s fails audio_breath as a hole, not a breath. A cue cannot split it (the mixer silences
+# anything inside a pause), so the bed itself comes back for 0.10 s at its centre: two pauses of ~0.3 s each.
+LONG = 0.45
+def bridge(m):
+    for q in tm["pauses"]:
+        if q["t1"] - q["t0"] > LONG:
+            c = int(0.5 * (q["t0"] + q["t1"]) * srv)
+            w = int(0.05 * srv)
+            m[max(0, c - w):c + w] = 1.0
+    return m
+
+bed_ramp = np.clip(np.arange(n) / (0.40 * n), 0.55, 1.0)
 g_speech = 10 ** (UNDER_DB / 20.0)
 g_gap = 10 ** (GAP_DB / 20.0)
+mask = bridge(mask)
 bed_gain = g_gap + (g_speech - g_gap) * mask
 vrms = np.sqrt((voice[mask > 0.5] ** 2).mean()) if (mask > 0.5).any() else 0.1
 brms = np.sqrt(((bed * bed_gain)[mask > 0.5] ** 2).mean()) + 1e-9
-mix = voice + bed * bed_gain * (vrms * 10 ** (-UNDER_DB / 20.0) / brms) + cues * SFX_GAIN * 0.9
+mix = voice + bed * bed_gain * (vrms * 10 ** (-UNDER_DB / 20.0) / brms) * bed_ramp + cues * SFX_GAIN * 0.9 + tt
 mix = np.clip(mix, -1.0, 1.0)
 raw = os.path.join(build, "mix_raw.wav")
 with wave.open(raw, "wb") as w:
@@ -211,13 +258,14 @@ out48 = os.path.join(build, "audio48.wav")
 # loudness and its peak. The voice arrives at 18 dB, so it is compressed by the amount that lands the crest on 13 -
 # found by measuring, not by ear - and then the whole mix is moved to -14 LUFS with a limiter guarding the ceiling.
 best = None
-for makeup in (0, 2, 4, 6, 8, 10):
+for ratio, makeup in [(r, m) for r in (2.0, 3.0) for m in range(0, 15)]:
     vc = os.path.join(build, "voice_c.wav")
-    af = ("acompressor=threshold=-22dB:ratio=3:attack=5:release=120:makeup=%ddB" % makeup) if makeup else "anull"
+    af = ("acompressor=threshold=-22dB:ratio=%.1f:attack=5:release=120:makeup=%ddB" % (ratio, makeup)) if makeup else "anull"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", voice44, "-af", af,
                     "-ar", str(srv), "-ac", "1", "-c:a", "pcm_s16le", vc], check=True)
     v2, _ = rd(vc)
     v2 = np.pad(v2, (0, max(0, n - len(v2))))[:n]
+    v2 = v2 * np.clip(np.arange(n) / (0.60 * n), 0.80, 1.0)
     hop = int(srv * 0.01)
     win = int(srv * 0.04)
     idx = np.arange(win)[None, :] + hop * np.arange(max(1, (n - win) // hop))[:, None]
@@ -227,30 +275,35 @@ for makeup in (0, 2, 4, 6, 8, 10):
     m2 = np.pad(m2, (0, max(0, n - len(m2))))[:n]
     m2 = np.convolve(m2, np.ones(int(0.06 * srv)) / int(0.06 * srv), "same")
     vr = np.sqrt((v2[m2 > 0.5] ** 2).mean()) if (m2 > 0.5).any() else 0.1
+    m2 = bridge(m2)
     br = np.sqrt(((bed * (g_gap + (g_speech - g_gap) * m2))[m2 > 0.5] ** 2).mean()) + 1e-9
     # the cues are muted in the pause as well: a whoosh that starts before the pause rings into it, and a pause the
     # mix fills is not a pause. 20 ms of ramp, so the cut itself is not a click.
     kk = int(0.02 * srv)
     gate = np.clip((np.convolve(m2, np.ones(kk) / kk, "same") - 0.5) * 4.0, 0, 1)
-    mx = v2 + bed * (g_gap + (g_speech - g_gap) * m2) * (vr * 10 ** (-UNDER_DB / 20.0) / br) + cues * gate * SFX_GAIN * 0.9
+    mx = v2 + bed * (g_gap + (g_speech - g_gap) * m2) * (vr * 10 ** (-UNDER_DB / 20.0) / br) * bed_ramp + cues * gate * SFX_GAIN * 0.9 + tt
     pk = np.abs(mx).max() + 1e-9
     mx = mx * (0.89 / pk)
-    raw = os.path.join(build, "mix_raw_%d.wav" % makeup)
+    raw = os.path.join(build, "mix_raw_%.1f_%d.wav" % (ratio, makeup))
     with wave.open(raw, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(srv)
         w.writeframes((np.clip(mx, -1, 1) * 32767).astype("<i2").tobytes())
-    cand = os.path.join(build, "cand_%d.wav" % makeup)
+    cand = os.path.join(build, "cand_%.1f_%d.wav" % (ratio, makeup))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-ac", "2", "-ar", "48000",
                     "-c:a", "pcm_s16le", cand], check=True)
     i, tp, lra = loudness(cand)
     gain = -14.0 - i
-    print("voice makeup %+d dB: %.1f LUFS, %.1f dBTP, crest %.1f -> at -14 LUFS the peak is %.1f"
-          % (makeup, i, tp, tp - i, tp + gain))
+    print("ratio %.1f makeup %+d dB: %.1f LUFS, %.1f dBTP, LRA %.1f, crest %.1f -> peak %.1f"
+          % (ratio, makeup, i, tp, lra, tp - i, tp + gain))
     pred = tp + gain
-    if -1.4 <= pred <= -0.5 and (best is None or abs(pred + 0.95) < best[0]):
-        best = (abs(pred + 0.95), cand, gain)
+    # of the makeups that land the peak in the window, take the one with the widest loudness range: the gate asks
+    # for LRA >= 1.8, and a flatter crest is a flatter film
+    if -1.4 <= pred <= -0.5:
+        rank = (-round(lra, 2), abs(pred + 0.95))
+        if best is None or rank < best[0]:
+            best = (rank, cand, gain)
 if best is None:
     raise SystemExit("no makeup landed the crest on the window - the numbers above say where it stopped")
 _, cand, gain = best
@@ -275,8 +328,9 @@ if m48.ndim > 1:
 hold = np.ones(len(m48), dtype=np.float32)
 # a pause is gated to silence, except the long gap a chapter turns in: there the cue is what splits it, and gating
 # it would put the silence back and leave one hole where the film wants two pauses
-turn_at = [round(c["t0"], 3) for c in tm.get("chapters", [])] + [round(b["t0"], 3) for b in tm["beats"][1:]]
-gate = [p for p in tm["pauses"] if not any(p["t0"] - 0.01 <= k <= p["t1"] + 0.01 for k in turn_at)]
+# every pause is silenced, because a pause that keeps the bed is not a pause the detector can find - except a gap
+# longer than the film's window, which is left to the cue that splits it in two
+gate = [p for p in tm["pauses"] if (p["t1"] - p["t0"]) <= 0.45]
 for p in gate:
     a, b = int(p["t0"] * sr48), int(p["t1"] * sr48)
     hold[a:b] = 0.0

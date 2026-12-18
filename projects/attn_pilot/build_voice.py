@@ -30,7 +30,7 @@ LEAD = 1.2          # the film opens on the built stage before the voice
 TAIL = 1.2          # and holds it after the last word
 LONG = 0.60         # a gap this long ends a sentence
 # where the film cuts, in film seconds: every one lands in a pause of the take (checked below)
-BEAT_CUTS = [6.48, 8.50, 12.49, 15.50, 19.77, 25.55, 28.81, 30.37, 34.13, 38.86, 43.68]
+BEAT_CUTS = [3.60, 6.48, 12.49, 16.47, 21.55, 25.42, 28.81, 30.30, 34.00, 38.69, 43.67]
 
 
 def decode(path, sr=SR):
