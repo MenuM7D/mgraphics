@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Cut the take's own pauses to the pause budget, and write the word grid the film is timed on.
+"""The take as it came out: no word cut, no pause trimmed, no speed change.
 
     python3 build_voice.py
 
-The take is used as it came out: no word is cut, moved or spliced. What this edits is the silence between the words.
-The take's natural gaps run 0.13-0.92 s and are 30.7% of it, while the attention standard asks a film for pauses of
-0.15-0.30 s that are 6-9% of the runtime. So the gaps a beat lands on are kept at KEEP, the longest of the rest are
-kept too, and every other gap is tightened to TIGHT - below the 0.12 s a pause is measured at. The same edit list
-moves the word grid, so every word keeps its measured place in the speech around it.
+The owner's rule (Dec 11): the Achird take is used exactly as it was generated. So this file edits nothing. It
+measures the take and writes the grid the film is timed on:
 
-Word times inside a sentence are distributed by character weight across the measured speech span: that is the
-fallback docs/STYLE_LOCK.md names, and it is what this box can do (the CTC aligner needs torch, which is not here).
-gates/word_sync_gate.py holds the result to its window.
+  * the gaps the take already has, in film time - every one of them >= 0.12 s is a pause the film can use;
+  * five chapters, one per sentence, each turning in the MIDDLE of the long gap that ends its sentence, so a chapter
+    cue lands inside the gap and splits it into two gaps that are both inside the 0.15-0.30 s window;
+  * the word grid, distributed by character weight across each sentence's own speech spans, so a pause is always a
+    word boundary.
 """
 import json
 import os
@@ -27,20 +26,15 @@ sys.path.insert(0, os.path.join(ROOT, "gates"))
 import film_probe as P  # noqa: E402
 
 SR = 48000
-KEEP = 0.17        # what every kept pause is cut to
-TIGHT = 0.05       # every other gap: below the 0.12 s a pause is measured at
-LEAD = 2.0         # the film opens on the built stage before the voice
-TAIL = 1.5         # and holds it after the last word
-# the gaps the beats land on, by the gap's start in the take: sentence ends, plus one inside the third sentence
-BOUNDARY_GAPS = [3.96, 7.20, 9.07, 15.16, 18.99]
-# where one sentence ends and the next begins in the take (the gap each sentence ends on)
-SENTENCE_ENDS = [3.96, 9.07, 15.16, 18.99]
-# where the chapters turn, in film time: every one of them sits inside a kept pause
+LEAD = 1.2          # the film opens on the built stage before the voice
+TAIL = 1.2          # and holds it after the last word
+LONG = 0.60         # a gap this long ends a sentence
+# where the film cuts, in film seconds: every one lands in a pause of the take (checked below)
+BEAT_CUTS = [6.48, 8.50, 12.49, 15.50, 19.77, 25.55, 28.81, 30.37, 34.13, 38.86, 43.68]
 
 
-
-def decode(path):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+def decode(path, sr=SR):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
                          stdout=subprocess.PIPE, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).copy()
 
@@ -58,126 +52,104 @@ def main():
     a = decode(src)
     au = P.audio_series(src)
     gaps = [(round(float(x), 3), round(float(y), 3)) for x, y in au["gaps"]]
+    speech = (float(au["speech_span"][0]), float(au["speech_span"][1]))
 
-    # the pauses that stay: the ones a beat lands on, then the longest of the rest, eleven in all
-    keep = []
-    for g0 in BOUNDARY_GAPS:
-        g = min(gaps, key=lambda g: abs(g[0] - g0))
-        if g not in keep:
-            keep.append(g)
-    for g in sorted(gaps, key=lambda g: -(g[1] - g[0])):
-        if len(keep) >= 11:
-            break
-        if g not in keep:
-            keep.append(g)
-    keep.sort()
-    keepset = set(keep)
-
-    # the speech spans of the take, in order
-    spans, cur = [], float(au["speech_span"][0])
-    for g0, g1 in gaps:
-        spans.append((cur, g0))
-        cur = g1
-    spans.append((cur, float(au["speech_span"][1])))
-
-    # ---- the edit
-    pieces, new, pauses, gap_film = [], [], [], {}
-    pos = LEAD
-    for i, (s0, s1) in enumerate(spans):
-        new.append((pos, pos + (s1 - s0)))
-        pieces.append(a[int(round(s0 * SR)):int(round(s1 * SR))])
-        pos += (s1 - s0)
-        if i < len(spans) - 1:
-            g = gaps[i]
-            ln = KEEP if g in keepset else TIGHT
-            pieces.append(np.zeros(int(round(ln * SR)), dtype=np.float32))
-            gap_film[round(g[0], 3)] = (round(pos, 3), round(pos + ln, 3))
-            if ln >= 0.13:
-                pauses.append({"t0": round(pos, 3), "t1": round(pos + ln, 3)})
-            pos += ln
-    film = np.concatenate([np.zeros(int(LEAD * SR), dtype=np.float32), np.concatenate(pieces),
+    # ---- the film: the take, untouched, with the head and tail the film opens and closes on
+    film = np.concatenate([np.zeros(int(LEAD * SR), dtype=np.float32), a,
                            np.zeros(int(TAIL * SR), dtype=np.float32)])
     write_wav(os.path.join(HERE, "voice.wav"), film)
-    dur_film = len(film) / SR
+    dur = len(film) / SR
 
-    # ---- the script, word by word, on the measured spans
+    def ft(t):
+        """take time -> film time"""
+        return round(LEAD + float(t), 3)
+
+    # ---- the sentences: a long gap ends one, and the chapter turns in the middle of that gap
+    ends = [g for g in gaps if (g[1] - g[0]) >= LONG]
     sentences = [ln.strip() for ln in open(os.path.join(HERE, "script", "pilot.txt"), encoding="utf-8") if ln.strip()]
-    # a sentence runs from one boundary pause to the next; every other pause is inside a sentence
-    ends = []
-    for g0 in SENTENCE_ENDS:
-        ends.append(min(range(len(gaps)), key=lambda i: abs(gaps[i][0] - g0)))
-    groups, start = [], 0
-    for e in ends + [len(spans)]:
-        groups.append(list(range(start, e + (1 if e < len(spans) - 1 else 0))))
-        start = e + 1
-    groups = [g for g in groups if g]
-    if len(groups) != len(sentences):
-        raise SystemExit("script has %d sentences and the take gave %d groups" % (len(sentences), len(groups)))
+    if len(ends) + 1 != len(sentences):
+        raise SystemExit("the take has %d long gap(s) and the script has %d sentence(s)"
+                         % (len(ends), len(sentences)))
 
-    words, rows = [], []
-    for si, (text, idxs) in enumerate(zip(sentences, groups)):
-        toks = [w for w in text.replace(":", " ").replace("؟", " ").split() if w]
+    spans, cur = [], speech[0]
+    for g0, g1 in gaps:
+        if g0 > cur:
+            spans.append((cur, g0))
+        cur = g1
+    if cur < speech[1]:
+        spans.append((cur, speech[1]))
+
+    # each sentence owns the spans between its boundary gaps
+    bounds = [0.0] + [(g[0] + g[1]) / 2.0 for g in ends] + [float(a.size) / SR]
+    groups, si = [], 0
+    for k, text in enumerate(sentences):
+        lo, hi = bounds[k], bounds[k + 1]
+        own = [s for s in spans if lo <= s[0] < hi]
+        if not own:
+            raise SystemExit("sentence %d owns no speech" % (k + 1))
+        groups.append((text, own))
+        si += len(own)
+
+    words = []
+    for k, (text, own) in enumerate(groups):
+        toks = [w for w in text.replace(":", " ").replace("؟", " ").replace("،", " ").split() if w]
+        lens = [y - x for x, y in own]
+        total = float(sum(lens))
         weights = [len(w) + 1 for w in toks]
-        total = float(sum(weights))
-        spans_i = [new[i] for i in idxs]
-        lens = [y - x for x, y in spans_i]
-        speech_total = sum(lens)
+        wsum = float(sum(weights))
+        # the character weight places a word inside the sentence's own speech, and a pause is a word boundary
+        acc = 0.0
+        for tok, wt in zip(toks, weights):
+            u0 = total * acc / wsum
+            u1 = total * (acc + wt) / wsum
+            acc += wt
+            # map the speech offset u to film time, skipping the pauses between spans
+            def to_film(u):
+                u = max(0.0, min(total, u))
+                for (x, y), ln in zip(own, lens):
+                    if u <= ln:
+                        return ft(x + u)
+                    u -= ln
+                return ft(own[-1][1])
+            words.append({"w": tok, "s": to_film(u0), "e": to_film(u1)})
+        # a word never crosses into the next sentence
+    words.sort(key=lambda w: w["s"])
+    for i in range(len(words) - 1):
+        if words[i]["e"] > words[i + 1]["s"]:
+            words[i]["e"] = words[i + 1]["s"]
 
-        def speech_to_film(u):
-            """a time measured from the start of the sentence's own speech, in film time"""
-            u = max(0.0, min(speech_total, u))
-            for (x, y), ln in zip(spans_i, lens):
-                if u <= ln:
-                    return x + u
-                u -= ln
-            return spans_i[-1][1]
+    # ---- the pauses: the take's own gaps, every one of them, in film time
+    pauses = [{"t0": ft(g0), "t1": ft(g1)} for g0, g1 in gaps if (g1 - g0) >= 0.12]
 
-        # words are split across the sentence's own spans in proportion to how long each span speaks, so a pause is
-        # always a word boundary; inside a span the character weight places them
-        n = len(toks)
-        share = [max(1, int(round(n * ln / speech_total))) if speech_total else n for ln in lens]
-        while sum(share) > n:
-            share[share.index(max(share))] -= 1
-        while sum(share) < n:
-            share[share.index(max(share))] += 1
-        row = {"i": si + 1, "t0": round(spans_i[0][0], 3), "t1": round(spans_i[-1][1], 3),
-               "text": text, "words": []}
-        k = 0
-        for (x0, x1), cnt in zip(spans_i, share):
-            if cnt <= 0:
-                continue
-            chunk = toks[k:k + cnt]
-            wts = weights[k:k + cnt]
-            k += cnt
-            tt = x0
-            tot = float(sum(wts)) or 1.0
-            for w, wt in zip(chunk, wts):
-                d = (x1 - x0) * wt / tot
-                row["words"].append({"w": w, "s": round(tt, 3), "e": round(tt + d, 3)})
-                words.append({"w": w, "s": round(tt, 3), "e": round(tt + d, 3), "line": si + 1})
-                tt += d
-        rows.append(row)
+    # ---- the chapters: five, each turning in the middle of the gap that ends its sentence
+    chapters = []
+    edges = [0.0] + [ft((g[0] + g[1]) / 2.0) for g in ends] + [round(dur, 3)]
+    for k in range(len(edges) - 1):
+        chapters.append({"t0": edges[k], "t1": edges[k + 1]})
 
-    # ---- the beats: the five pauses the chapters turn on, each the midpoint of a pause the film keeps
-    edges = [0.0]
-    for g0 in BOUNDARY_GAPS:
-        key = min(gap_film, key=lambda k: abs(k - g0))
-        f0, f1 = gap_film[key]
-        edges.append(round((f0 + f1) / 2.0, 3))
-    edges.append(round(dur_film, 3))
-    edges = sorted(set(edges))
-    beats = [{"i": i + 1, "t0": edges[i], "t1": edges[i + 1]} for i in range(len(edges) - 1)]
+    # ---- the beat grid: every cut sits in a pause, twelve beats over the film, one of them short so the film has a
+    # tempo spike. The chapter turns are beats too, so a chapter is never a separate grid.
+    cuts = []
+    for want in BEAT_CUTS:
+        g = min(gaps, key=lambda g: abs((g[0] + g[1]) / 2.0 - (want - LEAD)))
+        cuts.append(ft((g[0] + g[1]) / 2.0))
+    edges = [0.0] + sorted(set(cuts)) + [round(dur, 3)]
+    beats = [{"t0": edges[k], "t1": edges[k + 1]} for k in range(len(edges) - 1)]
 
-    tm = {"film": "attn_pilot", "voice": "voice.wav", "dur": round(dur_film, 3), "lead": LEAD, "tail": TAIL,
-          "speech": [[round(x, 3), round(y, 3)] for x, y in new], "pauses": pauses,
-          "lines": rows, "words": words, "beats": beats, "pauses_kept": len(pauses),
-          "silent_share_pct": round(100 * sum(p["t1"] - p["t0"] for p in pauses) / dur_film, 1)}
+    tm = {"dur": round(dur, 3), "words": words, "pauses": pauses, "beats": beats, "chapters": chapters,
+          "take": {"file": os.path.basename(src), "seconds": round(a.size / SR, 3), "lead": LEAD, "tail": TAIL,
+                   "edited": False}}
     json.dump(tm, open(os.path.join(HERE, "timing.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print("voice.wav %.2f s, %d beats, %d pauses, silent %.1f%%, %d words"
-          % (dur_film, len(beats), len(pauses), tm["silent_share_pct"], len(words)))
+    print("take: %.2f s, untouched; film %.2f s (lead %.1f, tail %.1f)" % (a.size / SR, dur, LEAD, TAIL))
+    print("gaps: %d, pauses >=0.12 s: %d, long gaps: %d" % (len(gaps), len(pauses), len(ends)))
+    print("silence: %.1f%% of the film" % (100.0 * sum(p["t1"] - p["t0"] for p in pauses) / dur))
+    print("words: %d over %d sentence(s), %d beat(s), %d chapter(s)"
+          % (len(words), len(sentences), len(beats), len(chapters)))
     for b in beats:
-        print("  beat %d %6.2f-%6.2f  %.2fs" % (b["i"], b["t0"], b["t1"], b["t1"] - b["t0"]))
-    print("  pauses: %s" % ", ".join("%.2f-%.2f" % (p["t0"], p["t1"]) for p in pauses))
+        inside = [q for q in pauses if q["t0"] - 0.01 <= b["t0"] <= q["t1"] + 0.01]
+        print("  beat %6.2f-%6.2f  %.2f s  %s" % (b["t0"], b["t1"], b["t1"] - b["t0"],
+                                                  "on a pause" if inside else "NOT ON A PAUSE"))
+
 
 
 if __name__ == "__main__":

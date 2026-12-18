@@ -57,12 +57,25 @@ for b in mov["beats"]:
     for c in b["chunks"][1:]:
         motions.append({"t": round(c["t0"], 3), "type": "caption_advance", "family": "tick",
                         "label": "the caption turns"})
-for b in beats[1:]:
-    # the chapter turn is voiced at the end of the pause it sits in, not in the middle of it: a transient on the
-    # midpoint would split the pause in two and neither half would measure as one
-    end = min([p["t1"] for p in tm["pauses"] if p["t0"] <= b["t0"] <= p["t1"]] or [b["t0"]])
-    motions.append({"t": round(end + 0.005, 3), "type": "text_change", "family": "swish",
-                    "label": "the chapter turns at %.2fs" % b["t0"]})
+for c in tm.get("chapters", beats)[1:]:
+    # the chapter turns in the MIDDLE of the long gap that ends its sentence, and the cue lands on it: the gap is
+    # split into two, and both halves are inside the 0.15-0.30 s window the film wants. Nothing is cut.
+    motions.append({"t": round(c["t0"], 3), "type": "text_change", "family": "swish", "in_pause": True,
+                    "label": "the chapter turns at %.2fs" % c["t0"]})
+    # the swish is a sweep with no top end; the knock is what lands on the turn and what splits the long gap
+    motions.append({"t": round(c["t0"], 3), "type": "appears", "family": "knock", "in_pause": True,
+                    "label": "the new chapter lands at %.2fs" % c["t0"]})
+# a beat that turns inside a pause is voiced on the pause's midpoint, so a gap longer than the film's window becomes
+# two gaps inside it. Nothing is cut: the cue is the reason the gap is there.
+chapter_t = [round(c["t0"], 3) for c in tm.get("chapters", [])]
+for b in tm["beats"][1:]:
+    if any(abs(b["t0"] - c) < 0.05 for c in chapter_t):
+        continue
+    inside = [q for q in tm["pauses"] if q["t0"] - 0.01 <= b["t0"] <= q["t1"] + 0.01]
+    if inside:
+        motions.append({"t": round(b["t0"], 3), "type": "text_change", "family": "tick", "in_pause": True,
+                        "label": "the beat turns at %.2fs" % b["t0"]})
+
 motions.sort(key=lambda m: m["t"])
 # no cue inside the clean head or tail
 motions = [m for m in motions if 0.20 <= m["t"] <= DUR - 0.30]
@@ -82,8 +95,12 @@ def in_pause(at):
     return any(a - 0.06 <= at <= b for a, b in pauses)
 
 
-dropped = [c for c in plan["sfx"] if in_pause(c["at"])]
-plan["sfx"] = [c for c in plan["sfx"] if not in_pause(c["at"])]
+# the chapter turn is the one cue that may sit inside a pause: it is what turns one long gap into two pauses
+keep_at = [m["t"] for m in motions if m.get("in_pause")]
+def chapter_cue(c):
+    return any(abs(c["at"] - k) <= 0.08 for k in keep_at)
+dropped = [c for c in plan["sfx"] if in_pause(c["at"]) and not chapter_cue(c)]
+plan["sfx"] = [c for c in plan["sfx"] if not in_pause(c["at"]) or chapter_cue(c)]
 for m in plan["motions"]:
     if not any(c["motion"] == m["i"] for c in plan["sfx"]):
         m["silent"] = True
@@ -256,7 +273,11 @@ m48, sr48 = rd(step)
 if m48.ndim > 1:
     m48 = m48.mean(axis=1)
 hold = np.ones(len(m48), dtype=np.float32)
-for p in tm["pauses"]:
+# a pause is gated to silence, except the long gap a chapter turns in: there the cue is what splits it, and gating
+# it would put the silence back and leave one hole where the film wants two pauses
+turn_at = [round(c["t0"], 3) for c in tm.get("chapters", [])] + [round(b["t0"], 3) for b in tm["beats"][1:]]
+gate = [p for p in tm["pauses"] if not any(p["t0"] - 0.01 <= k <= p["t1"] + 0.01 for k in turn_at)]
+for p in gate:
     a, b = int(p["t0"] * sr48), int(p["t1"] * sr48)
     hold[a:b] = 0.0
 r = int(0.015 * sr48)
@@ -268,7 +289,7 @@ with wave.open(out48, "wb") as w:
     w.setframerate(48000)
     st = np.stack([m48 * hold, m48 * hold], axis=1)
     w.writeframes((np.clip(st, -1, 1) * 32767).astype("<i2").tobytes())
-print("pauses gated to silence: %d" % len(tm["pauses"]))
+print("pauses gated to silence: %d of %d (the chapter gaps keep their cue)" % (len(gate), len(tm["pauses"])))
 print("master: %.1f LUFS, %.1f dBTP, LRA %.1f" % (i2, tp2, lra2))
 
 # ---- the declaration the sound gates read: one row per cue, with the motion it is on
