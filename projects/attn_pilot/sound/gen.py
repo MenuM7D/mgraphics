@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""The pilot's sound: the voice, a bed that gets out of the way, and one cue per motion, through the engine.
+
+    python3 sound/gen.py
+
+Every cue comes from the motion table (`sound/motion_sound.json` via `engine/motion_sound.py`): this file names no
+sound. The motions are the film's own - mk.py writes them to build/motions3.json - plus the caption turning and the
+chapter turn, which are motions too.
+
+Two numbers are the attention standard's and they are set here on purpose:
+
+  * the bed sits `UNDER_DB` under the voice (the earlier film sat 18 dB under it, which is a bed you hear all the way
+    through), and it drops to `GAP_DB` inside the voice's own pauses, so a pause is a pause and not a dip;
+  * the master lands at -14.0 LUFS with its true peak between -1.4 and -0.5 dBFS and a loudness range of 1.8 LU or
+    more, which is what gates/audio_ceiling_gate.py reads.
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+from engine import motion_sound as ms  # noqa: E402
+from engine import palette as palmod  # noqa: E402
+from engine import sfx as sfxmod  # noqa: E402
+
+UNDER_DB = 26.0     # the bed under the voice
+GAP_DB = 34.0       # and inside a pause
+SFX_GAIN = 0.55
+
+tm = json.load(open(os.path.join(HERE, "timing.json"), encoding="utf-8"))
+mov = json.load(open(os.path.join(HERE, "build", "motions3.json"), encoding="utf-8"))
+beats = tm["beats"]
+DUR = float(tm["dur"])
+
+# ---- the motions: every element entrance, every wash, and the two turns the picture makes on its own
+motions = []
+for ev in mov["events"]:
+    if ev["kind"] == "wash":
+        motions.append({"t": round(ev["t"], 3), "type": "state_swap", "family": "impact",
+                        "label": "the accent lands, %.2fs" % ev["t"]})
+        continue
+    fam = "whoosh" if ev["kind"] == "reorder" else "tail"
+    mtype = "moves" if ev["kind"] == "reorder" else "appears"
+    motions.append({"t": round(ev["t"], 3), "type": mtype, "family": fam,
+                    "label": "the group arrives, %.2fs" % ev["t"]})
+    # the wave: each item is its own arrival, on its own 60-90 ms step
+    for k, sel in enumerate(ev["items"]):
+        at = round(ev["t"] + (ev["hold_ms"] + ev["gap_ms"] * k) / 1000.0, 3)
+        motions.append({"t": at, "type": "appears", "family": "tail", "label": "%s enters" % sel})
+# the caption turning to its next chunk, and the chapter turning over: a cut with a transient on it
+for b in mov["beats"]:
+    for c in b["chunks"][1:]:
+        motions.append({"t": round(c["t0"], 3), "type": "caption_advance", "family": "tick",
+                        "label": "the caption turns"})
+for b in beats[1:]:
+    motions.append({"t": round(b["t0"], 3), "type": "text_change", "family": "swish",
+                    "label": "the chapter turns at %.2fs" % b["t0"]})
+motions.sort(key=lambda m: m["t"])
+# no cue inside the clean head or tail
+motions = [m for m in motions if 0.20 <= m["t"] <= DUR - 0.30]
+
+pal = palmod.build("attn_pilot")
+palmod.record(pal)
+os.makedirs(os.path.join(HERE, "sound"), exist_ok=True)
+json.dump(pal, open(os.path.join(HERE, "sound", "palette.json"), "w", encoding="utf-8"),
+          ensure_ascii=False, indent=1)
+plan = ms.plan(motions, film="attn_pilot", sfx_gain=SFX_GAIN, pal=pal)
+
+# ---- the cfg the engine mixes from: one scene per beat, each cue at its beat's own zero
+scenes = [{"comp": "scenes/beat_%d.html" % (i + 1), "sfx": []} for i in range(len(beats))]
+for c in plan["sfx"]:
+    for i, b in enumerate(beats):
+        if b["t0"] <= c["at"] < b["t1"]:
+            scenes[i]["sfx"].append({"at": round(c["at"] - b["t0"], 3), "k": c["k"], "g": c["g"]})
+            break
+cfg = {"name": "attn_pilot",
+       "music": {"files": ["projects/attn_pilot/assets/music/attn_bed.wav"],
+                 "under_db": UNDER_DB, "gap_db": GAP_DB, "eq_cut": 0.68, "duck": 0.92},
+       "scenes": scenes, "palette": pal, "sfx_gain": SFX_GAIN, "no_final_riser": True,
+       "absolute_levels": True, "skip_master": True}
+tl = {"starts": [round(b["t0"], 3) for b in beats],
+      "durs": [round(b["t1"] - b["t0"], 3) for b in beats],
+      "lead": [0.0] * len(beats), "total": round(DUR, 3)}
+build = os.path.join(HERE, "build")
+voice44 = os.path.join(build, "voice44.wav")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(HERE, "voice.wav"),
+                "-ar", "44100", "-ac", "1", voice44], check=True)
+sfxmod.mix(cfg, Path(build), tl, voice44)
+
+# ---- the bed, mixed here so its two levels are exact: UNDER_DB under the voice, and GAP_DB down inside a pause
+import wave
+import numpy as np
+
+
+def rd(path):
+    w = wave.open(str(path))
+    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+    if w.getnchannels() > 1:
+        x = x.reshape(-1, w.getnchannels()).mean(1)
+    return x, w.getframerate()
+
+
+voice, srv = rd(voice44)
+bed, srb = rd(os.path.join(HERE, "assets", "music", "attn_bed.wav"))
+cues, src = rd(os.path.join(build, "sfx.wav"))
+assert srv == srb == src, (srv, srb, src)
+n = len(voice)
+bed = np.pad(bed, (0, max(0, n - len(bed))))[:n]
+cues = np.pad(cues, (0, max(0, n - len(cues))))[:n]
+bed = bed / (np.abs(bed).max() + 1e-9)
+cues = cues / (np.abs(cues).max() + 1e-9)
+
+# the speech mask: the same 10 ms window and -45 dBFS floor gates/film_probe.py measures a pause with
+hop = int(srv * 0.01)
+win = int(srv * 0.04)
+idx = np.arange(win)[None, :] + hop * np.arange(max(1, (n - win) // hop))[:, None]
+idx = idx[idx[:, -1] < n]
+db = 20 * np.log10(np.sqrt((voice[idx] ** 2).mean(axis=1)) + 1e-9)
+speech = (db > -45.0).astype(np.float32)
+mask = np.repeat(speech, hop)
+mask = np.pad(mask, (0, max(0, n - len(mask))))[:n]
+k = int(0.06 * srv)
+mask = np.convolve(mask, np.ones(k) / k, "same")
+g_speech = 10 ** (UNDER_DB / 20.0)
+g_gap = 10 ** (GAP_DB / 20.0)
+bed_gain = g_gap + (g_speech - g_gap) * mask
+vrms = np.sqrt((voice[mask > 0.5] ** 2).mean()) if (mask > 0.5).any() else 0.1
+brms = np.sqrt(((bed * bed_gain)[mask > 0.5] ** 2).mean()) + 1e-9
+mix = voice + bed * bed_gain * (vrms * 10 ** (-UNDER_DB / 20.0) / brms) + cues * SFX_GAIN * 0.9
+mix = np.clip(mix, -1.0, 1.0)
+raw = os.path.join(build, "mix_raw.wav")
+with wave.open(raw, "wb") as w:
+    w.setnchannels(1)
+    w.setsampwidth(2)
+    w.setframerate(srv)
+    w.writeframes((mix * 32767).astype("<i2").tobytes())
+mix = raw
+
+mix = os.path.join(build, "mix.wav")
+
+# ---- the master: -14 LUFS, the true peak in the window the gate reads, and the range it asks for
+def loudness(path):
+    err = subprocess.run(["ffmpeg", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"],
+                         capture_output=True).stderr.decode("utf-8", "replace")
+    import re
+    def last(pat):
+        f = re.findall(pat, err)
+        return float(f[-1]) if f else None
+    return (last(r"I:\s+(-?\d+\.\d+)\s+LUFS"), last(r"Peak:\s+(-?\d+\.\d+)\s+dBFS"),
+            last(r"LRA:\s+(-?\d+\.\d+)\s+LU"))
+
+
+def loudness(path):
+    err = subprocess.run(["ffmpeg", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"],
+                         capture_output=True).stderr.decode("utf-8", "replace")
+    import re
+    def last(pat):
+        f = re.findall(pat, err)
+        return float(f[-1]) if f else None
+    return (last(r"I:\s+(-?\d+\.\d+)\s+LUFS"), last(r"Peak:\s+(-?\d+\.\d+)\s+dBFS"),
+            last(r"LRA:\s+(-?\d+\.\d+)\s+LU"))
+
+
+# The master is one chain with one number to find: the voice is made denser first (a film at -14 LUFS with a -0.9 dBFS
+# true peak has 13 dB of crest, and this voice arrives with 18), then the whole mix is peak-normalised into the window
+# gates/audio_ceiling_gate.py reads. The search moves the voice's makeup and re-renders from the untouched stems, so a
+# pass never measures its own output.
+out48 = os.path.join(build, "audio48.wav")
+# One number decides the chain: the crest. A film at -14 LUFS whose true peak sits at -1.0 dBFS has 13 dB between its
+# loudness and its peak. The voice arrives at 18 dB, so it is compressed by the amount that lands the crest on 13 -
+# found by measuring, not by ear - and then the whole mix is moved to -14 LUFS with a limiter guarding the ceiling.
+best = None
+for makeup in (0, 2, 4, 6, 8, 10):
+    vc = os.path.join(build, "voice_c.wav")
+    af = ("acompressor=threshold=-22dB:ratio=3:attack=5:release=120:makeup=%ddB" % makeup) if makeup else "anull"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", voice44, "-af", af,
+                    "-ar", str(srv), "-ac", "1", "-c:a", "pcm_s16le", vc], check=True)
+    v2, _ = rd(vc)
+    v2 = np.pad(v2, (0, max(0, n - len(v2))))[:n]
+    hop = int(srv * 0.01)
+    win = int(srv * 0.04)
+    idx = np.arange(win)[None, :] + hop * np.arange(max(1, (n - win) // hop))[:, None]
+    idx = idx[idx[:, -1] < n]
+    db = 20 * np.log10(np.sqrt((v2[idx] ** 2).mean(axis=1)) + 1e-9)
+    m2 = np.repeat((db > -45.0).astype(np.float32), hop)
+    m2 = np.pad(m2, (0, max(0, n - len(m2))))[:n]
+    m2 = np.convolve(m2, np.ones(int(0.06 * srv)) / int(0.06 * srv), "same")
+    vr = np.sqrt((v2[m2 > 0.5] ** 2).mean()) if (m2 > 0.5).any() else 0.1
+    br = np.sqrt(((bed * (g_gap + (g_speech - g_gap) * m2))[m2 > 0.5] ** 2).mean()) + 1e-9
+    mx = v2 + bed * (g_gap + (g_speech - g_gap) * m2) * (vr * 10 ** (-UNDER_DB / 20.0) / br) + cues * SFX_GAIN * 0.9
+    pk = np.abs(mx).max() + 1e-9
+    mx = mx * (0.89 / pk)
+    raw = os.path.join(build, "mix_raw_%d.wav" % makeup)
+    with wave.open(raw, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(srv)
+        w.writeframes((np.clip(mx, -1, 1) * 32767).astype("<i2").tobytes())
+    cand = os.path.join(build, "cand_%d.wav" % makeup)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-ac", "2", "-ar", "48000",
+                    "-c:a", "pcm_s16le", cand], check=True)
+    i, tp, lra = loudness(cand)
+    gain = -14.0 - i
+    print("voice makeup %+d dB: %.1f LUFS, %.1f dBTP, crest %.1f -> at -14 LUFS the peak is %.1f"
+          % (makeup, i, tp, tp - i, tp + gain))
+    pred = tp + gain
+    if -1.4 <= pred <= -0.5 and (best is None or abs(pred + 0.95) < best[0]):
+        best = (abs(pred + 0.95), cand, gain)
+if best is None:
+    raise SystemExit("no makeup landed the crest on the window - the numbers above say where it stopped")
+_, cand, gain = best
+# the gain moves the mix to -14 LUFS; the limiter is a guard, not a leveller (level=0), so it does not lift the peak
+step = os.path.join(build, "mastered.wav")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cand,
+                "-af", "volume=%.2fdB,alimiter=limit=0.8913:level=0:attack=1:release=40,aresample=48000" % gain,
+                "-ac", "2", "-c:a", "pcm_s16le", step], check=True)
+i1, tp1, _ = loudness(step)
+if not (-1.4 <= tp1 <= -0.5):
+    gain2 = gain + (-1.0 - tp1)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cand,
+                    "-af", "volume=%.2fdB,alimiter=limit=0.8913:level=0:attack=1:release=40,aresample=48000" % gain2,
+                    "-ac", "2", "-c:a", "pcm_s16le", step], check=True)
+    print("peak correction: %+.2f dB" % (gain2 - gain))
+i2, tp2, lra2 = loudness(step)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", step, "-ac", "2", "-ar", "48000",
+                "-c:a", "pcm_s16le", out48], check=True)
+print("master: %.1f LUFS, %.1f dBTP, LRA %.1f" % (i2, tp2, lra2))
+
+# ---- the declaration the sound gates read: one row per cue, with the motion it is on
+rows = []
+for c in plan["sfx"]:
+    rows.append({"t": round(c["at"], 3), "kind": c["k"], "gain": round(10 ** (float(c["gain_db"]) / 20.0), 4),
+                 "sample": c.get("sample"), "role": c.get("role"), "motion": c.get("motion"),
+                 "family": c.get("family"), "event": plan["motions"][c["motion"]]["label"],
+                 "source": "sound/gen.py",
+                 "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json"})
+json.dump(rows, open(os.path.join(HERE, "sound", "cues.json"), "w", encoding="utf-8"),
+          ensure_ascii=False, indent=1)
+json.dump(plan, open(os.path.join(build, "motions.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("motions %d, cues %d, silent %d, master %s" % (len(plan["motions"]), len(plan["sfx"]), len(plan["silent"]), out48))

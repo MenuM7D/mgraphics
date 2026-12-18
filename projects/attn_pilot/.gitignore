@@ -1,0 +1,6 @@
+frames/
+build/
+out/
+voice.wav
+voice_raw.wav
+*.mp4

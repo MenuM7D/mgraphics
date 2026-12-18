@@ -43,6 +43,10 @@
     "wa_tg": {
       "status": "current",
       "reason": "the WhatsApp vs Telegram film, built by projects/wa_tg/mk.py from timing.json; its voice is declared in projects/wa_tg/sources.json and supplied at build time, so the source gates rebuild it where that voice is present and skip it where it is not."
+    },
+    "attn_pilot": {
+      "status": "current",
+      "reason": "the attention-standard pilot: the film the eleven new gates are proved on. Its take is generated per build and never committed, so the source gates rebuild it only where the voice is present."
     }
   }
 }
