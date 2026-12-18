@@ -1,0 +1,342 @@
+{
+ "film": "film.html",
+ "image_policy": "smart",
+ "scenes": [
+  {
+   "beat": 1,
+   "kind": "pair",
+   "comp": "scenes/beat_1.html",
+   "text": "واتساب وتيليجرام الاتنين <span class=\"accent\">شات</span> واتساب وتيليجرام، الاتنين شات، بس كل واحد فيهم أحسن في حاجة مختلفة.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "kind": "count",
+   "comp": "scenes/beat_2.html",
+   "text": "تيليجرام <span class=\"accent\">200 ألف</span> عضو نبدأ بالأرقام: تيليجرام الجروب بتاعه بياخد لحد 200 ألف عضو.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "kind": "small",
+   "comp": "scenes/beat_3.html",
+   "text": "واتساب <span class=\"accent\">1024</span> عضو واتساب الجروب بتاعه لحد 1024 عضو.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "kind": "flow",
+   "comp": "scenes/beat_4.html",
+   "text": "جروب بآلاف؟ <span class=\"accent\">تيليجرام</span> يعني جروب بآلاف الأعضاء؟ تيليجرام.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 5,
+   "kind": "files",
+   "comp": "scenes/beat_5.html",
+   "text": "الملفات الاتنين <span class=\"accent\">2 جيجا</span> والملفات: الاتنين بياخدوا ملف لحد 2 جيجا.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 6,
+   "kind": "premium",
+   "comp": "scenes/beat_6.html",
+   "text": "تيليجرام بريميوم <span class=\"accent\">4 جيجا</span> بس تيليجرام مع البريميوم بيوصل 4 جيجا.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 7,
+   "kind": "cloud",
+   "comp": "scenes/beat_7.html",
+   "text": "تيليجرام <span class=\"accent\">كلاود</span> والفرق التاني إن تيليجرام كلاود، تفتح حسابك من أي جهاز وتلاقي كل حاجة.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 8,
+   "kind": "linked",
+   "comp": "scenes/beat_8.html",
+   "text": "واتساب مربوط <span class=\"accent\">بجهازك</span> واتساب مربوط بجهازك الأساسي، وتقدر تفتحه على أجهزة مرتبطة.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 9,
+   "kind": "encrypt",
+   "comp": "scenes/beat_9.html",
+   "text": "واتساب <span class=\"accent\">مشفّر</span> من الأول الخصوصية: واتساب مشفّر من الأول لكل المحادثات.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 10,
+   "kind": "server",
+   "comp": "scenes/beat_10.html",
+   "text": "تيليجرام <span class=\"accent\">على السيرفر</span> تيليجرام الشاتات العادية بتتخزن على السيرفر، والتشفير الكامل في السيكرت شات والمكالمات.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 11,
+   "kind": "fork",
+   "comp": "scenes/beat_11.html",
+   "text": "الخصوصية أولوية <span class=\"accent\">واتساب</span> أسهل فلو الخصوصية أولوية، واتساب أسهل، ولو عايز سيكرت شات، تيليجرام عنده.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 12,
+   "kind": "egypt",
+   "comp": "scenes/beat_12.html",
+   "text": "في مصر الناس على <span class=\"accent\">واتساب</span> وفي مصر، الناس اللي بتكلمهم كل يوم على واتساب.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 13,
+   "kind": "tgrows",
+   "comp": "scenes/beat_13.html",
+   "text": "تيليجرام قنوات <span class=\"accent\">وجروبات</span> وملفات وتيليجرام للقنوات والجروبات الكبيرة والملفات.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 14,
+   "kind": "summary",
+   "comp": "scenes/beat_14.html",
+   "text": "واتساب للناس وتيليجرام <span class=\"accent\">للحاجة الكبيرة</span> الخلاصة: واتساب للناس، وتيليجرام للحاجة الكبيرة.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  }
+ ]
+}
