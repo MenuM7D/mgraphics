@@ -1,44 +1,48 @@
 {
- "rule": "Every project declares its state here. The preflight measures the current ones and the fixture; an archived project is printed with its reason and skipped; a project directory with no entry fails the run, so a new project cannot appear without saying what it is. A newly scaffolded project is current by default and gets its entry when it is created.",
- "projects": {
-  "nvidia72_pre": {
-   "status": "archived",
-   "reason": "pre-rule film: its sound/gen.py voices the film itself instead of going through engine/sfx.py, and its declared mix uses kinds outside the engine's set (chime, glass, page, swell, tap). The owner approved that film as it is, so it is not re-voiced and not rebuilt; it stays as the film the identity and sourcing rules were built on, and the gates no longer measure it."
-  },
-  "reel_ref_clone": {
-   "status": "current",
-   "reason": "the reference clone; film12.html is the base every mk.py film is generated from",
-   "pre_rule_files": {
-    "film.html": "the older clone film, kept for reference. It predates the identity strip and the accent rule, so the gates do not measure it: gates/motion.json declares film12.html as this project's film and the gates read that. Do not measure film.html, do not treat it as the deliverable."
-   }
-  },
-  "shopping3": {
-   "status": "current",
-   "reason": "the shopping film, four stage objects, voiced by the engine and its library"
-  },
-  "pilot_20s": {
-   "status": "archived",
-   "reason": "the 20 s pilot on the HyperFrames path: layout.json + scenes + build/hf, no film.html and no mk.py, so the gates that read a film cannot measure it. Kept as the card-system reference its STATUS.md describes."
-  },
-  "starter": {
-   "status": "archived",
-   "reason": "a scaffold demo (gen_config.py + scenes + audio + script), no film.html and no mk.py - it shows the config shape, it is not a film"
-  },
-  "_starter": {
-   "status": "archived",
-   "reason": "the underscore scaffold: RUNBOOK.card.json + scenes + style.json and no config.json, so not even the config gates have a subject in it"
-  },
-  "chain-demo": {
-   "status": "archived",
-   "reason": "a demo of a declared chain (config.json + scenes + audio), no film.html, no mk.py"
-  },
-  "interaction-demo": {
-   "status": "archived",
-   "reason": "a demo of an interaction chain (config.json + scenes + audio), no film.html, no mk.py"
-  },
-  "chat_apps": {
-   "status": "current",
-   "reason": "the second film on the sound system: seven beats, one take, scored from the motion table through engine/motion_sound.py and its own palette (cinematic-dark). Its voice file is not in the repo, so CI measures its source gates and rebuilds the mix where the take is present."
+  "rule": "Every project declares its state here. The preflight measures the current ones and the fixture; an archived project is printed with its reason and skipped; a project directory with no entry fails the run, so a new project cannot appear without saying what it is. A newly scaffolded project is current by default and gets its entry when it is created.",
+  "projects": {
+    "nvidia72_pre": {
+      "status": "archived",
+      "reason": "pre-rule film: its sound/gen.py voices the film itself instead of going through engine/sfx.py, and its declared mix uses kinds outside the engine's set (chime, glass, page, swell, tap). The owner approved that film as it is, so it is not re-voiced and not rebuilt; it stays as the film the identity and sourcing rules were built on, and the gates no longer measure it."
+    },
+    "reel_ref_clone": {
+      "status": "current",
+      "reason": "the reference clone; film12.html is the base every mk.py film is generated from",
+      "pre_rule_files": {
+        "film.html": "the older clone film, kept for reference. It predates the identity strip and the accent rule, so the gates do not measure it: gates/motion.json declares film12.html as this project's film and the gates read that. Do not measure film.html, do not treat it as the deliverable."
+      }
+    },
+    "shopping3": {
+      "status": "current",
+      "reason": "the shopping film, four stage objects, voiced by the engine and its library"
+    },
+    "pilot_20s": {
+      "status": "archived",
+      "reason": "the 20 s pilot on the HyperFrames path: layout.json + scenes + build/hf, no film.html and no mk.py, so the gates that read a film cannot measure it. Kept as the card-system reference its STATUS.md describes."
+    },
+    "starter": {
+      "status": "archived",
+      "reason": "a scaffold demo (gen_config.py + scenes + audio + script), no film.html and no mk.py - it shows the config shape, it is not a film"
+    },
+    "_starter": {
+      "status": "archived",
+      "reason": "the underscore scaffold: RUNBOOK.card.json + scenes + style.json and no config.json, so not even the config gates have a subject in it"
+    },
+    "chain-demo": {
+      "status": "archived",
+      "reason": "a demo of a declared chain (config.json + scenes + audio), no film.html, no mk.py"
+    },
+    "interaction-demo": {
+      "status": "archived",
+      "reason": "a demo of an interaction chain (config.json + scenes + audio), no film.html, no mk.py"
+    },
+    "chat_apps": {
+      "status": "current",
+      "reason": "the second film on the sound system: seven beats, one take, scored from the motion table through engine/motion_sound.py and its own palette (cinematic-dark). Its voice file is not in the repo, so CI measures its source gates and rebuilds the mix where the take is present."
+    },
+    "wa_tg": {
+      "status": "current",
+      "reason": "the WhatsApp vs Telegram film, built by projects/wa_tg/mk.py from timing.json; its voice is declared in projects/wa_tg/sources.json and supplied at build time, so the source gates rebuild it where that voice is present and skip it where it is not."
+    }
   }
- }
 }
