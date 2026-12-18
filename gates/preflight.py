@@ -66,6 +66,17 @@ GATES = [
     "element_collision_gate.py", # no line of type sits on a card that is not its own
     "sound_gate.py",            # a narrated film ships with a bed and cues, and the mix keeps the hierarchy
     "word_sync_gate.py",        # every word on screen appears on its measured start in the take
+    "rhythm_gate.py",              # the attention standard: measured against the reference's own numbers
+    "cut_on_pause_gate.py",        # the attention standard: measured against the reference's own numbers
+    "audio_breath_gate.py",        # the attention standard: measured against the reference's own numbers
+    "audio_ceiling_gate.py",       # the attention standard: measured against the reference's own numbers
+    "motion_mass_gate.py",         # the attention standard: measured against the reference's own numbers
+    "entrance_choreography_gate.py", # the attention standard: measured against the reference's own numbers
+    "settle_gate.py",              # the attention standard: measured against the reference's own numbers
+    "safe_area_gate.py",           # the attention standard: measured against the reference's own numbers
+    "text_density_gate.py",        # the attention standard: measured against the reference's own numbers
+    "sfx_sync_gate.py",            # the attention standard: measured against the reference's own numbers
+    "ducking_gate.py",             # the attention standard: measured against the reference's own numbers
 ]
 
 FIXTURE = "fixtures/two_beats"
@@ -132,6 +143,25 @@ def standing_down(pdir, gate):
     return missing
 
 
+# ADVISORY: the eleven gates of the attention standard run, print, and count in the coverage table, but a FAIL is not a
+# failure of the build yet. The two proof films were made before the standard existed, so their numbers answer a
+# question nobody asked them at the time. The owner's call (2026-12-18): stage 1 registers the measurement, stage 2
+# renders a film to the standard, and the rule flips to blocking then. Nothing here is silently skipped: an advisory
+# verdict is printed with its numbers and marked ADVISORY in the table, and the flip is deleting the name from this set.
+ADVISORY = {
+    "rhythm_gate.py",
+    "cut_on_pause_gate.py",
+    "audio_breath_gate.py",
+    "audio_ceiling_gate.py",
+    "motion_mass_gate.py",
+    "entrance_choreography_gate.py",
+    "settle_gate.py",
+    "safe_area_gate.py",
+    "text_density_gate.py",
+    "sfx_sync_gate.py",
+    "ducking_gate.py",
+}
+
 GATE_TIMEOUT = int(os.environ.get("MG_GATE_TIMEOUT", "240"))
 
 # The proof film is the contract; a delivered film is a record. A gate is blocking on the golden pilot, because a gate
@@ -180,6 +210,23 @@ def run_gate(gate, project, quiet=False):
     return rc
 
 
+def rhythm_report(subj, pdir):
+    """Print the reference table for a subject's film.
+
+    The same measurements the gates make, side by side with the baseline the reference film gave us, so a number can be
+    read next to what it is being compared to instead of only as a verdict. Cheap: film_probe caches per film, and the
+    gates in this run have already measured it.
+    """
+    cands = sorted(glob.glob(os.path.join(pdir, "*.mp4"))) or sorted(glob.glob(os.path.join(pdir, "out", "*.mp4")))
+    if not cands:
+        return
+    film = max(cands, key=os.path.getmtime)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "rhythm_report.py"), film],
+                       capture_output=True, text=True)
+    print("\n# rhythm report: %s" % subj)
+    print((r.stdout or r.stderr).rstrip())
+
+
 def statuses():
     p = os.path.join(ROOT, "projects", "status.json")
     if not os.path.exists(p):
@@ -217,6 +264,8 @@ FIXTURE_SUBJECTS = [
     ("fixtures/captioned", None),          # captions and a measured take, so word_sync_gate runs somewhere
     ("fixtures/golden", None),             # a real encoded film, so deliverable_gate measures a real file
     ("fixtures/golden_pilot", "render"),   # the proof film for the gates that score the delivered picture
+    ("fixtures/soundcheck", "render"),     # a second delivered film: engine sound, a real palette, the real master
+                                           # chain, built by fixtures/soundcheck/make_soundcheck.py before this run
     # the motion-sound fixture: build/motions.json, the per-cue stems, mix-events.json and mix.wav, built by
     # fixtures/motion_sound/make_mix.py before this run. Those files are build output and are never committed, so
     # without this subject motion_cue, cue_family and cue_offset had nothing to measure on a checkout at all.
@@ -313,6 +362,11 @@ def main():
                 else:
                     rc, out = run_gate(g, subj, quiet=True)
                 log.append(out.rstrip())
+                if rc not in (0, 77) and g in ADVISORY:
+                    log.append("ADVISORY %s: measured, not fatal while the attention standard is stage 1 "
+                               "(gates/preflight.py ADVISORY)" % g)
+                    row[g] = "advise"
+                    continue
                 if rc not in (0, 77) and recorded(g, subj):
                     log.append("RECORDED %s: the findings above are recorded, not fatal - the proof film is the "
                                "contract, a delivered film is a record" % g)
@@ -334,6 +388,8 @@ def main():
         # a verdict, which is the trade this job exists to make.
         results = [measure(subj) for subj in subjects]
         for subj, row, log in results:
+            if stage in (None, "", "all", "render"):
+                rhythm_report(subj, pdir_of(subj))
             print("\n" + "#" * 70 + "\n# %s\n" % subj)
             print(log)
             for g, v in row.items():
@@ -349,13 +405,17 @@ def main():
             for s in subjects:
                 v = row.get(s, "skip")
                 cells += {"pass": "run", "FAIL": "FAIL", "skip": "-", "record": "rec",
-                          "standdown": "down"}.get(v, v).ljust(15)
+                          "standdown": "down", "advise": "adv"}.get(v, v).ljust(15)
             print(g.ljust(24) + cells)
             if "FAIL" in row.values():
                 failed.append(g)
-            if not any(v in ("pass", "FAIL") for v in row.values()):
+            if not any(v in ("pass", "FAIL", "advise") for v in row.values()):
                 never.append(g)
         print("=" * 78)
+        advisories = [(g, s2, row.get(s2)) for g in sorted(ADVISORY) for s2 in subjects
+                      if (row := table.get(g, {})).get(s2) == "advise"]
+        for g, s2, v in advisories:
+            print("ADVISORY (measured, not fatal yet): %s on %s - stage 1 of the attention standard" % (g, s2))
         downs = [(g, s2, why) for (g, s2), why in sorted(STANDDOWN.items()) if s2 in subjects]
         for g, s2, why in downs:
             print("STAND-DOWN (documented, not a pass): %s on %s - %s" % (g, s2, why))

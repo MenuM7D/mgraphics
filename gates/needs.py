@@ -34,6 +34,20 @@ NEEDS = {
     # the delivered audio format is measured on the delivered file and nothing else, so it is a render gate: with no
     # mp4 in the project there is no format to read, and the golden fixture is the reference master, not a delivery
     "audio_format_gate.py":  {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    # the attention standard (2026-12-18): eleven gates that measure a delivered film against the reference's own
+    # numbers. They read the mp4 and nothing else, so they are render gates: with no film in the subject there is
+    # nothing to measure and the subject stands down with its reason.
+    "rhythm_gate.py":               {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "cut_on_pause_gate.py":         {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "audio_breath_gate.py":         {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "audio_ceiling_gate.py":        {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "motion_mass_gate.py":          {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "entrance_choreography_gate.py":{"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "settle_gate.py":               {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "safe_area_gate.py":            {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "text_density_gate.py":         {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "sfx_sync_gate.py":             {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "ducking_gate.py":              {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     # no line of narration runs over a still frame: measured on the delivered file and on its caption chunks
     "still_frame_gate.py":   {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "sync_gate.py":          {"all": ["build/motions.json", "build/stems"]},
