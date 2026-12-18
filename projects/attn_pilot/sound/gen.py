@@ -63,10 +63,6 @@ for b in beats[1:]:
     end = min([p["t1"] for p in tm["pauses"] if p["t0"] <= b["t0"] <= p["t1"]] or [b["t0"]])
     motions.append({"t": round(end + 0.005, 3), "type": "text_change", "family": "swish",
                     "label": "the chapter turns at %.2fs" % b["t0"]})
-    # and it lands on something: the swish is a sweep with no top end, so the turn also gets a bright knock on the
-    # same beat, which is what puts a transient where the picture changes (gates/sfx_sync_gate.py)
-    motions.append({"t": round(end + 0.005, 3), "type": "appears", "family": "knock",
-                    "label": "the new chapter lands at %.2fs" % b["t0"]})
 motions.sort(key=lambda m: m["t"])
 # no cue inside the clean head or tail
 motions = [m for m in motions if 0.20 <= m["t"] <= DUR - 0.30]

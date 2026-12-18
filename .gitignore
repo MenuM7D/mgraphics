@@ -24,3 +24,7 @@ fixtures/soundcheck/build/
 
 # built by fixtures/motion_sound/make_mix.py: build output, never committed
 fixtures/*/build/
+
+# the film itself is not tracked: what is committed is the tools, the rules, the lessons and the docs
+projects/*/film.html
+projects/*/mk.py
