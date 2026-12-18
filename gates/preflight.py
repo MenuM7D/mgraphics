@@ -231,6 +231,10 @@ FIXTURE_SUBJECTS = [
 STANDDOWN = {
     ("ink_gate.py", "fixtures/golden"):
         "a 1.5 s encoded fixture: too thin to carry reference-grade ink (0.052 of the scene band at 0.50 s, floor 0.090)",
+    ("audio_format_gate.py", "fixtures/golden"):
+        "the reference master as the reference keeps it: 24 kHz mono, 1.5 s. It is the film the style is measured "
+        "against, not a delivery, and re-encoding it would move the numbers every other gate compares to. The "
+        "delivery format is proved on the golden pilot, which ships 48 kHz stereo like every film since 2026-12-18",
     ("ink_gate.py", "fixtures/soundcheck"):
         "a 4.5 s soundcheck built for loudness: it carries no composition to measure ink on",
 }

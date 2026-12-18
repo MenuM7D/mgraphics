@@ -94,7 +94,7 @@ def main():
         def mux(track):
             return ["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", track,
                     "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                    "-shortest", out]
+                    "-ar", "48000", "-ac", "2", "-shortest", out]
 
         subprocess.run(mux(audio), check=True)
         # the AAC encode moves the level a few tenths of a dB, so the delivered file is measured and corrected until

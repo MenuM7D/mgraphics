@@ -72,7 +72,8 @@ subprocess.run(["ffmpeg", "-v", "error", "-y",
                 "-f", "lavfi", "-i", "color=c=0x141210:s=1080x1920:r=60:d=%s" % DUR,
                 "-i", str(audio),
                 "-t", str(DUR), "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-                "-r", "60", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out)], check=True)
+                "-r", "60", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+                "-shortest", str(out)], check=True)
 (build / "timeline.json").write_text(json.dumps({"total": DUR, "fps": 60}, indent=1) + "\n", encoding="utf-8")
 (build / "render-provenance.json").write_text(json.dumps({
     "mode": "delivery", "frames": int(DUR * 60), "fps": 60, "size": [1080, 1920],

@@ -104,7 +104,10 @@ def encode(frames, audio, out, fps, crf, preset, segment, cache=None):
     # one segment needs no concat demuxer, and this ffmpeg build refuses one on some inputs: mux it directly.
     source = ['-i', str(segs[0])] if len(segs) == 1 else ['-f', 'concat', '-safe', '0', '-i', str(listing)]
     subprocess.run(['ffmpeg', '-v', 'error', *source, '-i', str(audio),
-                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
+                    # the delivery format is the tool's job, not the caller's: 48 kHz stereo AAC, the same on every
+                    # film, because the mix renders mono at 44.1 kHz for its own measurement and that is not a delivery
+                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
+                    '-shortest', '-movflags', '+faststart',
                     '-y', str(out)], check=True)
     pix, profile = assert_deliverable(out)
     print(f'{out}: {pix} {profile}, {total} frames')
