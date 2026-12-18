@@ -145,7 +145,7 @@ MARKUP = [
     # 6  and with Premium the Telegram file is twice the size
     ('<div class="b6">'
      + el("tg", "بس", '<div class="col">' + tile("tg", 176) + filechip("4 GB", 34)
-          + '<span class="chip prem">Premium</span></div>', dy="-30")
+          + '<span class="chip prem">بريميوم</span></div>', dy="-30")
      + el("wa", "تيليجرام", '<div class="col dim">' + tile("wa", 150) + filechip("2 GB", 26) + '</div>', dy="-30")
      + '</div>'),
 
