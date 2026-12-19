@@ -2,7 +2,7 @@
 """The test film's mix: one calm bed under the twelve seconds, an object cue on each of the four,
 a transient on each of the three cuts. Code-generated through the engine's own synth, so it is deterministic.
 
-    python3 mix.py            -> build/mix.wav (48 kHz stereo), build/mix.json (what was placed where)
+    python3 sound/gen.py      -> build/mix.wav (48 kHz stereo), build/mix.json (what was placed where)
 
 The picture does not depend on this file: the frames render without it, and the mix is muxed last.
 """
@@ -10,7 +10,7 @@ import json, subprocess, sys, wave
 from pathlib import Path
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 from engine import synth  # noqa: E402
@@ -59,7 +59,9 @@ def cue(at, kind, g, why, **p):
     put(mixbuf, synth.sfx(kind, seed=len(cues) + 3, **p), at, g)
     cues.append({"t": round(at, 3), "kind": kind, "gain": g, "event": why,
                  "family": FAMILY.get(kind, "tail"), "sample": kind,
-                 "source": "engine/synth.py", "why": why, "params": p or None})
+                 "source": "sound/gen.py",
+                 "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
+                 "why": why, "params": p or None})
 
 mixbuf = np.zeros(n)
 # object 1: the voice itself, its own loudness filling the frame

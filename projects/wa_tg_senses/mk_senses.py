@@ -156,7 +156,16 @@ html = """<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><
 @font-face { font-family:"Cairo"; src:url("assets/fonts/Cairo-Black.ttf") format("truetype"); font-weight:900; font-display:block; }
 @font-face { font-family:"Mono"; src:url("assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
 @font-face { font-family:"Kufi"; src:url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+html, body { --accent:#7C28E4; }
 html,body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; font-family:Cairo; }
+/* The top strip is the channel's identity, never browser chrome: no dots, no traffic lights, no window shape. The mark
+   is a short accent rule whose colour comes from the film's own --accent. One definition, copied from the locked strip. */
+#dots { display:none !important; }
+#handle { position:absolute; left:0; right:0; text-align:right; top:172px; padding-right:251px;
+  font-family:"Kufi",sans-serif; font-weight:700; font-size:30px; line-height:1; color:#171211; letter-spacing:0;
+  direction:ltr; unicode-bidi:isolate; z-index:7; }
+#handle:before { content:""; position:absolute; right:176px; top:14px; width:46px; height:3px; border-radius:2px;
+  background:var(--accent, #7C28E4); }
 body::before { content:""; position:fixed; inset:0; z-index:0;
   background:radial-gradient(120% 80% at 78% 8%, rgba(255,196,140,0.40), rgba(255,222,196,0.10) 45%, rgba(254,250,244,0) 70%),
              radial-gradient(90% 60% at 12% 96%, rgba(255,214,170,0.32), rgba(254,250,244,0) 62%); }
@@ -166,7 +175,7 @@ section.on { opacity:1; }
 .head { position:absolute; z-index:5; left:65px; right:65px; top:250px; text-align:center; font-family:Cairo; font-weight:900;
   font-size:88px; line-height:1.30; color:#171211;
   text-shadow:0 3px 0 rgba(255,252,248,0.98), 0 0 18px rgba(255,252,248,1), 0 0 40px rgba(255,252,248,0.92), 0 16px 38px rgba(120,78,48,0.40); }
-.head .ac { color:#7C28E4; }
+.head .ac { color:var(--accent, #7C28E4); }
 .cap { position:absolute; z-index:5; left:34px; right:34px; bottom:130px; text-align:center; font-family:Kufi; font-weight:700;
   font-size:38px; line-height:1.45; color:#171211;
   text-shadow:0 3px 0 rgba(255,252,248,0.96), 0 0 24px rgba(255,252,248,0.95), 0 14px 34px rgba(120,78,48,0.34); }
@@ -206,7 +215,7 @@ section.on { opacity:1; }
 .rule { display:block; width:300px; height:3px; margin:34px auto 26px; background:linear-gradient(90deg, rgba(124,40,228,0), #7C28E4, rgba(124,40,228,0)); }
 .dt { font-family:Kufi; font-weight:700; font-size:58px; color:#7C28E4; }
 </style></head><body>
-""" + "\n".join(body) + """
+""" + '<div id="handle">@mesh3arf.official</div>' + "\n".join(body) + """
 <script>
 const secs = Array.from(document.querySelectorAll("section"));
 function seg(t,a,b){ return Math.max(0, Math.min(1, (t-a)/(b-a))); }

@@ -12,7 +12,8 @@
    "event": "object 1, the take's loudness arrives",
    "family": "subdrop",
    "sample": "boom",
-   "source": "engine/synth.py",
+   "source": "sound/gen.py",
+   "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
    "why": "object 1, the take's loudness arrives"
   },
   {
@@ -22,7 +23,8 @@
    "event": "cut 1",
    "family": "whoosh",
    "sample": "whoosh",
-   "source": "engine/synth.py",
+   "source": "sound/gen.py",
+   "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
    "why": "cut 1"
   },
   {
@@ -32,7 +34,8 @@
    "event": "object 2, the camera view",
    "family": "whoosh",
    "sample": "whoosh",
-   "source": "engine/synth.py",
+   "source": "sound/gen.py",
+   "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
    "why": "object 2, the camera view"
   },
   {
@@ -42,7 +45,8 @@
    "event": "cut 2",
    "family": "tick",
    "sample": "click",
-   "source": "engine/synth.py",
+   "source": "sound/gen.py",
+   "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
    "why": "cut 2"
   },
   {
@@ -52,7 +56,8 @@
    "event": "object 3, the playhead lands",
    "family": "knock",
    "sample": "pop",
-   "source": "engine/synth.py",
+   "source": "sound/gen.py",
+   "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
    "why": "object 3, the playhead lands"
   },
   {
@@ -62,7 +67,8 @@
    "event": "cut 3",
    "family": "whoosh",
    "sample": "whoosh",
-   "source": "engine/synth.py",
+   "source": "sound/gen.py",
+   "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
    "why": "cut 3"
   },
   {
@@ -72,7 +78,8 @@
    "event": "object 4, the name",
    "family": "impact",
    "sample": "ding",
-   "source": "engine/synth.py",
+   "source": "sound/gen.py",
+   "licence": "original work: synthesised by this project's script through engine/synth.py, no third-party sample",
    "why": "object 4, the name"
   }
  ]
