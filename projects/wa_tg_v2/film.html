@@ -18,7 +18,7 @@ html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; --
    rule and a violet film gets a violet one. Owner, 12 Dec 2026. This block is the one definition of the strip;
    a project's mk.py copies it into the film it writes and does not invent its own. */
 #dots { display:none !important; }
-#handle { position:absolute; left:0; right:0; text-align:right; top:269px; padding-right:251px;
+#handle { position:absolute; left:0; right:0; text-align:right; top:172px; padding-right:251px;
   font-family:"Kufi",sans-serif; font-weight:700; font-size:30px; line-height:1; color:#171211; letter-spacing:0;
   direction:ltr; unicode-bidi:isolate; }
 #handle:before { content:""; position:absolute; right:176px; top:14px; width:46px; height:3px; border-radius:2px;
@@ -479,29 +479,32 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
 (function(){
   const f = window.setTime;
   /* the light sweep is masked to the card: the paper wash is the approved look and never changes */
-  /* ---- the full-frame pilot: no container, contrast from type, glow and a scrim that reads as light ---- */
+  /* ---- shot 5: full frame, no container. Every number here is read from style.tokens.json ---- */
+  const T5 = {"orbX": 540, "orbY": 880, "orbR": 110, "ringIn": [200, 110], "ringOut": [120, 200], "scanX": [240, 840], "scanY": 880, "labelY": 1120, "labelH": 120, "labelX": [[710, 1015], [370, 690], [65, 350]]};
+  const S5 = {"x1": 65, "x2": 1015, "y1": 269, "y2": 1248, "labelY": 1120};
   const st = document.createElement("style");
   st.textContent = `
   .b5x { position:absolute; inset:0; }
-  .b5x .scrim { position:absolute; left:0; right:0; top:120px; height:470px;
-    background:radial-gradient(ellipse at 50% 42%, rgba(254,250,244,0.96) 0%, rgba(254,250,244,0.78) 42%, rgba(254,250,244,0) 74%); }
-  .b5x .orbwrap { position:absolute; left:540px; top:900px; width:0; height:0; }
-  .b5x .orb { position:absolute; left:-190px; top:-190px; width:380px; height:380px; border-radius:50%;
+  /* no scrim: the ring field is bounded by the token file so it never reaches the headline or a label. A scrim over
+     the whole text column washed the headline grey - the pilot's own defect, one layer down. */
+  .b5x .scrim { display:none; }
+  .b5x .orbwrap { position:absolute; left:${T5.orbX}px; top:${T5.orbY}px; width:0; height:0; }
+  .b5x .orb { position:absolute; left:${-T5.orbR}px; top:${-T5.orbR}px; width:${2*T5.orbR}px; height:${2*T5.orbR}px; border-radius:50%;
     background:radial-gradient(circle at 36% 30%, #B98BF5, #7C28E4 58%, #4A0E9C);
-    box-shadow:0 34px 90px rgba(124,40,228,0.38), inset 0 -12px 34px rgba(0,0,0,0.28); }
-  .b5x .arc { position:absolute; border:3px solid rgba(124,40,228,0.50); border-radius:50%; }
-  .b5x .emit { position:absolute; border:3px solid rgba(23,18,17,0.30); border-radius:50%; }
-  .b5x .scan { position:absolute; left:-330px; width:660px; height:4px;
-    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.9), rgba(124,40,228,0));
-    box-shadow:0 0 26px rgba(124,40,228,0.65); }
-  .b5x .sen { position:absolute; font-family:Kufi; opacity:0; }
-  .b5x .sen b { display:block; font-size:40px; font-weight:700; color:#171211;
-    text-shadow:0 3px 0 rgba(255,252,248,0.9), 0 12px 34px rgba(120,78,48,0.45); }
-  .b5x .sen span { display:block; margin-top:6px; font-size:25px; font-weight:700; color:#6E625A;
-    text-shadow:0 2px 0 rgba(255,252,248,0.85), 0 8px 22px rgba(120,78,48,0.35); }
-  .b5x .s1 { left:70px; top:735px; }
-  .b5x .s2 { right:70px; top:1085px; text-align:right; }
-  .b5x .s3 { left:70px; top:1300px; }
+    box-shadow:0 24px 64px rgba(124,40,228,0.34), inset 0 -10px 26px rgba(0,0,0,0.26); }
+  .b5x .arc { position:absolute; border:4px solid rgba(124,40,228,0.62); border-radius:50%; }
+  .b5x .emit { position:absolute; border:4px solid rgba(23,18,17,0.34); border-radius:50%; }
+  .b5x .scan { position:absolute; left:${T5.scanX[0] - T5.orbX}px; width:${T5.scanX[1] - T5.scanX[0]}px; height:4px;
+    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.85), rgba(124,40,228,0));
+    box-shadow:0 0 22px rgba(124,40,228,0.55); }
+  .b5x .sen { position:absolute; opacity:0; font-family:Kufi; }
+  .b5x .sen b { display:block; font-size:44px; font-weight:700; color:#171211;
+    text-shadow:0 3px 0 rgba(255,252,248,0.92), 0 12px 30px rgba(120,78,48,0.40); }
+  .b5x .sen span { display:block; margin-top:4px; font-size:24px; font-weight:700; color:#5C5049;
+    text-shadow:0 2px 0 rgba(255,252,248,0.88), 0 8px 20px rgba(120,78,48,0.30); }
+  .b5x .s1 { left:${T5.labelX[0][0]}px; width:${T5.labelX[0][1] - T5.labelX[0][0]}px; top:${T5.labelY}px; text-align:right; }
+  .b5x .s2 { left:${T5.labelX[1][0]}px; width:${T5.labelX[1][1] - T5.labelX[1][0]}px; top:${T5.labelY}px; text-align:center; }
+  .b5x .s3 { left:${T5.labelX[2][0]}px; width:${T5.labelX[2][1] - T5.labelX[2][0]}px; top:${T5.labelY}px; text-align:left; }
   `;
   document.head.appendChild(st);
   const sweeps = [];
@@ -537,14 +540,14 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         if(orb) orb.style.transform = "scale(" + (1 + 0.030 * Math.sin(tl * 2.2)).toFixed(4) + ")";
         stage.querySelectorAll(".arc").forEach(function(a, k){
           const pr = ((tl * 0.55) + k / 3) % 1;
-          const r = 520 - 270 * pr;
+          const r = T5.ringIn[0] - (T5.ringIn[0] - T5.ringIn[1]) * pr;
           a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
           a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
           a.style.opacity = (Math.sin(Math.PI * pr) * 0.85).toFixed(3);
         });
         stage.querySelectorAll(".emit").forEach(function(a, k){
           const pr = ((tl * 0.95) + k / 3) % 1;
-          const r = 200 + 250 * pr;
+          const r = T5.ringOut[0] + (T5.ringOut[1] - T5.ringOut[0]) * pr;
           a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
           a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
           a.style.opacity = ((1 - pr) * 0.75).toFixed(3);
@@ -552,7 +555,7 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         const sc = stage.querySelector(".scan");
         if(sc){
           const pr = (tl * 0.42) % 1;
-          sc.style.top = (-200 + 400 * pr).toFixed(1) + "px";
+          sc.style.top = (-T5.orbR + 2 * T5.orbR * pr).toFixed(1) + "px";
           sc.style.opacity = (Math.sin(Math.PI * pr) * 0.95).toFixed(3);
         }
         const starts = [0.36, 1.46, 2.76];

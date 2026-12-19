@@ -103,7 +103,9 @@ MARKUP = [
     # 4
     ('<div class="b4">' + el("o4", "الموديل", '<div class="card"><div class="chip on" style="font-size:40px">GPT-Live-1.2</div><div class="row"><div class="chip">18 ديسمبر</div></div></div>', dy="0") + '</div>'),
 
-    # 5 - full frame, no card: one object and three senses working on it from three directions
+    # 5 - full frame, no card: one object and three senses on it from three directions. Every number in this shot
+    # comes from style.tokens.json (shot5 + safe): the ring field is bounded so no ring can enter the headline or the
+    # labels, which is what decoration_under_text_gate measures.
     ('<div class="b5">' + el("o5", "full-duplex", (
         '<div class="b5x">'
         '<div class="scrim"></div>'
@@ -575,7 +577,7 @@ def main():
             return m.group(0).replace('data-t="%s"' % m.group(2), 'data-t="%.3f"' % min(float(m.group(2)), span["t0"] + lead))
         html = re.sub(r'class="el ([a-z0-9]+)" data-t="([0-9.]+)"', _clamp, html)
         leaves = {}
-        for m in re.finditer(r'class="(el|lf) ([a-z0-9]+)" data-t="([0-9.]+)"', html):
+        for m in re.finditer(r'class="(el|lf) ([a-z0-9]+)" data-t="(-?[0-9.]+)"', html):
             (roles if m.group(1) == "el" else leaves)[m.group(2)] = float(m.group(3))
         cues = {}
         for key, w in CUES.get(i + 1, {}).items():
