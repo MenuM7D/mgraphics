@@ -11,6 +11,8 @@ import json
 import os
 import sys
 
+import _decl
+
 import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +30,57 @@ def _film():
     return "film.html"
 
 
+def _ink(path):
+    """Is there anything on the frame inside the content area? One number, no dependencies beyond ffmpeg."""
+    import subprocess
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "crop=1080:1116:0:269,scale=64:64",
+                        "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        return None
+    a = r.stdout
+    return (max(a) - min(a)) > 24          # a flat ground has no ink; anything drawn on it moves the range
+
+
 def main():
+    shots = _decl.shots(PROJECT)
+    if shots:
+        frames = os.path.join(PROJECT, "frames")
+        if not os.path.isdir(frames):
+            print("FAIL shot-enter: no frames to measure - the shot has not been rendered")
+            return 1
+        print("shot      opens   first ink   empty middle")
+        fails, checked = [], 0
+        for x in shots:
+            first = None
+            f = int(round(x["t0"] * 60))
+            for k in range(f, f + int(round(SHOT_ENTER * 60)) + 1):
+                pth = os.path.join(frames, "f%05d.png" % k)
+                if not os.path.exists(pth):
+                    continue
+                if _ink(pth):
+                    first = k / 60.0
+                    break
+            if first is None:
+                fails.append("shot %d: nothing on screen in the first %.2f s of the shot - the middle is empty"
+                             % (x["shot"], SHOT_ENTER))
+                continue
+            checked += 1
+            empty = first - x["t0"]
+            print("%3d  %7.2f  %8.2f   %+.2f s%s" % (x["shot"], x["t0"], first, empty,
+                                                     "" if empty <= SHOT_ENTER + 1e-6 else "   <-- FAIL"))
+            if empty > SHOT_ENTER + 1e-6:
+                fails.append("shot %d: the object enters %.2f s after the shot opens (limit %.2f s)"
+                             % (x["shot"], empty, SHOT_ENTER))
+        if checked == 0:
+            print("FAIL shot-enter: measured no shot at all - a pass over nothing is not a pass")
+            return 1
+        if fails:
+            print("\nGATE shot-enter: FAIL - %d problem(s)" % len(fails))
+            for m in fails:
+                print("  - " + m)
+            return 1
+        print("\nGATE shot-enter: PASS - %d shots measured on the frames, every one carrying ink when it opens" % checked)
+        return 0
     src = open(os.path.join(ROOT, PROJECT, _film()), encoding="utf-8").read()
     i = src.index("const BEATS = ")
     beats = json.loads(src[i + len("const BEATS = "):src.index(";\nconst WORDS", i)])

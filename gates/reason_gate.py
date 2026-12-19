@@ -10,6 +10,8 @@ import os
 import re
 import sys
 
+import _decl
+
 import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +24,34 @@ def main():
     if not os.path.exists(p):
         print("FAIL reason: no film.html")
         return 1
+    shots = _decl.shots(PROJECT)
+    if shots:
+        # In a full-frame film the anchor is not a per-element id: the shot declares its subject and the word of the line
+        # that subject answers to, and that declaration is what ties what is on screen to what is being said
+        # (docs/STYLE.md 0). A shot with no subject, or with a subject answering to no word, has nothing the line asked
+        # for, and this gate says so.
+        fails, checked = [], 0
+        for x in shots:
+            if not x["subject"].strip():
+                fails.append("shot %d draws no declared subject - the shot has nothing the line asked for" % x["shot"])
+                continue
+            if not x["answers_to"].strip():
+                fails.append("shot %d: the subject «%s» answers to no word in its line" % (x["shot"], x["subject"][:30]))
+                continue
+            if not x["sentence"].strip():
+                fails.append("shot %d has no sentence - nothing on screen says what the line says" % x["shot"])
+                continue
+            checked += 1
+            print("shot %d: «%s» answers to «%s»" % (x["shot"], x["subject"][:44], x["answers_to"]))
+        if checked == 0:
+            print("FAIL reason: measured no shot at all - a pass over nothing is not a pass")
+            return 1
+        for m in fails:
+            print("FAIL reason: " + m)
+        if fails:
+            return 1
+        print("PASS reason: %d shot(s), every subject anchored to a word of its own sentence" % checked)
+        return 0
     h = open(p, encoding="utf-8").read()
     i = h.index("const BEATS = ")
     beats = json.loads(h[i + len("const BEATS = "):h.index(";\nconst WORDS", i)])

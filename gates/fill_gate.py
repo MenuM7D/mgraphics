@@ -50,8 +50,19 @@ def main():
                   % time.strftime("%H:%M:%S", time.localtime(newest)))
             return 1
     import numpy as np
+    tk = tokens()
+    safe = tk["safe"]
+    cap = tk.get("caption") or {}
+    # The frame is measured inside the content area: from the top safe inset down to the platform-UI line, which is where
+    # the app's own chrome begins on a 9:16 short. The band below that line is reserved on purpose and is not emptiness
+    # to fill (main, 20 Dec 2026). The line is read from the tokens, not decided here, and it is printed with the band it
+    # excluded so the exclusion is visible in every run.
+    y1 = int(safe["y1"])
+    ui = int(cap["y"]) if cap.get("approvedOutsideBox") else int(safe["y2"])
     data = json.load(open(tl, encoding="utf-8"))
     fails, checked = [], 0
+    print("fill: measuring y %d to %d (platform-UI line from tokens.caption.y); the band below %d is excluded"
+          % (y1, ui, ui))
     for i, (s, d) in enumerate(zip(data["starts"], data["durs"]), start=1):
         for k in range(SAMPLES):
             t = s + d * (0.20 + 0.60 * k / max(1, SAMPLES - 1))
@@ -62,15 +73,17 @@ def main():
             h, w = a.shape
             paper = int(np.median(a[0:8, 0:8]))
             ink = np.abs(a - paper) > TOL
-            rows = np.where(ink.any(axis=1))[0]
-            cols = np.where(ink.any(axis=0))[0]
+            r1, r2 = int(y1 / 1920 * h), int(ui / 1920 * h)
+            band = ink[r1:r2, :]
+            rows = np.where(band.any(axis=1))[0]
+            cols = np.where(band.any(axis=0))[0]
             if len(rows) == 0:
-                fails.append("beat %d %.2fs: the frame is empty" % (i, t))
+                fails.append("beat %d %.2fs: the content area is empty" % (i, t))
                 continue
             checked += 1
             top_px = rows[0] / h * 1920
-            bot_px = (h - 1 - rows[-1]) / h * 1920
-            edges = sum([cols[0] <= 2, cols[-1] >= w - 3, rows[0] <= 2, rows[-1] >= h - 3])
+            bot_px = (band.shape[0] - 1 - rows[-1]) / h * 1920
+            edges = sum([cols[0] <= 2, cols[-1] >= w - 3, rows[0] <= 1, rows[-1] >= band.shape[0] - 2])
             if top_px > dead or bot_px > dead:
                 fails.append("beat %d %.2fs: empty band top %.0f px / bottom %.0f px (limit %d)"
                              % (i, t, top_px, bot_px, dead))
@@ -83,7 +96,7 @@ def main():
         print("FAIL fill: " + m)
     if fails:
         return 1
-    print("PASS fill: %d frames, no dead band over %d px and two edges touched" % (checked, dead))
+    print("PASS fill: %d frames inside y %d-%d, no dead band over %d px and two edges touched" % (checked, y1, ui, dead))
     return 0
 
 

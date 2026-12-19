@@ -11,6 +11,7 @@ import os
 import re
 import sys
 
+import _decl
 import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +23,13 @@ def main():
     if not os.path.exists(p):
         print("FAIL silhouette: no film.html")
         return 1
+    shots = _decl.shots(PROJECT)
+    if shots:
+        # A full-frame film declares its shots next to it. The silhouette of a shot is its declared subject and the object
+        # that draws it: two shots with the same subject are one silhouette however differently they are framed, and a
+        # camera move never makes a new one (docs/STYLE.md 0).
+        sigs = ["%s|%s" % ((x["object"] or {}).get("selector", ""), x["subject"]) for x in shots]
+        return _judge(sigs)
     h = open(p, encoding="utf-8").read()
     i = h.index("const BEATS = ")
     beats = json.loads(h[i + len("const BEATS = "):h.index(";\nconst WORDS", i)])
@@ -32,6 +40,10 @@ def main():
         # the signature is the shape vocabulary, not the text: strip the per-beat ids
         sig = ",".join(c.split()[0] for c in classes if c and not re.match(r"^[a-z]\d+$", c.split()[0]))
         sigs.append(sig)
+    return _judge(sigs)
+
+
+def _judge(sigs):
     fails = []
     run = 1
     for k in range(1, len(sigs)):
