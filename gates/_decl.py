@@ -26,6 +26,7 @@ def shots(project):
             "t0": float(s.get("t0") or 0.0),
             "t1": float(s.get("t1") or 0.0),
             "sentence": s.get("sentence") or "",
+            "kind": (s.get("kind") or "").strip().lower(),
             "subject": s.get("subject") or "",
             "answers_to": s.get("answers_to") or "",
             "object": s.get("object") or {},

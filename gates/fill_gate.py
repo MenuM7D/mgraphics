@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 
+import _decl
 import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,6 +61,11 @@ def main():
     y1 = int(safe["y1"])
     ui = int(cap["y"]) if cap.get("approvedOutsideBox") else int(safe["y2"])
     data = json.load(open(tl, encoding="utf-8"))
+    # A beat declares whether it is a scene or a title. The edge clause exists to catch a subject stranded in air; a title
+    # is centred by form, so the clause does not apply to it. The kind is read from the film's own declaration and printed
+    # on every run, so no film can quietly reclassify a weak scene as a title: a beat that declares no kind fails here
+    # rather than being guessed (main, 20 Dec 2026).
+    decl = {x["shot"]: x.get("kind") or "" for x in (_decl.shots(PROJECT) or [])}
     fails, checked = [], 0
     print("fill: measuring y %d to %d (platform-UI line from tokens.caption.y); the band below %d is excluded"
           % (y1, ui, ui))
@@ -87,8 +93,15 @@ def main():
             if top_px > dead or bot_px > dead:
                 fails.append("beat %d %.2fs: empty band top %.0f px / bottom %.0f px (limit %d)"
                              % (i, t, top_px, bot_px, dead))
-            if edges < 2:
-                fails.append("beat %d %.2fs: ink touches %d edge(s), the shot needs 2" % (i, t, edges))
+            kind = decl.get(i, "") if decl else ""
+            clause = "empty-band only" if kind == "title" else "empty-band + two-edges"
+            print("beat %d %.2fs: kind=%s, clause=%s, edges=%d" % (i, t, kind or "UNDECLARED", clause, edges))
+            if not kind:
+                fails.append("beat %d: no declared kind (scene or title) - fill does not guess" % i)
+            elif kind not in ("scene", "title"):
+                fails.append("beat %d: kind %r is neither scene nor title" % (i, kind))
+            elif kind == "scene" and edges < 2:
+                fails.append("beat %d %.2fs: ink touches %d edge(s), a scene needs 2" % (i, t, edges))
     if checked == 0:
         print("FAIL fill: measured no frame - a pass over nothing is not a pass")
         return 1

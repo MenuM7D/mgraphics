@@ -258,17 +258,20 @@ window.setTime(0);
 # take's measured pauses, the subjects and the words they answer to come from the sentences, and the objects' numbers
 # come from the stylesheet this file writes. Nothing in it is typed by hand, and the file says so, because a
 # declaration someone can edit to get green measures nothing.
+# kind: a scene is composed around a subject and its ink must reach the frame's edges; a title is centred by form and
+# the edge clause does not apply to it (fill reads this, and fails a beat that declares no kind at all).
 SUBJECTS = [
-    ("the take's own loudness, the bars filling the frame", "بيتكلم", ".wf.a", 1080, 1920, 0),
-    ("the room the camera is pointed at", "يشوف", ".cam", 1080, 1920, 0),
-    ("the simultaneity: two channels, one playhead crossing both", "في نفس اللحظة", ".q3", 1080, 1920, 0),
-    ("the name as written, with the date hanging off it", "اسمه", ".ident", 860, 550, 0),
+    ("the take's own loudness, the bars filling the frame", "بيتكلم", ".wf.a", 1080, 1920, 0, "scene"),
+    ("the room the camera is pointed at", "يشوف", ".cam", 1080, 1920, 0, "scene"),
+    ("the simultaneity: two channels, one playhead crossing both", "في نفس اللحظة", ".q3", 1080, 1920, 0, "scene"),
+    ("the name as written, with the date hanging off it", "اسمه", ".ident", 860, 550, 0, "title"),
 ]
 HEADS = ["بيتكلم مصري", "اللي إنت واقف قصاده", "في نفس اللحظة", "الموديل اسمه"]
 shots_decl = []
-for i, (subject, word, sel, w, h, r) in enumerate(SUBJECTS):
+for i, (subject, word, sel, w, h, r, kind) in enumerate(SUBJECTS):
     shots_decl.append({
         "shot": i + 1,
+        "kind": kind,
         "t0": round(SHOTS[i]["a"], 3),
         "t1": round(SHOTS[i]["b"], 3),
         "sentence": CAPS[i],

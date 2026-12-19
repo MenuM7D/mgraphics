@@ -122,3 +122,17 @@ under the voice.
 4. The level is absolute dBFS, measured on each cue's own rendered stem.
 5. A motion the film deliberately leaves silent is declared and counted in the report.
 6. No rule here is invented: a rule the matrix does not support is not a gate.
+
+## A hand-placed mix is an unverified mix (20 December 2026)
+
+Five gates verify a film's sound against a declared motion table: `variety`, `sync`, `motion_cue`, `cue_family` and
+`cue_offset`. They read `build/motions.json`, where every cue carries the motion it answers to and the offset the table
+allows. A film whose cues are placed by hand in its own script cannot feed them: the cues exist, the tie does not, and
+five gates that would have measured the sound pass over it.
+
+So: **a film whose cues bypass the motion-sound plan is a film with unverified sound.** It may sound right, and nobody
+has measured that it does. The object test of 20 December 2026 is one of these, and its gate list says so in one line
+rather than leaving the absence to be noticed later.
+
+The next film is built through the plan: `engine/motion_sound.py` turns each declared motion into its family and offset,
+the cues are written by that path, and the five gates run on the result. Not retrofitted onto this one.
