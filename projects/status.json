@@ -49,8 +49,8 @@
    "reason": "the first cut of the WhatsApp-vs-Telegram film, superseded by wa_tg_v2 on 19 Dec 2026. film.html, mk.py and its 6 MB mp4 were committed in 4bd1ece, before the rule that a film is not carried in the repo. Nothing references it, its successor is the project being built, so it stays as the record of the first cut and is not measured."
   },
   "wa_tg_v2": {
-   "status": "current",
-   "reason": "the WhatsApp-vs-Telegram film, being rebuilt shot by shot on branch film/wa_tg_v2; main stays at 5d701f6 until the owner approves the style. config.json, sources, take and the sound table are all in the project."
+   "status": "archived",
+   "reason": "superseded by the owner's decision to rebuild the film from scratch under the new style: this first cut is kept as reference and is no longer measured. Nothing here is deleted and the entry is reversible; if the rebuild needs these files they are where they were. The project's own open items (no SOURCES.md, beats pointing at icons that were never added, a committed mp4, a cue plan built from three sounds) are recorded as the state it was left in, not as reasons to abandon it."
   },
   "wa_tg_senses": {
    "status": "current",

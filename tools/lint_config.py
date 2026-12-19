@@ -206,11 +206,21 @@ def lint_project(pdir, fails):
         fails.append(f'{name}: the sourcing gate could not run ({e})')
 
 
+def archived_prefixes():
+    """The directories of projects archived in projects/status.json. One declaration decides which projects exist, and a
+    repo-wide rule about what a live film may carry does not reach into a film that is kept as reference (RULES.md 9)."""
+    st = project_status()
+    return tuple('projects/%s/' % name for name, rec in st.items() if (rec or {}).get('status') == 'archived')
+
+
 def lint_repo(fails):
     files = tracked()
+    keep = archived_prefixes()
     # 5. no produced video is committed
     for f in files:
         rel = f.relative_to(ROOT).as_posix()
+        if rel.startswith(keep):
+            continue
         if rel.startswith(('out/', 'projects/')) and rel.endswith(('.mp4', '.mov', '.m4a')):
             fails.append(f'{rel}: a produced media file is committed; out/ and build/ belong outside the repo')
         # fixtures/golden/master.mp4 is the one committed video on purpose: a real 1.5 s render with its provenance,

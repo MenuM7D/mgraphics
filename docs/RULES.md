@@ -117,7 +117,9 @@ did not read it. It listed every directory with a `config.json`, so an archived 
 that was 82 broken rules reported against a project the preflight had already stopped measuring. Two tools disagreeing
 about which projects exist is not a strict gate, it is noise that makes a green build impossible.
 
-The lint now reads the same file and prints the archived projects it skips, with their reasons. What it checks is
-unchanged, and a project with no entry is still linted, so nothing can hide by staying undeclared. **No second skip
+The lint now reads the same file and prints the archived projects it skips, with their reasons. Its repo-wide rules
+(a committed mp4, a file over the size cap) follow the same declaration: a rule about what a live film may carry does
+not reach into a film that is kept as reference. What it checks is unchanged, and a project with no entry is still
+linted, so nothing can hide by staying undeclared. **No second skip
 mechanism exists and none may be added:** if a film should stop being measured, it is archived in `projects/status.json`
 with its evidence, and both tools follow that one line.
