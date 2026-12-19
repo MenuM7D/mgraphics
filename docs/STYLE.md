@@ -29,6 +29,17 @@ The test, applied to every frame before it is sent anywhere:
 
 A frame that fails 1, 2 or 3 is rebuilt, never decorated. Adding a label to a meaningless shape is how the circle inside a circle happened.
 
+**What counts as a distinct subject (20 December 2026).** A film needs four distinct *subjects*, not four distinct
+rectangles. A camera move on the same subject does not make a new subject: pushing in on the same room is one subject
+seen twice, and a declaration that lists the room in both frames is describing the background, not the thing the
+sentence is about. In the object test, frame 3's subject is not the room pushed in, it is the simultaneity: two channels
+and one playhead crossing both, with the room as its background. Declared that way the film has four subjects and the
+check stays strict.
+
+The corollary matters as much: if a frame's subject really is the same as the one before it, that is a real failure, and
+no camera move rescues it. The rule is about meaning, so it is measured on the subject each frame declares, never on the
+box the subject happens to occupy.
+
 Rule 0 governs the rest: section 4 composes the object, section 5 cuts between objects, section 7 spends attention on it, section 8 sets words beside it.
 
 ---

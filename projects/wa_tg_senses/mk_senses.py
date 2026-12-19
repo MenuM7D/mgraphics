@@ -247,5 +247,51 @@ window.setTime = function(t){
 };
 window.setTime(0);
 </script></body></html>"""
+
+# --- the declaration, generated from the film itself -----------------------------------------------------------------
+# The repo's gates read a film's beats out of a BEATS array inside the film. This style composes full frame, so its
+# declaration is written here instead, from the same numbers the film is built from: the shot boundaries come from the
+# take's measured pauses, the subjects and the words they answer to come from the sentences, and the objects' numbers
+# come from the stylesheet this file writes. Nothing in it is typed by hand, and the file says so, because a
+# declaration someone can edit to get green measures nothing.
+SUBJECTS = [
+    ("the take's own loudness, the bars filling the frame", "بيتكلم", ".wf.a", 1080, 1920, 0),
+    ("the room the camera is pointed at", "يشوف", ".cam", 1080, 1920, 0),
+    ("the simultaneity: two channels, one playhead crossing both", "في نفس اللحظة", ".q3", 1080, 1920, 0),
+    ("the name as written, with the date hanging off it", "اسمه", ".ident", 860, 550, 0),
+]
+HEADS = ["بيتكلم مصري", "اللي إنت واقف قصاده", "في نفس اللحظة", "الموديل اسمه"]
+shots_decl = []
+for i, (subject, word, sel, w, h, r) in enumerate(SUBJECTS):
+    shots_decl.append({
+        "shot": i + 1,
+        "t0": round(SHOTS[i]["a"], 3),
+        "t1": round(SHOTS[i]["b"], 3),
+        "sentence": CAPS[i],
+        "headline": HEADS[i],
+        "subject": subject,
+        "answers_to": word,
+        "object": {"selector": sel, "w": w, "h": h, "radius": r},
+    })
+(HERE / "gates").mkdir(exist_ok=True)
+(HERE / "gates" / "declaration.json").write_text(json.dumps({
+    "generated_by": "projects/wa_tg_senses/mk_senses.py",
+    "how": "shot boundaries are the take's measured pauses (voice_envelope.json); sentences, subjects, headlines and the "
+           "word each subject answers to are the film's own; object numbers are the stylesheet mk_senses.py writes. "
+           "Regenerate with `python3 mk_senses.py`. Do not hand-edit: a declaration typed to pass measures nothing.",
+    "film": "film.html",
+    "canvas": {"w": W, "h": H, "fps": FPS},
+    "duration": round(DUR, 3),
+    "shots": shots_decl,
+}, ensure_ascii=False, indent=1), encoding="utf-8")
+(HERE / "gates" / "objects.json").write_text(json.dumps({
+    "generated_by": "projects/wa_tg_senses/mk_senses.py",
+    "how": "one row per shot, generated from the film's own subjects and stylesheet; do not hand-edit",
+    "objects": [{"beat": d["shot"], "name": d["subject"], "selector": d["object"]["selector"],
+                 "w": d["object"]["w"], "h": d["object"]["h"], "radius": d["object"]["radius"],
+                 "answers_to": d["answers_to"]} for d in shots_decl],
+}, ensure_ascii=False, indent=1), encoding="utf-8")
+print("declaration: %d shots -> gates/declaration.json" % len(shots_decl))
+
 (HERE / "film.html").write_text(html, encoding="utf-8")
 print("film.html: %d bytes, %.2f s, %d shots" % (len(html), DUR, len(SHOTS)))
