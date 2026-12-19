@@ -161,7 +161,7 @@ html,body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#
 /* The top strip is the channel's identity, never browser chrome: no dots, no traffic lights, no window shape. The mark
    is a short accent rule whose colour comes from the film's own --accent. One definition, copied from the locked strip. */
 #dots { display:none !important; }
-#handle { position:absolute; left:0; right:0; text-align:right; top:172px; padding-right:251px;
+#handle { position:absolute; left:0; right:0; text-align:right; top:174px; padding-right:251px;
   font-family:"Kufi",sans-serif; font-weight:700; font-size:30px; line-height:1; color:#171211; letter-spacing:0;
   direction:ltr; unicode-bidi:isolate; z-index:7; }
 #handle:before { content:""; position:absolute; right:176px; top:14px; width:46px; height:3px; border-radius:2px;
@@ -172,11 +172,13 @@ body::before { content:""; position:fixed; inset:0; z-index:0;
 section { position:absolute; inset:0; opacity:0; }
 section.on { opacity:1; }
 .stage { position:absolute; inset:0; }
-.head { position:absolute; z-index:5; left:65px; right:65px; top:250px; text-align:center; font-family:Cairo; font-weight:900;
+.head { position:absolute; z-index:5; left:65px; right:65px; top:300px; text-align:center; font-family:Cairo; font-weight:900;
   font-size:88px; line-height:1.30; color:#171211;
   text-shadow:0 3px 0 rgba(255,252,248,0.98), 0 0 18px rgba(255,252,248,1), 0 0 40px rgba(255,252,248,0.92), 0 16px 38px rgba(120,78,48,0.40); }
 .head .ac { color:var(--accent, #7C28E4); }
-.cap { position:absolute; z-index:5; left:34px; right:34px; bottom:130px; text-align:center; font-family:Kufi; font-weight:700;
+#capscrim { position:absolute; left:0; right:0; top:1180px; height:460px; z-index:4;
+  background:linear-gradient(180deg, rgba(254,250,244,0) 0%, rgba(254,250,244,0.72) 30%, rgba(254,250,244,0.90) 46%, rgba(254,250,244,0.90) 64%, rgba(254,250,244,0.66) 82%, rgba(254,250,244,0) 100%); }
+.cap { position:absolute; z-index:5; left:34px; right:34px; top:1385px; text-align:center; font-family:Kufi; font-weight:700;
   font-size:38px; line-height:1.45; color:#171211;
   text-shadow:0 3px 0 rgba(255,252,248,0.96), 0 0 24px rgba(255,252,248,0.95), 0 14px 34px rgba(120,78,48,0.34); }
 .cap.long { font-size:30px; left:26px; right:26px; }
@@ -209,13 +211,13 @@ section.on { opacity:1; }
   box-shadow:0 0 0 1px rgba(255,252,248,0.5); }
 .cam .grain { position:absolute; inset:0; opacity:0.10; mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.55'/></svg>"); }
-.ident { position:absolute; left:110px; right:110px; top:630px; text-align:center; }
+.ident { position:absolute; left:110px; right:110px; top:575px; text-align:center; }
 .mark { width:250px; height:250px; }
 .nm { margin-top:44px; font-family:Cairo; font-weight:900; font-size:104px; color:#171211; direction:ltr; }
 .rule { display:block; width:300px; height:3px; margin:34px auto 26px; background:linear-gradient(90deg, rgba(124,40,228,0), #7C28E4, rgba(124,40,228,0)); }
 .dt { font-family:Kufi; font-weight:700; font-size:58px; color:#7C28E4; }
 </style></head><body>
-""" + '<div id="handle">@mesh3arf.official</div>' + "\n".join(body) + """
+""" + '<div id="handle">@mesh3arf.official</div>' + '<div id="capscrim"></div>' + "\n".join(body) + """
 <script>
 const secs = Array.from(document.querySelectorAll("section"));
 function seg(t,a,b){ return Math.max(0, Math.min(1, (t-a)/(b-a))); }

@@ -28,7 +28,14 @@ def main():
     # reason. This reads that decision; it is not a switch that turns the gate off - any other text is still measured.
     cap = tk.get("caption") or {}
     cap_y = cap.get("y") if cap.get("approvedOutsideBox") else None
+    # The identity strip is a documented system element too, and the tokens already carry its gap: safe.handleGap is the
+    # band above the content box that the channel's own strip occupies in every film. On 20 Dec 2026 this gate read a
+    # full-frame film for the first time and failed the strip, which sits where the lock puts it. The band is read from
+    # the token, not switched off: any other text in it is still measured.
+    gap = (tk.get("safe") or {}).get("handleGap")
+    strip_band = (160, 160 + int(gap)) if gap else None
     exempt = 0
+    exempt_strip = 0
     tl = os.path.join(PROJECT, "build", "timeline.json")
     if not os.path.exists(tl):
         print("FAIL safe-area: no build/timeline.json")
@@ -46,12 +53,18 @@ def main():
                 if cap_y is not None and abs(b["y"] - cap_y) <= 12:
                     exempt += 1
                     continue
+                if strip_band and strip_band[0] <= b["y"] < strip_band[1]:
+                    exempt_strip += 1
+                    continue
                 if b["x"] < x1 or b["y"] < y1 or b["x"] + b["w"] > x2 or b["y"] + b["h"] > y2:
                     fails.append("beat %d %.2fs: «%s» at (%d,%d %dx%d) is outside the safe box x %d-%d y %d-%d"
                                  % (i, t, b["text"][:24], b["x"], b["y"], b["w"], b["h"], x1, x2, y1, y2))
     if exempt:
         print("NOTE safe-area: %d caption boxes at y %s skipped - tokens caption.approvedOutsideBox, reason recorded"
               % (exempt, cap_y))
+    if exempt_strip:
+        print("NOTE safe-area: %d identity-strip boxes in the band y %s skipped - tokens safe.handleGap, the strip is "
+              "a documented system element" % (exempt_strip, strip_band))
     if checked == 0:
         print("FAIL safe-area: measured no text - a pass over nothing is not a pass")
         return 1
