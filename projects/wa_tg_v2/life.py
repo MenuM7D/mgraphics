@@ -126,7 +126,8 @@ const VO_ENV = __ENV__;
           sc.style.top = (-T5.orbR + 2 * T5.orbR * pr).toFixed(1) + "px";
           sc.style.opacity = (Math.sin(Math.PI * pr) * 0.95).toFixed(3);
         }
-        const starts = [0.36, 1.46, 2.76];
+        /* each label lands on the voice saying its own word: بيسمع 13.64, ويتكلم 14.22, ويشوف 15.08 (shot starts 11.14) */
+        const starts = [2.50, 3.08, 3.94];
         stage.querySelectorAll(".sen").forEach(function(l, k){
           const a = Math.max(0, Math.min(1, (tl - starts[k]) / 0.28));
           l.style.opacity = a.toFixed(3);

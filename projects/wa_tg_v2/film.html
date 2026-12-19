@@ -480,7 +480,7 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
   const f = window.setTime;
   /* the light sweep is masked to the card: the paper wash is the approved look and never changes */
   /* ---- shot 5: full frame, no container. Every number here is read from style.tokens.json ---- */
-  const T5 = {"orbX": 540, "orbY": 880, "orbR": 110, "ringIn": [200, 110], "ringOut": [120, 200], "scanX": [240, 840], "scanY": 880, "labelY": 1120, "labelH": 120, "labelX": [[710, 1015], [370, 690], [65, 350]]};
+  const T5 = {"orbX": 540, "orbY": 880, "orbR": 110, "ringIn": [200, 110], "ringOut": [120, 200], "scanX": [240, 840], "scanY": 880, "labelY": 1120, "labelH": 120, "labelX": [[746, 979], [397, 663], [101, 314]]};
   const S5 = {"x1": 65, "x2": 1015, "y1": 269, "y2": 1248, "labelY": 1120};
   const st = document.createElement("style");
   st.textContent = `
@@ -558,7 +558,8 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
           sc.style.top = (-T5.orbR + 2 * T5.orbR * pr).toFixed(1) + "px";
           sc.style.opacity = (Math.sin(Math.PI * pr) * 0.95).toFixed(3);
         }
-        const starts = [0.36, 1.46, 2.76];
+        /* each label lands on the voice saying its own word: بيسمع 13.64, ويتكلم 14.22, ويشوف 15.08 (shot starts 11.14) */
+        const starts = [2.50, 3.08, 3.94];
         stage.querySelectorAll(".sen").forEach(function(l, k){
           const a = Math.max(0, Math.min(1, (tl - starts[k]) / 0.28));
           l.style.opacity = a.toFixed(3);
