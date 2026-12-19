@@ -92,7 +92,12 @@
     "shotMax": 3.0,
     "shotAvg": 1.4,
     "minGap": 0.4,
-    "maxCutsPer2s": 3
+    "maxCutsPer2s": 3,
+    "opening": {
+      "firstWordMax": 1.0,
+      "firstCutMin": 2.5,
+      "firstCutMax": 3.5
+    }
   },
   "transition": {
     "T1": 0.0,
@@ -171,14 +176,6 @@
     ],
     "hznY": 1912,
     "hznH": 6,
-    "barY": [
-      840,
-      1010
-    ],
-    "barH": 26,
-    "barGap": 14,
-    "barIn": 0.12,
-    "barArrive": 1.48,
     "beamTilt": -24,
     "t1": 16.72,
     "beamY": [
@@ -186,7 +183,15 @@
       1860
     ],
     "orbXout": 760,
-    "orbShrink": 0.72
+    "orbShrink": 0.72,
+    "sigY": [
+      906,
+      1014
+    ],
+    "sigLen": 700,
+    "sigH": 22,
+    "sigHead0": 40,
+    "sigSpeed": 500
   },
   "caption": {
     "y": 1385,

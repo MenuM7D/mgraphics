@@ -320,6 +320,14 @@ Eight entry directions. No two consecutive shots enter from the same direction. 
 - Never two cuts closer than 0.4s.
 - Never more than three cuts in any 2 seconds.
 - Fast, fast, hold: two short shots then one long one is the rhythm that reads as intentional. Even pacing reads as a template [S8].
+- **The opening has two numbers: speech inside the first 1.0 s, and the first cut at 2.5 to 3.5 s.** Three independent
+datasets land on that window. 98% of 834 verified breakout openings across 35,066 YouTube Shorts start speaking inside
+1.0 s, with the median first word at 0.0 s; the median first visual cut in the same sample is 2.53 s, the launch-film
+study puts it at 3.5 s, and 31% of launch films cut inside 2 s [S17]. So: no dead air at the head, and the first cut
+lands in that window, never at five seconds and never at zero. **Caveat:** the Shorts sample is talking-head
+local-service channels, not launch films, so only the timing transfers; the content findings, the niches and the hook
+wording, do not. The statement-beats-question split in the same study is a description of the breakout sample, not a
+proven cause, and is not a rule here. Tokens: `rhythm.opening`.
 
 ### 10.4 Palette and depth
 
@@ -429,3 +437,4 @@ All read on 19 December 2026. Each was fetched, not recalled.
 - **[S14]** Reading speed, WPM by text type and language (meta-analysis of 190 studies; Arabic 181 wpm silent). https://howrare.me/library/reading-speed
 - **[S15]** 180 degree shutter rule and motion blur at 60 fps. https://www.reddigitalcinema.com/red-101/shutter-angle-tutorial
 - **[S16]** Adobe, Redesigning the 12 Principles of Animation for Motion Design. https://blog.adobe.com/en/publish/2016/11/08/redesigning-the-12-principles-of-animation-for-motion-design
+- **[S17]** David Pavlov, What 35,066 YouTube Shorts taught us about the first 2.5 seconds (35,066 Shorts, 146 channels, 834 breakout outliers, 183 openings audited). https://dev.to/david_pavlov/what-35066-youtube-shorts-taught-us-about-the-first-25-seconds-18fk — read 19 December 2026.

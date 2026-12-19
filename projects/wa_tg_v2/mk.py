@@ -106,11 +106,11 @@ MARKUP = [
     # 4
     ('<div class="b4">' + el("o4", "الموديل", '<div class="card"><div class="chip on" style="font-size:40px">GPT-Live-1.2</div><div class="row"><div class="chip">18 ديسمبر</div></div></div>', dy="0") + '</div>'),
 
-    # 5a - the definition, no orb: two streams arrive from beyond the edges and meet at the centre. Every number
-    # comes from style.tokens.json (shot5 + safe).
+    # 5a - the definition, no orb: the two directions of a duplex line run at the same time, one streak right and
+    # one left, passing each other at the centre on «معناها». Every number comes from style.tokens.json (shot5 + safe).
     ('<div class="b5a">' + el("o5", "ومعمارية", (
         '<div class="b5s">'
-        '<div class="barL"></div><div class="barR"></div>'
+        '<i class="sig out"></i><i class="sig in"></i>'
         '<div class="hzn"></div>'
         '</div>'), dy="0") + '</div>'),
 

@@ -19,23 +19,39 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 FPS = 60
 
-r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(HERE / "voice.wav"), "-ac", "1", "-ar", "48000",
-                    "-f", "f32le", "-"], capture_output=True, check=True)
-a = np.frombuffer(r.stdout, dtype=np.float32)
-n = int(len(a) / 48000 * FPS) + 1
-step = int(48000 / FPS)
-env = []
-for i in range(n):
-    seg = a[i * step:(i + 1) * step]
-    env.append(float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0)
-env = np.array(env)
-top = float(np.percentile(env, 97)) or 1.0
-env = np.clip(env / max(top, 1e-6), 0.0, 1.0)
-# a little smoothing so a bar does not flicker, and a floor so a pause still breathes
-env = np.convolve(env, np.ones(3) / 3, mode="same")
-# the bars have to read as reacting from across the room: the quiet half of the take is lifted, the peak kept at 1
-env = np.clip((env - 0.10) / 0.90, 0.0, 1.0) ** 0.55
-ENV = [round(float(x), 3) for x in env]
+CACHE = HERE / "voice_envelope.json"
+
+
+def measure():
+    """The take's own envelope, sampled at 60 fps, then shaped so a bar reads as reacting from across the room."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(HERE / "voice.wav"), "-ac", "1", "-ar", "48000",
+                        "-f", "f32le", "-"], capture_output=True, check=True)
+    a = np.frombuffer(r.stdout, dtype=np.float32)
+    n = int(len(a) / 48000 * FPS) + 1
+    step = int(48000 / FPS)
+    e = []
+    for i in range(n):
+        seg = a[i * step:(i + 1) * step]
+        e.append(float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0)
+    e = np.array(e)
+    top = float(np.percentile(e, 97)) or 1.0
+    e = np.clip(e / max(top, 1e-6), 0.0, 1.0)
+    # a little smoothing so a bar does not flicker, and a floor so a pause still breathes
+    e = np.convolve(e, np.ones(3) / 3, mode="same")
+    # the quiet half of the take is lifted, the peak kept at 1
+    e = np.clip((e - 0.10) / 0.90, 0.0, 1.0) ** 0.55
+    return [round(float(x), 3) for x in e]
+
+
+if (HERE / "voice.wav").exists():
+    ENV = measure()
+    CACHE.write_text(json.dumps(ENV), encoding="utf-8")
+    print("life: envelope measured from voice.wav, %d samples, cached" % len(ENV))
+else:
+    # voice.wav is gitignored, so a fresh clone has no take to measure. The envelope is committed instead: it is
+    # the same measurement of the same take, so the film rebuilds frame for frame from the repo alone.
+    ENV = json.loads(CACHE.read_text(encoding="utf-8"))
+    print("life: envelope read from voice_envelope.json, %d samples" % len(ENV))
 _tok = json.loads((HERE.parent.parent / "style.tokens.json").read_text(encoding="utf-8"))
 T5 = _tok["shot5"]
 S5 = {"x1": _tok["safe"]["x1"], "x2": _tok["safe"]["x2"], "y1": _tok["safe"]["y1"], "y2": _tok["safe"]["y2"],
@@ -76,13 +92,23 @@ const VO_ENV = __ENV__;
   .b5c .ring::after { right:-2px; border-left:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
   .b5c .ring i.up { top:-2px; border-bottom:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
   .b5c .ring i.dn { bottom:-2px; border-top:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
-  /* the definition shot: two thick bars run in from the left and right edges and stop short of each other.
-     No arrowheads: two things moving opposite ways and meeting IS duplex, and the bars use the full width. */
-  .barL, .barR { position:absolute; height:${T5.barH}px; width:0; border-radius:${T5.barH/2}px;
-    background:linear-gradient(90deg, rgba(124,40,228,0.22), rgba(124,40,228,0.95)); }
-  .barL { left:0; top:${T5.barY[0]}px; }
-  .barR { right:0; top:${T5.barY[1]}px;
-    background:linear-gradient(270deg, rgba(124,40,228,0.22), rgba(124,40,228,0.95)); }
+  /* the definition shot: the two directions of a duplex line, running at the same time. Each is one tapered
+     streak of light, thick and bright at its head and thinning to nothing at its tail, so a single still frame
+     says which way it travels. They pass each other at the centre on «معناها» and carry on out the far side.
+     No bar and no track: two directions on one axis IS the definition. Both run at a constant rate because a
+     signal does not ease, and neither start nor stop is ever in frame: they are already moving when they enter
+     past the edge and still moving when they leave past the other one. */
+  .sig { position:absolute; left:0; width:${T5.sigLen}px; height:${T5.sigH}px; border-radius:${T5.sigH/2}px;
+    box-shadow:0 0 30px rgba(124,40,228,0.62), 0 0 80px rgba(124,40,228,0.34); will-change:transform; }
+  /* the head is a child, so it travels with its streak and never counts as a second mover */
+  .sig::after { content:""; position:absolute; top:${-(T5.sigH*0.7)}px; width:${T5.sigH*2.4}px; height:${T5.sigH*2.4}px;
+    border-radius:50%; background:radial-gradient(circle, #FFFFFF 0%, #FFFFFF 18%, #E3D0FF 34%, rgba(160,90,255,0.55) 56%, rgba(124,40,228,0) 74%); }
+  .sig.out { top:${T5.sigY[0] - T5.sigH/2}px; right:auto;
+    background:linear-gradient(90deg, rgba(124,40,228,0) 0%, rgba(124,40,228,0.30) 40%, rgba(124,40,228,0.95) 80%, #FFFFFF 100%); }
+  .sig.out::after { right:${-(T5.sigH*0.7)}px; }
+  .sig.in { top:${T5.sigY[1] - T5.sigH/2}px;
+    background:linear-gradient(270deg, rgba(124,40,228,0) 0%, rgba(124,40,228,0.30) 40%, rgba(124,40,228,0.95) 80%, #FFFFFF 100%); }
+  .sig.in::after { left:${-(T5.sigH*0.7)}px; }
   /* seeing: the orb is the one looking, so the beam leaves it and sweeps the frame */
   .iris { position:absolute; left:${-T5.orbR*0.42}px; top:${-T5.orbR*0.42}px; width:${T5.orbR*0.84}px; height:${T5.orbR*0.84}px;
     border-radius:50%; background:radial-gradient(circle at 42% 38%, rgba(255,255,255,0.95), rgba(255,255,255,0.10) 62%, rgba(255,255,255,0));
@@ -133,12 +159,13 @@ const VO_ENV = __ENV__;
         if(!stage) return;
         const tl = t - T5S[k];
         if(cls === "b5a"){
-          /* two bars run in from the edges and stop short of each other, arriving on the word «معناها» */
-          const L = stage.querySelector(".barL"), R = stage.querySelector(".barR");
-          const full = T5.orbX - T5.barGap / 2;
-          const a = easeOut(seg(tl, T5.barIn, T5.barArrive - T5.barIn));
-          if(L) L.style.width = (full * a).toFixed(1) + "px";
-          if(R) R.style.width = (full * a).toFixed(1) + "px";
+          /* the two directions of the line at the same time: one streak runs right, one runs left, both at one
+             constant rate, and their heads meet at the centre on «معناها» (T5.sigHead0 + T5.sigSpeed x 1.00 s
+             = 540). Then each carries on out the side the other came from. */
+          const head = T5.sigHead0 + T5.sigSpeed * tl;
+          const o = stage.querySelector(".sig.out"), i = stage.querySelector(".sig.in");
+          if(o) o.style.transform = "translateX(" + (head - T5.sigLen).toFixed(1) + "px)";
+          if(i) i.style.transform = "translateX(" + (1080 - head).toFixed(1) + "px)";
           return;
         }
         const orb = stage.querySelector(".orb");
