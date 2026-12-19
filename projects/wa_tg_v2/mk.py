@@ -548,6 +548,12 @@ def main():
         for w in set(re.findall(r'data-w="([^"]+)"', html)):
             t = word_time(span, w)
             html = html.replace('data-w="%s"' % w, 'data-t="%.3f"' % t)
+        # a shot may not hold an empty middle: the object enters with its title, never after it. Every «el» is
+        # clamped to the beat's first 0.35 s - the Plus/Pro shot held a bare headline for 3.5 s because its card was
+        # anchored to a word deep inside the beat.
+        def _clamp(m):
+            return m.group(0).replace('data-t="%s"' % m.group(2), 'data-t="%.3f"' % min(float(m.group(2)), span["t0"] + 0.35))
+        html = re.sub(r'class="el ([a-z0-9]+)" data-t="([0-9.]+)"', _clamp, html)
         leaves = {}
         for m in re.finditer(r'class="(el|lf) ([a-z0-9]+)" data-t="([0-9.]+)"', html):
             (roles if m.group(1) == "el" else leaves)[m.group(2)] = float(m.group(3))
