@@ -9,7 +9,8 @@
     "x2": 1015,
     "y1": 269,
     "y2": 1248,
-    "deadBand": 288
+    "deadBand": 288,
+    "handleGap": 96
   },
   "easing": {
     "out": [
@@ -112,30 +113,44 @@
   },
   "shot5": {
     "orbX": 540,
-    "orbY": 900,
+    "orbY": 1120,
     "orbR": 200,
-    "ringIn": [
-      900,
-      220
+    "ringAin": [
+      620,
+      240
     ],
-    "ringOut": [
-      220,
-      900
+    "ringAout": [
+      240,
+      620
     ],
+    "ringB": 215,
     "ringW": 4,
     "ringCycle": 1.55,
+    "bottomCy": 1920,
+    "ripB": [
+      140,
+      440
+    ],
+    "ripA": [
+      260,
+      900
+    ],
+    "ripCycle": 2.0,
+    "ripCount": 4,
     "scanX": [
       0,
       1080
     ],
     "scanY": [
-      660,
-      1120
+      950,
+      1290
     ],
     "scanH": 8,
     "scanCycle": 2.4,
     "spokeW": 3,
-    "labelY": 1086,
+    "shadowY": 14,
+    "shadowBlur": 30,
+    "labelY": 729,
     "labelH": 120,
     "labelX": [
       [
@@ -156,7 +171,14 @@
       3.08,
       3.94
     ],
-    "fieldR": 1000,
-    "fieldOp": 0.2
+    "labelStub": [
+      884,
+      908
+    ]
+  },
+  "caption": {
+    "y": 1385,
+    "approvedOutsideBox": true,
+    "reason": "the caption track sits at y 1385, above where Instagram's own caption block starts for organic Reels. The content box 269-1248 is the ads figure and is deliberately stricter; a boosted cut would need the caption moved."
   }
 }

@@ -18,7 +18,8 @@ PROJECT = _project.path()
 FILM = "film.html"
 HALO = 12
 SAMPLES = 2
-DECOR = ("arc", "emit", "ring", "scan", "glow", "sweep", "line", "orb", "wave", "dots", "loop", "grid", "shade")
+DECOR = ("arc", "emit", "ring", "rip", "field", "spoke", "scan", "glow", "sweep", "line", "orb", "wave", "dots",
+         "loop", "grid", "shade")
 
 
 def main():

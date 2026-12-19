@@ -117,6 +117,7 @@ MARKUP = [
         '<div class="spoke p1"></div><div class="spoke p2"></div><div class="spoke p3"></div>'
         '<div class="scan"></div>'
         '</div>'
+        '<div class="rip r1"></div><div class="rip r2"></div><div class="rip r3"></div><div class="rip r4"></div>'
         '<div class="sen s1"><b>سمع</b><span>الصوت جاي منك</span></div>'
         '<div class="sen s2"><b>كلام</b><span>بيرد في نفس اللحظة</span></div>'
         '<div class="sen s3"><b>رؤية</b><span>وشايف الكادر</span></div>'
@@ -738,6 +739,11 @@ def main():
            "<style>\n" + stage + "\n" + CSS + "</style>\n</head>\n" + body + "<script>\n" + js + "</script>\n</body></html>\n")
     # the handle sits at the top of the safe box (owner, 12 Dec 2026): read it from the tokens, never the template's 172
     _tokens = json.load(open(os.path.join(HERE, "..", "..", "style.tokens.json"), encoding="utf-8"))
+    # the gap under the handle is a token: the headline ink starts safe.handleGap below the handle ink, and the Kufi ink
+    # box sits 24 px above the element top, so the element goes 24 px lower than the ink line.
+    _hl_ink = int(_tokens["safe"]["y1"]) + 56 + int(_tokens["safe"]["handleGap"])
+    out = re.sub(r"\.hl \{ position:absolute; inset-inline-end:209px; top:\d+px;",
+                 ".hl { position:absolute; inset-inline-end:209px; top:%dpx;" % (_hl_ink + 24), out)
     out = re.sub(r"#handle \{ position:absolute; left:0; right:0; text-align:right; top:\d+px;",
                  # the Kufi ink box starts 13 px above the element's top edge, so the element sits 13 px lower than the
                  # safe box to put the ink itself on y1 - measured on the rendered frame, not guessed.

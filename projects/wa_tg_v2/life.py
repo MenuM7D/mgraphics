@@ -53,20 +53,19 @@ const VO_ENV = __ENV__;
   const st = document.createElement("style");
   st.textContent = `
   .b5x { position:absolute; inset:0; }
-  /* no scrim: the ring field is bounded by the token file so it never reaches the headline or a label. A scrim over
-     the whole text column washed the headline grey - the pilot's own defect, one layer down. */
+  /* no scrim: the field is bounded by the token file so it never reaches the headline, a label or the caption.
+     A scrim over the whole text column washed the headline grey - the pilot's own defect, one layer down. */
   .b5x .scrim { display:none; }
   .b5x .orbwrap { position:absolute; left:${T5.orbX}px; top:${T5.orbY}px; width:0; height:0; }
   .b5x .orb { position:absolute; left:${-T5.orbR}px; top:${-T5.orbR}px; width:${2*T5.orbR}px; height:${2*T5.orbR}px; border-radius:50%;
     background:radial-gradient(circle at 34% 28%, #C7A6FB, #7C28E4 56%, #3F0A88);
-    box-shadow:0 34px 96px rgba(124,40,228,0.40), inset 0 -16px 38px rgba(0,0,0,0.30); }
-  /* the field ring is always there, so the composition reaches the bottom edge at every instant, not only at a peak */
-  .b5x .field { position:absolute; left:${-T5.fieldR}px; top:${-T5.fieldR}px; width:${2*T5.fieldR}px; height:${2*T5.fieldR}px;
-    border:${T5.ringW}px solid rgba(124,40,228,${T5.fieldOp}); border-radius:50%; }
-  .b5x .arc { position:absolute; border:${T5.ringW}px solid rgba(124,40,228,0.60); border-radius:50%; }
-  .b5x .emit { position:absolute; border:${T5.ringW}px solid rgba(23,18,17,0.26); border-radius:50%; }
-  .b5x .spoke { position:absolute; transform-origin:0 50%; height:${T5.spokeW}px;
-    background:linear-gradient(90deg, rgba(124,40,228,0.90), rgba(124,40,228,0.10)); }
+    box-shadow:0 ${T5.shadowY}px ${T5.shadowBlur}px rgba(124,40,228,0.42), inset 0 -16px 38px rgba(0,0,0,0.30); }
+  /* the rings are flat ellipses: a ripple spreads sideways across the frame, never up into the headline */
+  .b5x .arc, .b5x .emit { position:absolute; border:${T5.ringW}px solid rgba(124,40,228,0.60); border-radius:50%; }
+  .b5x .emit { border-color:rgba(23,18,17,0.24); }
+  /* a second family rises off the bottom edge, below the caption strip */
+  .b5x .rip { position:absolute; border:${T5.ringW}px solid rgba(124,40,228,0.34); border-radius:50%; }
+  .b5x .spoke { position:absolute; background:linear-gradient(180deg, rgba(124,40,228,0.85), rgba(124,40,228,0.25)); }
   .b5x .scan { position:absolute; left:${T5.scanX[0] - T5.orbX}px; width:${T5.scanX[1] - T5.scanX[0]}px; height:${T5.scanH}px;
     background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.95) 12%, rgba(124,40,228,0.95) 88%, rgba(124,40,228,0));
     box-shadow:0 0 30px rgba(124,40,228,0.70), 0 0 80px rgba(124,40,228,0.40); }
@@ -104,32 +103,41 @@ const VO_ENV = __ENV__;
       b.v = (target > b.v) ? target : b.v + (target - b.v) * 0.22;   /* attack on the voice, release back */
       b.el.style.height = (b.base * (0.12 + 1.55 * b.v)).toFixed(1) + "px";
     });
-    /* ---- beat 5: full frame, no card. One object, three senses, and each sense is carried by its own ring:
-       the ring reaches its widest point exactly when the voice says that word, so the label lands on it. ---- */
+    /* ---- beat 5: full frame, no card. One object, three senses. Each sense is carried by its own ring, and the
+       ring reaches its widest point exactly when the voice says that word, so the label lands on it. ---- */
     {
       const stage = document.querySelector(".b5x");
       if(stage){
         const tl = t - 11.14;
         const peaks = T5.peaks, cyc = T5.ringCycle;
         const orb = stage.querySelector(".orb");
-        if(orb) orb.style.transform = "scale(" + (1 + 0.026 * Math.sin(tl * 2.2)).toFixed(4) + ")";
-        /* hearing: a ring enters from past the frame edge and contracts onto the orb */
+        if(orb) orb.style.transform = "scale(" + (1 + 0.024 * Math.sin(tl * 2.2)).toFixed(4) + ")";
+        /* hearing: a flat ripple enters past the frame edge and contracts onto the orb */
         stage.querySelectorAll(".arc").forEach(function(a, k){
           const pr = ((tl - peaks[k]) / cyc % 1 + 1) % 1;
-          const r = T5.ringIn[0] - (T5.ringIn[0] - T5.ringIn[1]) * pr;
-          a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
-          a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
+          const A = T5.ringAin[0] - (T5.ringAin[0] - T5.ringAin[1]) * pr;
+          a.style.width = (2 * A).toFixed(0) + "px"; a.style.height = (2 * T5.ringB).toFixed(0) + "px";
+          a.style.left = (-A).toFixed(0) + "px"; a.style.top = (-T5.ringB).toFixed(0) + "px";
           a.style.opacity = (0.95 * Math.pow(1 - pr, 0.6)).toFixed(3);
         });
-        /* speaking: a ring leaves the orb and travels out past the frame edge */
+        /* speaking: a ripple leaves the orb and runs out past the frame edge */
         stage.querySelectorAll(".emit").forEach(function(a, k){
           const pr = ((tl - peaks[k] + cyc / 2) / cyc % 1 + 1) % 1;
-          const r = T5.ringOut[0] + (T5.ringOut[1] - T5.ringOut[0]) * pr;
-          a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
-          a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
-          a.style.opacity = (0.60 * Math.sin(Math.PI * Math.min(1, pr * 1.2))).toFixed(3);
+          const A = T5.ringAout[0] + (T5.ringAout[1] - T5.ringAout[0]) * pr;
+          a.style.width = (2 * A).toFixed(0) + "px"; a.style.height = (2 * T5.ringB).toFixed(0) + "px";
+          a.style.left = (-A).toFixed(0) + "px"; a.style.top = (-T5.ringB).toFixed(0) + "px";
+          a.style.opacity = (0.55 * Math.sin(Math.PI * Math.min(1, pr * 1.2))).toFixed(3);
         });
-        /* seeing: one bar, frame edge to frame edge, crossing the orb on its way down the frame */
+        /* the bottom family rises off the bottom edge and keeps the lower third alive at every instant */
+        stage.querySelectorAll(".rip").forEach(function(r, k){
+          const pr = ((tl / T5.ripCycle) + k / T5.ripCount) % 1;
+          const A = T5.ripA[0] + (T5.ripA[1] - T5.ripA[0]) * pr;
+          const B = T5.ripB[0] + (T5.ripB[1] - T5.ripB[0]) * pr;
+          r.style.width = (2 * A).toFixed(0) + "px"; r.style.height = (2 * B).toFixed(0) + "px";
+          r.style.left = (T5.orbX - A).toFixed(0) + "px"; r.style.top = (T5.bottomCy - B).toFixed(0) + "px";
+          r.style.opacity = (0.62 * Math.pow(1 - pr, 0.7)).toFixed(3);
+        });
+        /* seeing: one bar, frame edge to frame edge, crossing the orb */
         const sc = stage.querySelector(".scan");
         if(sc){
           const pr = ((tl / T5.scanCycle) % 1 + 1) % 1;
@@ -137,18 +145,18 @@ const VO_ENV = __ENV__;
           sc.style.top = (y - T5.orbY).toFixed(1) + "px";
           sc.style.opacity = (0.55 + 0.45 * Math.sin(Math.PI * pr)).toFixed(3);
         }
-        /* each label is tied to its own ring by a spoke running from the orb out to it */
+        /* each label is tied to its own ring by a spoke running from the orb up to it */
         const cx = T5.labelX.map(function(b){ return (b[0] + b[1]) / 2; });
+        /* the tie is a stub in the clear air between the label ink and the top of the ripple field: it never enters
+           the type, and it brightens on the beat that says the word */
         stage.querySelectorAll(".spoke").forEach(function(sp, k){
-          const dx = cx[k] - T5.orbX, dy = T5.labelY - T5.orbY;
-          const len = Math.sqrt(dx * dx + dy * dy) - T5.orbR;
-          const ang = Math.atan2(dy, dx);
-          sp.style.left = (Math.cos(ang) * T5.orbR).toFixed(1) + "px";
-          sp.style.top = (Math.sin(ang) * T5.orbR - T5.spokeW / 2).toFixed(1) + "px";
-          sp.style.width = Math.max(0, len).toFixed(1) + "px";
-          sp.style.transform = "rotate(" + ang.toFixed(4) + "rad)";
+          sp.style.left = (cx[k] - T5.orbX - T5.spokeW / 2).toFixed(1) + "px";
+          sp.style.top = (T5.labelStub[0] - T5.orbY).toFixed(1) + "px";
+          sp.style.width = T5.spokeW + "px";
+          sp.style.height = (T5.labelStub[1] - T5.labelStub[0]) + "px";
           const pr = ((tl - peaks[k]) / cyc % 1 + 1) % 1;
-          sp.style.opacity = (0.20 + 0.80 * Math.pow(1 - pr, 1.6)).toFixed(3);
+          const la = Math.max(0, Math.min(1, (tl - peaks[k] + 0.28) / 0.28));
+          sp.style.opacity = (la * (0.25 + 0.75 * Math.pow(1 - pr, 1.6))).toFixed(3);
         });
         stage.querySelectorAll(".sen").forEach(function(l, k){
           /* the label is fully up ON the word: the fade runs into the word, not after it */
@@ -175,7 +183,7 @@ const VO_ENV = __ENV__;
           gin.style.clipPath = "inset(" + ((1 - e2) * 16).toFixed(1) + "% 0 0 0)";
         }
         if(gout){
-          gout.style.opacity = (1 - e2).toFixed(3);
+          gout.style.opacity = Math.pow(1 - e2, 2.2).toFixed(3);
           gout.style.transform = "scale(" + (1 - 0.04 * e2).toFixed(4) + ")";
           gout.style.clipPath = "inset(0 0 " + (e2 * 12).toFixed(1) + "% 0)";
         }

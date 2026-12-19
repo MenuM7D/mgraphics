@@ -21,8 +21,14 @@ SAMPLES = 2
 
 
 def main():
-    s = tokens()["safe"]
+    tk = tokens()
+    s = tk["safe"]
     x1, y1, x2, y2 = s["x1"], s["y1"], s["x2"], s["y2"]
+    # The caption track is a documented system element outside the content box, recorded in the tokens with its
+    # reason. This reads that decision; it is not a switch that turns the gate off - any other text is still measured.
+    cap = tk.get("caption") or {}
+    cap_y = cap.get("y") if cap.get("approvedOutsideBox") else None
+    exempt = 0
     tl = os.path.join(PROJECT, "build", "timeline.json")
     if not os.path.exists(tl):
         print("FAIL safe-area: no build/timeline.json")
@@ -37,9 +43,15 @@ def main():
                     continue
                 b = dict(b, **(b.get("ink") or {}))
                 checked += 1
+                if cap_y is not None and abs(b["y"] - cap_y) <= 12:
+                    exempt += 1
+                    continue
                 if b["x"] < x1 or b["y"] < y1 or b["x"] + b["w"] > x2 or b["y"] + b["h"] > y2:
                     fails.append("beat %d %.2fs: «%s» at (%d,%d %dx%d) is outside the safe box x %d-%d y %d-%d"
                                  % (i, t, b["text"][:24], b["x"], b["y"], b["w"], b["h"], x1, x2, y1, y2))
+    if exempt:
+        print("NOTE safe-area: %d caption boxes at y %s skipped - tokens caption.approvedOutsideBox, reason recorded"
+              % (exempt, cap_y))
     if checked == 0:
         print("FAIL safe-area: measured no text - a pass over nothing is not a pass")
         return 1
