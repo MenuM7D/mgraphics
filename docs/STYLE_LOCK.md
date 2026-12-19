@@ -86,16 +86,30 @@ Motion cause rule, which the transitions obey and every other move must too: **n
 voice or in new information on screen.** The owner rejected an earlier film with «كل حاجة في الفيديو بتتحرك بدون
 فايدة حرفيًا».
 
-## 3. Captions: karaoke, no punctuation
+## 3. Captions: one static line, no punctuation
 
-- The caption is the spoken words as spoken, in a white pill: the whole current chunk visible, spoken words in ink
-  `#171211`, the word being spoken turning accent `#7C28E4` over 0.15 s, words not yet spoken in `rgb(201,190,180)`.
-- **No punctuation on any on-screen text.** Commas, full stops, question marks, colons and ellipses are stripped
-  before layout, not hidden with colour. The voice carries the punctuation.
-- Chunks break at commas, and no chunk runs past 6 words.
-- Technical words stay in Latin inside the Arabic line (`Record`, `Time stamp`, `Hugging Face`), in the Latin face.
-- One pill, one line, centred; if a chunk is wider than 660 px the type scales down to fit rather than wrapping.
-- Font: Noto Kufi Arabic Bold 700 at 45 px inside the pill, padding 41 px, word gap 12 px.
+The owner's rule, quoted from `/memory/knowledge/preferences/instinct/instinct-video-production.md`:
+
+> «On-screen captions use the original engine style - one wide line with a dark shadow/outline, no boxes, **not word
+> by word**»
+
+and the word-by-word caption system was removed from the engine (`/memory/knowledge/decisions/kinetic-captions-removed.md`),
+and the caption style library was deleted from the project on his word
+(`/memory/knowledge/decisions/caption-styles-library.md`).
+
+- One wide line of ink `#171211` with a shadow. **No box, no pill.**
+- The whole line arrives at once and stays still: no word takes the accent, no unspoken word is greyed. Colouring a
+  word, in any colour, is word-by-word and is not this style.
+- No punctuation on any on-screen text. Commas, full stops, question marks, colons and ellipses are stripped before
+  layout, not hidden with colour. The voice carries the punctuation.
+- A line breaks where the meaning ends, never mid-phrase; six words is the ceiling, not a place to cut.
+- A technical or product name stays in Latin inside the Arabic line and is isolated LTR, so `GPT-Live-1.2` and
+  `@mesh3arf.official` keep their order and their dot.
+- Font: Noto Kufi Arabic Bold 700 at 45 px, centred at 71.5% of the frame height.
+
+*What this section said before 2026-12-19 - a white pill, the spoken word turning accent over 0.15 s and unspoken
+words in grey - came from the rejected `upgrade/attention-standard` branch, not from the owner. It is replaced above
+with his own words.*
 
 ## 4. Type, and the two Cairo Black traps
 
