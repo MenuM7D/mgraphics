@@ -9,11 +9,16 @@ beats cut on its own word timings, the engine `projects/reel_ref_clone/film12.ht
 - `timing.json` — twelve beats, word timings from whisper on this take, words respelled to the script.
 - `mk.py` — carries the twelve headlines; the markup is the next stage.
 
+## Names on screen
+
+A product, model or plan name is Latin on screen even when the voice says it in Arabic: ChatGPT, GPT-Live-1.2, Quip,
+Free, Go, Plus, Pro, Business, Voice mode. The caption follows the voice, so it keeps the Arabic spelling there.
+
 ## The twelve beats
 
 | # | time | headline | object | what moves |
 |---|------|----------|--------|------------|
-| 1 | 0.00-2.34 | شات جي بي تي / بقى بيتكلم مصري | app mark + speech bubble | the mark lands, the wave draws inside the bubble |
+| 1 | 0.00-2.34 | ChatGPT / بقى بيتكلم مصري | app mark + speech bubble | the mark lands, the wave draws inside the bubble |
 | 2 | 2.34-4.33 | وبيقدر يشوف / اللي قصادك | phone camera frame | the focus bracket closes on the object |
 | 3 | 4.33-7.66 | في نفس اللحظة / اللي بيكلم فيها | one second counter holding an eye and a wave | both pulse on the same tick |
 | 4 | 7.66-11.14 | الموديل / GPT-Live-1.2 | model nameplate + an 18 ديسمبر calendar tile | the name prints, the calendar snaps |
