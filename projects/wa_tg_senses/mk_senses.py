@@ -293,5 +293,19 @@ for i, (subject, word, sel, w, h, r) in enumerate(SUBJECTS):
 }, ensure_ascii=False, indent=1), encoding="utf-8")
 print("declaration: %d shots -> gates/declaration.json" % len(shots_decl))
 
+
+# the timeline the frame gates read: starts and durations, derived from the same measured cuts the film uses
+(HERE / "build").mkdir(exist_ok=True)
+(HERE / "build" / "timeline.json").write_text(json.dumps({
+    "generated_by": "projects/wa_tg_senses/mk_senses.py",
+    "fps": FPS,
+    "starts": [round(s["a"], 3) for s in SHOTS],
+    "durs": [round(s["b"] - s["a"], 3) for s in SHOTS],
+    "total": round(DUR, 3),
+    "lead": [0.0] * len(SHOTS),
+    "env": [round(float(x), 4) for x in env],
+    "ons": [round(s["a"], 3) for s in SHOTS],
+}, ensure_ascii=False), encoding="utf-8")
+
 (HERE / "film.html").write_text(html, encoding="utf-8")
 print("film.html: %d bytes, %.2f s, %d shots" % (len(html), DUR, len(SHOTS)))
