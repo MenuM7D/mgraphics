@@ -96,6 +96,14 @@ b_rms = float(np.sqrt((bed ** 2).mean()))
               "licence": "original work synthesised in the repo, no third-party sample"},
     "cues": [{k: v for k, v in c.items() if k != "params"} for c in cues]
 }, ensure_ascii=False, indent=1), encoding="utf-8")
+# the cue plan the cue gates read, merged into the motion table the film generates: one file, both halves of what the
+# sound does (what moves, and what sounds). Generated here, never typed.
+mp = HERE / "build" / "motions.json"
+plan = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else {"motions": []}
+plan["sfx"] = [{k: v for k, v in c.items() if k != "params"} for c in cues]
+plan["music"] = {"track": "calm 84 bpm major", "source": "engine/synth.py music_track",
+                 "licence": "original work synthesised in the repo, no third-party sample"}
+mp.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
 (HERE / "build" / "mix.json").write_text(json.dumps({
     "dur": DUR, "cues": cues, "voice_rms_db": round(20 * np.log10(v_rms + 1e-9), 1),
     "bed_rms_db": round(20 * np.log10(b_rms + 1e-9), 1),

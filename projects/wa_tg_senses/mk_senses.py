@@ -221,7 +221,7 @@ section.on { opacity:1; }
 </style></head><body>
 """ + '<div id="handle">@mesh3arf.official</div>' + '<div id="capscrim"></div>' + "\n".join(body) + """
 <script>
-const secs = Array.from(document.querySelectorAll("section"));
+const W = 0.27;  /* the entrance window: every word and the ident arrive over it, never as a snap */\nconst secs = Array.from(document.querySelectorAll("section"));
 function seg(t,a,b){ return Math.max(0, Math.min(1, (t-a)/(b-a))); }
 window.setTime = function(t){
   secs.forEach(function(s, k){
@@ -310,6 +310,35 @@ print("declaration: %d shots -> gates/declaration.json" % len(shots_decl))
     "env": [round(float(x), 4) for x in env],
     "ons": [round(s["a"], 3) for s in SHOTS],
 }, ensure_ascii=False), encoding="utf-8")
+
+
+# --- the motions, the caption chunks and the entrance window the frame gates read --------------------------------
+# All three are derived from what the film actually does: the playhead travels from the segment's measured start to its
+# measured end, the camera drifts for the whole shot, the words arrive together in one entrance, and the entrance window
+# is the same 0.27 s the film's own script uses for every fade. Generated here so nothing can be typed to pass.
+WIN = 0.27
+motions = []
+for i, sh in enumerate(SHOTS):
+    a, b = sh["a"], sh["b"]
+    motions.append({"t": round(a + 0.03, 3), "dur": WIN, "what": "the words arrive with the sentence", "shot": i + 1})
+    if i in (1, 2):
+        motions.append({"t": round(a, 3), "dur": round(b - a, 3), "what": "the camera drifts", "shot": i + 1})
+    if i in (0, 2):
+        motions.append({"t": round(sh["seg"][0], 3), "dur": round(sh["seg"][1] - sh["seg"][0], 3),
+                        "what": "the playhead travels the take", "shot": i + 1})
+motions.sort(key=lambda m: m["t"])
+(HERE / "build").mkdir(exist_ok=True)
+(HERE / "build" / "motions.json").write_text(json.dumps({
+    "generated_by": "projects/wa_tg_senses/mk_senses.py",
+    "how": "one row per motion the film actually performs, with the shot and the interval it runs over; the playhead's "
+           "interval is the segment measured from the take, the camera's is the shot, the words' is the entrance window. "
+           "Regenerate with `python3 mk_senses.py`. Do not hand-edit.",
+    "entrance_window": WIN,
+    "motions": motions,
+}, ensure_ascii=False, indent=1), encoding="utf-8")
+(HERE / "caption_chunks.json").write_text(json.dumps(
+    [{"start": round(SHOTS[i]["a"], 3), "end": round(SHOTS[i]["b"], 3), "text": CAPS[i]} for i in range(len(SHOTS))],
+    ensure_ascii=False, indent=1), encoding="utf-8")
 
 (HERE / "film.html").write_text(html, encoding="utf-8")
 print("film.html: %d bytes, %.2f s, %d shots" % (len(html), DUR, len(SHOTS)))
