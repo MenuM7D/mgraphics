@@ -124,14 +124,14 @@ s1 = (head('بيتكلم <span class="ac">مصري</span>')
       + ph(545, 990, SHOTS[0]["seg"][0], SHOTS[0]["seg"][1], "tall")
       + cap(0))
 
-s2 = ('<div class="cam"><img class="pic" src="assets/scene.jpg"><i class="grain"></i><i class="lift"></i>'
+s2 = ('<div class="cam"><img class="pic" src="assets/scene_crop.jpg"><i class="grain"></i><i class="lift"></i><i class="tint"></i>'
       '<i class="scrim t"></i><i class="scrim b"></i>'
       '<div class="vf"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>'
       '<i class="fo"></i></div></div>'
       + head('اللي إنت <span class="ac">واقف قصاده</span>')
       + cap(1))
 
-s3 = ('<div class="cam"><img class="pic" src="assets/scene.jpg"><i class="grain"></i><i class="lift"></i>'
+s3 = ('<div class="cam close"><img class="pic" src="assets/scene_crop.jpg"><i class="grain"></i><i class="lift"></i><i class="tint"></i>'
       '<i class="scrim t"></i><i class="scrim b"></i></div>'
       + svg(bars(SHOTS[2]["seg"][0], SHOTS[2]["seg"][1], 1010, 150), "over")
       + ph(440, 800, SHOTS[2]["seg"][0], SHOTS[2]["seg"][1], "full")
@@ -162,7 +162,7 @@ section.on { opacity:1; }
 .stage { position:absolute; inset:0; }
 .head { position:absolute; z-index:5; left:65px; right:65px; top:250px; text-align:center; font-family:Cairo; font-weight:900;
   font-size:88px; line-height:1.30; color:#171211;
-  text-shadow:0 3px 0 rgba(255,252,248,0.95), 0 0 26px rgba(255,252,248,0.92), 0 16px 38px rgba(120,78,48,0.34); }
+  text-shadow:0 3px 0 rgba(255,252,248,0.98), 0 0 18px rgba(255,252,248,1), 0 0 40px rgba(255,252,248,0.92), 0 16px 38px rgba(120,78,48,0.40); }
 .head .ac { color:#7C28E4; }
 .cap { position:absolute; z-index:5; left:34px; right:34px; bottom:130px; text-align:center; font-family:Kufi; font-weight:700;
   font-size:38px; line-height:1.45; color:#171211;
@@ -170,7 +170,8 @@ section.on { opacity:1; }
 .cap.long { font-size:30px; left:26px; right:26px; }
 .wf { position:absolute; inset:0; width:1080px; height:1920px; }
 .wf rect { fill:rgba(124,40,228,0.94); }
-.wf.over rect { fill:rgba(255,255,255,0.92); }
+.wf.over { filter:drop-shadow(0 0 6px rgba(18,12,10,0.95)) drop-shadow(0 0 18px rgba(18,12,10,0.70)); }
+.wf.over rect { fill:rgba(255,255,255,0.98); }
 .ph { position:absolute; left:0; width:6px; border-radius:3px; opacity:0; z-index:6;
   background:linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 14%, #FFFFFF 86%, rgba(255,255,255,0) 100%);
   box-shadow:0 0 22px rgba(180,120,255,0.95), 0 0 60px rgba(124,40,228,0.70); will-change:transform; }
@@ -178,9 +179,11 @@ section.on { opacity:1; }
 .ph.full { background:linear-gradient(180deg, rgba(124,40,228,0) 0%, #7C28E4 10%, #7C28E4 90%, rgba(124,40,228,0) 100%);
   box-shadow:0 0 26px rgba(180,120,255,0.90), 0 0 70px rgba(124,40,228,0.55); }
 .cam { position:absolute; inset:0; overflow:hidden; }
-.cam .pic { position:absolute; left:-40px; top:-60px; width:1160px; height:2040px; object-fit:cover; object-position:18% 22%;
-  filter:sepia(0.16) saturate(0.82) brightness(1.05) contrast(0.92); will-change:transform; }
-.cam .lift { position:absolute; inset:0; background:#FEFAF4; mix-blend-mode:screen; opacity:0.22; }
+.cam .pic { position:absolute; left:-30px; top:-40px; width:1140px; height:2000px; object-fit:cover; object-position:50% 50%;
+  filter:sepia(0.34) saturate(0.74) brightness(0.84) contrast(1.10); will-change:transform; }
+.cam .lift { position:absolute; inset:0; background:#FEFAF4; mix-blend-mode:screen; opacity:0.05; }
+.cam.close .pic { left:-120px; top:-170px; width:1320px; height:2320px; }
+.cam .tint { position:absolute; inset:0; background:rgba(255,201,146,0.30); mix-blend-mode:multiply; }
 .cam .scrim { position:absolute; left:0; right:0; z-index:3; }
 .cam .scrim.t { top:0; height:470px; background:linear-gradient(180deg, rgba(254,250,244,0.94) 0%, rgba(254,250,244,0.60) 55%, rgba(254,250,244,0) 100%); }
 .cam .scrim.b { bottom:0; height:400px; background:linear-gradient(0deg, rgba(254,250,244,0.96) 0%, rgba(254,250,244,0.70) 46%, rgba(254,250,244,0) 100%); }
