@@ -28,7 +28,7 @@ REORDER = [0.4, 0.0, 0.2, 1.0]
 
 MOVE_MS = (120, 160)
 HOLD_MS = (120, 160)
-GAP_MS = (60, 90)
+GAP_MS = (0, 90)   # 0: the items of a wave may enter together, as one change
 ITEM_MS = (220, 320)
 SETTLE_MS = (200, 400)
 MASS_FLOOR = 3
