@@ -37,8 +37,32 @@ def tracked():
     return [ROOT / p for p in out.stdout.splitlines() if p.strip()]
 
 
+def project_status():
+    """The same declaration the preflight reads (projects/status.json): every project says current or archived, with a
+    reason. One place decides which projects exist for a tool, so two tools cannot disagree about it."""
+    f = ROOT / 'projects' / 'status.json'
+    if not f.exists():
+        return {}
+    return (json.loads(f.read_text(encoding='utf-8')).get('projects') or {})
+
+
 def projects():
-    return sorted(p for p in (ROOT / 'projects').iterdir() if (p / 'config.json').exists()) if (ROOT / 'projects').exists() else []
+    if not (ROOT / 'projects').exists():
+        return []
+    st = project_status()
+    out = []
+    for p in sorted((ROOT / 'projects').iterdir()):
+        if not (p / 'config.json').exists():
+            continue
+        rec = st.get(p.name) or {}
+        if rec.get('status') == 'archived':
+            # 20 Dec 2026: the lint stops checking a film that has been archived with its evidence on the record, the
+            # same way the preflight already did. The rules it checks are unchanged; the scope follows one declaration
+            # instead of two. A project with no entry is still linted, so nothing can hide by staying undeclared.
+            print('archived: %-16s %s' % (p.name, rec.get('reason', '(no reason given)')))
+            continue
+        out.append(p)
+    return out
 
 
 def declared_worlds(style):

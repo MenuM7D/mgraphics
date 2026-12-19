@@ -193,6 +193,17 @@
    "enforced_by": "gate",
    "enforced_in": "gates/decoration_under_text_gate.py",
    "status": "closed"
+  },
+  {
+   "id": "lint-measured-archived-projects",
+   "date": "2026-12-20",
+   "caught_by": "builder",
+   "symptom": "The standing-rule lint reported 82 broken rules against a project the preflight had already stopped measuring, so the branch could not go green however correct the change was.",
+   "root_cause": "Two tools decided which projects exist in two different ways: the preflight read projects/status.json, the lint listed every directory that holds a config.json.",
+   "prevented_by": "tools/lint_config.py reads the same projects/status.json and skips an archived project, printing its reason; the rules it checks are unchanged and an undeclared project is still linted (docs/RULES.md 9).",
+   "enforced_by": "rule",
+   "enforced_in": "docs/RULES.md",
+   "status": "closed"
   }
  ],
  "planned_gates": [

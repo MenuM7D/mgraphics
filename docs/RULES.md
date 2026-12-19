@@ -16,6 +16,7 @@ which gate stops it happening again.
 | 6b | A narrated film ships with a bed and a cue on every transition and caption change, and the mix keeps the measured hierarchy | `gates/sound_gate.py`, `sound/reference_mix.json` |
 | 7 | Measure it, and say what was not measured | `docs/STYLE_LOCK.md` 8, every report |
 | 8 | A caught defect is closed by a guard, not by an intention | `gates/defects_gate.py`, `docs/defects/register.json` |
+| 9 | Which projects exist is declared once, in `projects/status.json`, and every tool reads it | `tools/lint_config.py`, `gates/preflight.py` |
 
 ## 1. Nothing moves without a cause
 
@@ -86,3 +87,16 @@ instead of on a thumbnail.
 symptom as it looked on screen, the root cause, the gate or rule that now prevents it and the file that enforces it.
 `docs/DEFECTS.md` is rendered from it. `gates/defects_gate.py` fails preflight while any row is open, when an enforcing
 file has gone missing, and when the page has drifted from the register. Adding a defect row is part of fixing it.
+
+## 9. One declaration of which projects exist
+
+**20 December 2026.** The preflight already read `projects/status.json`: every project says `current` or `archived`, an
+archived one is printed with its reason and skipped, and a project with no entry fails the run. The standing-rule lint
+did not read it. It listed every directory with a `config.json`, so an archived film was still linted: on 20 December
+that was 82 broken rules reported against a project the preflight had already stopped measuring. Two tools disagreeing
+about which projects exist is not a strict gate, it is noise that makes a green build impossible.
+
+The lint now reads the same file and prints the archived projects it skips, with their reasons. What it checks is
+unchanged, and a project with no entry is still linted, so nothing can hide by staying undeclared. **No second skip
+mechanism exists and none may be added:** if a film should stop being measured, it is archived in `projects/status.json`
+with its evidence, and both tools follow that one line.
