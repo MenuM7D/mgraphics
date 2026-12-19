@@ -1,0 +1,9 @@
+{
+ "note": "one stage object per shot, declared so object_gate can hold the numbers against the film's own stylesheet",
+ "objects": [
+  {"beat": 1, "name": "the take's own loudness, bars filling the frame", "selector": ".wf.a", "w": 1080, "h": 1920, "radius": 0},
+  {"beat": 2, "name": "the room the camera is pointed at, full frame", "selector": ".cam", "w": 1080, "h": 1920, "radius": 0},
+  {"beat": 3, "name": "the same room, pushed in, with the voice drawn over it", "selector": ".cam.close", "w": 1080, "h": 1920, "radius": 0},
+  {"beat": 4, "name": "the name, set as written, with the date hanging off it", "selector": ".ident", "w": 860, "h": 550, "radius": 0}
+ ]
+}
