@@ -106,13 +106,15 @@ MARKUP = [
     # 5 - full frame, no card: one object and three senses on it from three directions. Every number in this shot
     # comes from style.tokens.json (shot5 + safe): the ring field is bounded so no ring can enter the headline or the
     # labels, which is what decoration_under_text_gate measures.
-    ('<div class="b5">' + el("o5", "full-duplex", (
+    ('<div class="b5">' + el("o5", "ومعمارية", (
         '<div class="b5x">'
         '<div class="scrim"></div>'
         '<div class="orbwrap">'
         '<div class="orb"></div>'
+        '<div class="field"></div>'
         '<div class="arc a1"></div><div class="arc a2"></div><div class="arc a3"></div>'
         '<div class="emit e1"></div><div class="emit e2"></div><div class="emit e3"></div>'
+        '<div class="spoke p1"></div><div class="spoke p2"></div><div class="spoke p3"></div>'
         '<div class="scan"></div>'
         '</div>'
         '<div class="sen s1"><b>سمع</b><span>الصوت جاي منك</span></div>'
@@ -737,7 +739,9 @@ def main():
     # the handle sits at the top of the safe box (owner, 12 Dec 2026): read it from the tokens, never the template's 172
     _tokens = json.load(open(os.path.join(HERE, "..", "..", "style.tokens.json"), encoding="utf-8"))
     out = re.sub(r"#handle \{ position:absolute; left:0; right:0; text-align:right; top:\d+px;",
-                 "#handle { position:absolute; left:0; right:0; text-align:right; top:%dpx;" % int(_tokens["safe"]["y1"]),
+                 # the Kufi ink box starts 13 px above the element's top edge, so the element sits 13 px lower than the
+                 # safe box to put the ink itself on y1 - measured on the rendered frame, not guessed.
+                 "#handle { position:absolute; left:0; right:0; text-align:right; top:%dpx;" % (int(_tokens["safe"]["y1"]) + 13),
                  out)
     open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(out)
     write_config(beats, lines)

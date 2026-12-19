@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 import _project
 
@@ -39,6 +40,15 @@ def main():
     if not os.path.isdir(frames):
         print("FAIL fill: no frames to measure - the shot has not been rendered")
         return 1
+    # Stale frames are not evidence. This gate passed a shot with a 770 px dead band because the frames it measured
+    # predated the film it was measuring; it now refuses to measure a render older than the film.
+    film = os.path.join(PROJECT, "film.html")
+    if os.path.exists(film):
+        newest = max((os.path.getmtime(os.path.join(frames, f)) for f in os.listdir(frames) if f.endswith(".png")), default=0)
+        if newest < os.path.getmtime(film):
+            print("FAIL fill: the frames are older than film.html - re-render before measuring (measured frames: %s)"
+                  % time.strftime("%H:%M:%S", time.localtime(newest)))
+            return 1
     import numpy as np
     data = json.load(open(tl, encoding="utf-8"))
     fails, checked = [], 0

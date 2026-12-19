@@ -58,18 +58,23 @@ const VO_ENV = __ENV__;
   .b5x .scrim { display:none; }
   .b5x .orbwrap { position:absolute; left:${T5.orbX}px; top:${T5.orbY}px; width:0; height:0; }
   .b5x .orb { position:absolute; left:${-T5.orbR}px; top:${-T5.orbR}px; width:${2*T5.orbR}px; height:${2*T5.orbR}px; border-radius:50%;
-    background:radial-gradient(circle at 36% 30%, #B98BF5, #7C28E4 58%, #4A0E9C);
-    box-shadow:0 24px 64px rgba(124,40,228,0.34), inset 0 -10px 26px rgba(0,0,0,0.26); }
-  .b5x .arc { position:absolute; border:4px solid rgba(124,40,228,0.62); border-radius:50%; }
-  .b5x .emit { position:absolute; border:4px solid rgba(23,18,17,0.34); border-radius:50%; }
-  .b5x .scan { position:absolute; left:${T5.scanX[0] - T5.orbX}px; width:${T5.scanX[1] - T5.scanX[0]}px; height:4px;
-    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.85), rgba(124,40,228,0));
-    box-shadow:0 0 22px rgba(124,40,228,0.55); }
+    background:radial-gradient(circle at 34% 28%, #C7A6FB, #7C28E4 56%, #3F0A88);
+    box-shadow:0 34px 96px rgba(124,40,228,0.40), inset 0 -16px 38px rgba(0,0,0,0.30); }
+  /* the field ring is always there, so the composition reaches the bottom edge at every instant, not only at a peak */
+  .b5x .field { position:absolute; left:${-T5.fieldR}px; top:${-T5.fieldR}px; width:${2*T5.fieldR}px; height:${2*T5.fieldR}px;
+    border:${T5.ringW}px solid rgba(124,40,228,${T5.fieldOp}); border-radius:50%; }
+  .b5x .arc { position:absolute; border:${T5.ringW}px solid rgba(124,40,228,0.60); border-radius:50%; }
+  .b5x .emit { position:absolute; border:${T5.ringW}px solid rgba(23,18,17,0.26); border-radius:50%; }
+  .b5x .spoke { position:absolute; transform-origin:0 50%; height:${T5.spokeW}px;
+    background:linear-gradient(90deg, rgba(124,40,228,0.90), rgba(124,40,228,0.10)); }
+  .b5x .scan { position:absolute; left:${T5.scanX[0] - T5.orbX}px; width:${T5.scanX[1] - T5.scanX[0]}px; height:${T5.scanH}px;
+    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.95) 12%, rgba(124,40,228,0.95) 88%, rgba(124,40,228,0));
+    box-shadow:0 0 30px rgba(124,40,228,0.70), 0 0 80px rgba(124,40,228,0.40); }
   .b5x .sen { position:absolute; opacity:0; font-family:Kufi; }
   .b5x .sen b { display:block; font-size:44px; font-weight:700; color:#171211;
-    text-shadow:0 3px 0 rgba(255,252,248,0.92), 0 12px 30px rgba(120,78,48,0.40); }
-  .b5x .sen span { display:block; margin-top:4px; font-size:24px; font-weight:700; color:#5C5049;
-    text-shadow:0 2px 0 rgba(255,252,248,0.88), 0 8px 20px rgba(120,78,48,0.30); }
+    text-shadow:0 3px 0 rgba(255,252,248,0.96), 0 0 22px rgba(255,252,248,0.95), 0 12px 30px rgba(120,78,48,0.40); }
+  .b5x .sen span { display:block; margin-top:4px; font-size:24px; font-weight:700; color:#4A4038;
+    text-shadow:0 2px 0 rgba(255,252,248,0.96), 0 0 16px rgba(255,252,248,0.95), 0 8px 20px rgba(120,78,48,0.30); }
   .b5x .s1 { left:${T5.labelX[0][0]}px; width:${T5.labelX[0][1] - T5.labelX[0][0]}px; top:${T5.labelY}px; text-align:right; }
   .b5x .s2 { left:${T5.labelX[1][0]}px; width:${T5.labelX[1][1] - T5.labelX[1][0]}px; top:${T5.labelY}px; text-align:center; }
   .b5x .s3 { left:${T5.labelX[2][0]}px; width:${T5.labelX[2][1] - T5.labelX[2][0]}px; top:${T5.labelY}px; text-align:left; }
@@ -99,37 +104,55 @@ const VO_ENV = __ENV__;
       b.v = (target > b.v) ? target : b.v + (target - b.v) * 0.22;   /* attack on the voice, release back */
       b.el.style.height = (b.base * (0.12 + 1.55 * b.v)).toFixed(1) + "px";
     });
-    /* ---- beat 5: full frame, no card - one object, three senses from three directions ---- */
+    /* ---- beat 5: full frame, no card. One object, three senses, and each sense is carried by its own ring:
+       the ring reaches its widest point exactly when the voice says that word, so the label lands on it. ---- */
     {
       const stage = document.querySelector(".b5x");
       if(stage){
         const tl = t - 11.14;
+        const peaks = T5.peaks, cyc = T5.ringCycle;
         const orb = stage.querySelector(".orb");
-        if(orb) orb.style.transform = "scale(" + (1 + 0.030 * Math.sin(tl * 2.2)).toFixed(4) + ")";
+        if(orb) orb.style.transform = "scale(" + (1 + 0.026 * Math.sin(tl * 2.2)).toFixed(4) + ")";
+        /* hearing: a ring enters from past the frame edge and contracts onto the orb */
         stage.querySelectorAll(".arc").forEach(function(a, k){
-          const pr = ((tl * 0.55) + k / 3) % 1;
+          const pr = ((tl - peaks[k]) / cyc % 1 + 1) % 1;
           const r = T5.ringIn[0] - (T5.ringIn[0] - T5.ringIn[1]) * pr;
           a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
           a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
-          a.style.opacity = (Math.sin(Math.PI * pr) * 0.85).toFixed(3);
+          a.style.opacity = (0.95 * Math.pow(1 - pr, 0.6)).toFixed(3);
         });
+        /* speaking: a ring leaves the orb and travels out past the frame edge */
         stage.querySelectorAll(".emit").forEach(function(a, k){
-          const pr = ((tl * 0.95) + k / 3) % 1;
+          const pr = ((tl - peaks[k] + cyc / 2) / cyc % 1 + 1) % 1;
           const r = T5.ringOut[0] + (T5.ringOut[1] - T5.ringOut[0]) * pr;
           a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
           a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
-          a.style.opacity = ((1 - pr) * 0.75).toFixed(3);
+          a.style.opacity = (0.60 * Math.sin(Math.PI * Math.min(1, pr * 1.2))).toFixed(3);
         });
+        /* seeing: one bar, frame edge to frame edge, crossing the orb on its way down the frame */
         const sc = stage.querySelector(".scan");
         if(sc){
-          const pr = (tl * 0.42) % 1;
-          sc.style.top = (-T5.orbR + 2 * T5.orbR * pr).toFixed(1) + "px";
-          sc.style.opacity = (Math.sin(Math.PI * pr) * 0.95).toFixed(3);
+          const pr = ((tl / T5.scanCycle) % 1 + 1) % 1;
+          const y = T5.scanY[0] + (T5.scanY[1] - T5.scanY[0]) * pr;
+          sc.style.top = (y - T5.orbY).toFixed(1) + "px";
+          sc.style.opacity = (0.55 + 0.45 * Math.sin(Math.PI * pr)).toFixed(3);
         }
-        /* each label lands on the voice saying its own word: بيسمع 13.64, ويتكلم 14.22, ويشوف 15.08 (shot starts 11.14) */
-        const starts = [2.50, 3.08, 3.94];
+        /* each label is tied to its own ring by a spoke running from the orb out to it */
+        const cx = T5.labelX.map(function(b){ return (b[0] + b[1]) / 2; });
+        stage.querySelectorAll(".spoke").forEach(function(sp, k){
+          const dx = cx[k] - T5.orbX, dy = T5.labelY - T5.orbY;
+          const len = Math.sqrt(dx * dx + dy * dy) - T5.orbR;
+          const ang = Math.atan2(dy, dx);
+          sp.style.left = (Math.cos(ang) * T5.orbR).toFixed(1) + "px";
+          sp.style.top = (Math.sin(ang) * T5.orbR - T5.spokeW / 2).toFixed(1) + "px";
+          sp.style.width = Math.max(0, len).toFixed(1) + "px";
+          sp.style.transform = "rotate(" + ang.toFixed(4) + "rad)";
+          const pr = ((tl - peaks[k]) / cyc % 1 + 1) % 1;
+          sp.style.opacity = (0.20 + 0.80 * Math.pow(1 - pr, 1.6)).toFixed(3);
+        });
         stage.querySelectorAll(".sen").forEach(function(l, k){
-          const a = Math.max(0, Math.min(1, (tl - starts[k]) / 0.28));
+          /* the label is fully up ON the word: the fade runs into the word, not after it */
+          const a = Math.max(0, Math.min(1, (tl - peaks[k] + 0.28) / 0.28));
           l.style.opacity = a.toFixed(3);
           l.style.transform = "translateY(" + ((1 - a) * 18).toFixed(1) + "px)";
         });
