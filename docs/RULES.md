@@ -8,7 +8,7 @@ which gate stops it happening again.
 | # | rule | enforced by |
 | --- | --- | --- |
 | 1 | Nothing moves without a cause in the voice or in new information | `docs/STYLE_LOCK.md` 2, `gates/phrase_gate.py`, `gates/trigger_gate.py` |
-| 2 | Icons are vendored files, never drawn | `gates/icon_gate.py` |
+| 2 | Icons are vendored files, never drawn; a declared plot of measured data is not an icon | `gates/icon_gate.py` |
 | 3 | A film starts from the library and adds to it | `gates/library_gate.py`, `library/registry.json` |
 | 4 | No render starts with a red gate | `gates/preflight.py` |
 | 5 | One encode path, and it cannot write an unplayable file | `gates/encode_gate.py`, `tools/encode_film.py` |
@@ -17,6 +17,27 @@ which gate stops it happening again.
 | 7 | Measure it, and say what was not measured | `docs/STYLE_LOCK.md` 8, every report |
 | 8 | A caught defect is closed by a guard, not by an intention | `gates/defects_gate.py`, `docs/defects/register.json` |
 | 9 | Which projects exist is declared once, in `projects/status.json`, and every tool reads it | `tools/lint_config.py`, `gates/preflight.py` |
+
+## 2. What counts as an icon, and what does not
+
+**20 December 2026.** The icon gate read every inline `<svg>` in a film as an icon. On the object test that failed
+honest work twice: the grain texture in the CSS (a background painted through a data URI, never an icon) and the
+waveform, which is the take's own loudness drawn bar by bar from a measured envelope. The waveform is the one object in
+that film which is literally data, and the gate's answer to it was "drawn by hand".
+
+The rule is now explicit, in the gate's own docstring and here:
+
+- **An icon** is a file from a vendored library, used as the library drew it, every shape carrying its geometry. It is
+  compared against the vendored library by shape signature.
+- **A background texture** painted through a CSS data URI is not an inline icon and the rule does not reach it.
+- **A plot** is declared by the film: `data-plot="waveform"` plus `data-source="<the measured file it draws>"`. It is
+  held to the plot rule instead: every shape carries its geometry, there are at least eight shapes (a plot draws data,
+  a logo has a few shapes), and the source is named. It is never compared against the vendored library, because no
+  library can contain a waveform that does not exist yet.
+
+The reason to write it down: a gate that fails honest work teaches the next person to stop doing honest work. The
+cheaper fix was to redraw the waveform as a picture the gate would accept, and that would have made the film worse to
+make the check happy.
 
 ## 1. Nothing moves without a cause
 

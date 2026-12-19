@@ -108,7 +108,10 @@ def ph(top_px, h_px, s, e, cls=""):
 
 
 def svg(inner, cls=""):
-    return '<svg class="wf %s" viewBox="0 0 1080 1920" preserveAspectRatio="none"><g>%s</g></svg>' % (cls, inner)
+    # data-plot: this is the take's own loudness drawn from a measured envelope, not an icon. The icon gate reads the
+    # declaration instead of matching it against a vendored library (gates/icon_gate.py, docs/RULES.md 2).
+    return ('<svg class="wf %s" data-plot="waveform" data-source="voice_envelope.json" '
+            'viewBox="0 0 1080 1920" preserveAspectRatio="none"><g>%s</g></svg>' % (cls, inner))
 
 
 def cap(i, cls=""):

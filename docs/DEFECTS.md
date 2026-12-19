@@ -2,7 +2,7 @@
 
 Every defect that was actually caught on a real film, with the gate or rule that now prevents it. The source of this page is `docs/defects/register.json`; `tools/defects_md.py` renders it and `gates/defects_gate.py` fails preflight while any row is open or when this page drifts from the register. Read it before building: a row here is a mistake that has already cost a delivery.
 
-**18 rows, 0 open.**
+**19 rows, 0 open.**
 
 | id | date | caught by | symptom | root cause | prevented by | enforced in | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -24,6 +24,7 @@ Every defect that was actually caught on a real film, with the gate or rule that
 | `pilot-edge-clip` | 2026-12-19 | main | «وشايف الكادر» started at x=0 and its first letter was cut by the frame edge; the headline's ink started around y=20, under the reels header. | The pilot composed against the full 1080x1920 canvas instead of the safe box the channel actually shows. | The safe box is a token (style.tokens.json safe), and gates/edge_clip_gate.py plus gates/safe_area_gate.py fail any text ink within 48 px of a frame edge, above y=160 or below y=1500, or outside the token box. | `gates/edge_clip_gate.py` | **closed** |
 | `pilot-decoration-under-text` | 2026-12-19 | main | The pilot's concentric rings passed over the headline and over two of the labels, eating the contrast the type was carrying and reading as noise. | Decoration was drawn as siblings of the type with no mask and no measurement, so nothing knew where the words were. | gates/decoration_under_text_gate.py fails any ring, glow, line or shape whose box enters a text ink box grown by a 12 px halo; contrast_gate.py then measures what is actually behind each word. | `gates/decoration_under_text_gate.py` | **closed** |
 | `lint-measured-archived-projects` | 2026-12-20 | builder | The standing-rule lint reported 82 broken rules against a project the preflight had already stopped measuring, so the branch could not go green however correct the change was. | Two tools decided which projects exist in two different ways: the preflight read projects/status.json, the lint listed every directory that holds a config.json. | tools/lint_config.py reads the same projects/status.json and skips an archived project, printing its reason; the rules it checks are unchanged and an undeclared project is still linted (docs/RULES.md 9). | `docs/RULES.md` | **closed** |
+| `icon-gate-read-data-as-icons` | 2026-12-20 | builder | The icon gate failed the object test on two graphics that are not icons: the grain texture in the CSS and the waveform drawn from the take's own measured loudness. | The gate treated every inline svg in a film as an icon, so a background painted through a data URI and a chart of measured data were both read as hand-drawn logos. | A CSS data-URI texture is out of scope, and a plot is declared by the film (data-plot plus the measured data-source) and held to the plot rule instead: geometry on every shape, at least eight shapes, a named source, and no comparison against the vendored library (gates/icon_gate.py, docs/RULES.md 2). | `docs/RULES.md` | **closed** |
 
 ## How a row is closed
 

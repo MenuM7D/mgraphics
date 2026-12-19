@@ -204,6 +204,17 @@
    "enforced_by": "rule",
    "enforced_in": "docs/RULES.md",
    "status": "closed"
+  },
+  {
+   "id": "icon-gate-read-data-as-icons",
+   "date": "2026-12-20",
+   "caught_by": "builder",
+   "symptom": "The icon gate failed the object test on two graphics that are not icons: the grain texture in the CSS and the waveform drawn from the take's own measured loudness.",
+   "root_cause": "The gate treated every inline svg in a film as an icon, so a background painted through a data URI and a chart of measured data were both read as hand-drawn logos.",
+   "prevented_by": "A CSS data-URI texture is out of scope, and a plot is declared by the film (data-plot plus the measured data-source) and held to the plot rule instead: geometry on every shape, at least eight shapes, a named source, and no comparison against the vendored library (gates/icon_gate.py, docs/RULES.md 2).",
+   "enforced_by": "rule",
+   "enforced_in": "docs/RULES.md",
+   "status": "closed"
   }
  ],
  "planned_gates": [
