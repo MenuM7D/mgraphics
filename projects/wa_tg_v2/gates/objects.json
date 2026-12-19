@@ -1,0 +1,117 @@
+{
+ "note": "one stage object per beat, declared so object_gate can check the numbers against the CSS",
+ "objects": [
+  {
+   "beat": 1,
+   "name": "the pair of app tiles",
+   "selector": ".b1 .tile",
+   "w": 196,
+   "h": 196,
+   "radius": 53
+  },
+  {
+   "beat": 2,
+   "name": "the group panel",
+   "selector": ".b2 .panel",
+   "w": 640,
+   "h": 360,
+   "radius": 40
+  },
+  {
+   "beat": 3,
+   "name": "the same panel on WhatsApp",
+   "selector": ".b3 .panel",
+   "w": 640,
+   "h": 360,
+   "radius": 40
+  },
+  {
+   "beat": 4,
+   "name": "the small group",
+   "selector": ".b4 .mini",
+   "w": 200,
+   "h": 200,
+   "radius": 28
+  },
+  {
+   "beat": 5,
+   "name": "the two app columns",
+   "selector": ".b5 .tile",
+   "w": 168,
+   "h": 168,
+   "radius": 45
+  },
+  {
+   "beat": 6,
+   "name": "the two app columns, one dimmed",
+   "selector": ".b6 .tile",
+   "w": 176,
+   "h": 176,
+   "radius": 48
+  },
+  {
+   "beat": 7,
+   "name": "the phone the file leaves",
+   "selector": ".b7 .dev",
+   "w": 150,
+   "h": 190,
+   "radius": 34
+  },
+  {
+   "beat": 8,
+   "name": "the phone it is tied to",
+   "selector": ".b8 .dev.big",
+   "w": 200,
+   "h": 240,
+   "radius": 40
+  },
+  {
+   "beat": 9,
+   "name": "the conversation",
+   "selector": ".b9 .chatcard",
+   "w": 600,
+   "h": 330,
+   "radius": 40
+  },
+  {
+   "beat": 10,
+   "name": "the server rack",
+   "selector": ".b10 .rack",
+   "w": 520,
+   "h": 260,
+   "radius": 40
+  },
+  {
+   "beat": 11,
+   "name": "the two choices",
+   "selector": ".b11 .tile",
+   "w": 150,
+   "h": 150,
+   "radius": 41
+  },
+  {
+   "beat": 12,
+   "name": "the WhatsApp tile",
+   "selector": ".b12 .tile",
+   "w": 200,
+   "h": 200,
+   "radius": 54
+  },
+  {
+   "beat": 13,
+   "name": "the Telegram tile",
+   "selector": ".b13 .tile",
+   "w": 170,
+   "h": 170,
+   "radius": 46
+  },
+  {
+   "beat": 14,
+   "name": "the pair again",
+   "selector": ".b14 .tile",
+   "w": 180,
+   "h": 180,
+   "radius": 49
+  }
+ ]
+}

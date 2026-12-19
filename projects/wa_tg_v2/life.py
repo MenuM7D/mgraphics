@@ -62,35 +62,40 @@ const VO_ENV = __ENV__;
     background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.80) 10%, rgba(124,40,228,0.80) 90%, rgba(124,40,228,0)); }
   /* hearing and speaking: the same ring, one direction each, with an arrowhead so the direction is unmistakable */
   .ring { position:absolute; border:${T5.ringW}px solid rgba(124,40,228,0.62); border-radius:50%; }
-  .ring::before, .ring::after { content:""; position:absolute; top:50%; margin-top:-8px; width:0; height:0; }
-  .b5b .ring::before { left:-2px; border-left:14px solid rgba(124,40,228,0.95); border-top:8px solid transparent; border-bottom:8px solid transparent; }
-  .b5b .ring::after { right:-2px; border-right:14px solid rgba(124,40,228,0.95); border-top:8px solid transparent; border-bottom:8px solid transparent; }
-  .b5c .ring::before { left:-2px; border-right:14px solid rgba(124,40,228,0.95); border-top:8px solid transparent; border-bottom:8px solid transparent; }
-  .b5c .ring::after { right:-2px; border-left:14px solid rgba(124,40,228,0.95); border-top:8px solid transparent; border-bottom:8px solid transparent; }
-  /* the definition shot: two streams arrive from beyond the edges and meet at the centre */
-  .stream { position:absolute; height:8px; background:linear-gradient(90deg, rgba(124,40,228,0.15), rgba(124,40,228,0.95)); }
-  .stream.u { left:0; width:${T5.orbX}px; top:${T5.orbY - 190}px; }
-  .stream.d { right:0; width:${T5.orbX}px; top:${T5.orbY + 190}px;
-    background:linear-gradient(270deg, rgba(124,40,228,0.15), rgba(124,40,228,0.95)); }
-  .stream::after { content:""; position:absolute; top:-9px; width:0; height:0;
-    border-top:13px solid transparent; border-bottom:13px solid transparent; }
-  .stream.u::after { right:-2px; border-left:22px solid rgba(124,40,228,0.95); }
-  .stream.d::after { left:-2px; border-right:22px solid rgba(124,40,228,0.95); }
+  /* four arrowheads ride each ring, all pointing the way the ring is going, so a still frame alone carries
+     the direction: hearing points at the orb on every side, speaking points away from it on every side. */
+  .ring::before, .ring::after { content:""; position:absolute; top:50%; margin-top:-9px; width:0; height:0; }
+  .ring i { position:absolute; left:50%; margin-left:-9px; width:0; height:0; }
+  .b5b .ring::before { left:-2px; border-left:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
+  .b5b .ring::after { right:-2px; border-right:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
+  .b5b .ring i.up { top:-2px; border-top:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
+  .b5b .ring i.dn { bottom:-2px; border-bottom:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
+  .b5c .ring::before { left:-2px; border-right:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
+  .b5c .ring::after { right:-2px; border-left:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
+  .b5c .ring i.up { top:-2px; border-bottom:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
+  .b5c .ring i.dn { bottom:-2px; border-top:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
+  /* the definition shot: two thick bars run in from the left and right edges and stop short of each other.
+     No arrowheads: two things moving opposite ways and meeting IS duplex, and the bars use the full width. */
+  .barL, .barR { position:absolute; height:${T5.barH}px; width:0; border-radius:${T5.barH/2}px;
+    background:linear-gradient(90deg, rgba(124,40,228,0.22), rgba(124,40,228,0.95)); }
+  .barL { left:0; top:${T5.barY[0]}px; }
+  .barR { right:0; top:${T5.barY[1]}px;
+    background:linear-gradient(270deg, rgba(124,40,228,0.22), rgba(124,40,228,0.95)); }
   /* seeing: the orb is the one looking, so the beam leaves it and sweeps the frame */
   .iris { position:absolute; left:${-T5.orbR*0.42}px; top:${-T5.orbR*0.42}px; width:${T5.orbR*0.84}px; height:${T5.orbR*0.84}px;
     border-radius:50%; background:radial-gradient(circle at 42% 38%, rgba(255,255,255,0.95), rgba(255,255,255,0.10) 62%, rgba(255,255,255,0));
     box-shadow:0 0 40px rgba(255,255,255,0.55); }
-  .beam { position:absolute; left:0; right:0; height:10px;
-    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.95) 8%, rgba(124,40,228,0.95) 92%, rgba(124,40,228,0));
+  .beam { position:absolute; left:-320px; top:0; width:1720px; height:12px; transform:rotate(${T5.beamTilt}deg);
+    transform-origin:center;
+    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.95) 14%, rgba(124,40,228,0.95) 86%, rgba(124,40,228,0));
     box-shadow:0 0 34px rgba(124,40,228,0.75), 0 0 90px rgba(124,40,228,0.45); }
-  .sen { position:absolute; opacity:0; font-family:Kufi; }
+  .sen { position:absolute; opacity:0; font-family:Kufi;
+    left:${T5.labelX[0][0]}px; right:${1080 - T5.labelX[0][1]}px; top:${T5.labelY}px; text-align:center; }
   .sen b { display:block; font-size:44px; font-weight:700; color:#171211;
     text-shadow:0 3px 0 rgba(255,252,248,0.96), 0 0 22px rgba(255,252,248,0.95), 0 12px 30px rgba(120,78,48,0.40); }
   .sen span { display:block; margin-top:4px; font-size:24px; font-weight:700; color:#4A4038;
     text-shadow:0 2px 0 rgba(255,252,248,0.96), 0 0 16px rgba(255,252,248,0.95), 0 8px 20px rgba(120,78,48,0.30); }
-  .s1 { left:${T5.labelX[0][0]}px; width:${T5.labelX[0][1] - T5.labelX[0][0]}px; top:${T5.labelY}px; text-align:right; }
-  .s2 { left:${T5.labelX[1][0]}px; width:${T5.labelX[1][1] - T5.labelX[1][0]}px; top:${T5.labelY}px; text-align:center; }
-  .s3 { left:${T5.labelX[2][0]}px; width:${T5.labelX[2][1] - T5.labelX[2][0]}px; top:${T5.labelY}px; text-align:left; }
+  /* one label position in all three shots, so it never jumps between them */
   `;
   document.head.appendChild(st);
   const sweeps = [];
@@ -126,11 +131,12 @@ const VO_ENV = __ENV__;
         if(!stage) return;
         const tl = t - T5S[k];
         if(cls === "b5a"){
-          /* the two streams run at each other and stop short of the type: direction inward, no orb yet */
-          const u = stage.querySelector(".stream.u"), d = stage.querySelector(".stream.d");
-          const push = 26 * Math.max(0, Math.min(1, (tl - 0.15) / 1.6));
-          if(u) u.style.transform = "translateX(" + push.toFixed(1) + "px)";
-          if(d) d.style.transform = "translateX(" + (-push).toFixed(1) + "px)";
+          /* two bars run in from the edges and stop short of each other, arriving on the word «معناها» */
+          const L = stage.querySelector(".barL"), R = stage.querySelector(".barR");
+          const full = T5.orbX - T5.barGap / 2;
+          const a = easeOut(seg(tl, T5.barIn, T5.barArrive - T5.barIn));
+          if(L) L.style.width = (full * a).toFixed(1) + "px";
+          if(R) R.style.width = (full * a).toFixed(1) + "px";
           return;
         }
         const orb = stage.querySelector(".orb");
@@ -146,15 +152,16 @@ const VO_ENV = __ENV__;
           r.style.height = (2 * T5.ringB).toFixed(0) + "px";
           r.style.left = (-A).toFixed(0) + "px";
           r.style.top = (-T5.ringB).toFixed(0) + "px";
-          r.style.opacity = (isIn ? (0.95 * Math.pow(1 - pr, 0.55)) : (0.90 * Math.sin(Math.PI * Math.min(1, pr * 1.15)))).toFixed(3);
+          /* inward brightens as it reaches the orb, outward is brightest at the orb and fades as it leaves */
+          r.style.opacity = (isIn ? (0.34 + 0.62 * pr) : (0.94 - 0.64 * pr)).toFixed(3);
         });
         if(cls === "b5d"){
           const bm = stage.querySelector(".beam");
           if(bm){
-            const pr = ((tl / 1.5) % 1 + 1) % 1;
-            const y = T5.scanY[0] + (T5.scanY[1] - T5.scanY[0]) * pr;
-            bm.style.top = y.toFixed(0) + "px";
-            bm.style.opacity = (0.55 + 0.45 * Math.sin(Math.PI * pr)).toFixed(3);
+            /* one diagonal pass, bounded below the label ink so the beam never enters a text zone: the orb does the looking */
+            const pr = Math.min(1, Math.max(0, tl / (T5.t1 - T5.t0[3])));
+            bm.style.top = (T5.beamY[0] + (T5.beamY[1] - T5.beamY[0]) * pr).toFixed(0) + "px";
+            bm.style.opacity = (0.28 + 0.72 * Math.sin(Math.PI * Math.min(1, pr * 1.02))).toFixed(3);
           }
           const ir = stage.querySelector(".iris");
           if(ir) ir.style.opacity = (0.55 + 0.45 * Math.sin(tl * 2.6)).toFixed(3);

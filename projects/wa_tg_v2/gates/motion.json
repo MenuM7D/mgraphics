@@ -1,0 +1,274 @@
+{
+ "note": "every animated element, with the word it waits for: trigger_gate samples each one from the beat's start to its trigger and fails if it moves early",
+ "new_components": [
+  {
+   "kind": "pair",
+   "why": "two app tiles, the chat they both are, and the line that says they differ"
+  },
+  {
+   "kind": "count",
+   "why": "a group panel whose member field fills to 200,000"
+  },
+  {
+   "kind": "small",
+   "why": "the same panel on WhatsApp, 1024 members"
+  },
+  {
+   "kind": "flow",
+   "why": "the members walking out of the small group and into the app"
+  },
+  {
+   "kind": "files",
+   "why": "the file each app takes, the same 2 GB on both sides"
+  },
+  {
+   "kind": "premium",
+   "why": "the Telegram file doubling under Premium"
+  },
+  {
+   "kind": "cloud",
+   "why": "the file leaving the phone and the account opening on any device"
+  },
+  {
+   "kind": "linked",
+   "why": "the phone it is tied to, and the device you link to it"
+  },
+  {
+   "kind": "encrypt",
+   "why": "a conversation and the seal closing on it"
+  },
+  {
+   "kind": "server",
+   "why": "the servers holding the ordinary chats, and the secret chat outside them"
+  },
+  {
+   "kind": "fork",
+   "why": "the two choices, each ringed on the clause that names it"
+  },
+  {
+   "kind": "egypt",
+   "why": "the everyday people on WhatsApp"
+  },
+  {
+   "kind": "tgrows",
+   "why": "the three things Telegram is for"
+  },
+  {
+   "kind": "summary",
+   "why": "the two tiles level, with what each one is for"
+  }
+ ],
+ "film": "film.html",
+ "decls": [
+  {
+   "beat": 1,
+   "selector": ".b1 .el.o1",
+   "kind": "o1",
+   "t0": 0.0,
+   "trigger": -0.45,
+   "trigger_name": "the word that names it",
+   "active_end": 2.34,
+   "motion_start": -0.45,
+   "motion_end": -0.13,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 2,
+   "selector": ".b2 .el.o2",
+   "kind": "o2",
+   "t0": 2.34,
+   "trigger": 2.69,
+   "trigger_name": "the word that names it",
+   "active_end": 4.33,
+   "motion_start": 2.69,
+   "motion_end": 3.01,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 3,
+   "selector": ".b3 .el.o3",
+   "kind": "o3",
+   "t0": 4.33,
+   "trigger": 4.68,
+   "trigger_name": "the word that names it",
+   "active_end": 7.66,
+   "motion_start": 4.68,
+   "motion_end": 5.0,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 4,
+   "selector": ".b4 .el.o4",
+   "kind": "o4",
+   "t0": 7.66,
+   "trigger": 7.66,
+   "trigger_name": "the word that names it",
+   "active_end": 11.14,
+   "motion_start": 7.66,
+   "motion_end": 7.98,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 5,
+   "selector": ".b5 .el.o5",
+   "kind": "o5",
+   "t0": 11.14,
+   "trigger": 11.14,
+   "trigger_name": "the word that names it",
+   "active_end": 13.36,
+   "motion_start": 11.14,
+   "motion_end": 11.46,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 6,
+   "selector": ".b6 .el.o5",
+   "kind": "o5",
+   "t0": 13.36,
+   "trigger": 13.36,
+   "trigger_name": "the word that names it",
+   "active_end": 14.22,
+   "motion_start": 13.36,
+   "motion_end": 13.68,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 7,
+   "selector": ".b7 .el.o5",
+   "kind": "o5",
+   "t0": 14.22,
+   "trigger": 14.22,
+   "trigger_name": "the word that names it",
+   "active_end": 15.08,
+   "motion_start": 14.22,
+   "motion_end": 14.54,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 8,
+   "selector": ".b8 .el.o5",
+   "kind": "o5",
+   "t0": 15.08,
+   "trigger": 15.08,
+   "trigger_name": "the word that names it",
+   "active_end": 16.72,
+   "motion_start": 15.08,
+   "motion_end": 15.4,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 9,
+   "selector": ".b9 .el.o6",
+   "kind": "o6",
+   "t0": 16.72,
+   "trigger": 17.07,
+   "trigger_name": "the word that names it",
+   "active_end": 18.58,
+   "motion_start": 17.07,
+   "motion_end": 17.39,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 10,
+   "selector": ".b10 .el.o7",
+   "kind": "o7",
+   "t0": 18.58,
+   "trigger": 18.93,
+   "trigger_name": "the word that names it",
+   "active_end": 21.28,
+   "motion_start": 18.93,
+   "motion_end": 19.25,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 11,
+   "selector": ".b11 .el.o8",
+   "kind": "o8",
+   "t0": 21.28,
+   "trigger": 21.63,
+   "trigger_name": "the word that names it",
+   "active_end": 27.26,
+   "motion_start": 21.63,
+   "motion_end": 21.95,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 12,
+   "selector": ".b12 .el.o9",
+   "kind": "o9",
+   "t0": 27.26,
+   "trigger": 27.61,
+   "trigger_name": "the word that names it",
+   "active_end": 31.68,
+   "motion_start": 27.61,
+   "motion_end": 27.93,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 13,
+   "selector": ".b13 .el.o10",
+   "kind": "o10",
+   "t0": 31.68,
+   "trigger": 32.03,
+   "trigger_name": "the word that names it",
+   "active_end": 37.92,
+   "motion_start": 32.03,
+   "motion_end": 32.35,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 14,
+   "selector": ".b14 .el.o11",
+   "kind": "o11",
+   "t0": 37.92,
+   "trigger": 38.27,
+   "trigger_name": "the word that names it",
+   "active_end": 42.42,
+   "motion_start": 38.27,
+   "motion_end": 38.59,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  },
+  {
+   "beat": 15,
+   "selector": ".b15 .el.o12",
+   "kind": "o12",
+   "t0": 42.42,
+   "trigger": 42.77,
+   "trigger_name": "the word that names it",
+   "active_end": 45.2,
+   "motion_start": 42.77,
+   "motion_end": 43.09,
+   "prop": "transform",
+   "why": "arrives on its own word: the move is its 0.32 s entrance",
+   "moves": false
+  }
+ ]
+}

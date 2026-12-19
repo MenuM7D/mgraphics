@@ -394,7 +394,7 @@ function buildCaption(){
   CHUNKS_ALL.forEach((c)=>{
     const wrap = document.createElement("div");
     wrap.style.cssText = `position:absolute;top:0;bottom:0;inset-inline-end:${PAD}px;display:flex;align-items:center;justify-content:flex-end;gap:${GAP}px;opacity:0;font-family:Kufi;font-weight:700;font-size:45px;line-height:1;color:#171211;white-space:nowrap;`;
-    const spans = c.w.map((w)=>{ const sp=document.createElement("span"); sp.style.display="inline-block";
+    const spans = c.w.map((w)=>{ const sp=document.createElement("span"); sp.style.display="inline-block"; sp.__gi = c.first + g.idx[0];
       const clean = w.replace(/[\u060c.,\u061f!\u2026:]/g,"");
       sp.textContent = clean;
       if(KUFI_WORDS.has(clean)){ sp.style.fontFamily = "Kufi"; sp.style.fontWeight = "700"; }
@@ -408,6 +408,10 @@ function buildCaption(){
     wrap.style.width = w1 + "px";
     LINES.push({wrap, spans, w:w1, first:c.first, last:c.first+c.w.length-1, start:WORDS[c.first].s});
   });
+  /* the caption is never clipped to reveal it: the box holds the widest line from the first frame and each word
+     fades in as a unit on its own word, so no letter is ever cut down the middle */
+  pill.style.width = (LINES.reduce(function(m,l){ return Math.max(m, l.w); }, 0) + 2*PAD).toFixed(1) + "px";
+  LINES.forEach(function(l){ l.wrap.style.width = "100%"; });
 }
 
 function applyCaption(t){
@@ -418,23 +422,18 @@ function applyCaption(t){
   let idx = -1;
   for(let k=0;k<LINES.length;k++) if(LINES[k].first <= cur) idx = k;
   if(idx < 0){ pill.style.width = "0px"; return; }
-  const ln = LINES[idx], pv = idx > 0 ? LINES[idx-1] : null;
-  const q = Math.min(1, Math.max(0, (t - ln.start)/0.16));
-  const pw = pv ? pv.w : 0;
-  const w = pw + (ln.w - pw) * (1 - Math.pow(1-q, 3));
-  pill.style.width = (w + 2*PAD).toFixed(1) + "px";
+  const ln = LINES[idx];
   LINES.forEach((l,k)=>{
     const op = (k === idx) ? 1 : 0;
     l.wrap.style.opacity = op.toFixed(3);
   });
-  ln.spans.forEach((sp,k)=>{
-    const gi = ln.first + k, st = WORDS[gi].s;
-    const p = Math.min(1, Math.max(0, (t - st)/0.15));
-    let c;
-    if(t < st) c = "rgb(201,190,180)";
-    else if(gi === cur) c = `rgb(${Math.round(INK[0]+(PUR[0]-INK[0])*p)},${Math.round(INK[1]+(PUR[1]-INK[1])*p)},${Math.round(INK[2]+(PUR[2]-INK[2])*p)})`;
-    else c = "rgb(23,18,17)";
-    sp.style.color = c;
+  /* each word, and each Latin run as one unit, arrives whole on its own word */
+  ln.spans.forEach(function(sp, k){
+    const st = (WORDS[sp.__gi] || WORDS[ln.first + k] || {s: ln.start}).s;
+    const p = Math.min(1, Math.max(0, (t - st)/0.12));
+    sp.style.opacity = p.toFixed(3);
+    sp.style.color = "#171211";
+    sp.style.boxShadow = "none";
   });
 }
 

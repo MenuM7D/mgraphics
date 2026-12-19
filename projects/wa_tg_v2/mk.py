@@ -110,7 +110,7 @@ MARKUP = [
     # comes from style.tokens.json (shot5 + safe).
     ('<div class="b5a">' + el("o5", "ومعمارية", (
         '<div class="b5s">'
-        '<div class="stream u"></div><div class="stream d"></div>'
+        '<div class="barL"></div><div class="barR"></div>'
         '<div class="hzn"></div>'
         '</div>'), dy="0") + '</div>'),
 
@@ -118,18 +118,18 @@ MARKUP = [
     ('<div class="b5b">' + el("o5", "إنه", (
         '<div class="b5s">'
         '<div class="orbwrap"><div class="orb"></div>'
-        '<div class="ring in r1"></div><div class="ring in r2"></div><div class="ring in r3"></div></div>'
+        '<div class="ring in r1"><i class="up"></i><i class="dn"></i></div><div class="ring in r2"><i class="up"></i><i class="dn"></i></div><div class="ring in r3"><i class="up"></i><i class="dn"></i></div></div>'
         '<div class="hzn"></div>'
-        '<div class="sen s1"><b>سمع</b><span>الصوت جاي منك</span></div>'
+        '<div class="sen"><b>سمع</b><span>الصوت جاي منك</span></div>'
         '</div>'), dy="0") + '</div>'),
 
     # 5c - speaking: the same language leaves the orb and exits past the edges. Direction is outward.
     ('<div class="b5c">' + el("o5", "ويتكلم", (
         '<div class="b5s">'
         '<div class="orbwrap"><div class="orb"></div>'
-        '<div class="ring out r1"></div><div class="ring out r2"></div><div class="ring out r3"></div></div>'
+        '<div class="ring out r1"><i class="up"></i><i class="dn"></i></div><div class="ring out r2"><i class="up"></i><i class="dn"></i></div><div class="ring out r3"><i class="up"></i><i class="dn"></i></div></div>'
         '<div class="hzn"></div>'
-        '<div class="sen s2"><b>كلام</b><span>بيرد في نفس اللحظة</span></div>'
+        '<div class="sen"><b>كلام</b><span>بيرد في نفس اللحظة</span></div>'
         '</div>'), dy="0") + '</div>'),
 
     # 5d - seeing: the orb is the thing doing the looking; a beam leaves it and sweeps the frame.
@@ -138,7 +138,7 @@ MARKUP = [
         '<div class="orbwrap"><div class="orb"></div><div class="iris"></div></div>'
         '<div class="beam"></div>'
         '<div class="hzn"></div>'
-        '<div class="sen s3"><b>رؤية</b><span>وشايف الكادر</span></div>'
+        '<div class="sen"><b>رؤية</b><span>وشايف الكادر</span></div>'
         '</div>'), dy="0") + '</div>'),
 
     # 6
