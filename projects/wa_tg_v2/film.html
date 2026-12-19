@@ -514,10 +514,13 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
      signal does not ease, and neither start nor stop is ever in frame: they are already moving when they enter
      past the edge and still moving when they leave past the other one. */
   .sig { position:absolute; left:0; width:${T5.sigLen}px; height:${T5.sigH}px; border-radius:${T5.sigH/2}px;
-    box-shadow:0 0 30px rgba(124,40,228,0.62), 0 0 80px rgba(124,40,228,0.34); will-change:transform; }
-  /* the head is a child, so it travels with its streak and never counts as a second mover */
+    will-change:transform; }
+  /* the head is a child, so it travels with its streak and never counts as a second mover. The glow lives on the
+     head and never on the streak box: a box-shadow draws round the whole element, including the transparent tail,
+     which leaves a faint capsule edge where the light has already faded out. */
   .sig::after { content:""; position:absolute; top:${-(T5.sigH*0.7)}px; width:${T5.sigH*2.4}px; height:${T5.sigH*2.4}px;
-    border-radius:50%; background:radial-gradient(circle, #FFFFFF 0%, #FFFFFF 18%, #E3D0FF 34%, rgba(160,90,255,0.55) 56%, rgba(124,40,228,0) 74%); }
+    border-radius:50%; box-shadow:0 0 26px rgba(180,120,255,0.70), 0 0 64px rgba(124,40,228,0.42);
+    background:radial-gradient(circle, #FFFFFF 0%, #FFFFFF 18%, #E3D0FF 34%, rgba(160,90,255,0.55) 56%, rgba(124,40,228,0) 74%); }
   .sig.out { top:${T5.sigY[0] - T5.sigH/2}px; right:auto;
     background:linear-gradient(90deg, rgba(124,40,228,0) 0%, rgba(124,40,228,0.30) 40%, rgba(124,40,228,0.95) 80%, #FFFFFF 100%); }
   .sig.out::after { right:${-(T5.sigH*0.7)}px; }
