@@ -723,3 +723,14 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# the gate reads caption_chunks.json, and a stale one made twelve caption offsets look wrong on a film whose
+# captions were already correct: the sidecar is written from the same chunk list the film draws.
+import json as _json2
+_h = (OUT / "film.html").read_text(encoding="utf-8") if 'OUT' in globals() else open("film.html", encoding="utf-8").read()
+_i = _h.index("const CHUNKS_ALL = "); _j = _h.index(";\n", _i)
+_ch = _json2.loads(_h[_i + len("const CHUNKS_ALL = "):_j])
+_json2.dump([{"first": c["first"], "start": c["start"], "text": " ".join(c["w"])} for c in _ch],
+            open("caption_chunks.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("caption_chunks.json: %d lines" % len(_ch))
