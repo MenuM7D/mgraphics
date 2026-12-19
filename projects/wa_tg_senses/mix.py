@@ -54,9 +54,12 @@ def put(buf, snd, at, g):
         buf[i:i + m] += snd[:m] * g
 
 cues = []
+FAMILY = {"boom": "subdrop", "whoosh": "whoosh", "click": "tick", "pop": "knock", "ding": "impact"}
 def cue(at, kind, g, why, **p):
     put(mixbuf, synth.sfx(kind, seed=len(cues) + 3, **p), at, g)
-    cues.append({"at": round(at, 3), "kind": kind, "gain": g, "why": why, "params": p or None})
+    cues.append({"t": round(at, 3), "kind": kind, "gain": g, "event": why,
+                 "family": FAMILY.get(kind, "tail"), "sample": kind,
+                 "source": "engine/synth.py", "why": why, "params": p or None})
 
 mixbuf = np.zeros(n)
 # object 1: the voice itself, its own loudness filling the frame
@@ -84,6 +87,13 @@ o.writeframes(pcm.tobytes()); o.close()
 
 v_rms = float(np.sqrt((voice ** 2).mean()))
 b_rms = float(np.sqrt((bed ** 2).mean()))
+# the mix is declared where the repo reads it: <project>/sound/cues.json, bed and cues, committed
+(HERE / "sound").mkdir(exist_ok=True)
+(HERE / "sound" / "cues.json").write_text(json.dumps({
+    "music": {"track": "calm 84 bpm major, one seed", "source": "engine/synth.py music_track",
+              "licence": "original work synthesised in the repo, no third-party sample"},
+    "cues": [{k: v for k, v in c.items() if k != "params"} for c in cues]
+}, ensure_ascii=False, indent=1), encoding="utf-8")
 (HERE / "build" / "mix.json").write_text(json.dumps({
     "dur": DUR, "cues": cues, "voice_rms_db": round(20 * np.log10(v_rms + 1e-9), 1),
     "bed_rms_db": round(20 * np.log10(b_rms + 1e-9), 1),

@@ -39,6 +39,22 @@
   "chat_apps": {
    "status": "current",
    "reason": "the second film on the sound system: seven beats, one take, scored from the motion table through engine/motion_sound.py and its own palette (cinematic-dark). Its voice file is not in the repo, so CI measures its source gates and rebuilds the mix where the take is present."
+  },
+  "attn_pilot": {
+   "status": "archived",
+   "reason": "a pilot committed as two files only, film.html and mk.py (commit 4bd1ece, 19 Dec 2026), and its mk.py cannot run: it imports engine/motion3.py, which is not in the repo, so the film cannot be rebuilt and the film gates have nothing reproducible to measure. No config.json, no sources.json, no assets, no scenes and no take, and nothing else in the repo references it. Kept as the record of the attention-standard pilot. The open item it points at is the missing engine/motion3.py; if that module is restored the project can be marked current and measured."
+  },
+  "wa_tg": {
+   "status": "archived",
+   "reason": "the first cut of the WhatsApp-vs-Telegram film, superseded by wa_tg_v2 on 19 Dec 2026. film.html, mk.py and its 6 MB mp4 were committed in 4bd1ece, before the rule that a film is not carried in the repo. Nothing references it, its successor is the project being built, so it stays as the record of the first cut and is not measured."
+  },
+  "wa_tg_v2": {
+   "status": "current",
+   "reason": "the WhatsApp-vs-Telegram film, being rebuilt shot by shot on branch film/wa_tg_v2; main stays at 5d701f6 until the owner approves the style. config.json, sources, take and the sound table are all in the project."
+  },
+  "wa_tg_senses": {
+   "status": "current",
+   "reason": "the standalone four-sentence object test, built from scratch on the new take with its own mix (mk_senses.py + mix.py); it is the film the style is judged on next, so the film gates should measure it."
   }
  }
 }

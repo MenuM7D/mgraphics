@@ -1,0 +1,79 @@
+{
+ "music": {
+  "track": "calm 84 bpm major, one seed",
+  "source": "engine/synth.py music_track",
+  "licence": "original work synthesised in the repo, no third-party sample"
+ },
+ "cues": [
+  {
+   "t": 0.22,
+   "kind": "boom",
+   "gain": 0.5,
+   "event": "object 1, the take's loudness arrives",
+   "family": "subdrop",
+   "sample": "boom",
+   "source": "engine/synth.py",
+   "why": "object 1, the take's loudness arrives"
+  },
+  {
+   "t": 2.575,
+   "kind": "whoosh",
+   "gain": 0.26,
+   "event": "cut 1",
+   "family": "whoosh",
+   "sample": "whoosh",
+   "source": "engine/synth.py",
+   "why": "cut 1"
+  },
+  {
+   "t": 2.635,
+   "kind": "whoosh",
+   "gain": 0.24,
+   "event": "object 2, the camera view",
+   "family": "whoosh",
+   "sample": "whoosh",
+   "source": "engine/synth.py",
+   "why": "object 2, the camera view"
+  },
+  {
+   "t": 7.042,
+   "kind": "click",
+   "gain": 0.2,
+   "event": "cut 2",
+   "family": "tick",
+   "sample": "click",
+   "source": "engine/synth.py",
+   "why": "cut 2"
+  },
+  {
+   "t": 7.092,
+   "kind": "pop",
+   "gain": 0.26,
+   "event": "object 3, the playhead lands",
+   "family": "knock",
+   "sample": "pop",
+   "source": "engine/synth.py",
+   "why": "object 3, the playhead lands"
+  },
+  {
+   "t": 10.15,
+   "kind": "whoosh",
+   "gain": 0.24,
+   "event": "cut 3",
+   "family": "whoosh",
+   "sample": "whoosh",
+   "source": "engine/synth.py",
+   "why": "cut 3"
+  },
+  {
+   "t": 10.2,
+   "kind": "ding",
+   "gain": 0.3,
+   "event": "object 4, the name",
+   "family": "impact",
+   "sample": "ding",
+   "source": "engine/synth.py",
+   "why": "object 4, the name"
+  }
+ ]
+}
