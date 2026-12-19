@@ -734,6 +734,11 @@ def main():
     body = re.sub(r"\s*<script>.*", "", body, flags=re.S)
     out = ("<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><title>chat apps</title>\n"
            "<style>\n" + stage + "\n" + CSS + "</style>\n</head>\n" + body + "<script>\n" + js + "</script>\n</body></html>\n")
+    # the handle sits at the top of the safe box (owner, 12 Dec 2026): read it from the tokens, never the template's 172
+    _tokens = json.load(open(os.path.join(HERE, "..", "..", "style.tokens.json"), encoding="utf-8"))
+    out = re.sub(r"#handle \{ position:absolute; left:0; right:0; text-align:right; top:\d+px;",
+                 "#handle { position:absolute; left:0; right:0; text-align:right; top:%dpx;" % int(_tokens["safe"]["y1"]),
+                 out)
     open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(out)
     write_config(beats, lines)
     write_declarations(beats, tm, lines)
