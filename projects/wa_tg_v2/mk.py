@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 ENGINE = os.path.join(ROOT, "projects", "reel_ref_clone", "film12.html")
 ICONS = os.path.join(HERE, "assets", "icons")
 
-KINDS = ["obj","obj","obj","obj","obj","obj","count","count","obj","obj","obj","obj"]
+KINDS = ["obj","obj","obj","obj","obj","obj","obj","obj","count","count","obj","obj","obj","obj","obj"]
 
 HEADLINES = [
     ["ChatGPT", 'بقى <span class="accent">مصري</span>'],
@@ -21,6 +21,9 @@ HEADLINES = [
     ["في نفس <span class=\"accent\">الثانية</span>", ""],
     ["GPT-Live-1.2", '<span class="accent">18</span> ديسمبر'],
     ["full-duplex", 'سمع وكلام <span class="accent">ورؤية</span>'],
+    ["إنه", '<span class="accent">بيسمع</span>'],
+    ["ويتكلم", ""],
+    ["ويشوف", '<span class="accent">الفيديو</span>'],
     ["مفيش دور", '<span class="accent">مستني</span>'],
     ["15 صوت", 'منهم <span class="accent">مصري</span>'],
     ["41 صوت", 'في <span class="accent">11</span> لغة'],
@@ -103,23 +106,38 @@ MARKUP = [
     # 4
     ('<div class="b4">' + el("o4", "الموديل", '<div class="card"><div class="chip on" style="font-size:40px">GPT-Live-1.2</div><div class="row"><div class="chip">18 ديسمبر</div></div></div>', dy="0") + '</div>'),
 
-    # 5 - full frame, no card: one object and three senses on it from three directions. Every number in this shot
-    # comes from style.tokens.json (shot5 + safe): the ring field is bounded so no ring can enter the headline or the
-    # labels, which is what decoration_under_text_gate measures.
-    ('<div class="b5">' + el("o5", "ومعمارية", (
-        '<div class="b5x">'
-        '<div class="scrim"></div>'
-        '<div class="orbwrap">'
-        '<div class="orb"></div>'
-        '<div class="field"></div>'
-        '<div class="arc a1"></div><div class="arc a2"></div><div class="arc a3"></div>'
-        '<div class="emit e1"></div><div class="emit e2"></div><div class="emit e3"></div>'
-        '<div class="spoke p1"></div><div class="spoke p2"></div><div class="spoke p3"></div>'
-        '<div class="scan"></div>'
-        '</div>'
-        '<div class="rip r1"></div><div class="rip r2"></div><div class="rip r3"></div><div class="rip r4"></div>'
+    # 5a - the definition, no orb: two streams arrive from beyond the edges and meet at the centre. Every number
+    # comes from style.tokens.json (shot5 + safe).
+    ('<div class="b5a">' + el("o5", "ومعمارية", (
+        '<div class="b5s">'
+        '<div class="stream u"></div><div class="stream d"></div>'
+        '<div class="hzn"></div>'
+        '</div>'), dy="0") + '</div>'),
+
+    # 5b - hearing: arcs arrive from beyond the frame edges and converge on the orb. Direction is inward.
+    ('<div class="b5b">' + el("o5", "إنه", (
+        '<div class="b5s">'
+        '<div class="orbwrap"><div class="orb"></div>'
+        '<div class="ring in r1"></div><div class="ring in r2"></div><div class="ring in r3"></div></div>'
+        '<div class="hzn"></div>'
         '<div class="sen s1"><b>سمع</b><span>الصوت جاي منك</span></div>'
+        '</div>'), dy="0") + '</div>'),
+
+    # 5c - speaking: the same language leaves the orb and exits past the edges. Direction is outward.
+    ('<div class="b5c">' + el("o5", "ويتكلم", (
+        '<div class="b5s">'
+        '<div class="orbwrap"><div class="orb"></div>'
+        '<div class="ring out r1"></div><div class="ring out r2"></div><div class="ring out r3"></div></div>'
+        '<div class="hzn"></div>'
         '<div class="sen s2"><b>كلام</b><span>بيرد في نفس اللحظة</span></div>'
+        '</div>'), dy="0") + '</div>'),
+
+    # 5d - seeing: the orb is the thing doing the looking; a beam leaves it and sweeps the frame.
+    ('<div class="b5d">' + el("o5", "ويشوف", (
+        '<div class="b5s">'
+        '<div class="orbwrap"><div class="orb"></div><div class="iris"></div></div>'
+        '<div class="beam"></div>'
+        '<div class="hzn"></div>'
         '<div class="sen s3"><b>رؤية</b><span>وشايف الكادر</span></div>'
         '</div>'), dy="0") + '</div>'),
 
@@ -333,7 +351,7 @@ CUES = {}
 # it the containing block for them and move the object's own parts to the wrong corner
 RESERVE = {}
 # where each beat's push starts: the beat's own camera move, 100% to 102% across the rest of the beat
-PUSH = [1.4, 3.53, 6.33, 9.75, 14.49, 17.84, 20.2, 24.87, 29.91, 35.42, 40.62, 44.09]
+PUSH = [1.4, 3.53, 6.33, 9.75, 11.80, 13.70, 14.60, 15.50, 17.84, 20.2, 24.87, 29.91, 35.42, 40.62, 44.09]
 
 
 # what each motion of the film IS: the type the table knows, and the family this film names for it
@@ -555,6 +573,18 @@ def main():
     words, beat_spans = words_global(tm)
     tm["words"] = words
     tm["beats"] = beat_spans
+    # shot 5 is four short shots on real word boundaries, not one 5.58 s slide. The boundaries are the measured word
+    # starts, not round numbers: «ومعمارية» 11.14, «إنه» 13.36, «ويتكلم» 14.22, «ويشوف» 15.08, end 16.72.
+    _i = 4
+    _old = beat_spans[_i]
+    _cuts = [(29, 31, 11.14, 13.36), (32, 33, 13.36, 14.22), (34, 34, 14.22, 15.08), (35, 39, 15.08, 16.72)]
+    _new = []
+    for _fw, _lw, _t0, _t1 in _cuts:
+        _new.append({"i": _old["i"], "t0": _t0, "t1": _t1, "first_word": _fw, "last_word": _lw})
+    beat_spans = beat_spans[:_i] + _new + beat_spans[_i + 1:]
+    # cues and reserves are keyed by beat number: everything after the split moves by three
+    globals()["RESERVE"] = {(k + 3 if k > _i + 1 else k): v for k, v in RESERVE.items()}
+    globals()["CUES"] = {(k + 3 if k > _i + 1 else k): v for k, v in CUES.items()}
     assert len(beat_spans) == len(KINDS), (len(beat_spans), len(KINDS))
     lines = [ln["text"] for ln in tm["lines"]]
 
