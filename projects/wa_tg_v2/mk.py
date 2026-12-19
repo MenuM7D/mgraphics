@@ -44,6 +44,12 @@ def icon(name, cls="ic", w=None):
     sfx = "-i%d" % _ICON_N[0]
     for gid in sorted(set(re.findall(r'id="([^"]+)"', s))):
         s = s.replace('id="%s"' % gid, 'id="%s%s"' % (gid, sfx)).replace("url(#%s)" % gid, "url(#%s%s)" % (gid, sfx))
+    # an svg with width/height and no viewBox does not scale: drawn smaller, its artwork is clipped at the element
+    # box, which is how the OpenAI mark lost its right edge while every bounds check passed. The box is declared here.
+    if "viewBox" not in s:
+        m = re.search(r'<svg[^>]*\bwidth="([\d.]+)"[^>]*\bheight="([\d.]+)"', s)
+        if m:
+            s = re.sub(r"<svg", '<svg viewBox="0 0 %s %s"' % (m.group(1), m.group(2)), s, count=1)
     s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"<(title|desc|metadata)\b.*?</\1>", "", s, flags=re.S | re.I)
     m = re.search(r"<svg\b[^>]*>", s)
@@ -97,8 +103,20 @@ MARKUP = [
     # 4
     ('<div class="b4">' + el("o4", "الموديل", '<div class="card"><div class="chip on" style="font-size:40px">GPT-Live-1.2</div><div class="row"><div class="chip">18 ديسمبر</div></div></div>', dy="0") + '</div>'),
 
-    # 5
-    ('<div class="b5">' + el("o5", "full-duplex", '<div class="card tall"><div class="lanes"><div class="lane"><span class="nm2">سمع</span><div class="wv"><i style="height:14px"></i><i style="height:28px"></i><i style="height:40px"></i><i style="height:26px"></i><i style="height:18px"></i></div></div><div class="lane"><span class="nm2">كلام</span><div class="wv"><i style="height:18px"></i><i style="height:34px"></i><i style="height:44px"></i><i style="height:30px"></i><i style="height:16px"></i></div></div><div class="lane"><span class="nm2">رؤية</span><div class="wv"><i style="height:12px"></i><i style="height:22px"></i><i style="height:38px"></i><i style="height:44px"></i><i style="height:24px"></i></div></div></div></div>', dy="0") + '</div>'),
+    # 5 - full frame, no card: one object and three senses working on it from three directions
+    ('<div class="b5">' + el("o5", "full-duplex", (
+        '<div class="b5x">'
+        '<div class="scrim"></div>'
+        '<div class="orbwrap">'
+        '<div class="orb"></div>'
+        '<div class="arc a1"></div><div class="arc a2"></div><div class="arc a3"></div>'
+        '<div class="emit e1"></div><div class="emit e2"></div><div class="emit e3"></div>'
+        '<div class="scan"></div>'
+        '</div>'
+        '<div class="sen s1"><b>سمع</b><span>الصوت جاي منك</span></div>'
+        '<div class="sen s2"><b>كلام</b><span>بيرد في نفس اللحظة</span></div>'
+        '<div class="sen s3"><b>رؤية</b><span>وشايف الكادر</span></div>'
+        '</div>'), dy="0") + '</div>'),
 
     # 6
     ('<div class="b6">' + el("o6", "يستنى", '<div class="card"><div class="loop"><span class="ar"></span><span class="ar" style="background:#171211"></span></div><div class="num" style="font-size:84px">0<em> انتظار</em></div></div>', dy="0") + '</div>'),

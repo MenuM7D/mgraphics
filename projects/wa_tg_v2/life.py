@@ -43,6 +43,31 @@ const VO_ENV = __ENV__;
 (function(){
   const f = window.setTime;
   /* the light sweep is masked to the card: the paper wash is the approved look and never changes */
+  /* ---- the full-frame pilot: no container, contrast from type, glow and a scrim that reads as light ---- */
+  const st = document.createElement("style");
+  st.textContent = `
+  .b5x { position:absolute; inset:0; }
+  .b5x .scrim { position:absolute; left:0; right:0; top:120px; height:470px;
+    background:radial-gradient(ellipse at 50% 42%, rgba(254,250,244,0.96) 0%, rgba(254,250,244,0.78) 42%, rgba(254,250,244,0) 74%); }
+  .b5x .orbwrap { position:absolute; left:540px; top:900px; width:0; height:0; }
+  .b5x .orb { position:absolute; left:-190px; top:-190px; width:380px; height:380px; border-radius:50%;
+    background:radial-gradient(circle at 36% 30%, #B98BF5, #7C28E4 58%, #4A0E9C);
+    box-shadow:0 34px 90px rgba(124,40,228,0.38), inset 0 -12px 34px rgba(0,0,0,0.28); }
+  .b5x .arc { position:absolute; border:3px solid rgba(124,40,228,0.50); border-radius:50%; }
+  .b5x .emit { position:absolute; border:3px solid rgba(23,18,17,0.30); border-radius:50%; }
+  .b5x .scan { position:absolute; left:-330px; width:660px; height:4px;
+    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.9), rgba(124,40,228,0));
+    box-shadow:0 0 26px rgba(124,40,228,0.65); }
+  .b5x .sen { position:absolute; font-family:Kufi; opacity:0; }
+  .b5x .sen b { display:block; font-size:40px; font-weight:700; color:#171211;
+    text-shadow:0 3px 0 rgba(255,252,248,0.9), 0 12px 34px rgba(120,78,48,0.45); }
+  .b5x .sen span { display:block; margin-top:6px; font-size:25px; font-weight:700; color:#6E625A;
+    text-shadow:0 2px 0 rgba(255,252,248,0.85), 0 8px 22px rgba(120,78,48,0.35); }
+  .b5x .s1 { left:70px; top:735px; }
+  .b5x .s2 { right:70px; top:1085px; text-align:right; }
+  .b5x .s3 { left:70px; top:1300px; }
+  `;
+  document.head.appendChild(st);
   const sweeps = [];
   function attachSweeps(){
     document.querySelectorAll(".card").forEach(function(c){
@@ -67,6 +92,41 @@ const VO_ENV = __ENV__;
       b.v = (target > b.v) ? target : b.v + (target - b.v) * 0.22;   /* attack on the voice, release back */
       b.el.style.height = (b.base * (0.12 + 1.55 * b.v)).toFixed(1) + "px";
     });
+    /* ---- beat 5: full frame, no card - one object, three senses from three directions ---- */
+    {
+      const stage = document.querySelector(".b5x");
+      if(stage){
+        const tl = t - 11.14;
+        const orb = stage.querySelector(".orb");
+        if(orb) orb.style.transform = "scale(" + (1 + 0.030 * Math.sin(tl * 2.2)).toFixed(4) + ")";
+        stage.querySelectorAll(".arc").forEach(function(a, k){
+          const pr = ((tl * 0.55) + k / 3) % 1;
+          const r = 520 - 270 * pr;
+          a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
+          a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
+          a.style.opacity = (Math.sin(Math.PI * pr) * 0.85).toFixed(3);
+        });
+        stage.querySelectorAll(".emit").forEach(function(a, k){
+          const pr = ((tl * 0.95) + k / 3) % 1;
+          const r = 200 + 250 * pr;
+          a.style.width = a.style.height = (2 * r).toFixed(0) + "px";
+          a.style.left = (-r).toFixed(0) + "px"; a.style.top = (-r).toFixed(0) + "px";
+          a.style.opacity = ((1 - pr) * 0.75).toFixed(3);
+        });
+        const sc = stage.querySelector(".scan");
+        if(sc){
+          const pr = (tl * 0.42) % 1;
+          sc.style.top = (-200 + 400 * pr).toFixed(1) + "px";
+          sc.style.opacity = (Math.sin(Math.PI * pr) * 0.95).toFixed(3);
+        }
+        const starts = [0.36, 1.46, 2.76];
+        stage.querySelectorAll(".sen").forEach(function(l, k){
+          const a = Math.max(0, Math.min(1, (tl - starts[k]) / 0.28));
+          l.style.opacity = a.toFixed(3);
+          l.style.transform = "translateY(" + ((1 - a) * 18).toFixed(1) + "px)";
+        });
+      }
+    }
     /* ---- transitions: every cut is an eased move, never a pop ----
        the incoming object scales through from 1.05 and is revealed top-down; the outgoing one recedes and fades. */
     {

@@ -59,6 +59,7 @@ GATES = [
     "still_frame_gate.py",      # no line of narration runs over a still frame (ceiling: the reference film)
     "sync_gate.py",             # each cue's own onset lands inside its family's window
     "shot_enter_gate.py",       # no shot holds an empty middle: the object enters with its shot
+    "asset_ink_gate.py",        # an asset's drawn ink sits inside its own box, never clipped
     "visual_density_gate.py",  # the picture answers the voice as often as the approved film does, at every threshold
     "sentence_element_gate.py",  # every spoken sentence has an element that reacts on its own measured words
     "ink_gate.py",               # a frame uses enough of its scene band to read as a composition
