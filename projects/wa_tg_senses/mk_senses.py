@@ -123,8 +123,10 @@ def head(html):
 
 
 s1 = (head('بيتكلم <span class="ac">مصري</span>')
-      + svg(bars(SHOTS[0]["seg"][0], SHOTS[0]["seg"][1], 1040, 440), "a")
-      + ph(545, 990, SHOTS[0]["seg"][0], SHOTS[0]["seg"][1], "tall")
+      # the object owns the frame down to a clean edge above the words, and stops: nothing of it runs under the caption.
+      # More room above the bars, not less room below the words (main, 20 Dec 2026).
+      + svg(bars(SHOTS[0]["seg"][0], SHOTS[0]["seg"][1], 895, 425), "a")
+      + ph(430, 900, SHOTS[0]["seg"][0], SHOTS[0]["seg"][1], "tall")
       + cap(0))
 
 s2 = ('<div class="cam"><img class="pic" src="assets/scene_crop.jpg"><i class="grain"></i><i class="lift"></i><i class="tint"></i>'
