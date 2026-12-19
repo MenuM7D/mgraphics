@@ -1,201 +1,201 @@
 {
-  "canvas": {
-    "w": 1080,
-    "h": 1920,
-    "fps": 60
-  },
-  "safe": {
-    "x1": 65,
-    "x2": 1015,
-    "y1": 269,
-    "y2": 1248,
-    "deadBand": 288,
-    "handleGap": 96
-  },
-  "easing": {
-    "out": [
-      0.05,
-      0.7,
-      0.1,
-      1.0
-    ],
-    "in": [
-      0.3,
-      0.0,
-      0.8,
-      0.15
-    ],
-    "inout": [
-      0.4,
-      0.14,
-      0.3,
-      1
-    ],
-    "snap": [
-      0.2,
-      0,
-      0,
-      1
-    ]
-  },
-  "duration": {
-    "t0": 6,
-    "t1": 10,
-    "t2": 15,
-    "t3": 24,
-    "t4": 30,
-    "t5": 40,
-    "t6": 60,
-    "exit": 12
-  },
-  "durationFormula": {
-    "base": 100,
-    "perPx": 0.35,
-    "min": 100,
-    "max": 700
-  },
-  "stagger": {
-    "siblings": 2,
-    "groupMax": 30
-  },
-  "limits": {
-    "peakSpeed": 2400,
-    "hardSpeed": 3600,
-    "cameraSpeed": 600,
-    "moversMax": 2,
-    "eventsPerSecond": 4,
-    "newElementsPerShot": 2,
-    "flashesPerSecond": 3,
-    "minInOutFrames": 6,
-    "oscillationHz": 0.5,
-    "oscillationPx": 4,
-    "edgeNoStartPx": 80
-  },
-  "text": {
-    "holdPerWord": 0.33,
-    "holdBase": 0.35,
-    "holdMin": 0.8,
-    "holdNumberBonus": 0.3,
-    "sizes": [
-      56,
-      64,
-      96,
-      140
-    ],
-    "minSize": 44,
-    "contrast": 4.5,
-    "contrastLarge": 3.0,
-    "contrastTarget": 7.0
-  },
-  "rhythm": {
-    "shotMin": 0.8,
-    "shotMax": 3.0,
-    "shotAvg": 1.4,
-    "minGap": 0.4,
-    "maxCutsPer2s": 3,
-    "opening": {
-      "firstWordMax": 1.0,
-      "firstCutMin": 2.5,
-      "firstCutMax": 3.5
-    }
-  },
-  "transition": {
-    "T1": 0.0,
-    "T2": 0.4,
-    "T3": 0.3,
-    "T4": 0.33,
-    "T5": 0.4,
-    "T6": 0.0,
-    "scale": {
-      "t0": 0.1,
-      "t1": 0.17,
-      "t2": 0.25,
-      "t3": 0.4,
-      "t4": 0.5,
-      "t5": 0.67,
-      "t6": 1.0
-    }
-  },
-  "shot5": {
-    "orbX": 540,
-    "orbY": 1120,
-    "orbR": 200,
-    "ringAin": [
-      620,
-      240
-    ],
-    "ringAout": [
-      240,
-      620
-    ],
-    "ringB": 215,
-    "ringW": 4,
-    "ringCycle": 1.55,
-    "bottomCy": 1920,
-    "ripB": [
-      140,
-      440
-    ],
-    "ripA": [
-      260,
-      900
-    ],
-    "ripCycle": 2.0,
-    "ripCount": 4,
-    "scanX": [
-      0,
-      1080
-    ],
-    "scanY": [
-      950,
-      1290
-    ],
-    "scanH": 8,
-    "scanCycle": 2.4,
-    "spokeW": 3,
-    "shadowY": 14,
-    "shadowBlur": 30,
-    "labelY": 726,
-    "labelH": 120,
-    "labelX": [
-      [
-        65,
-        1015
-      ]
-    ],
-    "peaks": [
-      2.5,
-      3.08,
-      3.94
-    ],
-    "t0": [
-      11.14,
-      13.36,
-      14.22,
-      15.08
-    ],
-    "hznY": 1912,
-    "hznH": 6,
-    "beamTilt": -24,
-    "t1": 16.72,
-    "beamY": [
-      940,
-      1860
-    ],
-    "orbXout": 760,
-    "orbShrink": 0.72,
-    "sigY": [
-      906,
-      1014
-    ],
-    "sigLen": 700,
-    "sigH": 22,
-    "sigHead0": 40,
-    "sigSpeed": 500
-  },
-  "caption": {
-    "y": 1385,
-    "approvedOutsideBox": true,
-    "reason": "the caption track sits at y 1385, above where Instagram's own caption block starts for organic Reels. The content box 269-1248 is the ads figure and is deliberately stricter; a boosted cut would need the caption moved."
+ "canvas": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 60
+ },
+ "safe": {
+  "x1": 65,
+  "x2": 1015,
+  "y1": 269,
+  "y2": 1248,
+  "deadBand": 288,
+  "handleGap": 96
+ },
+ "easing": {
+  "out": [
+   0.05,
+   0.7,
+   0.1,
+   1.0
+  ],
+  "in": [
+   0.3,
+   0.0,
+   0.8,
+   0.15
+  ],
+  "inout": [
+   0.4,
+   0.14,
+   0.3,
+   1
+  ],
+  "snap": [
+   0.2,
+   0,
+   0,
+   1
+  ]
+ },
+ "duration": {
+  "t0": 6,
+  "t1": 10,
+  "t2": 15,
+  "t3": 24,
+  "t4": 30,
+  "t5": 40,
+  "t6": 60,
+  "exit": 12
+ },
+ "durationFormula": {
+  "base": 100,
+  "perPx": 0.35,
+  "min": 100,
+  "max": 700
+ },
+ "stagger": {
+  "siblings": 2,
+  "groupMax": 30
+ },
+ "limits": {
+  "peakSpeed": 2400,
+  "hardSpeed": 3600,
+  "cameraSpeed": 600,
+  "moversMax": 2,
+  "eventsPerSecond": 4,
+  "newElementsPerShot": 2,
+  "flashesPerSecond": 3,
+  "minInOutFrames": 6,
+  "oscillationHz": 0.5,
+  "oscillationPx": 4,
+  "edgeNoStartPx": 80
+ },
+ "text": {
+  "holdPerWord": 0.33,
+  "holdBase": 0.35,
+  "holdMin": 0.8,
+  "holdNumberBonus": 0.3,
+  "sizes": [
+   56,
+   64,
+   96,
+   140
+  ],
+  "minSize": 44,
+  "contrast": 4.5,
+  "contrastLarge": 3.0,
+  "contrastTarget": 7.0
+ },
+ "rhythm": {
+  "shotMin": 0.8,
+  "shotMax": 3.0,
+  "shotAvg": 1.4,
+  "minGap": 0.4,
+  "maxCutsPer2s": 3,
+  "opening": {
+   "firstWordMax": 1.0,
+   "firstCutTarget": 3.5,
+   "firstCutTargetNote": "a target for a film of our length, not a gate: STYLE.md 10.3.1 has the three datasets, and for education content the measured gain from cutting faster is nothing"
   }
+ },
+ "transition": {
+  "T1": 0.0,
+  "T2": 0.4,
+  "T3": 0.3,
+  "T4": 0.33,
+  "T5": 0.4,
+  "T6": 0.0,
+  "scale": {
+   "t0": 0.1,
+   "t1": 0.17,
+   "t2": 0.25,
+   "t3": 0.4,
+   "t4": 0.5,
+   "t5": 0.67,
+   "t6": 1.0
+  }
+ },
+ "shot5": {
+  "orbX": 540,
+  "orbY": 1120,
+  "orbR": 200,
+  "ringAin": [
+   620,
+   240
+  ],
+  "ringAout": [
+   240,
+   620
+  ],
+  "ringB": 215,
+  "ringW": 4,
+  "ringCycle": 1.55,
+  "bottomCy": 1920,
+  "ripB": [
+   140,
+   440
+  ],
+  "ripA": [
+   260,
+   900
+  ],
+  "ripCycle": 2.0,
+  "ripCount": 4,
+  "scanX": [
+   0,
+   1080
+  ],
+  "scanY": [
+   950,
+   1290
+  ],
+  "scanH": 8,
+  "scanCycle": 2.4,
+  "spokeW": 3,
+  "shadowY": 14,
+  "shadowBlur": 30,
+  "labelY": 726,
+  "labelH": 120,
+  "labelX": [
+   [
+    65,
+    1015
+   ]
+  ],
+  "peaks": [
+   2.5,
+   3.08,
+   3.94
+  ],
+  "t0": [
+   11.14,
+   13.36,
+   14.22,
+   15.08
+  ],
+  "hznY": 1912,
+  "hznH": 6,
+  "beamTilt": -24,
+  "t1": 16.72,
+  "beamY": [
+   940,
+   1860
+  ],
+  "orbXout": 760,
+  "orbShrink": 0.72,
+  "sigY": [
+   906,
+   1014
+  ],
+  "sigLen": 700,
+  "sigH": 22,
+  "sigHead0": 40,
+  "sigSpeed": 500
+ },
+ "caption": {
+  "y": 1385,
+  "approvedOutsideBox": true,
+  "reason": "the caption track sits at y 1385, above where Instagram's own caption block starts for organic Reels. The content box 269-1248 is the ads figure and is deliberately stricter; a boosted cut would need the caption moved."
+ }
 }

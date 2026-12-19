@@ -341,14 +341,33 @@ Eight entry directions. No two consecutive shots enter from the same direction. 
 - Never two cuts closer than 0.4s.
 - Never more than three cuts in any 2 seconds.
 - Fast, fast, hold: two short shots then one long one is the rhythm that reads as intentional. Even pacing reads as a template [S8].
-- **The opening has two numbers: speech inside the first 1.0 s, and the first cut at 2.5 to 3.5 s.** Three independent
-datasets land on that window. 98% of 834 verified breakout openings across 35,066 YouTube Shorts start speaking inside
-1.0 s, with the median first word at 0.0 s; the median first visual cut in the same sample is 2.53 s, the launch-film
-study puts it at 3.5 s, and 31% of launch films cut inside 2 s [S17]. So: no dead air at the head, and the first cut
-lands in that window, never at five seconds and never at zero. **Caveat:** the Shorts sample is talking-head
-local-service channels, not launch films, so only the timing transfers; the content findings, the niches and the hook
-wording, do not. The statement-beats-question split in the same study is a description of the breakout sample, not a
-proven cause, and is not a rule here. Tokens: `rhythm.opening`.
+- **The opening has one hard number and one target.** Hard: speech inside the first 1.0 s, because that holds in every
+dataset we have (98% of 834 verified breakout openings across 35,066 YouTube Shorts start speaking inside 1.0 s, median
+first word 0.0 s) [S17]. Target: the first cut lands around three and a half seconds (median launch-film first cut 3.5 s
+in the same study) [S17]. The target is a target, not a gate, because the size of any gain from cutting faster turns out
+to depend on the niche and for our class it is nothing (10.3.1) [S18].
+- **Do not cut faster by default to hold attention.** Match the pace to what is on screen: a shot lasts as long as its
+object needs to be read, and the pace comes from the change of subject, not from shortening every shot [S18].
+- **Caveat on all of it:** these are correlations in other people's samples, not causes measured on our films. The Shorts
+sample is talking-head local-service channels, so only the timing transfers, not the content findings, the niches or the
+hook wording. The statement-beats-question split in the same study describes the breakout sample and is not a rule here.
+Tokens: `rhythm.opening`.
+
+### 10.3.1 What the pacing datasets actually say
+
+Three datasets touch the opening. None of them is about education content on our kind of film, so the rule is written to
+survive that, not to hide it.
+
+| Dataset | What it measured | What it found | What it cannot say |
+|---|---|---|---|
+| [S17] 35,066 YouTube Shorts, 146 channels, 834 breakout openings, 183 openings audited | first word and first visual cut | 98% speak inside 1.0 s, median first word 0.0 s, median first visual cut 2.53 s, 31% cut inside 2 s | talking-head local-service channels, not our class; the content findings do not transfer, only the timing |
+| [S17] launch films inside the same study | median first visual cut | 3.5 s | a small subset with no niche split |
+| [S18] Blossom's library: 52,609 short-form videos, 9,141 of them fast-cut (a shot change every one to two seconds) | views against each account's own usual views | fast cuts 2.11x vs 1.78x typical, about +19%; by niche: business +27%, comedy +15%, beauty +5%, fitness -1%, education -2%, food -13% (education 5.25x on 508 videos against 5.38x on 2,873) | a vendor's own library, observational, no causal claim and no platform split published; a 2% gap is inside noise |
+
+What survives all three: the first second carries something, pace matches what is on screen, and a first cut near three
+and a half seconds is sane for a film of our length. What does not survive: a required first-cut window of 2.5 to 3.5
+seconds presented as if it had been measured for our class. For education the measured effect of cutting faster is -2%,
+so the earlier window was overfitting one sample and is withdrawn.
 
 ### 10.4 Palette and depth
 
@@ -467,3 +486,4 @@ All read on 19 December 2026. Each was fetched, not recalled.
 - **[S15]** 180 degree shutter rule and motion blur at 60 fps. https://www.reddigitalcinema.com/red-101/shutter-angle-tutorial
 - **[S16]** Adobe, Redesigning the 12 Principles of Animation for Motion Design. https://blog.adobe.com/en/publish/2016/11/08/redesigning-the-12-principles-of-animation-for-motion-design
 - **[S17]** David Pavlov, What 35,066 YouTube Shorts taught us about the first 2.5 seconds (35,066 Shorts, 146 channels, 834 breakout outliers, 183 openings audited). https://dev.to/david_pavlov/what-35066-youtube-shorts-taught-us-about-the-first-25-seconds-18fk — read 19 December 2026.
+- **[S18]** Blossom Team, Do Fast Cuts Get More Views? Blossom Data by Niche (52,609 short-form videos, 9,141 fast-cut, compared with each account's usual views). https://blossai.com/blog/fast-cutting-reach-by-niche — read 20 December 2026.
