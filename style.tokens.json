@@ -1,0 +1,26 @@
+{
+  "canvas": { "w": 1080, "h": 1920, "fps": 60 },
+  "safe": { "x1": 65, "x2": 1015, "y1": 269, "y2": 1248, "deadBand": 288 },
+  "easing": {
+    "out":   [0.05, 0.7, 0.1, 1.0],
+    "in":    [0.3, 0.0, 0.8, 0.15],
+    "inout": [0.4, 0.14, 0.3, 1],
+    "snap":  [0.2, 0, 0, 1]
+  },
+  "duration": { "t0": 6, "t1": 10, "t2": 15, "t3": 24, "t4": 30, "t5": 40, "t6": 60, "exit": 12 },
+  "durationFormula": { "base": 100, "perPx": 0.35, "min": 100, "max": 700 },
+  "stagger": { "siblings": 2, "groupMax": 30 },
+  "limits": {
+    "peakSpeed": 2400, "hardSpeed": 3600, "cameraSpeed": 600,
+    "moversMax": 2, "eventsPerSecond": 4, "newElementsPerShot": 2,
+    "flashesPerSecond": 3, "minInOutFrames": 6,
+    "oscillationHz": 0.5, "oscillationPx": 4, "edgeNoStartPx": 80
+  },
+  "text": {
+    "holdPerWord": 0.33, "holdBase": 0.35, "holdMin": 0.8, "holdNumberBonus": 0.3,
+    "sizes": [56, 64, 96, 140], "minSize": 44,
+    "contrast": 4.5, "contrastLarge": 3.0, "contrastTarget": 7.0
+  },
+  "rhythm": { "shotMin": 0.8, "shotMax": 3.0, "shotAvg": 1.4, "minGap": 0.4, "maxCutsPer2s": 3 },
+  "transition": { "t0": 0.10, "t1": 0.17, "t2": 0.25, "t3": 0.40, "t4": 0.50, "t5": 0.67, "t6": 1.00 }
+}

@@ -1,0 +1,55 @@
+"""GATE reason: every element in a shot has a script anchor.
+
+An element that nothing in the voice asked for is decoration. Each stage object and each label carries a `data-w`
+anchor, which mk.py resolves to the word's own time, so a shot that draws something for no line is visible here.
+
+    python3 gates/reason_gate.py --project projects/wa_tg_v2
+"""
+import json
+import os
+import re
+import sys
+
+import _project
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT = _project.path()
+FILM = "film.html"
+
+
+def main():
+    p = os.path.join(PROJECT, FILM)
+    if not os.path.exists(p):
+        print("FAIL reason: no film.html")
+        return 1
+    h = open(p, encoding="utf-8").read()
+    i = h.index("const BEATS = ")
+    beats = json.loads(h[i + len("const BEATS = "):h.index(";\nconst WORDS", i)])
+    fails, checked = [], 0
+    for k, b in enumerate(beats, 1):
+        html = b.get("html") or ""
+        roles = b.get("roles") or {}
+        leaves = b.get("leaves") or {}
+        anchored = len(roles) + len(leaves)
+        # every element that draws must be one of the anchored ones
+        drawn = len(re.findall(r'class="(?:el|lf) [a-z0-9]+" data-t="-?[0-9.]+"', html))
+        checked += drawn
+        if drawn == 0:
+            fails.append("beat %d draws no anchored element - the shot has nothing the line asked for" % k)
+        elif drawn != anchored:
+            fails.append("beat %d: %d drawn element(s) against %d anchored one(s)" % (k, drawn, anchored))
+        if not (b.get("hl") or [""])[0]:
+            fails.append("beat %d has no headline - nothing on screen says what the line says" % k)
+    if checked == 0:
+        print("FAIL reason: measured no element at all - a pass over nothing is not a pass")
+        return 1
+    for m in fails:
+        print("FAIL reason: " + m)
+    if fails:
+        return 1
+    print("PASS reason: %d drawn elements across %d shots, every one anchored to a script word" % (checked, len(beats)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

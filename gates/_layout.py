@@ -39,7 +39,8 @@ def _js(t):
         "clip={x:cr.x,y:cr.y,w:cr.width,h:cr.height,cls:clsOf(q),path:pathOf(q)};break;}q=q.parentElement;}"
         "var par=e.parentElement?clsOf(e.parentElement):'';"
         "var anc=[];var q2=e.parentElement;while(q2&&q2!==document.documentElement){if(q2.__i!==undefined)anc.push(q2.__i);q2=q2.parentElement;}"
-        "out.push({i:e.__i,anc:anc,ownBg:cs.backgroundColor,tag:e.tagName,cls:clsOf(e),path:pathOf(e),par:par,x:Math.round(r.x),y:Math.round(r.y),"
+        "var ink=null;try{if(own.trim()){var rg=document.createRange();rg.selectNodeContents(e);var rr=rg.getBoundingClientRect();if(rr.width>0&&rr.height>0)ink={x:Math.round(rr.x),y:Math.round(rr.y),w:Math.round(rr.width),h:Math.round(rr.height)};}}catch(err){}"
+        "out.push({i:e.__i,anc:anc,ink:ink,ownBg:cs.backgroundColor,tag:e.tagName,cls:clsOf(e),path:pathOf(e),par:par,x:Math.round(r.x),y:Math.round(r.y),"
         "w:Math.round(r.width),h:Math.round(r.height),color:cs.color,bg:bg,op:eff(e),text:own.slice(0,40),"
         "sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,ov:cs.overflow,"
         "font:parseFloat(cs.fontSize),weight:cs.fontWeight,clip:clip});});"
@@ -48,8 +49,17 @@ def _js(t):
 
 
 def measure(project, film, t):
-    cmd = [sys.executable, os.path.join(project, "render.py"), "--html", film, "--dur", "0", "--fps", "60",
-           "--out", "/tmp/layout_gate", "--env", os.path.join(project, "env.json"), "--eval", _js(t)]
+    # a project built on the locked engine has no render.py of its own and no env.json: measure it with the engine's
+    # renderer, which is the same one the film was drawn with
+    renderer = os.path.join(project, "render.py")
+    if not os.path.exists(renderer):
+        renderer = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "engine", "locked", "render.py")
+    cmd = [sys.executable, renderer, "--html", film, "--dur", "0", "--fps", "60",
+           "--out", "/tmp/layout_gate", "--eval", _js(t)]
+    env = os.path.join(project, "env.json")
+    if os.path.exists(env):
+        cmd += ["--env", env]
     r = subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=180)
     for line in r.stdout.splitlines():
         if line.startswith("EVAL: "):

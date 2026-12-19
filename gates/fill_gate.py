@@ -1,0 +1,81 @@
+"""GATE fill: no shot leaves a dead band at the top or the bottom, and every shot touches at least two edges.
+
+Frame 0 shipped as a headline with a card-shaped hole under it. A shot is full when its ink reaches the frame, not
+when its boxes fit inside it. Measured on the rendered frames: the empty rows above the first ink and below the last
+must stay under tokens()["safe"]["deadBand"], and ink must reach at least two of the four edges.
+
+    python3 gates/fill_gate.py --project projects/wa_tg_v2
+"""
+import json
+import os
+import subprocess
+import sys
+
+import _project
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from engine.style_tokens import tokens          # noqa: E402
+
+PROJECT = _project.path()
+SAMPLES = 4
+TOL = 26        # a pixel this close to the paper colour is background, not ink
+
+
+def gray(p, w=108, h=192):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-vf", "scale=%d:%d,format=gray" % (w, h), "-f", "rawvideo", "-"],
+                       capture_output=True)
+    import numpy as np
+    return np.frombuffer(r.stdout, dtype=np.uint8).reshape(h, w).astype(int)
+
+
+def main():
+    dead = tokens()["safe"]["deadBand"]
+    tl = os.path.join(PROJECT, "build", "timeline.json")
+    frames = os.path.join(PROJECT, "frames")
+    if not os.path.exists(tl):
+        print("FAIL fill: no build/timeline.json")
+        return 1
+    if not os.path.isdir(frames):
+        print("FAIL fill: no frames to measure - the shot has not been rendered")
+        return 1
+    import numpy as np
+    data = json.load(open(tl, encoding="utf-8"))
+    fails, checked = [], 0
+    for i, (s, d) in enumerate(zip(data["starts"], data["durs"]), start=1):
+        for k in range(SAMPLES):
+            t = s + d * (0.20 + 0.60 * k / max(1, SAMPLES - 1))
+            f = os.path.join(frames, "f%05d.png" % int(round(t * 60)))
+            if not os.path.exists(f):
+                continue
+            a = gray(f)
+            h, w = a.shape
+            paper = int(np.median(a[0:8, 0:8]))
+            ink = np.abs(a - paper) > TOL
+            rows = np.where(ink.any(axis=1))[0]
+            cols = np.where(ink.any(axis=0))[0]
+            if len(rows) == 0:
+                fails.append("beat %d %.2fs: the frame is empty" % (i, t))
+                continue
+            checked += 1
+            top_px = rows[0] / h * 1920
+            bot_px = (h - 1 - rows[-1]) / h * 1920
+            edges = sum([cols[0] <= 2, cols[-1] >= w - 3, rows[0] <= 2, rows[-1] >= h - 3])
+            if top_px > dead or bot_px > dead:
+                fails.append("beat %d %.2fs: empty band top %.0f px / bottom %.0f px (limit %d)"
+                             % (i, t, top_px, bot_px, dead))
+            if edges < 2:
+                fails.append("beat %d %.2fs: ink touches %d edge(s), the shot needs 2" % (i, t, edges))
+    if checked == 0:
+        print("FAIL fill: measured no frame - a pass over nothing is not a pass")
+        return 1
+    for m in fails:
+        print("FAIL fill: " + m)
+    if fails:
+        return 1
+    print("PASS fill: %d frames, no dead band over %d px and two edges touched" % (checked, dead))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
