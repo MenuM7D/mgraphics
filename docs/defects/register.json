@@ -194,5 +194,19 @@
    "enforced_in": "gates/decoration_under_text_gate.py",
    "status": "closed"
   }
+ ],
+ "planned_gates": [
+  {
+   "id": "object-gate",
+   "date": "2026-12-19",
+   "caught_by": "owner",
+   "symptom": "A beat's object was a circle inside a circle: nothing on screen was the thing the sentence was about, so the frame had no meaning a viewer could read.",
+   "root_cause": "The build could prove a frame was legal (contrast, safe area, no clip) and could not prove it meant anything. Every existing gate measures pixels, and meaning was never a declared value anywhere in the pipeline.",
+   "would_prevent": "A gate that reads each shot file's declared object and the word of the line it answers to, and fails a shot that declares neither, or whose declared object any other line in the film could claim.",
+   "enforced_by": "gate",
+   "enforced_in": "gates/object_gate.py",
+   "status": "unbuilt",
+   "note": "Held outside the rows array on purpose: defects_gate.py fails the build on any row that is not closed, so an unbuilt gate cannot sit in rows without turning every build red for a gate that does not exist yet. Promote to a row the day gates/object_gate.py exists."
+  }
  ]
 }

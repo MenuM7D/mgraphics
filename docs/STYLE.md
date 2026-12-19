@@ -12,6 +12,27 @@ Every number below is a rule, not a mood. If a rule cannot be measured on a rend
 
 ---
 
+## 0. The object rule (the first rule)
+
+Everything below is craft. This is the rule the craft serves, and it is first because a frame that fails it cannot be rescued by any number in this document.
+
+The owner, on a beat whose object was a circle inside a circle: *"what does the circle with a circle inside mean… give every frame a clear meaning the viewer understands… could have been delivered more elegantly and simpler."* (19 December 2026, relayed by main.)
+
+In one line: **the thing on screen is the thing the sentence is about.**
+
+The test, applied to every frame before it is sent anywhere:
+
+1. **Name the object.** Say out loud what the thing on screen is, in the sentence's own words. If the answer is a shape, a decoration, or a diagram of the composition, the frame has no object.
+2. **Name the word it answers to.** Point at the word in the line that the object is the answer to. If there is no such word, the object is not in the script and does not belong in the frame.
+3. **Try to drop it.** If the frame could sit in another film, another beat, or another channel without changing, it is wrong: it is a template, not a statement. The frame must be unable to belong to anything but its own sentence.
+4. **Then simplify.** With the object right, remove until removing more would take the meaning away. Fewer parts, one idea, no second shape explaining the first.
+
+A frame that fails 1, 2 or 3 is rebuilt, never decorated. Adding a label to a meaningless shape is how the circle inside a circle happened.
+
+Rule 0 governs the rest: section 4 composes the object, section 5 cuts between objects, section 7 spends attention on it, section 8 sets words beside it.
+
+---
+
 ## 1. What the study found
 
 Five findings, each with the source that says it. Sources are numbered and listed in section 14.
@@ -378,6 +399,14 @@ These run on the rendered frames, in CI, and fail the build.
 | `movers` | never more than 2 movers at once; no more than 4 motion events in any second |
 | `reason` | every element in the shot has a script anchor in the shot file |
 | `pops` | no element appears or disappears in under 6 frames, except one full-frame hit per 4s |
+
+**Planned, not built.** One gate is named here and not implemented, so the build does not yet fail on it:
+
+| Gate | Pass condition | State |
+|---|---|---|
+| `object` | every shot file names its object and the word in the line it answers to; a shot with no object, or one whose object the same beat could swap for another line's, fails | not built |
+
+It is the one check that would have caught the circle inside a circle, and it cannot be a pixel measurement: it is a claim about meaning, so it needs the shot file to declare the object and the gate to hold the declaration against the sentence. Recorded in `docs/defects/register.json` under `planned_gates`.
 
 Two of these are new and worth naming: `ink-bounds` exists because the OpenAI mark was clipped by its element box, and it is the same class of check as the text-bounds gate we already have. `fill` exists because frame 0 had a card and empty air where the composition should have been.
 
