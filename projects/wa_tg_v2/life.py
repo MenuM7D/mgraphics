@@ -69,57 +69,17 @@ const VO_ENV = __ENV__;
   const st = document.createElement("style");
   st.textContent = `
   .b5s { position:absolute; inset:0; }
-  .orbwrap { position:absolute; left:${T5.orbX}px; top:${T5.orbY}px; width:0; height:0; }
-  /* speaking is its own picture: the orb sits off centre to the right and gives itself away as it talks */
-  .b5c .orbwrap { left:${T5.orbXout}px; }
-  .orb { position:absolute; left:${-T5.orbR}px; top:${-T5.orbR}px; width:${2*T5.orbR}px; height:${2*T5.orbR}px; border-radius:50%;
-    background:radial-gradient(circle at 34% 28%, #C7A6FB, #7C28E4 56%, #3F0A88);
-    box-shadow:0 ${T5.shadowY}px ${T5.shadowBlur}px rgba(124,40,228,0.42), inset 0 -16px 38px rgba(0,0,0,0.30); }
-  /* the horizon rule: the composition stands on the bottom edge in every one of the four shots */
-  .hzn { position:absolute; left:0; right:0; top:${T5.hznY}px; height:${T5.hznH}px;
-    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.80) 10%, rgba(124,40,228,0.80) 90%, rgba(124,40,228,0)); }
-  /* hearing and speaking: the same ring, one direction each, with an arrowhead so the direction is unmistakable */
-  .ring { position:absolute; border:${T5.ringW}px solid rgba(124,40,228,0.62); border-radius:50%; }
-  /* four arrowheads ride each ring, all pointing the way the ring is going, so a still frame alone carries
-     the direction: hearing points at the orb on every side, speaking points away from it on every side. */
-  .ring::before, .ring::after { content:""; position:absolute; top:50%; margin-top:-9px; width:0; height:0; }
-  .ring i { position:absolute; left:50%; margin-left:-9px; width:0; height:0; }
-  .b5b .ring::before { left:-2px; border-left:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
-  .b5b .ring::after { right:-2px; border-right:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
-  .b5b .ring i.up { top:-2px; border-top:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
-  .b5b .ring i.dn { bottom:-2px; border-bottom:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
-  .b5c .ring::before { left:-2px; border-right:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
-  .b5c .ring::after { right:-2px; border-left:18px solid rgba(124,40,228,0.95); border-top:9px solid transparent; border-bottom:9px solid transparent; }
-  .b5c .ring i.up { top:-2px; border-bottom:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
-  .b5c .ring i.dn { bottom:-2px; border-top:18px solid rgba(124,40,228,0.95); border-left:9px solid transparent; border-right:9px solid transparent; }
-  /* the definition shot: the two directions of a duplex line, running at the same time. Each is one tapered
-     streak of light, thick and bright at its head and thinning to nothing at its tail, so a single still frame
-     says which way it travels. They pass each other at the centre on «معناها» and carry on out the far side.
-     No bar and no track: two directions on one axis IS the definition. Both run at a constant rate because a
-     signal does not ease, and neither start nor stop is ever in frame: they are already moving when they enter
-     past the edge and still moving when they leave past the other one. */
-  .sig { position:absolute; left:0; width:${T5.sigLen}px; height:${T5.sigH}px; border-radius:${T5.sigH/2}px;
-    will-change:transform; }
-  /* the head is a child, so it travels with its streak and never counts as a second mover. The glow lives on the
-     head and never on the streak box: a box-shadow draws round the whole element, including the transparent tail,
-     which leaves a faint capsule edge where the light has already faded out. */
-  .sig::after { content:""; position:absolute; top:${-(T5.sigH*0.7)}px; width:${T5.sigH*2.4}px; height:${T5.sigH*2.4}px;
-    border-radius:50%; box-shadow:0 0 26px rgba(180,120,255,0.70), 0 0 64px rgba(124,40,228,0.42);
-    background:radial-gradient(circle, #FFFFFF 0%, #FFFFFF 18%, #E3D0FF 34%, rgba(160,90,255,0.55) 56%, rgba(124,40,228,0) 74%); }
-  .sig.out { top:${T5.sigY[0] - T5.sigH/2}px; right:auto;
-    background:linear-gradient(90deg, rgba(124,40,228,0) 0%, rgba(124,40,228,0.30) 40%, rgba(124,40,228,0.95) 80%, #FFFFFF 100%); }
-  .sig.out::after { right:${-(T5.sigH*0.7)}px; }
-  .sig.in { top:${T5.sigY[1] - T5.sigH/2}px;
-    background:linear-gradient(270deg, rgba(124,40,228,0) 0%, rgba(124,40,228,0.30) 40%, rgba(124,40,228,0.95) 80%, #FFFFFF 100%); }
-  .sig.in::after { left:${-(T5.sigH*0.7)}px; }
-  /* seeing: the orb is the one looking, so the beam leaves it and sweeps the frame */
-  .iris { position:absolute; left:${-T5.orbR*0.42}px; top:${-T5.orbR*0.42}px; width:${T5.orbR*0.84}px; height:${T5.orbR*0.84}px;
-    border-radius:50%; background:radial-gradient(circle at 42% 38%, rgba(255,255,255,0.95), rgba(255,255,255,0.10) 62%, rgba(255,255,255,0));
-    box-shadow:0 0 40px rgba(255,255,255,0.55); }
-  .beam { position:absolute; left:-320px; top:0; width:1720px; height:12px; transform:rotate(${T5.beamTilt}deg);
-    transform-origin:center;
-    background:linear-gradient(90deg, rgba(124,40,228,0), rgba(124,40,228,0.95) 14%, rgba(124,40,228,0.95) 86%, rgba(124,40,228,0));
-    box-shadow:0 0 34px rgba(124,40,228,0.75), 0 0 90px rgba(124,40,228,0.45); }
+  /* ---- shot 5 is the film's own sound made visible, because the sentence is about the sound ----
+     A lane is one channel drawn from the take's measured envelope: the voice on the top lane, the reply on the
+     one below it. The shape is the actual audio of the sentence, so it cannot be dropped into another film and it
+     needs no explanation. A thin bright playhead runs the lane in real time; the lane is only lit where it has
+     played, so "still running" is visible without a progress bar. */
+  .wf { position:absolute; inset:0; width:1080px; height:1920px; }
+  .wf path { fill:rgba(124,40,228,0.92); }
+  .wf.ghost path { fill:rgba(124,40,228,0.42); }
+  .ph { position:absolute; left:0; width:4px; border-radius:2px; opacity:0;
+    background:linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 18%, #FFFFFF 82%, rgba(255,255,255,0) 100%);
+    box-shadow:0 0 18px rgba(180,120,255,0.85), 0 0 44px rgba(124,40,228,0.55); will-change:transform; }
   .sen { position:absolute; opacity:0; font-family:Kufi;
     left:${T5.labelX[0][0]}px; right:${1080 - T5.labelX[0][1]}px; top:${T5.labelY}px; text-align:center; }
   .sen b { display:block; font-size:44px; font-weight:700; color:#171211;
@@ -161,44 +121,38 @@ const VO_ENV = __ENV__;
         const stage = document.querySelector("." + cls);
         if(!stage) return;
         const tl = t - T5S[k];
-        if(cls === "b5a"){
-          /* the two directions of the line at the same time: one streak runs right, one runs left, both at one
-             constant rate, and their heads meet at the centre on «معناها» (T5.sigHead0 + T5.sigSpeed x 1.00 s
-             = 540). Then each carries on out the side the other came from. */
-          const head = T5.sigHead0 + T5.sigSpeed * tl;
-          const o = stage.querySelector(".sig.out"), i = stage.querySelector(".sig.in");
-          if(o) o.style.transform = "translateX(" + (head - T5.sigLen).toFixed(1) + "px)";
-          if(i) i.style.transform = "translateX(" + (1080 - head).toFixed(1) + "px)";
-          return;
-        }
-        const orb = stage.querySelector(".orb");
-        if(orb) orb.style.transform = ((cls === "b5c") ? "scale(" + (T5.orbShrink + (1 - T5.orbShrink) * Math.max(0, 1 - tl / (T5.t1 - T5.t0[2])) + 0.012 * Math.sin(tl * 2.4)).toFixed(4) + ")"
-                                         : "scale(" + (1 + 0.022 * Math.sin(tl * 2.4)).toFixed(4) + ")");
-        const rings = stage.querySelectorAll(".ring");
-        const isIn = cls === "b5b";
-        const isC = cls === "b5c";
-        rings.forEach(function(r, n){
-          const cyc = T5.ringCycle;
-          const pr = ((tl / cyc) + n / 3) % 1;
-          const A = isIn ? (T5.ringAin[0] - (T5.ringAin[0] - T5.ringAin[1]) * pr)
-                         : (T5.ringAout[0] + (T5.ringAout[1] - T5.ringAout[0]) * pr);
-          r.style.width = (2 * A).toFixed(0) + "px";
-          r.style.height = (2 * T5.ringB).toFixed(0) + "px";
-          r.style.left = (-A).toFixed(0) + "px";
-          r.style.top = (-T5.ringB).toFixed(0) + "px";
-          /* inward brightens as it reaches the orb, outward is brightest at the orb and fades as it leaves */
-          r.style.opacity = (isIn ? (0.34 + 0.62 * pr) : (0.94 - 0.64 * pr)).toFixed(3);
+        /* every lane is driven by its own window: the playhead's position IS the audio position, in real time */
+        stage.querySelectorAll(".ph").forEach(function(ph){
+          const s = parseFloat(ph.dataset.s), e = parseFloat(ph.dataset.e);
+          if(t < s){ ph.style.opacity = 0; ph.style.transform = "translateX(0px)"; return; }
+          const p = Math.min(1, (t - s) / Math.max(0.01, e - s));
+          ph.style.opacity = 1;
+          ph.style.transform = "translateX(" + (p * 1080).toFixed(1) + "px)";
         });
+        /* a lane that is still being spoken is only lit behind its playhead */
+        stage.querySelectorAll("[data-rev]").forEach(function(el){
+          const s = parseFloat(el.dataset.s), e = parseFloat(el.dataset.e);
+          const p = Math.max(0, Math.min(1, (t - s) / Math.max(0.01, e - s)));
+          el.style.clipPath = "inset(0 " + ((1 - p) * 100).toFixed(2) + "% 0 0)";
+        });
+        /* 5b: the voice lane arrives from beyond the right edge and then runs */
+        if(cls === "b5b"){
+          const a = Math.max(0, Math.min(1, (tl - 0.04) / 0.30));
+          const e2 = 1 - Math.pow(1 - a, 3);
+          stage.querySelectorAll(".wf").forEach(function(w){
+            w.style.transform = "translateX(" + ((1 - e2) * 1080).toFixed(1) + "px)";
+            w.style.opacity = (0.10 + 0.90 * e2).toFixed(3);
+          });
+        }
+        /* 5d: the picture arrives as an image, the way a frame arrives in a video call */
         if(cls === "b5d"){
-          const bm = stage.querySelector(".beam");
-          if(bm){
-            /* one diagonal pass, bounded below the label ink so the beam never enters a text zone: the orb does the looking */
-            const pr = Math.min(1, Math.max(0, tl / (T5.t1 - T5.t0[3])));
-            bm.style.top = (T5.beamY[0] + (T5.beamY[1] - T5.beamY[0]) * pr).toFixed(0) + "px";
-            bm.style.opacity = (0.28 + 0.72 * Math.sin(Math.PI * Math.min(1, pr * 1.02))).toFixed(3);
+          const im = stage.querySelector(".vid");
+          if(im){
+            const a = Math.max(0, Math.min(1, (tl - 0.04) / 0.34));
+            const e2 = 1 - Math.pow(1 - a, 3);
+            im.style.transform = "translateX(" + ((1 - e2) * 220).toFixed(1) + "px) scale(" + (1.10 - 0.10 * e2 + 0.04 * Math.min(1, tl / (T5.t1 - T5.t0[3]))).toFixed(4) + ")";
+            im.style.opacity = e2.toFixed(3);
           }
-          const ir = stage.querySelector(".iris");
-          if(ir) ir.style.opacity = (0.55 + 0.45 * Math.sin(tl * 2.6)).toFixed(3);
         }
         const lab = stage.querySelector(".sen");
         if(lab){
