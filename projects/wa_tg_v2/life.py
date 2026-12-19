@@ -54,6 +54,8 @@ const VO_ENV = __ENV__;
   st.textContent = `
   .b5s { position:absolute; inset:0; }
   .orbwrap { position:absolute; left:${T5.orbX}px; top:${T5.orbY}px; width:0; height:0; }
+  /* speaking is its own picture: the orb sits off centre to the right and gives itself away as it talks */
+  .b5c .orbwrap { left:${T5.orbXout}px; }
   .orb { position:absolute; left:${-T5.orbR}px; top:${-T5.orbR}px; width:${2*T5.orbR}px; height:${2*T5.orbR}px; border-radius:50%;
     background:radial-gradient(circle at 34% 28%, #C7A6FB, #7C28E4 56%, #3F0A88);
     box-shadow:0 ${T5.shadowY}px ${T5.shadowBlur}px rgba(124,40,228,0.42), inset 0 -16px 38px rgba(0,0,0,0.30); }
@@ -140,9 +142,11 @@ const VO_ENV = __ENV__;
           return;
         }
         const orb = stage.querySelector(".orb");
-        if(orb) orb.style.transform = "scale(" + (1 + 0.022 * Math.sin(tl * 2.4)).toFixed(4) + ")";
+        if(orb) orb.style.transform = ((cls === "b5c") ? "scale(" + (T5.orbShrink + (1 - T5.orbShrink) * Math.max(0, 1 - tl / (T5.t1 - T5.t0[2])) + 0.012 * Math.sin(tl * 2.4)).toFixed(4) + ")"
+                                         : "scale(" + (1 + 0.022 * Math.sin(tl * 2.4)).toFixed(4) + ")");
         const rings = stage.querySelectorAll(".ring");
         const isIn = cls === "b5b";
+        const isC = cls === "b5c";
         rings.forEach(function(r, n){
           const cyc = T5.ringCycle;
           const pr = ((tl / cyc) + n / 3) % 1;

@@ -23,7 +23,7 @@ html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; --
   direction:ltr; unicode-bidi:isolate; }
 #handle:before { content:""; position:absolute; right:176px; top:14px; width:46px; height:3px; border-radius:2px;
   background:var(--accent, #7C28E4); }
-.hl { position:absolute; inset-inline-end:209px; top:445px; width:760px; text-align:right;
+.hl { position:absolute; inset-inline-end:209px; top:445px; width:760px; overflow:visible; text-align:right;
   font-family:"Cairo",sans-serif; font-weight:900; font-size:85px; line-height:113px; color:#171211; white-space:nowrap; }
 .hl .accent { color:#7C28E4; }
 .kf { font-family:"Kufi",sans-serif; font-weight:700; }
@@ -94,7 +94,7 @@ html,body { width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; --
 .ed .hd { font-family:"Kufi",sans-serif; font-weight:700; font-size:28px; color:#6E625A; direction:ltr; }
 /* caption */
 #capwrap { position:absolute; top:1372px; inset-inline:0; height:97px; display:flex; justify-content:center; }
-#pill { position:relative; height:97px; border-radius:48.5px; background:#FFFFFF; width:0px; overflow:hidden;
+#pill { position:relative; height:97px; border-radius:48.5px; background:#FFFFFF; width:1080px; overflow:visible;
   box-shadow:0 10px 28px rgba(120,78,48,0.12), 0 2px 6px rgba(120,78,48,0.06); }
 .hlg { position:absolute; inset:0; opacity:0; }
 .hl.l2 { top:525px; }
@@ -258,7 +258,7 @@ function buildCaption(){
   });
   /* the caption is never clipped to reveal it: the box holds the widest line from the first frame and each word
      fades in as a unit on its own word, so no letter is ever cut down the middle */
-  pill.style.width = (LINES.reduce(function(m,l){ return Math.max(m, l.w); }, 0) + 2*PAD).toFixed(1) + "px";
+  pill.style.width = "1080px";   /* the box never changes shape while words arrive */
   LINES.forEach(function(l){ l.wrap.style.width = "100%"; });
 }
 
@@ -266,10 +266,10 @@ function applyCaption(t){
   const pill = document.getElementById("pill");
   let cur = -1;
   for(let k=0;k<WORDS.length;k++) if(t >= WORDS[k].s) cur = k;
-  if(cur < 0){ pill.style.width = "0px"; return; }
+  if(cur < 0){ pill.style.width = "1080px"; return; }
   let idx = -1;
   for(let k=0;k<LINES.length;k++) if(LINES[k].first <= cur) idx = k;
-  if(idx < 0){ pill.style.width = "0px"; return; }
+  if(idx < 0){ pill.style.width = "1080px"; return; }
   const ln = LINES[idx];
   LINES.forEach((l,k)=>{
     const op = (k === idx) ? 1 : 0;
@@ -280,6 +280,7 @@ function applyCaption(t){
     const st = (WORDS[sp.__gi] || WORDS[ln.first + k] || {s: ln.start}).s;
     const p = Math.min(1, Math.max(0, (t - st)/0.12));
     sp.style.opacity = p.toFixed(3);
+    sp.style.transform = "translateY(" + ((1 - p) * 6).toFixed(1) + "px)";
     sp.style.color = "#171211";
     sp.style.boxShadow = "none";
   });
@@ -478,12 +479,14 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
   const f = window.setTime;
   /* the light sweep is masked to the card: the paper wash is the approved look and never changes */
   /* ---- shot 5: full frame, no container. Every number here is read from style.tokens.json ---- */
-  const T5 = {"orbX": 540, "orbY": 1120, "orbR": 200, "ringAin": [620, 240], "ringAout": [240, 620], "ringB": 215, "ringW": 4, "ringCycle": 1.55, "bottomCy": 1920, "ripB": [140, 440], "ripA": [260, 900], "ripCycle": 2.0, "ripCount": 4, "scanX": [0, 1080], "scanY": [950, 1290], "scanH": 8, "scanCycle": 2.4, "spokeW": 3, "shadowY": 14, "shadowBlur": 30, "labelY": 760, "labelH": 120, "labelX": [[65, 1015]], "peaks": [2.5, 3.08, 3.94], "t0": [11.14, 13.36, 14.22, 15.08], "hznY": 1912, "hznH": 6, "barY": [840, 1010], "barH": 26, "barGap": 14, "barIn": 0.12, "barArrive": 1.48, "beamTilt": -24, "t1": 16.72, "beamY": [940, 1860]};
+  const T5 = {"orbX": 540, "orbY": 1120, "orbR": 200, "ringAin": [620, 240], "ringAout": [240, 620], "ringB": 215, "ringW": 4, "ringCycle": 1.55, "bottomCy": 1920, "ripB": [140, 440], "ripA": [260, 900], "ripCycle": 2.0, "ripCount": 4, "scanX": [0, 1080], "scanY": [950, 1290], "scanH": 8, "scanCycle": 2.4, "spokeW": 3, "shadowY": 14, "shadowBlur": 30, "labelY": 760, "labelH": 120, "labelX": [[65, 1015]], "peaks": [2.5, 3.08, 3.94], "t0": [11.14, 13.36, 14.22, 15.08], "hznY": 1912, "hznH": 6, "barY": [840, 1010], "barH": 26, "barGap": 14, "barIn": 0.12, "barArrive": 1.48, "beamTilt": -24, "t1": 16.72, "beamY": [940, 1860], "orbXout": 760, "orbShrink": 0.72};
   const S5 = {"x1": 65, "x2": 1015, "y1": 269, "y2": 1248, "labelY": 760};
   const st = document.createElement("style");
   st.textContent = `
   .b5s { position:absolute; inset:0; }
   .orbwrap { position:absolute; left:${T5.orbX}px; top:${T5.orbY}px; width:0; height:0; }
+  /* speaking is its own picture: the orb sits off centre to the right and gives itself away as it talks */
+  .b5c .orbwrap { left:${T5.orbXout}px; }
   .orb { position:absolute; left:${-T5.orbR}px; top:${-T5.orbR}px; width:${2*T5.orbR}px; height:${2*T5.orbR}px; border-radius:50%;
     background:radial-gradient(circle at 34% 28%, #C7A6FB, #7C28E4 56%, #3F0A88);
     box-shadow:0 ${T5.shadowY}px ${T5.shadowBlur}px rgba(124,40,228,0.42), inset 0 -16px 38px rgba(0,0,0,0.30); }
@@ -570,9 +573,11 @@ const VO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
           return;
         }
         const orb = stage.querySelector(".orb");
-        if(orb) orb.style.transform = "scale(" + (1 + 0.022 * Math.sin(tl * 2.4)).toFixed(4) + ")";
+        if(orb) orb.style.transform = ((cls === "b5c") ? "scale(" + (T5.orbShrink + (1 - T5.orbShrink) * Math.max(0, 1 - tl / (T5.t1 - T5.t0[2])) + 0.012 * Math.sin(tl * 2.4)).toFixed(4) + ")"
+                                         : "scale(" + (1 + 0.022 * Math.sin(tl * 2.4)).toFixed(4) + ")");
         const rings = stage.querySelectorAll(".ring");
         const isIn = cls === "b5b";
+        const isC = cls === "b5c";
         rings.forEach(function(r, n){
           const cyc = T5.ringCycle;
           const pr = ((tl / cyc) + n / 3) % 1;

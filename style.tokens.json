@@ -184,7 +184,9 @@
     "beamY": [
       940,
       1860
-    ]
+    ],
+    "orbXout": 760,
+    "orbShrink": 0.72
   },
   "caption": {
     "y": 1385,
