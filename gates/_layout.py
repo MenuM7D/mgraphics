@@ -6,6 +6,10 @@ is, what is behind it, and which ancestor would cut it. This module asks the pag
 read the answer.
 
     boxes = layout.measure(project_dir, "film.html", 20.0)
+
+The reader measures from #root when a film has one, and from body when it does not: a film composed full frame has no
+wrapper element, and on 20 December 2026 that made every text gate measure nothing at all and fail a film for being
+structured differently rather than for being wrong.
 """
 import json
 import os
@@ -24,7 +28,8 @@ def _js(t):
         "var p=q.parentElement;if(p){var i=1,s=q;while((s=s.previousElementSibling)){i++;}t+=':nth-child('+i+')';}"
         "parts.unshift(t);if(parts.length>=4)break;q=q.parentElement;}return parts.join('>');}"
         "var HTMLNS='http://www.w3.org/1999/xhtml';"
-        "var all=[].slice.call(document.querySelectorAll('#root *'));all.forEach(function(e,k){e.__i=k;});"
+        "var all=[].slice.call((document.getElementById('root')||document.body).querySelectorAll('*'));"
+        "all.forEach(function(e,k){e.__i=k;});"
         "all.forEach(function(e){"
         "if(e.namespaceURI!==HTMLNS&&e.tagName.toLowerCase()!=='svg')return;"
         "var r=e.getBoundingClientRect();"
