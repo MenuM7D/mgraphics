@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""The object test: four sentences of the take, each frame the thing its sentence is about.
+"""The object test: four sentences of the take, each frame the thing its sentence is about, with the words in it.
 
     python3 mk_senses.py
 
-Standalone, 9:16, picture only (the mix is muxed later). The take is the generated one in /downloads;
-its envelope is measured here at 60 fps, and the four shots are cut on the pauses that measurement finds.
+Standalone, 9:16. Picture only here; the mix is muxed later.
+Sentence timing is measured from the take's own pauses. There is no word-level timing: the captions and
+headlines arrive with their sentence and hold, they are never placed on a guessed word.
 """
 import json, subprocess, sys
 from pathlib import Path
@@ -15,7 +16,6 @@ WAV = Path("/downloads/speech-20261219-122729-91077178.wav")
 FPS = 60
 W, H = 1080, 1920
 
-# ---- measure the take -------------------------------------------------------------------------------
 raw = HERE / "build" / "voice.f32"
 raw.parent.mkdir(exist_ok=True)
 if not raw.exists():
@@ -35,10 +35,9 @@ env = np.convolve(env, np.ones(3) / 3, mode="same")
 env = np.clip((env - 0.08) / 0.92, 0.0, 1.0) ** 0.62
 ENV = [round(float(x), 3) for x in env]
 json.dump(ENV, open(HERE / "voice_envelope.json", "w"), separators=(",", ":"))
-
 DUR = len(a) / float(SR)
 
-# the pauses the take actually has, measured, not assumed
+
 def segments():
     db = 20 * np.log10(np.maximum(env, 1e-9))
     thr = db.max() - 26
@@ -60,16 +59,20 @@ def segments():
             merged.append((r[0], r[1]))
     return [r for r in merged if r[1] - r[0] >= 0.60]
 
-SEGS = segments()
-print("speech segments:", [(round(a0, 2), round(a1, 2)) for a0, a1 in SEGS], "dur", round(DUR, 2))
 
-# cut in the middle of each pause, so every shot owns one segment
+SEGS = segments()
 cuts = [0.0]
 for i in range(len(SEGS) - 1):
     cuts.append(round((SEGS[i][1] + SEGS[i + 1][0]) / 2.0, 3))
 cuts.append(round(DUR, 3))
 SHOTS = [dict(a=cuts[i], b=cuts[i + 1], seg=SEGS[i]) for i in range(len(SEGS))]
+print("segments:", [(round(x, 2), round(y, 2)) for x, y in SEGS])
 print("shots:", [(s["a"], s["b"]) for s in SHOTS])
+
+CAPS = ["شات جي بي تي بقى بيتكلم مصري بشري",
+        "وبيقدر يشوف اللي إنت واقف قصاده",
+        "بكاميرا موبايلك في نفس اللحظة اللي بيتكلم فيها",
+        "الموديل اسمه GPT-Live-1.2 ونزل يوم 18 ديسمبر"]
 
 
 def env_at(t):
@@ -83,8 +86,7 @@ def env_at(t):
     return ENV[i] * (1 - fr) + ENV[i + 1] * fr
 
 
-def bars(t0, t1, base, h, gamma=0.85):
-    """The take's own loudness, one bar per sixtieth of a second: the sound, not a drawing of sound."""
+def bars(t0, t1, base, h, gamma=0.85, dark=False):
     k = max(2, int(round((t1 - t0) * FPS)))
     vals = [env_at(t0 + (i / float(k - 1)) * (t1 - t0)) for i in range(k)]
     srt = sorted(vals)
@@ -93,8 +95,8 @@ def bars(t0, t1, base, h, gamma=0.85):
     bw = max(3.0, pitch * 0.62)
     out = []
     for i, v in enumerate(vals):
-        a = min(1.0, v / ref) ** gamma
-        hh = max(5.0, a * h)
+        aa = min(1.0, v / ref) ** gamma
+        hh = max(5.0, aa * h)
         out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/>'
                    % (i * pitch + (pitch - bw) / 2.0, base - hh, bw, 2 * hh, min(bw / 2.0, 3.0)))
     return "".join(out)
@@ -109,23 +111,37 @@ def svg(inner, cls=""):
     return '<svg class="wf %s" viewBox="0 0 1080 1920" preserveAspectRatio="none"><g>%s</g></svg>' % (cls, inner)
 
 
-s1_seg = SHOTS[0]["seg"]; s2_seg = SHOTS[1]["seg"]; s3_seg = SHOTS[2]["seg"]; s4_seg = SHOTS[3]["seg"]
+def cap(i, cls=""):
+    return '<div class="cap %s">%s</div>' % (cls, CAPS[i])
 
-# 1 - the voice: the sentence is about the voice, so the frame is his own audio
-s1 = svg(bars(s1_seg[0], s1_seg[1], 930, 330), "a") + ph(930 - 330 - 40, 2 * 330 + 80, s1_seg[0], s1_seg[1])
 
-# 2 - what you are standing in front of: a real image, arriving and pushing in
-s2 = '<img class="pic" src="assets/scene.jpg">'
+def head(html):
+    return '<div class="head">%s</div>' % html
 
-# 3 - the same moment in picture and in sound: one playhead, both channels, nothing else
-s3 = ('<div class="half"><img class="pic" src="assets/scene.jpg"></div>'
-      + svg(bars(s3_seg[0], s3_seg[1], 1450, 150), "a")
-      + ph(430, 1330, s3_seg[0], s3_seg[1], "full"))
 
-# 4 - the name and the date, attached to the thing they belong to: the mark
-s4 = ('<img class="mark" src="assets/openai.svg">'
-      '<div class="model">GPT-Live-1.2</div>'
-      '<div class="date">18 ديسمبر</div>')
+s1 = (head('بيتكلم <span class="ac">مصري</span>')
+      + svg(bars(SHOTS[0]["seg"][0], SHOTS[0]["seg"][1], 1040, 440), "a")
+      + ph(545, 990, SHOTS[0]["seg"][0], SHOTS[0]["seg"][1], "tall")
+      + cap(0))
+
+s2 = ('<div class="cam"><img class="pic" src="assets/scene.jpg"><i class="grain"></i><i class="lift"></i>'
+      '<i class="scrim t"></i><i class="scrim b"></i>'
+      '<div class="vf"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>'
+      '<i class="fo"></i></div></div>'
+      + head('اللي إنت <span class="ac">واقف قصاده</span>')
+      + cap(1))
+
+s3 = ('<div class="cam"><img class="pic" src="assets/scene.jpg"><i class="grain"></i><i class="lift"></i>'
+      '<i class="scrim t"></i><i class="scrim b"></i></div>'
+      + svg(bars(SHOTS[2]["seg"][0], SHOTS[2]["seg"][1], 1010, 150), "over")
+      + ph(440, 800, SHOTS[2]["seg"][0], SHOTS[2]["seg"][1], "full")
+      + head('في <span class="ac">نفس اللحظة</span>')
+      + cap(2))
+
+s4 = (head('الموديل <span class="ac">اسمه</span>')
+      + '<div class="ident"><img class="mark" src="assets/openai.svg">'
+      '<div class="nm">GPT-Live-1.2</div><i class="rule"></i><div class="dt">18 ديسمبر</div></div>'
+      + cap(3, "long"))
 
 body = []
 for i, inner in enumerate((s1, s2, s3, s4)):
@@ -135,28 +151,54 @@ for i, inner in enumerate((s1, s2, s3, s4)):
 html = """<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>object test</title>
 <style>
 @font-face { font-family:"Cairo"; src:url("assets/fonts/Cairo-Black.ttf") format("truetype"); font-weight:900; font-display:block; }
-@font-face { font-family:"Kufi"; src:url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
 @font-face { font-family:"Mono"; src:url("assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
+@font-face { font-family:"Kufi"; src:url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight:700; font-display:block; }
 html,body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; font-family:Cairo; }
-body::before { content:""; position:fixed; inset:0;
+body::before { content:""; position:fixed; inset:0; z-index:0;
   background:radial-gradient(120% 80% at 78% 8%, rgba(255,196,140,0.40), rgba(255,222,196,0.10) 45%, rgba(254,250,244,0) 70%),
              radial-gradient(90% 60% at 12% 96%, rgba(255,214,170,0.32), rgba(254,250,244,0) 62%); }
 section { position:absolute; inset:0; opacity:0; }
 section.on { opacity:1; }
 .stage { position:absolute; inset:0; }
+.head { position:absolute; z-index:5; left:65px; right:65px; top:250px; text-align:center; font-family:Cairo; font-weight:900;
+  font-size:88px; line-height:1.30; color:#171211;
+  text-shadow:0 3px 0 rgba(255,252,248,0.95), 0 0 26px rgba(255,252,248,0.92), 0 16px 38px rgba(120,78,48,0.34); }
+.head .ac { color:#7C28E4; }
+.cap { position:absolute; z-index:5; left:34px; right:34px; bottom:130px; text-align:center; font-family:Kufi; font-weight:700;
+  font-size:38px; line-height:1.45; color:#171211;
+  text-shadow:0 3px 0 rgba(255,252,248,0.96), 0 0 24px rgba(255,252,248,0.95), 0 14px 34px rgba(120,78,48,0.34); }
+.cap.long { font-size:30px; left:26px; right:26px; }
 .wf { position:absolute; inset:0; width:1080px; height:1920px; }
 .wf rect { fill:rgba(124,40,228,0.94); }
+.wf.over rect { fill:rgba(255,255,255,0.92); }
 .ph { position:absolute; left:0; width:6px; border-radius:3px; opacity:0; z-index:6;
   background:linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 14%, #FFFFFF 86%, rgba(255,255,255,0) 100%);
   box-shadow:0 0 22px rgba(180,120,255,0.95), 0 0 60px rgba(124,40,228,0.70); will-change:transform; }
-.ph.full { background:linear-gradient(180deg, rgba(255,255,255,0) 0%, #7C28E4 8%, #7C28E4 92%, rgba(255,255,255,0) 100%); }
-.pic { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; will-change:transform; }
-.half { position:absolute; left:0; right:0; top:0; height:960px; overflow:hidden; }
-.half .pic { height:1920px; }
-.mark { position:absolute; left:340px; top:560px; width:400px; height:400px; }
-.model { position:absolute; left:0; right:0; top:1010px; text-align:center; font-family:Mono; font-size:104px;
-  color:#171211; letter-spacing:-2px; direction:ltr; }
-.date { position:absolute; left:0; right:0; top:1160px; text-align:center; font-family:Kufi; font-size:64px; color:#7C28E4; }
+.ph.tall { width:8px; box-shadow:0 0 30px rgba(255,255,255,1), 0 0 90px rgba(180,120,255,0.85); }
+.ph.full { background:linear-gradient(180deg, rgba(124,40,228,0) 0%, #7C28E4 10%, #7C28E4 90%, rgba(124,40,228,0) 100%);
+  box-shadow:0 0 26px rgba(180,120,255,0.90), 0 0 70px rgba(124,40,228,0.55); }
+.cam { position:absolute; inset:0; overflow:hidden; }
+.cam .pic { position:absolute; left:-40px; top:-60px; width:1160px; height:2040px; object-fit:cover; object-position:18% 22%;
+  filter:sepia(0.16) saturate(0.82) brightness(1.05) contrast(0.92); will-change:transform; }
+.cam .lift { position:absolute; inset:0; background:#FEFAF4; mix-blend-mode:screen; opacity:0.22; }
+.cam .scrim { position:absolute; left:0; right:0; z-index:3; }
+.cam .scrim.t { top:0; height:470px; background:linear-gradient(180deg, rgba(254,250,244,0.94) 0%, rgba(254,250,244,0.60) 55%, rgba(254,250,244,0) 100%); }
+.cam .scrim.b { bottom:0; height:400px; background:linear-gradient(0deg, rgba(254,250,244,0.96) 0%, rgba(254,250,244,0.70) 46%, rgba(254,250,244,0) 100%); }
+.vf { position:absolute; inset:88px; z-index:4; }
+.vf .c { position:absolute; width:58px; height:58px; border:0 solid rgba(23,18,17,0.42); }
+.vf .tl { left:0; top:0; border-top-width:3px; border-left-width:3px; }
+.vf .tr { right:0; top:0; border-top-width:3px; border-right-width:3px; }
+.vf .bl { left:0; bottom:0; border-bottom-width:3px; border-left-width:3px; }
+.vf .br { right:0; bottom:0; border-bottom-width:3px; border-right-width:3px; }
+.vf .fo { position:absolute; left:14px; top:470px; width:400px; height:540px; border:3px solid rgba(23,18,17,0.50); border-radius:10px;
+  box-shadow:0 0 0 1px rgba(255,252,248,0.5); }
+.cam .grain { position:absolute; inset:0; opacity:0.10; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.55'/></svg>"); }
+.ident { position:absolute; left:110px; right:110px; top:630px; text-align:center; }
+.mark { width:250px; height:250px; }
+.nm { margin-top:44px; font-family:Cairo; font-weight:900; font-size:104px; color:#171211; direction:ltr; }
+.rule { display:block; width:300px; height:3px; margin:34px auto 26px; background:linear-gradient(90deg, rgba(124,40,228,0), #7C28E4, rgba(124,40,228,0)); }
+.dt { font-family:Kufi; font-weight:700; font-size:58px; color:#7C28E4; }
 </style></head><body>
 """ + "\n".join(body) + """
 <script>
@@ -172,26 +214,23 @@ window.setTime = function(t){
       ph.style.opacity = 1;
       ph.style.transform = "translateX(" + (seg(t, ps, pe) * 1080).toFixed(1) + "px)";
     });
-    if(k === 1){
-      const im = s.querySelector(".pic");
-      if(im){ const e = seg(t, a + 0.02, a + 0.42);
-        im.style.transform = "scale(" + (1.10 - 0.10 * (1 - Math.pow(1 - e, 3))).toFixed(4) + ")";
-        im.style.opacity = Math.pow(e, 0.7).toFixed(3); }
-    }
-    if(k === 2){
-      const im = s.querySelector(".half .pic");
-      if(im) im.style.transform = "translateY(" + (-120 * seg(t, a, b)).toFixed(1) + "px)";
-    }
-    if(k === 3){
-      const m = s.querySelector(".mark"), mo = s.querySelector(".model"), d = s.querySelector(".date");
-      const e1 = seg(t, a + 0.02, a + 0.34), e2 = seg(t, a + 0.42, a + 0.66), e3 = seg(t, a + 0.80, a + 1.04);
-      if(m){ m.style.opacity = e1.toFixed(3); m.style.transform = "scale(" + (0.86 + 0.14 * e1).toFixed(4) + ")"; }
-      if(mo){ mo.style.opacity = e2.toFixed(3); mo.style.transform = "translateY(" + ((1 - e2) * 18).toFixed(1) + "px)"; }
-      if(d){ d.style.opacity = e3.toFixed(3); d.style.transform = "translateY(" + ((1 - e3) * 18).toFixed(1) + "px)"; }
+    const hd = s.querySelector(".head"), cp = s.querySelector(".cap");
+    [hd, cp].forEach(function(el){
+      if(!el) return;
+      const e = seg(t, a + 0.03, a + 0.30);
+      el.style.opacity = e.toFixed(3);
+      el.style.transform = "translateY(" + ((1 - e) * 20).toFixed(1) + "px)";
+    });
+    /* the camera breathes: a slow handheld drift and a focus that moves, so it reads as a live view */
+    const im = s.querySelector(".cam .pic");
+    if(im){
+      const u = t - a;
+      im.style.transform = "translate(" + (7 * Math.sin(u * 0.9)).toFixed(1) + "px," + (5 * Math.cos(u * 0.7)).toFixed(1)
+        + "px) rotate(" + (0.5 * Math.sin(u * 0.5)).toFixed(2) + "deg) scale(" + (1.03 + 0.02 * seg(t, a, b)).toFixed(4) + ")";
     }
   });
 };
 window.setTime(0);
 </script></body></html>"""
 (HERE / "film.html").write_text(html, encoding="utf-8")
-print("film.html written: %d bytes, %.2f s, %d shots" % (len(html), DUR, len(SHOTS)))
+print("film.html: %d bytes, %.2f s, %d shots" % (len(html), DUR, len(SHOTS)))
