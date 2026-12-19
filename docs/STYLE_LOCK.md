@@ -378,3 +378,14 @@ frame, and no line of narration runs while the frame sits still.
 5. What a still frame is measured against: `gates/no_progress_gate.py` and `gates/presence_gate.py` already measure
    the frame, but neither of them can see a sentence with nothing happening. The map is the check for that until a
    gate measures motion per caption chunk.
+
+## No shot holds an empty middle (locked 2026-12-19)
+
+A stage object is bound to the shot, never to a word deep inside it. The Plus/Pro/Business shot opened at 31.68 s and
+its card entered at 35.58 s, so the film showed a headline on an empty background for 3.9 s — the longest dead run in
+the whole reel, and the only one the density measurement caught as a single block.
+
+**Every beat's stage object is on screen within 0.35 s of the shot opening.** `gates/shot_enter_gate.py` fails the
+render otherwise, reading the film's own `BEATS` table — the list the renderer draws from, so a shot cannot pass the
+gate and still enter late on the frames. In `mk.py` this is the clamp that binds every `class="el"` to `t0 + 0.35`
+however deep in the beat its `data-w` anchor sits; the stagger belongs inside the shot, never before it.
