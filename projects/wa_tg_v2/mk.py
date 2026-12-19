@@ -552,7 +552,9 @@ def main():
         # clamped to the beat's first 0.35 s - the Plus/Pro shot held a bare headline for 3.5 s because its card was
         # anchored to a word deep inside the beat.
         def _clamp(m):
-            return m.group(0).replace('data-t="%s"' % m.group(2), 'data-t="%.3f"' % min(float(m.group(2)), span["t0"] + 0.35))
+            # beat 1 is the thumbnail everywhere he posts it: its object is on screen at t = 0, not at 0.35
+            lead = -0.45 if i == 0 else 0.35
+            return m.group(0).replace('data-t="%s"' % m.group(2), 'data-t="%.3f"' % min(float(m.group(2)), span["t0"] + lead))
         html = re.sub(r'class="el ([a-z0-9]+)" data-t="([0-9.]+)"', _clamp, html)
         leaves = {}
         for m in re.finditer(r'class="(el|lf) ([a-z0-9]+)" data-t="([0-9.]+)"', html):

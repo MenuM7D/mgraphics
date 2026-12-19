@@ -30,10 +30,11 @@ for i in range(n):
     env.append(float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0)
 env = np.array(env)
 top = float(np.percentile(env, 97)) or 1.0
-env = np.clip(env / top, 0.0, 1.0)
+env = np.clip(env / max(top, 1e-6), 0.0, 1.0)
 # a little smoothing so a bar does not flicker, and a floor so a pause still breathes
-env = np.convolve(env, np.ones(4) / 4, mode="same")
-env = 0.18 + 0.82 * env
+env = np.convolve(env, np.ones(3) / 3, mode="same")
+# the bars have to read as reacting from across the room: the quiet half of the take is lifted, the peak kept at 1
+env = np.clip((env - 0.10) / 0.90, 0.0, 1.0) ** 0.55
 ENV = [round(float(x), 3) for x in env]
 
 JS = """
@@ -54,16 +55,70 @@ const VO_ENV = __ENV__;
   }
   const bars = [];
   document.querySelectorAll(".bars i, .wv i, .wave i").forEach(function(b){
-    bars.push({el: b, base: parseFloat(b.style.height) || 30});
+    bars.push({el: b, base: parseFloat(b.style.height) || 30, v: 0});
   });
   window.setTime = function(t){
     f(t);
     const e = VO_ENV[Math.min(VO_ENV.length - 1, Math.max(0, Math.round(t * 60)))];
     /* the bars ride the voice */
     bars.forEach(function(b, k){
-      const ph = Math.sin((t * 2.3) + k * 1.7) * 0.5 + 0.5;
-      b.el.style.height = (b.base * (0.30 + 0.95 * e * (0.55 + 0.45 * ph))).toFixed(1) + "px";
+      const ph = Math.sin((t * 3.1) + k * 1.9) * 0.5 + 0.5;
+      const target = e * (0.62 + 0.38 * ph) * (0.80 + 0.40 * ((k % 3) / 2));
+      b.v = (target > b.v) ? target : b.v + (target - b.v) * 0.22;   /* attack on the voice, release back */
+      b.el.style.height = (b.base * (0.12 + 1.55 * b.v)).toFixed(1) + "px";
     });
+    /* ---- transitions: every cut is an eased move, never a pop ----
+       the incoming object scales through from 1.05 and is revealed top-down; the outgoing one recedes and fades. */
+    {
+      const W = 0.30;
+      let j = 0;
+      for(let k = 0; k < BEATS.length; k++) if(t >= BEATS[k].t0) j = k;
+      if(j > 0 && t < BEATS[j].t0 + W){
+        const ph = Math.max(0, Math.min(1, (t - (BEATS[j].t0 - W)) / (2 * W)));
+        const e2 = ph < 0.5 ? 2 * ph * ph : 1 - 2 * (1 - ph) * (1 - ph);
+        const Li2 = (j % 2 === 0) ? "A" : "B", Lp2 = ((j - 1) % 2 === 0) ? "A" : "B";
+        const gin = document.getElementById("in" + Li2), gout = document.getElementById("in" + Lp2);
+        if(gin){
+          gin.style.opacity = e2.toFixed(3);
+          gin.style.transform = "translateY(" + ((1 - e2) * 26).toFixed(1) + "px) scale(" + (1.05 - 0.05 * e2).toFixed(4) + ")";
+          gin.style.clipPath = "inset(" + ((1 - e2) * 16).toFixed(1) + "% 0 0 0)";
+        }
+        if(gout){
+          gout.style.opacity = (1 - e2).toFixed(3);
+          gout.style.transform = "scale(" + (1 - 0.04 * e2).toFixed(4) + ")";
+          gout.style.clipPath = "inset(0 0 " + (e2 * 12).toFixed(1) + "% 0)";
+        }
+      }
+    }
+    /* ---- the comment field types its sentence, with a caret, then the send button answers ---- */
+    {
+      const TYPE_START = 42.60, CPS = 0.045, SENTENCE = "شوف النتيجة في الكومنت";
+      document.querySelectorAll(".cmt").forEach(function(f){
+        if(!f.__typed){
+          f.__typed = 1;
+          f.textContent = "";
+          const car = document.createElement("span");
+          car.__caret = 1;
+          car.style.cssText = "display:inline-block;width:3px;height:34px;margin-inline-start:4px;vertical-align:-6px;background:#7C28E4;";
+          f.appendChild(car);
+          f.__caret = car;
+        }
+        const n = Math.max(0, Math.min(SENTENCE.length, Math.floor((t - TYPE_START) / CPS)));
+        const done = n >= SENTENCE.length;
+        if(f.__n !== n){
+          f.__n = n;
+          f.textContent = SENTENCE.slice(0, n);
+          f.appendChild(f.__caret);
+        }
+        f.__caret.style.opacity = done ? "0" : ((Math.floor(t * 2.2) % 2) ? "1" : "0.12");
+      });
+      const send = document.querySelector(".b12 .chip.on");
+      if(send){
+        const done = t >= TYPE_START + SENTENCE.length * CPS;
+        const k2 = done ? Math.min(1, (t - (TYPE_START + SENTENCE.length * CPS)) / 0.25) : 0;
+        send.style.transform = "scale(" + (1 + 0.06 * Math.sin(k2 * Math.PI)).toFixed(4) + ")";
+      }
+    }
     /* the card breathes, the shot drifts on a slow orbit */
     let i = 0;
     for(let k = 0; k < BEATS.length; k++) if(t >= BEATS[k].t0) i = k;
