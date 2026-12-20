@@ -32,19 +32,23 @@ section.on{opacity:1}
 .head{position:absolute;left:0;right:0;top:230px;text-align:center;font-weight:900;font-size:88px;line-height:1.45;padding:0 40px}
 .head .ac{color:#7C28E4}
 .cap{position:absolute;left:34px;right:34px;top:1385px;text-align:center;font-weight:700;font-size:38px;color:#171211}
-/* the phone: a body on the cream page, never a screenshot of one */
-.phone{position:absolute;left:190px;top:470px;width:700px;height:800px;border:5px solid #171211;border-radius:52px;overflow:hidden;background:#FFFDF9}
-.phone .notch{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:150px;height:26px;border-radius:13px;background:#171211;opacity:.9}
-.phone .bar{position:absolute;left:0;right:0;top:56px;height:96px;border-bottom:2px solid rgba(23,18,17,.14)}
-.phone .who{position:absolute;right:28px;top:78px;font-weight:700;font-size:34px}
-.phone .av{position:absolute;left:28px;top:74px;width:60px;height:60px;border-radius:30px;background:#7C28E4;opacity:.16}
+/* the phone is an object on a surface, not a screenshot of an app: a body with an edge, a screen set inside it,
+   and a shadow on the cream page so it sits on something */
+.phone{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;
+  background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14);}
+.phone .screen{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:46px;background:#FFFDF9;
+  overflow:hidden;box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
+.phone .notch{position:absolute;left:50%;top:26px;margin-left:-75px;width:150px;height:26px;border-radius:13px;background:#171211;opacity:.9;z-index:4}
+.phone .bar{position:absolute;left:0;right:0;top:44px;height:96px;border-bottom:2px solid rgba(23,18,17,.12)}
+.phone .who{position:absolute;right:96px;top:70px;font-weight:700;font-size:34px}
+.phone .av{position:absolute;right:24px;top:64px;width:60px;height:60px;border-radius:30px;background:#7C28E4;opacity:.16}
 .phone .av i{position:absolute;left:18px;top:14px;width:24px;height:32px;border-radius:12px;background:#7C28E4;opacity:.55}
 .row{position:absolute;left:26px;right:26px;height:104px;border-bottom:2px solid rgba(23,18,17,.10)}
 .row .n{position:absolute;right:104px;top:26px;font-weight:700;font-size:36px}
-.row .s{position:absolute;right:104px;top:68px;font-size:24px;opacity:.42}
-.row .b{position:absolute;left:0;top:24px;width:56px;height:56px;border-radius:28px;background:#7C28E4;opacity:.18}
+.row .s{position:absolute;left:0;top:34px;font-size:24px;opacity:.40}
+.row .b{position:absolute;right:0;top:24px;width:56px;height:56px;border-radius:28px;background:#7C28E4;opacity:.18}
 .thread{position:absolute;left:26px;right:26px;top:170px;bottom:24px}
-.bub{position:absolute;max-width:470px;padding:22px 28px;border-radius:34px;font-weight:700;font-size:36px;line-height:1.35}
+.bub{position:absolute;max-width:470px;padding:22px 28px;border-radius:34px;font-weight:700;font-size:36px;line-height:1.35;box-shadow:0 10px 22px rgba(23,18,17,.10);transform-origin:50% 100%}
 .bub.out{left:0;background:#7C28E4;color:#FFFDF9;border-bottom-left-radius:12px}
 .bub.in{right:0;background:#F0EAE0;color:#171211;border-bottom-right-radius:12px}
 .tick{position:absolute;left:14px;width:34px;height:16px;opacity:.55}
@@ -52,11 +56,22 @@ section.on{opacity:1}
 .tick i:last-child{left:12px}
 .held{position:absolute;inset:0;background:#FEFAF4}
 .held .lbl{position:absolute;left:0;right:0;top:900px;text-align:center;font-size:34px;opacity:.35}
-.flash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:8}
-.snapcam{position:absolute;left:190px;top:470px;width:700px;height:800px;border:5px solid #171211;border-radius:52px;overflow:hidden;background:#F7F1E6}
-.snapcam .lens{position:absolute;left:260px;top:150px;width:180px;height:180px;border-radius:90px;border:5px solid #171211;opacity:.22}
-.snapcam .shutter{position:absolute;left:290px;bottom:64px;width:120px;height:120px;border-radius:60px;border:5px solid #171211}
-.snapcam .tile{position:absolute;right:28px;bottom:48px;width:120px;height:120px;border-radius:18px;background:#FFFDF9;border:3px solid #171211}
+.fullflash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:9}
+.snapcam{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;
+  background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14)}
+.snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:46px;background:#1C1714;overflow:hidden}
+.snapcam .grain{position:absolute;inset:0;opacity:.16;background-image:radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px);background-size:7px 7px}
+.vf{position:absolute;width:64px;height:64px;border:5px solid #FFFDF9;opacity:.92}
+.vf.tl{left:34px;top:34px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.vf.tr{right:34px;top:34px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.vf.bl{left:34px;bottom:170px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.vf.br{right:34px;bottom:170px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.focus{position:absolute;left:50%;top:300px;margin-left:-140px;width:280px;height:280px;border:4px solid #FFFDF9;opacity:.55;border-radius:8px}
+.dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(23,18,17,.62)}
+.dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #FFFDF9;opacity:.9}
+.dock .flash i{position:absolute;left:14px;top:8px;width:22px;height:32px;background:#FFFDF9;clip-path:polygon(50% 0,100% 55%,58% 55%,62% 100%,0 42%,42% 42%)}
+.dock .shutter{position:absolute;left:50%;top:26px;margin-left:-49px;width:98px;height:98px;border-radius:49px;border:6px solid #FFFDF9;box-shadow:0 0 0 8px rgba(255,253,249,.16)}
+.dock .flip{position:absolute;right:60px;top:38px;width:56px;height:56px;border-radius:28px;border:4px solid #FFFDF9;opacity:.9}
 """
 
 JS = """
@@ -94,7 +109,7 @@ window.setTime = function(t){
       const d = parseFloat(tk.dataset.at || '0');
       tk.style.opacity = seg(t, a + d, a + d + 0.22).toFixed(3);
     });
-    const fl = s.querySelector('.flash');
+    const fl = s.querySelector('.fullflash');
     if(fl){
       const ft = parseFloat(fl.dataset.at || '0');
       const k = seg(t, a + ft, a + ft + 0.034);
@@ -115,8 +130,8 @@ def cap(text):
 
 
 def phone(inner, who="محمد"):
-    return ('<div class="phone"><div class="notch"></div><div class="bar"></div>'
-            '<div class="av drift" data-k="0.9"><i></i></div><div class="who">%s</div>%s</div>' % (who, inner))
+    return ('<div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div>'
+            '<div class="av drift" data-k="0.9"><i></i></div><div class="who">%s</div>%s</div></div>' % (who, inner))
 
 
 def section(n, a, b, body):
@@ -124,10 +139,11 @@ def section(n, a, b, body):
 
 
 def beat1(c):
+    # a chat list before the conversation: a name and when it was last spoken to. Nothing that has not happened yet.
     rows = ('<div class="row drift" data-k="0.7" data-ph="0.4"><div class="b"></div><div class="n">محمد</div>'
-            '<div class="s">أهلا يا محمد عامل إيه</div></div>'
+            '<div class="s">أمس</div></div>'
             '<div class="row drift" data-k="0.5" data-ph="2.1" style="top:104px"><div class="b"></div>'
-            '<div class="n">محمد</div><div class="s">بعت أهلا</div></div>')
+            '<div class="n">محمد</div><div class="s">الأسبوع اللي فات</div></div>')
     inner = '<div class="thread">%s</div>' % rows
     return head('محمد <span class="ac">×</span> محمد') + cap(c) + phone(inner)
 
@@ -170,9 +186,14 @@ def beat8(c):
 
 
 def beat9(c):
-    cam = ('<div class="snapcam"><div class="lens drift" data-k="0.7"></div>'
-           '<div class="shutter drift" data-k="0.9" data-ph="1.2"></div>'
-           '<div class="tile rise" data-d="4"></div></div><div class="flash" data-at="1.05"></div>')
+    cam = ('<div class="snapcam"><div class="surface">'
+           '<div class="grain"></div>'
+           '<div class="vf tl drift" data-k="0.5" data-ph="0.2"></div><div class="vf tr drift" data-k="0.5" data-ph="1.0"></div>'
+           '<div class="vf bl drift" data-k="0.5" data-ph="2.0"></div><div class="vf br drift" data-k="0.5" data-ph="2.8"></div>'
+           '<div class="focus drift" data-k="0.8"></div>'
+           '<div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9"></div>'
+           '<div class="flip drift" data-k="0.7" data-ph="1.4"></div></div>'
+           '</div></div><div class="fullflash" data-at="1.05"></div>')
     return head('سيلفي') + cap(c) + cam
 
 
