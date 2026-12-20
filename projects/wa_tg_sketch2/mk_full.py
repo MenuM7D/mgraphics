@@ -37,7 +37,7 @@ section.on{opacity:1}
 .cap{position:absolute;left:34px;right:34px;top:1385px;text-align:center;font-weight:700;font-size:38px;color:#171211}
 /* the phone is an object on a surface, not a screenshot of an app: a body with an edge, a screen set inside it,
    and a shadow on the cream page so it sits on something */
-.phone{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;
+.phone{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;overflow:hidden;
   background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14);}
 .phone .screen{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:46px;background:#FFFDF9;
   overflow:hidden;box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
@@ -68,7 +68,7 @@ section.on{opacity:1}
 .held{position:absolute;inset:0;background:#FEFAF4}
 .held .lbl{position:absolute;left:0;right:0;top:900px;text-align:center;font-size:34px;opacity:.35}
 .fullflash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:9}
-.snapcam{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;
+.snapcam{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;overflow:hidden;
   background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14)}
 .snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:164px;border-radius:46px;background:#F6EFE3;overflow:hidden}
 .snapcam .room{position:absolute;inset:0;background:radial-gradient(120% 70% at 72% 12%, rgba(255,255,255,.9), rgba(246,239,227,0) 62%)}
@@ -85,13 +85,13 @@ section.on{opacity:1}
 .vf.bl{left:28px;bottom:180px;height:28px;border-right:0;border-top:0;border-bottom-left-radius:10px}
 .vf.br{right:28px;bottom:180px;height:28px;border-left:0;border-top:0;border-bottom-right-radius:10px}
 .focus{position:absolute;left:50%;top:200px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
-.dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:#F6EFE3;border-top:3px solid rgba(23,18,17,.16)}
-.dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
+.dock{position:absolute;left:0;right:0;bottom:0;height:314px;background:#F6EFE3;border-top:3px solid rgba(23,18,17,.16)}
+.dock .flash{position:absolute;left:60px;top:89px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
 .dock .flash i{position:absolute;left:14px;top:8px;width:22px;height:32px;background:#171211;clip-path:polygon(50% 0,100% 55%,58% 55%,62% 100%,0 42%,42% 42%)}
-.dock .shutter{position:absolute;left:50%;top:20px;margin-left:-55px;width:110px;height:110px;border-radius:55px;
+.dock .shutter{position:absolute;left:50%;top:102px;margin-left:-55px;width:110px;height:110px;border-radius:55px;
   border:6px solid #171211;background:#FFFDF9;box-shadow:0 0 0 9px rgba(23,18,17,.08)}
 .dock .shutter svg{position:absolute;left:27px;top:24px;width:50px;height:50px;fill:#171211}
-.dock .flip{position:absolute;right:60px;top:38px;width:56px;height:56px;border-radius:28px;border:4px solid #171211;opacity:1}
+.dock .flip{position:absolute;right:60px;top:89px;width:56px;height:56px;border-radius:28px;border:4px solid #171211;opacity:1}
 .dock .flip svg{position:absolute;left:12px;top:12px;width:26px;height:26px;stroke:#171211;fill:none;stroke-width:2.2}
 """
 
@@ -234,9 +234,9 @@ def beat9(c):
            '<div class="vf tl"></div><div class="vf tr"></div>'
            '<div class="vf bl"></div><div class="vf br"></div>'
            '<div class="focus drift" data-k="0.8"></div>'
-           '<div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9">' + GHOST + '</div>'
+           '</div><div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9">' + GHOST + '</div>'
            '<div class="flip drift" data-k="0.7" data-ph="1.4">' + FLIP + '</div></div>'
-           '</div></div><div class="fullflash" data-at="1.05"></div>')
+           '</div><div class="fullflash" data-at="1.05"></div>')
     return head('سيلفي') + cap(c) + cam
 
 
