@@ -6,6 +6,7 @@ recorded with where it came from, the licence it came under and its native size.
 | asset | what it draws | source | licence | native size |
 | --- | --- | --- | --- | --- |
 | `icons/snapchat.svg` | the Snapchat ghost on the shutter, naming the app the beat is about | Simple Icons (https://simpleicons.org), the `snapchat` icon as published in https://github.com/simple-icons/simple-icons | CC0 1.0 Universal for the icon file; the ghost itself is a Snap Inc. trademark | vector |
+| `icons/tiktok.svg` | the TikTok mark that names the app as it opens in beat 4 | Simple Icons (https://simpleicons.org), the `tiktok` icon as published in https://github.com/simple-icons/simple-icons | CC0 1.0 Universal for the icon file; the mark itself is a TikTok trademark | vector |
 | `icons/switch-camera.svg` | the flip-camera control on the dock | Lucide, `lucide-static` v1.94.0 (https://lucide.dev), the `switch-camera` icon | ISC, as stated in the file's own header | vector |
 
 Both are inlined into `film.html` by `mk_full.py` with their path data unchanged: the library drew them, not me.

@@ -54,11 +54,17 @@ def width(t):
     return float(FONT.getlength(t))
 
 
+# The caption is on screen longest, so it carries the correct spelling where his fast typing dropped a hamza.
+# The spoken form stays as it was transcribed: that is the audio, and the audio is the clock.
+SPELLING = {"عامل اي": "عامل إيه"}
+
 beats = cuts["beats"]
 caps = []
 for b in beats:
     spoken = " ".join(b["words"])
     text = spoken
+    for wrong, right in SPELLING.items():
+        text = text.replace(wrong, right)
     dropped = []
     while width(text) > BAND and len(text.split()) > 1:
         w = text.split()

@@ -19,6 +19,7 @@ caps = json.load(open(os.path.join(HERE, "caption_chunks.json"), encoding="utf-8
 DUR = cuts["film_end"]
 ICONS = os.path.join(HERE, "assets", "icons")
 GHOST = open(os.path.join(ICONS, "snapchat.svg"), encoding="utf-8").read()
+TIKTOK = open(os.path.join(ICONS, "tiktok.svg"), encoding="utf-8").read()
 FLIP = open(os.path.join(ICONS, "switch-camera.svg"), encoding="utf-8").read()
 BEATS = cuts["beats"]
 HELD = set()
@@ -70,10 +71,13 @@ section.on{opacity:1}
 .held{position:absolute;inset:0;background:#FEFAF4}
 .held .lbl{position:absolute;left:0;right:0;top:900px;text-align:center;font-size:34px;opacity:.35}
 .fullflash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:9}
+.carry{position:absolute;inset:0;pointer-events:none}
 .wallwrap{position:absolute;inset:0;background:linear-gradient(180deg,#F8F1E3 0%,#EFE3D0 100%)}
 .wl{position:absolute;inset:0;opacity:0}
 .wl.warm{background:radial-gradient(125% 95% at 80% 6%,rgba(255,193,104,.9),rgba(255,193,104,0) 62%)}
-.wl.cold{background:radial-gradient(125% 95% at 18% 10%,rgba(140,172,232,.8),rgba(140,172,232,0) 64%)}
+.wl.gold{background:radial-gradient(130% 100% at 30% 8%,rgba(255,186,84,.92),rgba(255,186,84,0) 66%)}
+.wl.amber{background:radial-gradient(130% 110% at 70% 20%,rgba(226,142,52,.88),rgba(226,142,52,0) 68%)}
+.wl.dim{background:linear-gradient(180deg,rgba(58,36,16,.0) 0%,rgba(58,36,16,.26) 100%)}
 .wl.lamp{background:radial-gradient(95% 75% at 50% 98%,rgba(255,178,86,.92),rgba(255,178,86,0) 62%)}
 .wsh{position:absolute;left:205px;top:480px;width:670px;height:810px;border-radius:72px;background:rgba(23,18,17,.13);filter:blur(30px)}
 .ph2{position:absolute;left:190px;top:455px;width:700px;height:820px;border:7px solid #171211;border-radius:60px;
@@ -82,6 +86,8 @@ section.on{opacity:1}
 .ph2 .scr{position:absolute;inset:0;background:#F6EFE3}
 .ph2 .notch{position:absolute;left:50%;margin-left:-92px;top:16px;width:184px;height:34px;border-radius:18px;background:#171211;z-index:3}
 .ph2 .stb{position:absolute;left:0;right:0;top:0;height:96px;background:#F6EFE3;z-index:2}
+.ph2 .tkmark{position:absolute;left:50%;top:50%;margin:-90px 0 0 -90px;width:180px;height:180px;z-index:4}
+.ph2 .tkmark svg{width:180px;height:180px;fill:#171211;opacity:.82}
 .ph2 .sbar{position:absolute;left:0;right:0;top:96px;height:60px;z-index:2;background:linear-gradient(180deg,rgba(23,18,17,.12),rgba(23,18,17,0))}
 .ph2 .feed{position:absolute;left:0;right:0;top:96px}
 .frow{position:relative;height:250px;border-bottom:2px solid rgba(23,18,17,.07)}
@@ -146,12 +152,30 @@ window.setTime = function(t){
       const v = parseFloat(el.dataset.v || '200'), per = parseFloat(el.dataset.period || '1250');
       el.style.transform = 'translateY(' + (-((u * v) % per)).toFixed(1) + 'px)';
     });
+    const carry = s.querySelector('.carry');
+    if (carry) {
+      const k = Math.max(0, Math.min(1, 1 - (t - a) / 0.40));
+      carry.querySelectorAll('.wl').forEach(function(el, i){
+        el.style.opacity = (k * 0.85).toFixed(3);
+      });
+    }
+    const tk = s.querySelector('.tkmark');
+    if (tk) {
+      const d = t - a;
+      tk.style.opacity = d < 0.55 ? '1' : (d < 0.78 ? (1 - (d - 0.55) / 0.23).toFixed(3) : '0');
+      // the app is opening: the feed is not there yet, it arrives as the mark goes
+      const fd = s.querySelector('.feed');
+      if (fd) fd.style.opacity = d < 0.55 ? '0' : Math.max(0, Math.min(1, (d - 0.55) / 0.22)).toFixed(3);
+    }
     if (s.querySelector('.wl')) {
       const uu = Math.max(0, Math.min(1, (t - __L0__) / (__L1__ - __L0__)));
-      const warm = Math.max(0, Math.min(1, 1 - 1.7 * uu));
-      const cold = Math.max(0, Math.min(1, Math.min(2.0 * uu, 2.6 * (1 - uu))));
-      const lamp = Math.max(0, Math.min(1, (uu - 0.62) / 0.38));
-      [['warm', warm], ['cold', cold], ['lamp', lamp]].forEach(function(kv){
+      // two hours from afternoon lands in golden hour: the room gets warmer and dimmer, never colder
+      const warm = Math.max(0, Math.min(1, 1 - uu / 0.38));
+      const gold = Math.max(0, Math.min(1, Math.min(uu / 0.22, (0.72 - uu) / 0.26)));
+      const amber = Math.max(0, Math.min(1, (uu - 0.42) / 0.30));
+      const lamp = Math.max(0, Math.min(1, (uu - 0.68) / 0.32));
+      const dim = Math.max(0, Math.min(1, uu * 0.95));
+      [['warm', warm], ['gold', gold], ['amber', amber], ['lamp', lamp], ['dim', dim]].forEach(function(kv){
         s.querySelectorAll('.wl.' + kv[0]).forEach(function(el){ el.style.opacity = kv[1].toFixed(3); });
       });
     }
@@ -242,7 +266,7 @@ def beat3(c):
 
 def wall():
     # the light is the clock: warm afternoon, then the cold of a screen in a dark room, then lamplight
-    return ('<div class="wallwrap"><div class="wl warm"></div><div class="wl cold"></div><div class="wl lamp"></div>'
+    return ('<div class="wallwrap"><div class="wl warm"></div><div class="wl gold"></div><div class="wl amber"></div><div class="wl lamp"></div><div class="wl dim"></div>'
             '<div class="wsh drift" data-k="0.25" data-ph="1.2"></div></div>')
 
 
@@ -257,11 +281,12 @@ def feed(rows=12, cycle=5):
 
 
 def beat4(c):
-    # WhatsApp closed, TikTok open: the scroll is the small motion, the light on the wall is the two hours
-    inner = ('<div class="ph2 drift" data-k="0.35" data-ph="0.6" data-rot="-5"><div class="scr">'
-             '<div class="feed scroll" data-v="210" data-period="1250">%s</div>'
-             '<div class="stb"></div><div class="notch"></div><div class="sbar"></div>'
-             '</div></div>' % feed())
+    # WhatsApp closed, TikTok open: the mark names the app as it comes up, then the feed takes over and the light
+    # on the wall carries the two hours
+    scr = ('<div class="feed scroll" data-v="210" data-period="1250">' + feed() + '</div>'
+           '<div class="stb"></div><div class="notch"></div><div class="sbar"></div>'
+           '<div class="tkmark">' + TIKTOK + '</div>')
+    inner = '<div class="ph2 drift" data-k="0.35" data-ph="0.6" data-rot="-5"><div class="scr">' + scr + '</div></div>'
     return wall() + head('قفل <span class="ac">وفتح</span>') + cap(c) + inner
 
 
@@ -276,11 +301,14 @@ def beat5(c):
 
 
 def beat6(c):
+    # the lamplight from the two hours comes into this beat and falls back to the film's cream: the room is arrived
+    # in, not switched to
     inner = ('<div class="thread">'
              '<div class="bub out drift" data-k="0.45" data-ph="0.2" style="top:40px">أهلا</div>'
              '<div class="bub in drift" data-k="0.5" data-ph="1.8" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
              '</div>')
-    return head('لسه <span class="ac">ما ردّش</span>') + cap(c) + phone(inner)
+    return ('<div class="carry"><div class="wl lamp"></div></div>'
+            + head('لسه <span class="ac">ما ردّش</span>') + cap(c) + phone(inner))
 
 
 def beat7(c):
