@@ -82,8 +82,8 @@ section.on{opacity:1}
 .vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85}
 .vf.tl{left:28px;top:28px;border-right:0;border-bottom:0;border-top-left-radius:10px}
 .vf.tr{right:28px;top:28px;border-left:0;border-bottom:0;border-top-right-radius:10px}
-.vf.bl{left:28px;bottom:172px;border-right:0;border-top:0;border-bottom-left-radius:10px}
-.vf.br{right:28px;bottom:172px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.vf.bl{left:28px;bottom:178px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.vf.br{right:28px;bottom:178px;border-left:0;border-top:0;border-bottom-right-radius:10px}
 .focus{position:absolute;left:50%;top:200px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
 .dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(246,239,227,.82);border-top:3px solid rgba(23,18,17,.16)}
 .dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
@@ -148,8 +148,8 @@ window.setTime = function(t){
     const fl = s.querySelector('.fullflash');
     if(fl){
       const ft = parseFloat(fl.dataset.at || '0');
-      const k = seg(t, a + ft, a + ft + 0.034);
-      fl.style.opacity = (k > 0 && k < 1 ? 1 - Math.abs(k - 0.5) * 2 : 0).toFixed(3);
+      // a flash is white for a few frames, not a fade through white
+      fl.style.opacity = (t >= a + ft && t <= a + ft + 0.05) ? '1' : '0';
     }
   });
 };
