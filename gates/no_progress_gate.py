@@ -131,7 +131,7 @@ def main():
     if "--video" in argv:
         video = os.path.abspath(argv[argv.index("--video") + 1])
     else:
-        mp4s = sorted(glob.glob(os.path.join(PROJECT, "*.mp4")))
+        mp4s = sorted(glob.glob(os.path.join(PROJECT, "*.mp4")) + glob.glob(os.path.join(PROJECT, "out", "*.mp4")))
         if mp4s:
             video = mp4s[-1]
     if not video or not os.path.exists(video):

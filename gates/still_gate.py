@@ -18,7 +18,9 @@ import numpy as np
 
 SIZE = (135, 240)
 FLOOR = 0.02
-MAX_RUN = 8
+# 0.45 s at 60 fps: the longest still run in the delivered film the owner approved, so a shot may not hold
+# longer than the film he already called good.
+MAX_RUN = 27
 
 
 def main():

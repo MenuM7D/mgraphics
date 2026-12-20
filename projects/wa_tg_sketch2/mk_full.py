@@ -58,6 +58,8 @@ section.on{opacity:1}
 .inbar .field{position:absolute;left:96px;right:0;top:14px;height:76px;border-radius:38px;background:#F3ECE0;
   box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
 .inbar .ph{position:absolute;right:32px;top:26px;font-size:28px;opacity:.34}
+.typing{position:absolute;right:26px;display:flex;gap:10px;padding:16px 20px;border-radius:22px;background:#F1E7D8}
+.typing i{width:14px;height:14px;border-radius:7px;background:#B8A992;display:block}
 .inbar .caret{position:absolute;right:30px;top:20px;width:6px;height:44px;background:#7C28E4;border-radius:3px;opacity:0}
 .inbar .send{position:absolute;left:0;top:14px;width:76px;height:76px;border-radius:38px;background:#7C28E4;box-shadow:0 6px 14px rgba(124,40,228,.28)}
 .inbar .send i{position:absolute;left:20px;top:26px;width:34px;height:26px;background:#FFFDF9;
@@ -81,11 +83,11 @@ section.on{opacity:1}
 .wl.lamp{background:radial-gradient(95% 75% at 50% 98%,rgba(255,178,86,.92),rgba(255,178,86,0) 62%)}
 .wsh{position:absolute;left:150px;top:430px;width:780px;height:910px;background:radial-gradient(56% 54% at 50% 50%,rgba(23,18,17,.17) 0%,rgba(23,18,17,.12) 44%,rgba(23,18,17,.05) 62%,rgba(23,18,17,0) 74%)}
 .ph2{position:absolute;left:190px;top:455px;width:700px;height:820px;border:7px solid #171211;border-radius:60px;
-  background:#F6EFE3;overflow:hidden;box-shadow:0 40px 80px rgba(23,18,17,.20)}
+  background:#FFFFFF;overflow:hidden;box-shadow:0 40px 80px rgba(23,18,17,.20)}
 .ph2.tilt{transform:rotate(-5deg)}
-.ph2 .scr{position:absolute;inset:0;background:#F6EFE3}
+.ph2 .scr{position:absolute;inset:0;background:#FFFFFF}
 .ph2 .notch{position:absolute;left:50%;margin-left:-92px;top:16px;width:184px;height:34px;border-radius:18px;background:#171211;z-index:3}
-.ph2 .stb{position:absolute;left:0;right:0;top:0;height:96px;background:#F6EFE3;z-index:2}
+.ph2 .stb{position:absolute;left:0;right:0;top:0;height:96px;background:#FFFFFF;z-index:2}
 .ph2 .tkmark{position:absolute;left:50%;top:50%;margin:-90px 0 0 -90px;width:180px;height:180px;z-index:4}
 .ph2 .tkmark svg{width:180px;height:180px;fill:#171211;opacity:.82}
 .ph2 .sbar{position:absolute;left:0;right:0;top:96px;height:60px;z-index:2;background:linear-gradient(180deg,rgba(23,18,17,.12),rgba(23,18,17,0))}
@@ -97,8 +99,8 @@ section.on{opacity:1}
 .frow .fb.b{top:96px}
 .frow .pl{position:absolute;left:80px;top:104px;width:0;height:0;border-left:26px solid #171211;border-top:17px solid transparent;border-bottom:17px solid transparent;opacity:.5}
 .snapcam{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;overflow:hidden;
-  background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14)}
-.snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:164px;border-radius:46px;background:#F6EFE3;overflow:hidden}
+  background:#FFFFFF;box-shadow:0 38px 72px rgba(23,18,17,.14)}
+.snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:164px;border-radius:46px;background:#FFFFFF;overflow:hidden}
 .snapcam .room{position:absolute;inset:0;background:radial-gradient(120% 70% at 72% 12%, rgba(255,255,255,.9), rgba(246,239,227,0) 62%)}
 .snapcam .wall{position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,#FBF6EC 0%,#F4EBDC 62%,#EFE3CF 100%)}
 .snapcam .floor{position:absolute;left:0;right:0;top:62%;bottom:0;
@@ -107,13 +109,14 @@ section.on{opacity:1}
   box-shadow:0 10px 18px rgba(23,18,17,.10)}
 .snapcam .shade{position:absolute;left:0;bottom:0;width:100%;height:46%;background:linear-gradient(0deg, rgba(23,18,17,.20), rgba(23,18,17,0))}
 .snapcam .grain{position:absolute;inset:0;opacity:.10;background-image:radial-gradient(rgba(23,18,17,.35) 1px, transparent 1px);background-size:7px 7px}
+.vfg{position:absolute;inset:0}
 .vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85;z-index:7}
 .vf.tl{left:28px;top:28px;border-right:0;border-bottom:0;border-top-left-radius:10px}
 .vf.tr{right:28px;top:28px;border-left:0;border-bottom:0;border-top-right-radius:10px}
 .vf.bl{left:28px;bottom:180px;height:28px;border-right:0;border-top:0;border-bottom-left-radius:10px}
 .vf.br{right:28px;bottom:180px;height:28px;border-left:0;border-top:0;border-bottom-right-radius:10px}
 .focus{position:absolute;left:50%;top:200px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
-.dock{position:absolute;left:0;right:0;bottom:0;height:314px;background:#F6EFE3;border-top:3px solid rgba(23,18,17,.16)}
+.dock{position:absolute;left:0;right:0;bottom:0;height:314px;background:#FFFFFF;border-top:3px solid rgba(23,18,17,.16)}
 .dock .flash{position:absolute;left:60px;top:89px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
 .dock .flash i{position:absolute;left:14px;top:8px;width:22px;height:32px;background:#171211;clip-path:polygon(50% 0,100% 55%,58% 55%,62% 100%,0 42%,42% 42%)}
 .dock .shutter{position:absolute;left:50%;top:102px;margin-left:-55px;width:110px;height:110px;border-radius:55px;
@@ -179,6 +182,16 @@ window.setTime = function(t){
         s.querySelectorAll('.wl.' + kv[0]).forEach(function(el){ el.style.opacity = kv[1].toFixed(3); });
       });
     }
+    s.querySelectorAll('.typing i').forEach(function(d, i){
+      const k = 0.5 + 0.5 * Math.sin((u - i * 0.16) * 7.5);
+      d.style.opacity = (0.35 + 0.65 * k).toFixed(3);
+      d.style.transform = 'translateY(' + (-3 * k).toFixed(2) + 'px)';
+    });
+    const fb = s.querySelector('.focus');
+    if (fb) {
+      const sc = 1 + 0.022 * Math.sin(u * 0.9);
+      fb.style.transform = 'scale(' + sc.toFixed(4) + ')';
+    }
     const hd = s.querySelector('.head'), cp = s.querySelector('.cap');
     if (cp && s.dataset.capdelay) {
       const cd = parseFloat(s.dataset.capdelay);
@@ -225,12 +238,12 @@ def cap(text):
     return '<div class="cap">%s</div>' % text
 
 
-def phone(inner, who="محمد", caret=None):
+def phone(inner, who="محمد", caret=None, ph="0.0"):
     # a caret is only ever drawn while he is actually typing, and it stops the instant the message leaves
     field = ('<div class="inbar"><div class="send"><i></i></div><div class="field">'
              '<div class="ph">رسالة</div>%s</div></div>'
              % ('<div class="caret" data-until="%.2f"></div>' % caret if caret is not None else ''))
-    return ('<div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div>'
+    return ('<div class="phone drift" data-k="0.45" data-ph="%s"><div class="screen"><div class="notch"></div><div class="bar"></div>' % ph +
             '<div class="av drift" data-k="0.9"><i></i></div><div class="who">%s</div>%s%s</div></div>'
             % (who, inner, field))
 
@@ -260,8 +273,8 @@ def beat3(c):
     inner = ('<div class="thread">'
              '<div class="bub out drift" data-k="0.5" data-ph="0.3" style="top:40px">أهلا</div>'
              '<div class="bub in drift" data-k="0.55" data-ph="2.4" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
-             '</div>')
-    return head('عامل <span class="ac">إيه</span>') + cap(c) + phone(inner)
+             '<div class="typing" style="top:290px"><i></i><i></i><i></i></div></div>')
+    return head('عامل <span class="ac">إيه</span>') + cap(c) + phone(inner, ph="1.1")
 
 
 def wall():
@@ -308,7 +321,7 @@ def beat6(c):
              '<div class="bub in drift" data-k="0.5" data-ph="1.8" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
              '</div>')
     return ('<div class="carry"><div class="wl lamp"></div></div>'
-            + head('لسه <span class="ac">ما ردّش</span>') + cap(c) + phone(inner))
+            + head('لسه <span class="ac">ما ردّش</span>') + cap(c) + phone(inner, caret=9.0, ph="2.2"))
 
 
 def beat7(c):
@@ -330,8 +343,8 @@ def beat9(c):
            '<div class="room"></div><div class="wall"></div><div class="floor"></div><div class="edge"></div>'
            '<div class="shade"></div>'
            '<div class="grain"></div>'
-           '<div class="vf tl"></div><div class="vf tr"></div>'
-           '<div class="vf bl"></div><div class="vf br"></div>'
+           '<div class="vfg drift" data-k="0.5" data-ph="0.4"><div class="vf tl"></div><div class="vf tr"></div></div>'
+           '<div class="vfg drift" data-k="0.5" data-ph="0.4"><div class="vf bl"></div><div class="vf br"></div></div>'
            '<div class="focus drift" data-k="0.8"></div>'
            '</div><div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9">' + GHOST + '</div>'
            '<div class="flip drift" data-k="0.7" data-ph="1.4">' + FLIP + '</div></div>'
