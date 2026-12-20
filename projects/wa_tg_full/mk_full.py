@@ -157,7 +157,7 @@ def o_chips(i):
     cells = []
     for k in range(15):
         cls = "chip eg" if k == 6 else "chip"
-        cells.append('<i class="%s" style="--k:%d"></i>' % (cls, k))
+        cells.append('<i class="%s" data-k="%d" style="--k:%d"></i>' % (cls, k, k))
     return (head(HEADS[i]) + '<div class="chips">%s</div>' % "".join(cells)
             + '<div class="chiplb">صوت مصري</div>' + cap(s["a"]))
 
@@ -165,8 +165,8 @@ def o_chips(i):
 def o_counter(i):
     s = SHOTS[i]
     if i == 10:
-        langs = "".join('<i class="lang" style="--k:%d"></i>' % k for k in range(11))
-        return (head(HEADS[i]) + '<div class="big41">41</div><div class="sub41">صوت</div>'
+        langs = "".join('<i class="lang" data-k="%d" style="--k:%d"></i>' % (k, k) for k in range(11))
+        return (head(HEADS[i]) + '<div class="big41" data-to="41">0</div><div class="sub41">صوت</div>'
                 '<div class="langs">%s</div><div class="langlb">11 لغة</div>' % langs + cap(s["a"]))
     return (head(HEADS[i]) + '<div class="cmp"><div class="ln native">مصري</div>'
             '<div class="ln trans"><s>إنجليزي مترجم</s></div></div>' + cap(s["a"]))
@@ -181,7 +181,7 @@ def o_tier(i):
     rows = []
     for name, tier in TIERS:
         cls = "row on" if tier in lit else "row"
-        rows.append('<div class="%s"><span class="tn">%s</span><i class="bar" style="--t:%d"></i></div>' % (cls, name, tier))
+        rows.append('<div class="%s" data-k="%d"><span class="tn">%s</span><i class="bar" style="--t:%d"></i></div>' % (cls, len(rows), name, tier))
     extra = ""
     if i == 13:
         extra = '<div class="tag">GPT-Live-1.2 Quip</div>'
@@ -197,7 +197,7 @@ def o_menu(i):
     rows = [("إنجليزي", 0), ("مصري", 1), ("فرنساوي", 0), ("ألماني", 0)]
     out = ['<div class="menu"><div class="mtitle">Voice mode</div>']
     for name, on in rows:
-        out.append('<div class="mrow %s"><i class="dotv"></i><span>%s</span></div>' % ("on" if (on and i >= 19) else "", name))
+        out.append('<div class="mrow" data-k="%d"><i class="dotv"></i><span>%s</span></div>' % (len(out) - 1, name))
     out.append('</div>')
     return head(HEADS[i]) + "".join(out) + cap(s["a"])
 
@@ -205,7 +205,7 @@ def o_menu(i):
 def o_comment(i):
     s = SHOTS[i]
     if i == 21:
-        return (head(HEADS[i]) + '<div class="cbox"><i class="caret"></i><div class="cline">شات جي بي تي بقى بيتكلم مصري</div>'
+        return (head(HEADS[i]) + '<div class="cbox"><i class="caret"></i><div class="cline" data-type="شات جي بي تي بقى بيتكلم مصري"></div>'
                 '<div class="cbtn">إرسال</div></div>' + cap(s["a"]))
     # the film ends by becoming the next one: the comment's own line is the headline, and the waveform has just begun
     return ('<div class="head nexthead">شات جي بي تي بقى بيتكلم مصري</div>'
@@ -309,7 +309,7 @@ section.on { opacity:1; }
   font-family:Kufi; font-weight:700; font-size:38px; color:#171211; }
 /* the 15 voices: one row of chips, the Egyptian one marked */
 .chips { position:absolute; left:105px; right:105px; top:590px; display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
-.chip { width:152px; height:152px; border-radius:60px; background:rgba(23,18,17,0.08); display:block; }
+.chip { width:152px; height:152px; transform-origin:center center; border-radius:60px; background:rgba(23,18,17,0.08); display:block; }
 .chip.eg { background:var(--accent,#7C28E4); box-shadow:0 0 40px rgba(124,40,228,0.45); }
 .chiplb { position:absolute; left:0; right:0; top:1160px; text-align:center; font-family:Kufi; font-weight:700;
   font-size:40px; color:var(--accent,#7C28E4); }
@@ -322,13 +322,17 @@ section.on { opacity:1; }
 .langlb { position:absolute; left:0; right:0; top:1110px; text-align:center; font-family:Kufi; font-weight:700; font-size:40px; color:var(--accent,#7C28E4); }
 .cmp { position:absolute; left:120px; right:120px; top:660px; }
 .cmp .ln { font-family:Cairo; font-weight:900; font-size:96px; line-height:1.5; color:#171211; text-align:center; }
-.cmp .trans { color:rgba(23,18,17,0.42); }
+.cmp .trans { color:rgba(23,18,17,0.42); position:relative; }
+.cmp .trans s { text-decoration:none; }
+.cmp .trans::after { content:""; position:absolute; left:8%; top:54%; height:6px; width:var(--strike,0%);
+  background:rgba(23,18,17,0.72); border-radius:3px; }
 /* the tier table */
 .tiers { position:absolute; left:110px; right:110px; top:600px; }
 .row { position:relative; height:92px; margin-bottom:10px; }
 .row .tn { position:absolute; right:0; top:20px; font-family:Mono; font-weight:700; font-size:48px; color:rgba(23,18,17,0.40); direction:ltr; }
 .row.on .tn { color:#171211; }
-.row .bar { position:absolute; right:290px; left:0; top:42px; height:10px; border-radius:5px; background:rgba(23,18,17,0.08); display:block; }
+.row .bar { position:absolute; right:290px; left:0; top:42px; height:10px; border-radius:5px; background:rgba(23,18,17,0.08);
+  display:block; transform-origin:right center; }
 .row.on .bar { background:var(--accent,#7C28E4); }
 .tag { position:absolute; left:0; right:0; top:1180px; text-align:center; font-family:Kufi; font-weight:700; font-size:42px; color:var(--accent,#7C28E4); }
 .tag.lighter { color:#171211; }
@@ -398,10 +402,48 @@ window.setTime = function(t){
         im.style.transform = "translate(" + (-260 + 520*seg(t,a,b)).toFixed(1) + "px," + (26*Math.sin(u*0.4)).toFixed(1)
           + "px) rotate(" + (1.1*seg(t,a,b)).toFixed(2) + "deg) scale(1.06)";
       } else {
-        im.style.transform = "translate(" + (7*Math.sin(u*0.9)).toFixed(1) + "px," + (5*Math.cos(u*0.7)).toFixed(1)
-          + "px) rotate(" + (0.5*Math.sin(u*0.5)).toFixed(2) + "deg) scale(" + (1.03 + 0.02*seg(t,a,b)).toFixed(4) + ")";
+        im.style.transform = "translate(" + (9*Math.sin(u*0.9)).toFixed(1) + "px," + (7*Math.cos(u*0.7)).toFixed(1)
+          + "px) rotate(" + (0.6*Math.sin(u*0.5)).toFixed(2) + "deg) scale(" + (1.03 + 0.07*seg(t,a,b)).toFixed(4) + ")";
       }
     }
+    /* NO SHOT IS EVER STILL. The entrance is the first thing an object does, not the only thing: everything below runs
+       on the shot's own progress u, so the object is still moving on the frame before the cut. This is the rule the
+       still gate measures (gates/still_gate.py): no run of more than 8 frames below the motion floor. */
+    const u = seg(t, a, b);
+    const idb = s.querySelector(".ident");
+    if(idb) idb.style.transform = "translateY(" + (-16*u).toFixed(1) + "px) scale(" + (1 + 0.02*u).toFixed(3) + ")";
+    const fo = s.querySelector(".vf .fo");
+    if(fo){ fo.style.left = (14 + 70*u).toFixed(1) + "px"; fo.style.top = (470 - 60*u).toFixed(1) + "px"; }
+    s.querySelectorAll(".chip").forEach(function(c, k){
+      const p = Math.max(0, Math.min(1, (u - k / 20) * 6));
+      c.style.opacity = (0.16 + 0.84*p).toFixed(2);
+      c.style.transform = "scale(" + (0.86 + 0.14*p).toFixed(3) + ")";
+    });
+    const eg = s.querySelector(".chip.eg");
+    if(eg) eg.style.transform = "scale(" + (1 + 0.06*Math.sin(u*Math.PI*3)).toFixed(3) + ")";
+    const b41 = s.querySelector(".big41");
+    if(b41) b41.textContent = Math.round(parseFloat(b41.dataset.to) * Math.min(1, u*1.15));
+    s.querySelectorAll(".lang").forEach(function(l, k){
+      l.style.opacity = (u*11 > k ? 1 : 0.14).toFixed(2);
+    });
+    const tr = s.querySelector(".cmp .trans");
+    if(tr) tr.style.setProperty("--strike", (Math.min(1, u*1.25)*100).toFixed(1) + "%");
+    s.querySelectorAll(".tiers .row").forEach(function(r, k){
+      const p = Math.max(0, Math.min(1, (u - k*0.10) * 4));
+      r.style.opacity = (0.14 + 0.86*p).toFixed(2);
+      r.style.transform = "translateX(" + ((1-p)*44).toFixed(1) + "px)";
+      const bar = r.querySelector(".bar");
+      if(bar) bar.style.transform = "scaleX(" + p.toFixed(3) + ")";
+    });
+    const mrows = s.querySelectorAll(".menu .mrow");
+    if(mrows.length){
+      const idx = Math.min(mrows.length - 1, Math.floor(u * mrows.length));
+      mrows.forEach(function(r, k){ r.classList.toggle("on", k === idx); });
+    }
+    const cl = s.querySelector(".cline");
+    if(cl && cl.dataset.type) cl.textContent = cl.dataset.type.slice(0, Math.round(cl.dataset.type.length * Math.min(1, u*1.12)));
+    const cb = s.querySelector(".cbtn");
+    if(cb) cb.style.transform = "scale(" + (1 + 0.05*Math.sin(u*Math.PI*4)).toFixed(3) + ")";
     /* the bars grow as the playhead reaches them: the waveform is the voice, so it moves like the voice */
     s.querySelectorAll("rect[data-t]").forEach(function(r){
       const tb = parseFloat(r.dataset.t), hh = parseFloat(r.dataset.h), base = parseFloat(r.dataset.base);
