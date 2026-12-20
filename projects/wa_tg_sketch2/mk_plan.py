@@ -89,10 +89,16 @@ decl["film_end"] = FILM_END
 json.dump(decl, open(os.path.join(P, "gates", "declaration.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 FAMILY = {"appears": "swish", "state_swap": "crack", "caption_advance": "tick"}
+# Eight of eighteen cues in one family is a loop, not a soundtrack. Two arrivals are not the same kind of arrival:
+# the camera is a body being set down in front of him (a card), and WhatsApp coming back after the two hours is a
+# screen sliding in (a slide). The rest keep the swish.
+FAMILY_BY_BEAT = {6: "whoosh", 9: "impact"}
 motions = []
 for b in beats:
     typ = "state_swap" if b["beat"] in CONTINUES else "appears"
-    motions.append({"t": b["t0"], "type": typ, "family": FAMILY[typ], "label": "shot %d" % b["beat"]})
+    motions.append({"t": b["t0"], "type": typ,
+                    "family": FAMILY_BY_BEAT.get(b["beat"], FAMILY[typ]) if typ == "appears" else FAMILY[typ],
+                    "label": "shot %d" % b["beat"]})
 for i, c in enumerate(caps):
     motions.append({"t": c["start"], "type": "caption_advance", "family": FAMILY["caption_advance"],
                     "label": "caption %d" % (i + 1)})

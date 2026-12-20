@@ -25,15 +25,17 @@ HELD = {4, 5}
 
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1080px;height:1920px;background:#FEFAF4;overflow:hidden}
+html,body{--accent:#7C28E4;width:1080px;height:1920px;background:#FEFAF4;overflow:hidden}
+#dots{display:none}
 body{font-family:Kufi;color:#171211;-webkit-font-smoothing:antialiased}
 @font-face{font-family:Kufi;src:url("assets/fonts/NotoKufiArabic-Bold.ttf");font-weight:700}
 @font-face{font-family:Kufi;src:url("assets/fonts/NotoKufiArabic-Black.ttf");font-weight:900}
-#handle{position:absolute;top:64px;right:48px;font-weight:700;font-size:26px;color:#171211;opacity:.5;z-index:9;direction:ltr}
+#handle{position:absolute;top:64px;left:0;right:0;padding-right:251px;text-align:right;font-weight:700;font-size:26px;color:#8C8681;z-index:9;direction:ltr}
+#handle:before{content:"";position:absolute;right:171px;top:50%;margin-top:-1.5px;width:46px;height:3px;border-radius:2px;background:var(--accent,#7C28E4)}
 section{position:absolute;inset:0;opacity:0}
 section.on{opacity:1}
 .head{position:absolute;left:0;right:0;top:230px;text-align:center;font-weight:900;font-size:88px;line-height:1.45;padding:0 40px}
-.head .ac{color:#7C28E4}
+.head .ac{color:var(--accent,#7C28E4)}
 .cap{position:absolute;left:34px;right:34px;top:1385px;text-align:center;font-weight:700;font-size:38px;color:#171211}
 /* the phone is an object on a surface, not a screenshot of an app: a body with an edge, a screen set inside it,
    and a shadow on the cream page so it sits on something */
@@ -258,8 +260,67 @@ for b in BEATS:
     sections.append(section(n, a, bb, body).replace('data-a="%.3f"' % a, 'data-a="%.3f" data-capdelay="0.30"' % a) if n == 2
                     else section(n, a, bb, body))
 
+# The page declares its beats, the way the rest of the repo's films do. The gates that read a film's own words -
+# the approved-strings gate above all - can then measure this film instead of passing over nothing.
+_caps = {c["beat"]: c for c in caps}
+BLOCK = {"div", "section", "p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "td", "tr", "table"}
+
+
+def _lines(sec):
+    """The words this beat puts on screen, one line of type per entry.
+
+    A line of type is the text of the innermost block that holds it: a word split by an inline span stays one word,
+    and a block that only wraps other blocks does not repeat what they say. Lines are then separated by a character
+    the approved-strings gate's own pattern breaks on - it joins its fields with a space and strips tags to newlines,
+    so anything softer would read a whole screen as one string and the check would mean nothing.
+    """
+    from html.parser import HTMLParser
+
+    class _G(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.stack = []          # [tag, parts, has_block_child]
+            self.out = []
+
+        def handle_starttag(self, tag, attrs):
+            if self.stack and tag in BLOCK:
+                self.stack[-1][2] = True
+            self.stack.append([tag, [], False])
+
+        def handle_endtag(self, tag):
+            while self.stack:
+                t, buf, has_block = self.stack.pop()
+                txt = " ".join("".join(buf).split())
+                if txt:
+                    if t in BLOCK and not has_block:
+                        self.out.append(txt)
+                    if self.stack:
+                        self.stack[-1][1].append(txt)
+                        if t in BLOCK:
+                            self.stack[-1][2] = True
+                if t == tag:
+                    break
+
+        def handle_data(self, data):
+            if self.stack:
+                self.stack[-1][1].append(data)
+
+    g = _G()
+    g.feed(sec)
+    g.close()
+    out = []
+    for ln in g.out:
+        if ln and ln not in out:
+            out.append(ln)
+    return "|".join(out)
+
+
+BEATS_DECL = "const BEATS = " + json.dumps(
+    [{"t0": float(b["t0"]), "t1": float(b["t1"]), "hl": [], "html": _lines(sec)}
+     for b, sec in zip(BEATS, sections)], ensure_ascii=False) + ";\n"
+
 html = ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>wa_tg_sketch2</title>'
         '<style>' + CSS + '</style></head><body><div id="handle">@mesh3arf.official</div>'
-        + "\n".join(sections) + '<script>' + JS.replace('__DUR__', '%.2f' % DUR) + '</script></body></html>')
+        + "\n".join(sections) + '<script>' + BEATS_DECL + JS.replace('__DUR__', '%.2f' % DUR) + '</script></body></html>')
 open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(html)
 print("film.html: %d sections, %.2f s, held %s" % (len(sections), DUR, sorted(HELD)))
