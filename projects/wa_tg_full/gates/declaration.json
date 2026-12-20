@@ -1,5 +1,5 @@
 {
- "generated_by": "projects/wa_tg_full/mk_plan.py",
+ "generated_by": "projects/wa_tg_full/mk_full.py (shots and captions from mk_plan.py, extended with the film's own selectors)",
  "voice": "speech-20261220-024800-68e6ff0a.wav",
  "voice_dur": 46.68,
  "shots": [
@@ -12,8 +12,13 @@
    "subject": "the waveform that turns Egyptian",
    "answers_to": "شات جي بي تي بقى بيتكلم مصري بشري",
    "object": {
+    "selector": ".wf.a",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "بيتكلم <span class=\"ac\">مصري</span>"
   },
   {
    "shot": 2,
@@ -24,8 +29,13 @@
    "subject": "the room photo held in a phone frame",
    "answers_to": "وبيقدر يشوف اللي إنت واقف قصاده",
    "object": {
+    "selector": ".cam",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "اللي إنت <span class=\"ac\">واقف قصاده</span>"
   },
   {
    "shot": 3,
@@ -36,8 +46,13 @@
    "subject": "same frame, the viewfinder corners tighten",
    "answers_to": "بكاميرا موبايلك في نفس اللحظة اللي بيتكلم فيها",
    "object": {
+    "selector": ".cam.close",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "<span class=\"ac\">بكاميرا</span> موبايلك"
   },
   {
    "shot": 4,
@@ -48,8 +63,13 @@
    "subject": "waveform and viewfinder side by side, one second",
    "answers_to": "في نفس اللحظة",
    "object": {
+    "selector": ".cam",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "في <span class=\"ac\">نفس اللحظة</span>"
   },
   {
    "shot": 5,
@@ -60,8 +80,13 @@
    "subject": "the identity strip, the name set in it",
    "answers_to": "الموديل اسمه GPT-Live-1.2",
    "object": {
+    "selector": ".ident",
+    "w": 860,
+    "h": 550,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "الموديل <span class=\"ac\">اسمه</span>"
   },
   {
    "shot": 6,
@@ -72,8 +97,13 @@
    "subject": "same strip, the date stamped on it",
    "answers_to": "ونزل يوم 18 ديسمبر",
    "object": {
+    "selector": ".ident",
+    "w": 860,
+    "h": 550,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "نزل يوم <span class=\"ac\">18 ديسمبر</span>"
   },
   {
    "shot": 7,
@@ -84,8 +114,13 @@
    "subject": "three channels: listen, speak, see, open together",
    "answers_to": "ومعمارية full-duplex معناها إنه بيسمع ويتكلم ويشوف الفيديو في نفس الثانية",
    "object": {
+    "selector": ".chans",
+    "w": 900,
+    "h": 460,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "<span class=\"ac\">تلات قنوات</span> في نفس الثانية"
   },
   {
    "shot": 8,
@@ -96,8 +131,13 @@
    "subject": "same three channels, the take-and-give shown as one loop",
    "answers_to": "بيسمع",
    "object": {
+    "selector": ".chans",
+    "w": 900,
+    "h": 460,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "بيسمع ويتكلم <span class=\"ac\">ويشوف</span>"
   },
   {
    "shot": 9,
@@ -108,8 +148,13 @@
    "subject": "the turn-taking gap closed, nothing to wait for",
    "answers_to": "من غير ما يستنى دوره",
    "object": {
+    "selector": ".chans",
+    "w": 900,
+    "h": 520,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "<span class=\"ac\">من غير</span> ما يستنى دوره"
   },
   {
    "shot": 10,
@@ -120,8 +165,13 @@
    "subject": "a row of 15 voice chips, the Egyptian one marked",
    "answers_to": "جاب 15 صوت جديد منهم صوت مصري",
    "object": {
+    "selector": ".chips",
+    "w": 720,
+    "h": 400,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "<span class=\"ac\">15</span> صوت"
   },
   {
    "shot": 11,
@@ -132,8 +182,13 @@
    "subject": "41 chips in 11 groups, the translated-English line struck through",
    "answers_to": "والعدد الكلي بقى 41 صوت في 11 لغة",
    "object": {
+    "selector": ".big41",
+    "w": 600,
+    "h": 460,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "<span class=\"ac\">41</span> صوت"
   },
   {
    "shot": 12,
@@ -144,8 +199,13 @@
    "subject": "native Egyptian against translated English, side by side",
    "answers_to": "وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم",
    "object": {
+    "selector": ".cmp",
+    "w": 840,
+    "h": 300,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "مش <span class=\"ac\">إنجليزي مترجم</span>"
   },
   {
    "shot": 13,
@@ -156,8 +216,13 @@
    "subject": "the tier table, Free and Go lit, Quip named",
    "answers_to": "لو إنت على Free أو Go اللي وصلك اسمه GPT-Live-1.2 Quip",
    "object": {
+    "selector": ".tiers",
+    "w": 860,
+    "h": 560,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "على <span class=\"ac\">Free</span> أو <span class=\"ac\">Go</span>"
   },
   {
    "shot": 14,
@@ -168,8 +233,13 @@
    "subject": "same table, the name lands on the Free row",
    "answers_to": "اللي وصلك",
    "object": {
+    "selector": ".tiers",
+    "w": 860,
+    "h": 560,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "اسمه <span class=\"ac\">Quip</span>"
   },
   {
    "shot": 15,
@@ -180,8 +250,13 @@
    "subject": "the same table, 'lighter' shown as one shorter bar",
    "answers_to": "وبيشتغل أخف",
    "object": {
+    "selector": ".tiers",
+    "w": 860,
+    "h": 560,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "بيشتغل <span class=\"ac\">أخف</span>"
   },
   {
    "shot": 16,
@@ -192,8 +267,13 @@
    "subject": "same table, the paid rows lit",
    "answers_to": "والـPlus والـPro والـBusiness عليهم النسخة الكاملة بالكاميرا ومشاركة الشاشة",
    "object": {
+    "selector": ".tiers",
+    "w": 860,
+    "h": 560,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "النسخة <span class=\"ac\">المدفوعة</span>"
   },
   {
    "shot": 17,
@@ -204,8 +284,13 @@
    "subject": "the full version, camera and screen-share marks",
    "answers_to": "عليهم النسخة",
    "object": {
+    "selector": ".tiers",
+    "w": 860,
+    "h": 560,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "النسخة <span class=\"ac\">الكاملة</span>"
   },
   {
    "shot": 18,
@@ -216,8 +301,13 @@
    "subject": "the two marks held, the table settles",
    "answers_to": "بالكاميرا",
    "object": {
+    "selector": ".tiers",
+    "w": 860,
+    "h": 560,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "الكاميرا <span class=\"ac\">ومشاركة الشاشة</span>"
   },
   {
    "shot": 19,
@@ -228,8 +318,13 @@
    "subject": "the menu, Voice mode opening",
    "answers_to": "افتح Voice mode",
    "object": {
+    "selector": ".menu",
+    "w": 840,
+    "h": 520,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "<span class=\"ac\">Voice mode</span>"
   },
   {
    "shot": 20,
@@ -240,8 +335,13 @@
    "subject": "same menu, the Egyptian voice highlighted",
    "answers_to": "دوّر على الصوت المصري في القائمة",
    "object": {
+    "selector": ".menu",
+    "w": 840,
+    "h": 520,
+    "radius": 0,
     "continues": true
-   }
+   },
+   "headline": "الصوت <span class=\"ac\">المصري</span>"
   },
   {
    "shot": 21,
@@ -252,8 +352,13 @@
    "subject": "the viewfinder over the room photo again",
    "answers_to": "وري الكاميرا أي حاجة قصادك",
    "object": {
+    "selector": ".cam",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "<span class=\"ac\">وري</span> الكاميرا"
   },
   {
    "shot": 22,
@@ -264,20 +369,38 @@
    "subject": "the comment box, the line typed into it",
    "answers_to": "وبعدها ابعتلي النتيجة في كومنت",
    "object": {
+    "selector": ".cbox",
+    "w": 860,
+    "h": 400,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "النتيجة <span class=\"ac\">في كومنت</span>"
   },
   {
    "shot": 23,
    "t0": 45.32,
-   "t1": 46.38,
+   "t1": 47.32,
    "kind": "scene",
    "sentence": "عشان نعمل حلقة تانية عليها",
    "subject": "the comment becomes the next film's first frame",
    "answers_to": "عشان نعمل حلقة تانية عليها",
    "object": {
+    "selector": ".next",
+    "w": 420,
+    "h": 740,
+    "radius": 0,
     "continues": false
-   }
+   },
+   "headline": "<span class=\"ac\">الحلقة</span> الجاية"
   }
- ]
+ ],
+ "film_end": 47.32,
+ "film": "film.html",
+ "canvas": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 60
+ },
+ "duration": 47.62
 }
