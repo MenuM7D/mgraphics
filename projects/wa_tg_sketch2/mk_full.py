@@ -57,15 +57,15 @@ section.on{opacity:1}
 .inbar{position:absolute;left:18px;right:18px;bottom:20px;height:104px}
 .inbar .field{position:absolute;left:96px;right:0;top:14px;height:76px;border-radius:38px;background:#F3ECE0;
   box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
-.inbar .ph{position:absolute;right:32px;top:26px;font-size:28px;opacity:.34}
+.inbar .ph{position:absolute;right:32px;top:0;height:76px;display:flex;align-items:center;font-size:28px;opacity:.34}
 .typing{position:absolute;right:26px;display:flex;gap:10px;padding:16px 20px;border-radius:22px;background:#F1E7D8}
 .typing i{width:14px;height:14px;border-radius:7px;background:#B8A992;display:block}
-.typed{position:absolute;right:26px;top:20px;font-weight:700;font-size:34px;color:#171211}
-.inbar .caret{position:absolute;right:30px;top:20px;width:6px;height:44px;background:#7C28E4;border-radius:3px;opacity:0}
+.typed{position:absolute;right:32px;top:0;height:76px;display:flex;align-items:center;gap:3px;font-weight:700;font-size:28px;line-height:1;color:#171211;text-shadow:none;letter-spacing:0}
+.inbar .cur{display:inline-block;width:3px;height:30px;background:#7C28E4;border-radius:2px;opacity:0;margin-inline-start:2px}
 .inbar .send{position:absolute;left:0;top:14px;width:76px;height:76px;border-radius:38px;background:#7C28E4;box-shadow:0 6px 14px rgba(124,40,228,.28)}
 .inbar .send i{position:absolute;left:20px;top:26px;width:34px;height:26px;background:#FFFDF9;
   clip-path:polygon(0 40%,100% 0,60% 100%,46% 60%)}
-.bub{position:absolute;max-width:470px;padding:22px 28px;border-radius:34px;font-weight:700;font-size:36px;line-height:1.35;box-shadow:0 10px 22px rgba(23,18,17,.10);transform-origin:50% 100%}
+.bub{position:absolute;max-width:470px;padding:24px 28px;border-radius:34px;font-weight:700;font-size:36px;line-height:1.5;box-shadow:0 10px 22px rgba(23,18,17,.10);transform-origin:50% 100%}
 .bub.out{left:0;background:#7C28E4;color:#FFFDF9;border-bottom-left-radius:12px}
 .bub.in{right:0;background:#F0EAE0;color:#171211;border-bottom-right-radius:12px}
 .tick{position:absolute;left:14px;width:34px;height:16px;opacity:.55}
@@ -182,6 +182,11 @@ window.setTime = function(t){
         s.querySelectorAll('.wl.' + kv[0]).forEach(function(el){ el.style.opacity = kv[1].toFixed(3); });
       });
     }
+    const tb = s.querySelector('.typing');
+    if (tb) {
+      const un = parseFloat(tb.dataset.until || '1e9');
+      tb.style.opacity = (u < un - 0.04) ? '1' : '0';
+    }
     s.querySelectorAll('.typing i').forEach(function(d, i){
       const k = 0.5 + 0.5 * Math.sin((u - i * 0.16) * 7.5);
       d.style.opacity = (0.35 + 0.65 * k).toFixed(3);
@@ -194,9 +199,26 @@ window.setTime = function(t){
     }
     s.querySelectorAll('.typed').forEach(function(el){
       const txt = el.dataset.text || '', f0 = parseFloat(el.dataset.from || '0'), f1 = parseFloat(el.dataset.to || '1');
+      const send = parseFloat(el.dataset.send || '1e9');
       const p = Math.max(0, Math.min(1, (u - f0) / Math.max(0.001, f1 - f0)));
-      const n = Math.round(p * txt.length);
-      el.textContent = txt.slice(0, n);
+      const typing = u < send;
+      const n = typing ? Math.round(p * txt.length) : 0;
+      const tx = el.querySelector('.tx');
+      if (tx) tx.textContent = txt.slice(0, n);
+      // the placeholder belongs to an empty field: it goes on the first letter and comes back only when the field is empty
+      const fld = el.parentElement, ph = fld ? fld.querySelector('.ph') : null;
+      if (ph) ph.style.opacity = (n > 0 ? '0' : '0.34');
+      const cur = el.querySelector('.cur');
+      if (cur) {
+        const on = u < send && Math.floor(t * 3.4) % 2 === 0;
+        cur.style.opacity = on ? '1' : '0';
+      }
+    });
+    s.querySelectorAll('.send[data-press]').forEach(function(btn){
+      const at = parseFloat(btn.dataset.press || '0');
+      const d = u - at;
+      const k = (d >= 0 && d < 0.14) ? 1 - 0.10 * Math.sin(Math.PI * (d / 0.14)) : 1;
+      btn.style.transform = 'scale(' + k.toFixed(3) + ')';
     });
     const lr = s.querySelector('.listrun');
     if (lr) {
@@ -267,10 +289,12 @@ def cap(text):
 
 def phone(inner, who="محمد", caret=None, ph="0.0", typed=None):
     # a caret is only ever drawn while he is actually typing, and it stops the instant the message leaves
-    field = ('<div class="inbar"><div class="send"><i></i></div><div class="field">'
-             '<div class="ph">رسالة</div>%s%s</div></div>'
-             % (('<div class="typed" data-text="%s" data-from="%.2f" data-to="%.2f"></div>' % typed) if typed else '',
-                '<div class="caret" data-until="%.2f"></div>' % caret if caret is not None else ''))
+    press = ('<div class="send" data-press="%.2f"><i></i></div>' % typed[3]) if typed and len(typed) > 3 else '<div class="send"><i></i></div>'
+    field = ('<div class="inbar">' + press + '<div class="field">'
+             '<div class="ph">رسالة</div>%s</div></div>'
+             % (('<div class="typed" data-text="%s" data-from="%.2f" data-to="%.2f" data-send="%.2f">'
+                 '<span class="tx"></span><i class="cur"></i></div>' % typed) if typed else '',
+                ))
     return ('<div class="phone drift" data-k="0.45" data-ph="%s"><div class="screen"><div class="notch"></div><div class="bar"></div>' % ph +
             '<div class="av drift" data-k="0.9"><i></i></div><div class="who">%s</div>%s%s</div></div>'
             % (who, inner, field))
@@ -297,14 +321,14 @@ def beat2(c):
     inner = ('<div class="thread">'
              '<div class="bub out drift" data-in="1.06" data-k="0.6" data-ph="1.1" style="top:120px">أهلا'
              '<span class="tick" data-at="1.10"><i></i><i></i></span></div></div>')
-    return head('أهلا') + cap(c) + phone(inner, caret=1.04, typed=("أهلا", 0.24, 1.02), ph="0.4")
+    return head('أهلا') + cap(c) + phone(inner, caret=1.04, typed=("أهلا", 0.24, 1.02, 1.06), ph="0.4")
 
 
 def beat3(c):
     inner = ('<div class="thread">'
              '<div class="bub out drift" data-k="0.5" data-ph="0.3" style="top:40px">أهلا</div>'
-             '<div class="bub in drift" data-k="0.55" data-ph="2.4" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
-             '<div class="typing" style="top:290px"><i></i><i></i><i></i></div></div>')
+             '<div class="bub in drift" data-in="1.06" data-k="0.55" data-ph="2.4" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
+             '<div class="typing" data-until="1.06" style="top:300px"><i></i><i></i><i></i></div></div>')
     return head('عامل <span class="ac">إيه</span>') + cap(c) + phone(inner, ph="1.1")
 
 
@@ -358,7 +382,7 @@ def beat7(c):
              '<div class="bub out drift" data-in="1.52" data-k="0.5" data-ph="3.2" style="top:420px">الحمدلله'
              '<span class="tick" data-at="1.56"><i></i><i></i></span></div>'
              '<div class="threadrun" data-d="34" data-at="1.52"></div></div>')
-    return head('الحمد<span class="ac">لله</span>') + cap(c) + phone(inner, caret=1.50, typed=("الحمدلله", 0.34, 1.46), ph="1.7")
+    return head('الحمد<span class="ac">لله</span>') + cap(c) + phone(inner, caret=1.50, typed=("الحمدلله", 0.34, 1.46, 1.52), ph="1.7")
 
 
 def beat8(c):

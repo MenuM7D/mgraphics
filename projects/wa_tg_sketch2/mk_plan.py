@@ -108,6 +108,13 @@ for b in beats:
 for i, c in enumerate(caps):
     motions.append({"t": c["start"], "type": "caption_advance", "family": FAMILY["caption_advance"],
                     "label": "caption %d" % (i + 1)})
+# The press is an event: the finger goes down on the send button and the film hears it. Two presses in this film -
+# beat 2 sends «أهلا», beat 7 sends «الحمدلله» - and both are a knock, not a tick: a button is pressed, it is not a
+# caption changing.
+for b, off in ((2, 1.06), (7, 1.52)):
+    beat = next(x for x in beats if x["beat"] == b)
+    motions.append({"t": round(beat["t0"] + off, 3), "type": "state_swap", "family": "knock",
+                    "label": "send beat %d" % b})
 motions.sort(key=lambda m: m["t"])
 plan = motion_sound.plan(motions, film="wa_tg_sketch2")
 plan["declared_motions"] = motions
