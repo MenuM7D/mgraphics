@@ -63,7 +63,10 @@ def env_at(t):
     return ENV[i] * (1 - fr) + ENV[i + 1] * fr
 
 
-def bars(t0, t1, base, h, dark=False):
+def bars(t0, t1, base, h, grow=True):
+    """The take's own loudness, one bar per frame of it. With grow=True every bar is drawn at zero and grows to its
+    height as the playhead reaches it (data-t is the bar's own moment), so the waveform moves with the voice instead of
+    sitting still behind a travelling line."""
     k = max(2, int(round((t1 - t0) * FPS)))
     vals = [env_at(t0 + (i / float(k - 1)) * (t1 - t0)) for i in range(k)]
     srt = sorted(vals)
@@ -74,8 +77,10 @@ def bars(t0, t1, base, h, dark=False):
     for i, v in enumerate(vals):
         aa = min(1.0, v / ref) ** 0.85
         hh = max(5.0, aa * h)
-        out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/>'
-                   % (i * pitch + (pitch - bw) / 2.0, base - hh, bw, 2 * hh, min(bw / 2.0, 3.0)))
+        attrs = (' data-t="%.3f" data-h="%.1f" data-base="%.1f"'
+                 % (t0 + (i / float(k - 1)) * (t1 - t0), hh, base)) if grow else ""
+        out.append('<rect%s x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/>'
+                   % (attrs, i * pitch + (pitch - bw) / 2.0, base - hh, bw, 2 * hh, min(bw / 2.0, 3.0)))
     return "".join(out)
 
 
@@ -111,9 +116,9 @@ def o_wave(i):
             + ph(430, 900, s["a"], s["b"], "tall") + cap(s["a"]))
 
 
-def o_room(i, close=False, over=False):
+def o_room(i, close=False, over=False, pan=False):
     s = SHOTS[i]
-    cls = "cam close" if close else "cam"
+    cls = "cam pan" if pan else ("cam close" if close else "cam")
     inner = ('<div class="%s"><img class="pic" src="assets/scene_crop.jpg"><i class="grain"></i><i class="lift"></i>'
              '<i class="tint"></i><i class="scrim t"></i><i class="scrim b"></i>' % cls)
     if not close:
@@ -200,13 +205,14 @@ def o_comment(i):
     if i == 21:
         return (head(HEADS[i]) + '<div class="cbox"><i class="caret"></i><div class="cline">شات جي بي تي بقى بيتكلم مصري</div>'
                 '<div class="cbtn">إرسال</div></div>' + cap(s["a"]))
-    return (head(HEADS[i]) + '<div class="next"><div class="nf"><div class="nfb"></div><div class="nfc">شات جي بي تي بقى بيتكلم مصري</div><span>الحلقة الجاية</span></div>'
-            '<i class="arrow"></i></div>' + cap(s["a"]))
+    # the film ends by becoming the next one: the comment's own line is the headline, and the waveform has just begun
+    return ('<div class="head nexthead">شات جي بي تي بقى بيتكلم مصري</div>'
+            + svg(bars(0.24, 0.64, 895, 425), "a") + cap(s["a"]))
 
 
 HEADS = ["بيتكلم <span class=\"ac\">مصري</span>", "اللي إنت <span class=\"ac\">واقف قصاده</span>",
          "<span class=\"ac\">بكاميرا</span> موبايلك", "في <span class=\"ac\">نفس اللحظة</span>",
-         "الموديل <span class=\"ac\">اسمه</span>", "نزل يوم <span class=\"ac\">18 ديسمبر</span>",
+         "الموديل <span class=\"ac\">اسمه</span>", "<span class=\"ac\">نزل</span> يوم",
          "<span class=\"ac\">تلات قنوات</span> في نفس الثانية", "بيسمع ويتكلم <span class=\"ac\">ويشوف</span>",
          "<span class=\"ac\">من غير</span> ما يستنى دوره", "<span class=\"ac\">15</span> صوت",
          "<span class=\"ac\">41</span> صوت", "مش <span class=\"ac\">إنجليزي مترجم</span>",
@@ -219,7 +225,7 @@ HEADS = ["بيتكلم <span class=\"ac\">مصري</span>", "اللي إنت <sp
 
 BUILDERS = [o_wave, lambda i: o_room(i), lambda i: o_room(i, close=True), lambda i: o_room(i, over=True),
              o_ident, o_ident, o_channels, o_channels, o_channels, o_chips, o_counter, o_counter,
-             o_tier, o_tier, o_tier, o_tier, o_tier, o_tier, o_menu, o_menu, lambda i: o_room(i), o_comment, o_comment]
+             o_tier, o_tier, o_tier, o_tier, o_tier, o_tier, o_menu, o_menu, lambda i: o_room(i, pan=True), o_comment, o_comment]
 
 sections = []
 for i, s in enumerate(SHOTS):
@@ -266,6 +272,8 @@ section.on { opacity:1; }
   filter:sepia(0.34) saturate(0.74) brightness(0.84) contrast(1.10); will-change:transform; }
 .cam .lift { position:absolute; inset:0; background:#FEFAF4; mix-blend-mode:screen; opacity:0.05; }
 .cam.close .pic { left:-120px; top:-170px; width:1320px; height:2320px; }
+.cam.pan .pic { left:-330px; top:-40px; width:1740px; height:2000px; object-position:22% 62%;
+  filter:sepia(0.34) saturate(0.74) brightness(0.86) contrast(1.10); }
 .cam .tint { position:absolute; inset:0; background:rgba(255,201,146,0.30); mix-blend-mode:multiply; }
 .cam .scrim { position:absolute; left:0; right:0; z-index:3; }
 .cam .scrim.t { top:0; height:470px; background:linear-gradient(180deg, rgba(254,250,244,0.94) 0%, rgba(254,250,244,0.60) 55%, rgba(254,250,244,0) 100%); }
@@ -343,6 +351,7 @@ section.on { opacity:1; }
 .next { position:absolute; left:0; right:0; top:640px; text-align:center; }
 .nf { position:relative; width:420px; height:740px; margin:0 auto; border:4px solid #171211; border-radius:16px; overflow:hidden; }
 .nfb { position:absolute; inset:0; background:radial-gradient(120% 80% at 78% 8%, rgba(255,196,140,0.55), rgba(254,250,244,0) 70%); }
+.head.nexthead { font-size:76px; }
 .nf .nfc { position:absolute; left:0; right:0; top:40px; font-family:Kufi; font-weight:700; font-size:30px; color:#171211; padding:0 24px; }
 .nf span { position:absolute; left:0; right:0; bottom:24px; font-family:Kufi; font-weight:700; font-size:34px; color:#171211; }
 .arrow { position:absolute; left:50%; top:-90px; width:3px; height:80px; background:var(--accent,#7C28E4); }
@@ -381,9 +390,23 @@ window.setTime = function(t){
     const im = s.querySelector(".cam .pic");
     if(im){
       const u = t - a;
-      im.style.transform = "translate(" + (7*Math.sin(u*0.9)).toFixed(1) + "px," + (5*Math.cos(u*0.7)).toFixed(1)
-        + "px) rotate(" + (0.5*Math.sin(u*0.5)).toFixed(2) + "deg) scale(" + (1.03 + 0.02*seg(t,a,b)).toFixed(4) + ")";
+      if(s.querySelector(".cam.pan")){
+        /* the fourth look at the room: a slow pan across it, so it is a new view and not a replay of the framing the
+           first three shots used */
+        im.style.transform = "translate(" + (-260 + 520*seg(t,a,b)).toFixed(1) + "px," + (26*Math.sin(u*0.4)).toFixed(1)
+          + "px) rotate(" + (1.1*seg(t,a,b)).toFixed(2) + "deg) scale(1.06)";
+      } else {
+        im.style.transform = "translate(" + (7*Math.sin(u*0.9)).toFixed(1) + "px," + (5*Math.cos(u*0.7)).toFixed(1)
+          + "px) rotate(" + (0.5*Math.sin(u*0.5)).toFixed(2) + "deg) scale(" + (1.03 + 0.02*seg(t,a,b)).toFixed(4) + ")";
+      }
     }
+    /* the bars grow as the playhead reaches them: the waveform is the voice, so it moves like the voice */
+    s.querySelectorAll("rect[data-t]").forEach(function(r){
+      const tb = parseFloat(r.dataset.t), hh = parseFloat(r.dataset.h), base = parseFloat(r.dataset.base);
+      const g = Math.max(0, Math.min(1, (t - tb) / 0.14));
+      r.setAttribute("y", (base - hh * g).toFixed(1));
+      r.setAttribute("height", (2 * hh * g).toFixed(1));
+    });
   });
 };
 window.setTime(0);

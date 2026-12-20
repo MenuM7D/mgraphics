@@ -90,6 +90,27 @@ for cid in order:
         caps.append({"clause": cid, "text": ch, "w": [x[3] for x in s2],
                      "start": round(s2[0][1], 2), "end": round(s2[-1][2], 2)})
         pos += n
+# One wide line, measured with the caption's own font, not judged by eye. A caption that would wrap loses its last
+# words until it fits the band; the spoken words do not change, and what was dropped is recorded in the report. This is
+# the owner's layout rule (every caption on one line, as in the 12 s film he praised), and it applies to every film.
+from PIL import ImageFont
+BAND = 1080 - 2 * 34
+FONT = ImageFont.truetype(os.path.join(P, "assets", "fonts", "NotoKufiArabic-Bold.ttf"), 38)
+
+
+def width(t):
+    return float(FONT.getlength(t))
+
+
+for c in caps:
+    c["spoken"] = c["text"]
+    c["dropped"] = []
+    while width(c["text"]) > BAND and len(c["text"].split()) > 1:
+        w = c["text"].split()
+        c["dropped"] = [w[-1]] + c["dropped"]
+        c["text"] = " ".join(w[:-1])
+    c["line_px"] = round(width(c["text"]), 1)
+
 for i, c in enumerate(caps):
     c["tout"] = round(caps[i + 1]["start"], 2) if i + 1 < len(caps) else round(flat[-1][2] + TAIL, 2)
 json.dump(caps, open(os.path.join(P, "caption_chunks.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -130,7 +151,10 @@ rep = {"captions": len(caps), "shots": len(shots), "motions": len(motions), "cue
                                 "rule is a guide, and the owner named the delay and the cuts, not the caption length "
                                 "(main, 20 Dec 2026). These are recorded as measured-short, not as a turned-off gate.",
        "film_end": shots[-1]["end"], "tail": TAIL,
-       "caption_words_total": sum(len(c["w"]) for c in caps)}
+       "caption_words_total": sum(len(c["w"]) for c in caps),
+       "caption_band_px": BAND,
+       "caption_trimmed": [{"caption": i + 1, "spoken": c["spoken"], "on_screen": c["text"], "dropped": c["dropped"], "line_px": c["line_px"]} for i, c in enumerate(caps) if c["dropped"]],
+       "caption_widest": max(c["line_px"] for c in caps)}
 json.dump(rep, open(os.path.join(P, "build", "plan_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("captions %d  shots %d  motions %d  cues %d" % (rep["captions"], rep["shots"], rep["motions"], rep["cues"]))
 print("hold fails: %d of %d" % (len(fails), len(caps)))
