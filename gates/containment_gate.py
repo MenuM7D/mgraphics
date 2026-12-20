@@ -46,26 +46,29 @@ def measure(film, times):
             c.ev("window.setTime(%f)" % t)
             raw = c.ev("""(() => {
               const sec = document.querySelector('section.on'); if (!sec) return '[]';
-              const box = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+              const box = r => [r.left, r.top, r.right, r.bottom];
               const out = [];
               sec.querySelectorAll('*').forEach(el => {
-                const hasText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim().length > 1);
-                if (!hasText) return;
+                const nodes = Array.from(el.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim().length > 1);
+                if (!nodes.length) return;
                 const cs = getComputedStyle(el);
                 if (cs.display === 'none' || parseFloat(cs.opacity) < 0.02) return;
                 const p = el.parentElement; if (!p) return;
-                const pcs = getComputedStyle(p);
                 const pr = p.getBoundingClientRect();
+                const pcs = getComputedStyle(p);
                 const fs = parseFloat(cs.fontSize);
                 const explicit = cs.lineHeight !== 'normal';
                 const lh = explicit ? parseFloat(cs.lineHeight) : fs * 1.2;
+                // the ink, not the element box: a Range over the text gives the line boxes the glyphs are drawn in
+                const rng = document.createRange();
+                rng.selectNodeContents(el);
+                const lines = Array.from(rng.getClientRects()).map(box);
                 out.push({
                   cls: el.className || el.tagName, text: (el.textContent || '').trim().slice(0, 24),
-                  box: box(el), parent: p.className || p.tagName, pbox: [pr.left, pr.top, pr.right, pr.bottom],
-                  font: fs, line: lh, ratio: lh / fs, explicit: explicit,
-                  bg: getComputedStyle(p).backgroundColor,
-                  clipY: el.scrollHeight - el.clientHeight, clipX: el.scrollWidth - el.clientWidth,
-                  overflow: cs.overflow
+                  parent: p.className || p.tagName, pbox: box(pr), lines: lines,
+                  font: fs, ratio: lh / fs, explicit: explicit,
+                  scrollOver: el.scrollHeight - el.clientHeight,
+                  overflow: cs.overflow, bg: pcs.backgroundColor
                 });
               });
               return JSON.stringify(out);
@@ -100,17 +103,24 @@ def main():
         return 1
     bad = []
     for r in rows:
-        l, t, rr, b = r["box"]
-        pl, pt, pr, pb = r["pbox"]
+        pl, pt, pr_, pb = r["pbox"]
         where = "%s «%s» at %.2f s" % (r["cls"], r["text"], r["t"])
-        if l < pl - 1 or t < pt - 1 or rr > pr + 1 or b > pb + 1:
-            bad.append("%s is not inside %s" % (where, r["parent"]))
-        if r["clipY"] > 1 or r["clipX"] > 1:
-            bad.append("%s is clipped: content overflows its box by %d px" % (where, max(r["clipY"], r["clipX"])))
-        if r.get("explicit") and r["ratio"] < MIN_LINE - 0.001:
+        if not r["lines"]:
+            continue
+        ink_l = min(x[0] for x in r["lines"])
+        ink_t = min(x[1] for x in r["lines"])
+        ink_r = max(x[2] for x in r["lines"])
+        ink_b = max(x[3] for x in r["lines"])
+        if ink_l < pl - 1 or ink_t < pt - 1 or ink_r > pr_ + 1 or ink_b > pb + 1:
+            bad.append("%s: its text runs outside %s (ink %.0f,%.0f..%.0f,%.0f against %.0f,%.0f..%.0f,%.0f)"
+                       % (where, r["parent"], ink_l, ink_t, ink_r, ink_b, pl, pt, pr_, pb))
+        if r["overflow"] != "visible" and r["scrollOver"] > 1:
+            bad.append("%s is clipped: its own content overflows its box by %d px" % (where, r["scrollOver"]))
+        if r["explicit"] and r["ratio"] < MIN_LINE - 0.001:
             bad.append("%s has a %.2f line box (needs %.2f): an Arabic letter is cut" % (where, r["ratio"], MIN_LINE))
-        if pb - b < EDGE and b > pt + (pb - pt) * 0.5 and r.get("bg") not in ("rgba(0, 0, 0, 0)", "transparent"):
-            bad.append("%s sits on the bottom edge of %s (%.1f px)" % (where, r["parent"], pb - b))
+        # a word that sits on the floor of its container: only where the container has a surface of its own
+        if r["bg"] not in ("rgba(0, 0, 0, 0)", "transparent") and pb - ink_b < EDGE and ink_b > pt + (pb - pt) * 0.5:
+            bad.append("%s sits on the bottom edge of %s (%.1f px)" % (where, r["parent"], pb - ink_b))
     print("containment: %d text element(s) measured over %d moment(s)" % (len(rows), len(times)))
     if bad:
         seen = set()
