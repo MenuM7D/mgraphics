@@ -26,7 +26,7 @@ from engine import sfx  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / "build"
-SR = 48000
+from engine.synth import SR  # one clock in the chain: the engine's own rate, read from it rather than assumed here
 TAKE = Path("/downloads/speech-20261220-024800-68e6ff0a.wav")
 plan = json.load(open(BUILD / "motions.json", encoding="utf-8"))
 tl = json.load(open(BUILD / "timeline.json", encoding="utf-8"))
@@ -34,6 +34,10 @@ total = float(tl["total"])
 tl = {"total": total, "starts": tl.get("starts") or [], "durs": tl.get("durs") or [], "lead": tl.get("lead") or []}
 
 MUSIC = {"style": "calm", "bpm": 92, "root": 43, "under_db": 34, "gap_db": 22.0, "duck": 0.88, "eq_cut": 0.68, "seed": 7}
+import hashlib, wave as _w0
+_wt = _w0.open(str(TAKE)); take_rate = _wt.getframerate(); take_samples = _wt.getnframes(); _wt.close()
+take_md5 = hashlib.md5(Path(TAKE).read_bytes()).hexdigest()
+
 BASE = {"name": "wa_tg_full", "sfx_source": "library", "absolute_levels": True, "motion_plan": plan, "sfx_gain": 1.0}
 
 
@@ -212,6 +216,8 @@ rep = {"cues": len(plan["sfx"]), "duration": total,
        "voice_over_music_db": round(v - m, 2), "voice_over_sfx_db": round(v - s, 2), "sfx_over_music_db": round(s - m, 2),
        "mix_rms_dbfs": f, "trim_db": round(trim_db, 2), "delivered": delivered,
        "film_picks": picks, "cue_bed_margins": margins, "worst_cue_margin": worst, "peak_dbfs": round(20 * float(np.log10(max(float(np.abs(full).max()), 1e-9))), 2),
+       "take": {"path": str(TAKE), "rate_hz": take_rate, "seconds": round(take_samples / take_rate, 3),
+                "md5": take_md5, "engine_sr": SR},
        "stems_silent": [i for i, d in enumerate(stems) if d < -60],
        "stem_peak_range": [min(stems), max(stems)] if stems else None}
 json.dump(rep, open(BUILD / "mix_report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

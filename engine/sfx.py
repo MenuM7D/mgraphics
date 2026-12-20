@@ -300,8 +300,16 @@ def music_file(m, total):
     return seq
 
 def read_wav(p):
-    w = wave.open(str(p)); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768
-    return x if w.getnchannels() == 1 else x.reshape(-1, w.getnchannels()).mean(1)
+    """A WAV at the engine's own rate, whatever rate the file is.
+
+    The rate is asked of the file, never assumed. On 2026-12-20 a 24 kHz take read as if it were 44.1 kHz played 1.84x
+    too fast, an octave up, and stopped 21 s before the film did - and every level meter in the repo called that voice
+    healthy, because it was the right file at the right loudness and only the clock was wrong. The resample happens in
+    the one function that opens the file, so nothing downstream has to know where the samples came from.
+    """
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-f', 's16le', '-ar', str(SR), '-ac', '1', '-'],
+                       capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.int16).astype(float) / 32768
 
 def mix(cfg, build, tl, narration_wav):
     total = tl['total']; n = int(total * SR)
