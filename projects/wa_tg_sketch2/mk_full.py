@@ -17,6 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 cuts = json.load(open(os.path.join(HERE, "cut_table.json"), encoding="utf-8"))
 caps = json.load(open(os.path.join(HERE, "caption_chunks.json"), encoding="utf-8"))
 DUR = cuts["film_end"]
+ICONS = os.path.join(HERE, "assets", "icons")
+GHOST = open(os.path.join(ICONS, "snapchat.svg"), encoding="utf-8").read()
 BEATS = cuts["beats"]
 HELD = {4, 5}
 
@@ -53,8 +55,8 @@ section.on{opacity:1}
   box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
 .inbar .ph{position:absolute;right:32px;top:26px;font-size:28px;opacity:.34}
 .inbar .caret{position:absolute;right:32px;top:24px;width:3px;height:36px;background:#7C28E4;opacity:0}
-.inbar .send{position:absolute;left:0;top:14px;width:76px;height:76px;border-radius:38px;background:#7C28E4;opacity:.16}
-.inbar .send i{position:absolute;left:22px;top:26px;width:32px;height:24px;background:#7C28E4;
+.inbar .send{position:absolute;left:0;top:14px;width:76px;height:76px;border-radius:38px;background:#7C28E4;box-shadow:0 6px 14px rgba(124,40,228,.28)}
+.inbar .send i{position:absolute;left:20px;top:26px;width:34px;height:26px;background:#FFFDF9;
   clip-path:polygon(0 40%,100% 0,60% 100%,46% 60%)}
 .bub{position:absolute;max-width:470px;padding:22px 28px;border-radius:34px;font-weight:700;font-size:36px;line-height:1.35;box-shadow:0 10px 22px rgba(23,18,17,.10);transform-origin:50% 100%}
 .bub.out{left:0;background:#7C28E4;color:#FFFDF9;border-bottom-left-radius:12px}
@@ -72,7 +74,6 @@ section.on{opacity:1}
 .snapcam .wall{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,#FBF6EC,#F1E7D6)}
 .snapcam .floor{position:absolute;left:0;right:0;top:62%;bottom:0;background:#E3D3B6}
 .snapcam .edge{position:absolute;left:0;right:0;top:62%;height:5px;background:rgba(23,18,17,.30)}
-.snapcam .frame{position:absolute;left:70px;top:150px;width:130px;height:170px;border:6px solid rgba(23,18,17,.40);background:rgba(255,253,249,.75)}
 .snapcam .shade{position:absolute;left:0;bottom:0;width:100%;height:46%;background:linear-gradient(0deg, rgba(23,18,17,.20), rgba(23,18,17,0))}
 .snapcam .grain{position:absolute;inset:0;opacity:.10;background-image:radial-gradient(rgba(23,18,17,.35) 1px, transparent 1px);background-size:7px 7px}
 .vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85}
@@ -84,7 +85,9 @@ section.on{opacity:1}
 .dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(246,239,227,.82);border-top:3px solid rgba(23,18,17,.16)}
 .dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
 .dock .flash i{position:absolute;left:14px;top:8px;width:22px;height:32px;background:#171211;clip-path:polygon(50% 0,100% 55%,58% 55%,62% 100%,0 42%,42% 42%)}
-.dock .shutter{position:absolute;left:50%;top:26px;margin-left:-49px;width:98px;height:98px;border-radius:49px;border:6px solid #171211;box-shadow:0 0 0 8px rgba(23,18,17,.10)}
+.dock .shutter{position:absolute;left:50%;top:20px;margin-left:-55px;width:110px;height:110px;border-radius:55px;
+  border:6px solid #171211;background:#FFFDF9;box-shadow:0 0 0 9px rgba(23,18,17,.08)}
+.dock .shutter svg{position:absolute;left:27px;top:24px;width:50px;height:50px;fill:#171211}
 .dock .flip{position:absolute;right:60px;top:38px;width:56px;height:56px;border-radius:28px;border:4px solid #171211;opacity:1}
 """
 
@@ -208,12 +211,12 @@ def beat8(c):
 def beat9(c):
     cam = ('<div class="snapcam"><div class="surface">'
            '<div class="room"></div><div class="wall"></div><div class="floor"></div><div class="edge"></div>'
-           '<div class="frame drift" data-k="0.4" data-ph="0.6"></div><div class="shade"></div>'
+           '<div class="shade"></div>'
            '<div class="grain"></div>'
            '<div class="vf tl drift" data-k="0.5" data-ph="0.2"></div><div class="vf tr drift" data-k="0.5" data-ph="1.0"></div>'
            '<div class="vf bl drift" data-k="0.5" data-ph="2.0"></div><div class="vf br drift" data-k="0.5" data-ph="2.8"></div>'
            '<div class="focus drift" data-k="0.8"></div>'
-           '<div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9"></div>'
+           '<div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9">' + GHOST + '</div>'
            '<div class="flip drift" data-k="0.7" data-ph="1.4"></div></div>'
            '</div></div><div class="fullflash" data-at="1.05"></div>')
     return head('سيلفي') + cap(c) + cam
