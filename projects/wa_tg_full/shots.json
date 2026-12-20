@@ -1,0 +1,232 @@
+[
+ {
+  "clause": 1,
+  "anchor": "شات جي بي تي بقى بيتكلم مصري بشري",
+  "start": 0.24,
+  "end": 2.68,
+  "dur": 2.44,
+  "shot": 1,
+  "object": "the waveform that turns Egyptian",
+  "kind": "existing"
+ },
+ {
+  "clause": 2,
+  "anchor": "وبيقدر يشوف اللي إنت واقف قصاده",
+  "start": 3.46,
+  "end": 5.12,
+  "dur": 1.66,
+  "shot": 2,
+  "object": "the room photo held in a phone frame",
+  "kind": "existing"
+ },
+ {
+  "clause": 3,
+  "anchor": "بكاميرا موبايلك في نفس اللحظة اللي بيتكلم فيها",
+  "start": 5.24,
+  "end": 6.64,
+  "dur": 1.4,
+  "shot": 3,
+  "object": "same frame, the viewfinder corners tighten",
+  "kind": "existing"
+ },
+ {
+  "clause": 3,
+  "anchor": "في نفس اللحظة",
+  "start": 6.64,
+  "end": 8.32,
+  "dur": 1.68,
+  "shot": 4,
+  "object": "waveform and viewfinder side by side, one second",
+  "kind": "existing"
+ },
+ {
+  "clause": 4,
+  "anchor": "الموديل اسمه GPT-Live-1.2",
+  "start": 8.8,
+  "end": 10.84,
+  "dur": 2.04,
+  "shot": 5,
+  "object": "the identity strip, the name set in it",
+  "kind": "existing"
+ },
+ {
+  "clause": 5,
+  "anchor": "ونزل يوم 18 ديسمبر",
+  "start": 10.92,
+  "end": 12.3,
+  "dur": 1.38,
+  "shot": 6,
+  "object": "same strip, the date stamped on it",
+  "kind": "existing"
+ },
+ {
+  "clause": 6,
+  "anchor": "ومعمارية full-duplex معناها إنه بيسمع ويتكلم ويشوف الفيديو في نفس الثانية",
+  "start": 12.84,
+  "end": 14.52,
+  "dur": 1.68,
+  "shot": 7,
+  "object": "three channels: listen, speak, see, open together",
+  "kind": "new"
+ },
+ {
+  "clause": 6,
+  "anchor": "بيسمع",
+  "start": 14.52,
+  "end": 17.14,
+  "dur": 2.62,
+  "shot": 8,
+  "object": "same three channels, the take-and-give shown as one loop",
+  "kind": "new"
+ },
+ {
+  "clause": 7,
+  "anchor": "من غير ما يستنى دوره",
+  "start": 17.62,
+  "end": 19.1,
+  "dur": 1.48,
+  "shot": 9,
+  "object": "the turn-taking gap closed, nothing to wait for",
+  "kind": "new"
+ },
+ {
+  "clause": 8,
+  "anchor": "جاب 15 صوت جديد منهم صوت مصري",
+  "start": 19.3,
+  "end": 21.58,
+  "dur": 2.28,
+  "shot": 10,
+  "object": "a row of 15 voice chips, the Egyptian one marked",
+  "kind": "new"
+ },
+ {
+  "clause": 9,
+  "anchor": "والعدد الكلي بقى 41 صوت في 11 لغة",
+  "start": 22.34,
+  "end": 24.78,
+  "dur": 2.44,
+  "shot": 11,
+  "object": "41 chips in 11 groups, the translated-English line struck through",
+  "kind": "new"
+ },
+ {
+  "clause": 10,
+  "anchor": "وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم",
+  "start": 25.36,
+  "end": 27.98,
+  "dur": 2.62,
+  "shot": 12,
+  "object": "native Egyptian against translated English, side by side",
+  "kind": "new"
+ },
+ {
+  "clause": 11,
+  "anchor": "لو إنت على Free أو Go اللي وصلك اسمه GPT-Live-1.2 Quip",
+  "start": 28.56,
+  "end": 29.62,
+  "dur": 1.06,
+  "shot": 13,
+  "object": "the tier table, Free and Go lit, Quip named",
+  "kind": "new"
+ },
+ {
+  "clause": 11,
+  "anchor": "اللي وصلك",
+  "start": 29.62,
+  "end": 31.68,
+  "dur": 2.06,
+  "shot": 14,
+  "object": "same table, the name lands on the Free row",
+  "kind": "new"
+ },
+ {
+  "clause": 12,
+  "anchor": "وبيشتغل أخف",
+  "start": 31.7,
+  "end": 33.02,
+  "dur": 1.32,
+  "shot": 15,
+  "object": "the same table, 'lighter' shown as one shorter bar",
+  "kind": "new"
+ },
+ {
+  "clause": 13,
+  "anchor": "والـPlus والـPro والـBusiness عليهم النسخة الكاملة بالكاميرا ومشاركة الشاشة",
+  "start": 33.86,
+  "end": 35.58,
+  "dur": 1.72,
+  "shot": 16,
+  "object": "same table, the paid rows lit",
+  "kind": "new"
+ },
+ {
+  "clause": 13,
+  "anchor": "عليهم النسخة",
+  "start": 35.58,
+  "end": 36.62,
+  "dur": 1.04,
+  "shot": 17,
+  "object": "the full version, camera and screen-share marks",
+  "kind": "new"
+ },
+ {
+  "clause": 13,
+  "anchor": "بالكاميرا",
+  "start": 36.62,
+  "end": 38.66,
+  "dur": 2.04,
+  "shot": 18,
+  "object": "the two marks held, the table settles",
+  "kind": "new"
+ },
+ {
+  "clause": 14,
+  "anchor": "افتح Voice mode",
+  "start": 38.62,
+  "end": 39.9,
+  "dur": 1.28,
+  "shot": 19,
+  "object": "the menu, Voice mode opening",
+  "kind": "new"
+ },
+ {
+  "clause": 15,
+  "anchor": "دوّر على الصوت المصري في القائمة",
+  "start": 39.96,
+  "end": 41.14,
+  "dur": 1.18,
+  "shot": 20,
+  "object": "same menu, the Egyptian voice highlighted",
+  "kind": "new"
+ },
+ {
+  "clause": 16,
+  "anchor": "وري الكاميرا أي حاجة قصادك",
+  "start": 41.52,
+  "end": 43.08,
+  "dur": 1.56,
+  "shot": 21,
+  "object": "the viewfinder over the room photo again",
+  "kind": "existing asset"
+ },
+ {
+  "clause": 17,
+  "anchor": "وبعدها ابعتلي النتيجة في كومنت",
+  "start": 43.52,
+  "end": 44.88,
+  "dur": 1.36,
+  "shot": 22,
+  "object": "the comment box, the line typed into it",
+  "kind": "new"
+ },
+ {
+  "clause": 18,
+  "anchor": "عشان نعمل حلقة تانية عليها",
+  "start": 45.32,
+  "end": 46.38,
+  "dur": 1.06,
+  "shot": 23,
+  "object": "the comment becomes the next film's first frame",
+  "kind": "new"
+ }
+]

@@ -1,124 +1,113 @@
 # The full film: plan
 
-Status: plan only. Nothing here is built. This is the plan main asked for on 20 Dec 2026 after the owner watched
-the object test and named one defect: a delay between the speech and the picture. His verdict on the style was
-"beautiful"; the defect is the cut timing, and he asked for the whole film in this style, not another test.
+Status: plan, measured. Nothing is built. Main asked for this on 20 Dec 2026 after the owner watched the object test
+and named one defect: a delay between the speech and the picture. The style he called "beautiful"; the defect is the
+cut timing; he asked for the whole film in this style, not another test.
 
 ## 1. The clock: one table, generated from the voice
 
-The test film had two timelines: picture shots placed by the build, and cues placed by hand. The picture cut at
-2.58 / 7.05 / 10.15 s while the sentences began at 0.00 / 2.34 / 4.33 / 5.63 s, so every cut landed late in the
-line it was supposed to open. That is the delay the owner saw, and it cannot be fixed by tuning numbers on two
-tables.
+The test film had two timelines: shots placed by the build, cues placed by hand. It cut at 2.58 / 7.05 / 10.15 s
+while the sentences began at 0.00 / 2.34 / 4.33 / 5.63, so every cut landed late inside the line it was meant to
+open. That is the delay the owner saw, and it cannot be fixed by tuning numbers on two tables.
 
-The full film has one table. The take goes through `engine/alignment.py` (CTC over the script, whisper as the
-second opinion, 20 ms frame), which returns the measured start of every word. From that table the build derives:
+The full film has one table. The take goes through `engine/alignment.py` (CTC over the script, whisper as the second
+opinion, 20 ms frame). The build derives the cut list, the caption in/out and the cue list from those word times.
+Picture and sound read the same numbers, so a cut cannot lag the word, because it is the word.
 
-* the cut list: every shot starts on the first word of the clause it serves (`cut_on_word`);
-* the caption in/out times, from the same word times;
-* the cue list, from the same word times, through `engine/motion_sound.py`.
+Smooth at the cut: the outgoing shot is still moving on the frame the incoming one arrives, and the incoming shot is
+already in motion on its first frame. No static side, no pop. `gates/cut_overlap_gate.py` (proposed, not written)
+reads the two frames either side of every cut and fails a static side.
 
-Picture and sound then read the same numbers. A cut cannot lag the word, because it is the word.
+## 2. The take
 
-Smooth at the cut: the outgoing shot is still moving on the frame the incoming shot arrives, and the incoming shot
-is already in motion on its first frame. No static frame on either side of a cut, no pop.
+Two takes were generated from the same text (Achird, Egyptian, no post-processing). Measured on take A
+(`speech-20261220-024800-68e6ff0a.wav`, 46.68 s):
 
-## 2. Script, sentence by sentence: the object, and the word the cut lands on
+* 115 words aligned in 5 lines, frame 0.020 s, model `jonatasgrosman/wav2vec2-large-xlsr-53-arabic`;
+* whisper against the measured times: mean 0.139 s, median 0.060 s, p95 0.542 s, max 1.060 s;
+* onset agreement (share of word starts landing on a rise in the take's own energy): measured 45.2 %, whisper 32.2 %.
 
-The script is the approved five-sentence script (`projects/wa_tg_v2/script/s1.txt`, archived project, read only).
+Pronunciation, three recognizers plus targeted 1 s crops: every Latin term and every number is said correctly in take
+A. In take B one recognizer wrote "GPT-4o" where the other two wrote "Live", and a forced-English crop on the same
+window gave "GPT Live 1.2", so B is not wrong either; the difference is the recognizer, not the voice. Take A is the
+more even read (25 gaps / 10.92 s against 23 / 11.36 s, longest 0.76 s against 1.18 s) and it is the take the table
+below is measured from.
 
-| # | clause | anchor word | the object it is drawn from | real / drawn | new or existing |
+## 3. Script, sentence by sentence: the object, and the word the cut lands on
+
+| shot | start | dur | anchor word | the object it is drawn from | new or existing |
 |---|---|---|---|---|---|
-| 1 | 0.00 | 2.34 | شات جي بي تي بقى بيتكلم مصري بشري | شات جي بي تي | the waveform that turns Egyptian (bars + the word مصري in the accent) | drawn | existing |
-| 2 | 2.34 | 1.99 | وبيقدر يشوف اللي إنت واقف قصاده | وبيقدر يشوف | the room photo held in a phone frame | real | existing |
-| 3 | 4.33 | 1.30 | بكاميرا موبايلك | بكاميرا | same frame, the viewfinder corners tighten | real | existing |
-| 4 | 5.63 | 2.03 | في نفس اللحظة اللي بيتكلم فيها | في نفس اللحظة | waveform and viewfinder side by side, one second | real+drawn | existing |
-| 5 | 7.66 | 1.74 | الموديل اسمه GPT-Live-1.2 | الموديل اسمه | the identity strip, the name set in it | drawn | existing |
-| 6 | 9.40 | 1.74 | ونزل يوم 18 ديسمبر | ونزل | the same strip, the date stamped on it | drawn | existing |
-| 7 | 11.14 | 2.22 | ومعمارية full-duplex معناها إنه بيسمع ويتكلم ويشوف الفيديو في نفس الثانية | ومعمارية | three channels: listen, speak, see, open together | drawn | new |
-| 8 | 13.36 | 0.86 | من غير ما يستنى دوره | من غير | the same three channels, the turn-taking gap closed | drawn | new |
-| 9 | 14.22 | 0.86 | جاب 15 صوت جديد منهم صوت مصري | جاب | a row of 15 voice chips, the Egyptian one marked | drawn | new |
-| 10 | 15.08 | 1.64 | والعدد الكلي بقى 41 صوت في 11 لغة، وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم | والعدد الكلي | 41 chips in 11 groups, the translated-English line struck through | drawn | new |
-| 11 | 16.72 | 1.86 | لو إنت على Free أو Go، اللي وصلك اسمه GPT-Live-1.2 Quip وبيشتغل أخف | لو إنت على | the tier table, Free and Go lit, Quip named | drawn | new |
-| 12 | 18.58 | 2.70 | والـPlus والـPro والـBusiness عليهم النسخة الكاملة بالكاميرا ومشاركة الشاشة | والـPlus | same table, the paid rows lit, camera and screen-share marks | drawn | new |
-| 13 | 21.28 | 1.32 | افتح Voice mode | افتح | the menu, Voice mode opening | drawn | new |
-| 14 | 22.60 | 2.30 | دوّر على الصوت المصري في القائمة | دوّر | same menu, the Egyptian voice highlighted | drawn | new |
-| 15 | 24.90 | 2.36 | وري الكاميرا أي حاجة قصادك | وري | the viewfinder over the room photo again | real | existing asset |
-| 16 | 27.26 | 2.04 | وبعدها ابعتلي النتيجة في كومنت | ابعتلي | the comment box, the line typed into it | drawn | new |
-| 17 | 29.30 | 2.38 | عشان نعمل حلقة تانية عليها | عشان | the comment becomes the next film's first frame | drawn | new |
+| 1 | 0.24 | 2.44 | شات جي بي تي بقى بيتكلم مصري بشري | the waveform that turns Egyptian | existing |
+| 2 | 3.46 | 1.66 | وبيقدر يشوف اللي إنت واقف قصاده | the room photo held in a phone frame | existing |
+| 3 | 5.24 | 1.40 | بكاميرا موبايلك | same frame, the viewfinder corners tighten | existing |
+| 4 | 6.64 | 1.68 | في نفس اللحظة | waveform and viewfinder side by side, one second | existing |
+| 5 | 8.80 | 2.04 | الموديل اسمه GPT-Live-1.2 | the identity strip, the name set in it | existing |
+| 6 | 10.92 | 1.38 | ونزل يوم 18 ديسمبر | same strip, the date stamped on it | existing |
+| 7 | 12.84 | 1.68 | ومعمارية full-duplex معناها إنه | three channels: listen, speak, see, open together | new |
+| 8 | 14.52 | 2.62 | بيسمع | same three channels, the take-and-give shown as one loop | new |
+| 9 | 17.62 | 1.48 | من غير ما يستنى دوره | the turn-taking gap closed, nothing to wait for | new |
+| 10 | 19.30 | 2.28 | جاب 15 صوت جديد منهم صوت مصري | a row of 15 voice chips, the Egyptian one marked | new |
+| 11 | 22.34 | 2.44 | والعدد الكلي بقى 41 صوت في 11 لغة | 41 chips in 11 groups, the translated-English line struck through | new |
+| 12 | 25.36 | 2.62 | وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم | native Egyptian against translated English, side by side | new |
+| 13 | 28.56 | 1.06 | لو إنت على Free أو Go | the tier table, Free and Go lit, Quip named | new |
+| 14 | 29.62 | 2.06 | اللي وصلك | same table, the name lands on the Free row | new |
+| 15 | 31.70 | 1.32 | وبيشتغل أخف | the same table, 'lighter' shown as one shorter bar | new |
+| 16 | 33.86 | 1.72 | والـPlus والـPro والـBusiness | same table, the paid rows lit | new |
+| 17 | 35.58 | 1.04 | عليهم النسخة | the full version, camera and screen-share marks | new |
+| 18 | 36.62 | 2.04 | بالكاميرا | the two marks held, the table settles | new |
+| 19 | 38.62 | 1.28 | افتح Voice mode | the menu, Voice mode opening | new |
+| 20 | 39.96 | 1.18 | دوّر على الصوت المصري في القائمة | same menu, the Egyptian voice highlighted | new |
+| 21 | 41.52 | 1.56 | وري الكاميرا أي حاجة قصادك | the viewfinder over the room photo again | existing asset |
+| 22 | 43.52 | 1.36 | وبعدها ابعتلي النتيجة في كومنت | the comment box, the line typed into it | new |
+| 23 | 45.32 | 1.06 | عشان نعمل حلقة تانية عليها | the comment becomes the next film's first frame | new |
 
-Every row is one shot, and its anchor word is the word the cut lands on. A row marked `state change` is the same
-object moved, not a second object: the shot changes, the subject does not.
+Every row is one shot and its anchor word is the word the cut lands on. A row whose object repeats the row above is
+the same object moved, not a second object: the shot changes, the subject does not.
 
-## 3. Beat list and timings
+## 4. What the measurement changed
 
-Clause times below are measured in the previous take of this same script (`projects/wa_tg_v2/content/acts.json`,
-speech 0.00 to 31.68 s, 15 acts). They are the shape of the film, not its final clock: the times that fall inside a
-clause are proportional estimates and are the ones the aligner will replace. When the new take exists,
-`engine/alignment.py` writes `alignment.json`, the build regenerates the table from it, and this document's timing
-column is overwritten by generated numbers, not by hand.
+The plan estimated 33 s and 17 shots from the previous take's act timings. The real read is 46.68 s, so:
 
-| 1 | 0.00 | 2.34 | شات جي بي تي بقى بيتكلم مصري بشري | شات جي بي تي | the waveform that turns Egyptian (bars + the word مصري in the accent) | drawn | existing |
-| 2 | 2.34 | 1.99 | وبيقدر يشوف اللي إنت واقف قصاده | وبيقدر يشوف | the room photo held in a phone frame | real | existing |
-| 3 | 4.33 | 1.30 | بكاميرا موبايلك | بكاميرا | same frame, the viewfinder corners tighten | real | existing |
-| 4 | 5.63 | 2.03 | في نفس اللحظة اللي بيتكلم فيها | في نفس اللحظة | waveform and viewfinder side by side, one second | real+drawn | existing |
-| 5 | 7.66 | 1.74 | الموديل اسمه GPT-Live-1.2 | الموديل اسمه | the identity strip, the name set in it | drawn | existing |
-| 6 | 9.40 | 1.74 | ونزل يوم 18 ديسمبر | ونزل | the same strip, the date stamped on it | drawn | existing |
-| 7 | 11.14 | 2.22 | ومعمارية full-duplex معناها إنه بيسمع ويتكلم ويشوف الفيديو في نفس الثانية | ومعمارية | three channels: listen, speak, see, open together | drawn | new |
-| 8 | 13.36 | 0.86 | من غير ما يستنى دوره | من غير | the same three channels, the turn-taking gap closed | drawn | new |
-| 9 | 14.22 | 0.86 | جاب 15 صوت جديد منهم صوت مصري | جاب | a row of 15 voice chips, the Egyptian one marked | drawn | new |
-| 10 | 15.08 | 1.64 | والعدد الكلي بقى 41 صوت في 11 لغة، وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم | والعدد الكلي | 41 chips in 11 groups, the translated-English line struck through | drawn | new |
-| 11 | 16.72 | 1.86 | لو إنت على Free أو Go، اللي وصلك اسمه GPT-Live-1.2 Quip وبيشتغل أخف | لو إنت على | the tier table, Free and Go lit, Quip named | drawn | new |
-| 12 | 18.58 | 2.70 | والـPlus والـPro والـBusiness عليهم النسخة الكاملة بالكاميرا ومشاركة الشاشة | والـPlus | same table, the paid rows lit, camera and screen-share marks | drawn | new |
-| 13 | 21.28 | 1.32 | افتح Voice mode | افتح | the menu, Voice mode opening | drawn | new |
-| 14 | 22.60 | 2.30 | دوّر على الصوت المصري في القائمة | دوّر | same menu, the Egyptian voice highlighted | drawn | new |
-| 15 | 24.90 | 2.36 | وري الكاميرا أي حاجة قصادك | وري | the viewfinder over the room photo again | real | existing asset |
-| 16 | 27.26 | 2.04 | وبعدها ابعتلي النتيجة في كومنت | ابعتلي | the comment box, the line typed into it | drawn | new |
-| 17 | 29.30 | 2.38 | عشان نعمل حلقة تانية عليها | عشان | the comment becomes the next film's first frame | drawn | new |
+* length: 46.7 s, not 33 s;
+* shots: 23, not 17. Four clauses run past the style's 3.0 s ceiling and are split at a word boundary inside them:
+  clause 3 (3.08 s) at «في نفس اللحظة» 6.64 s; clause 6 (4.30 s) at «بيسمع» 14.52 s; clause 11 (3.12 s) at
+  «اللي وصلك» 29.62 s; clause 13 (4.80 s) at «عليهم النسخة» 35.58 s and «بالكاميرا» 36.62 s;
+* average shot 1.71 s, shortest 1.04 s, longest 2.62 s, closest two cuts 1.04 s apart, at most two cuts in any 2 s
+  window: every pacing rule in `docs/STYLE.md` 10.3 holds;
+* the opening rules hold on the measured take: first word at 0.24 s (inside 1.0 s), first cut at 3.46 s (the 3.5 s
+  target).
 
-Totals: 17 shots, 31.68 s of speech, average shot 1.86 s, longest 2.70 s, shortest 0.86 s. Every shot is inside the
-style's 0.8 to 3.0 s band, no two cuts are closer than 0.4 s, and no 2 s window holds more than three cuts.
+Silence inside the film: 17 clause gaps between 0.02 and 0.84 s, 6.78 s in total. The longest are 0.84 s before the
+tier table (33.02 to 33.86), 0.78 s before the room shot (2.68 to 3.46) and 0.76 s before the counter (21.58 to
+22.34). Because the cut lands on the next word, the outgoing shot carries the pause; a still frame there would be
+the same defect in another place.
 
-## 4. Length, objects, real against drawn
+## 5. Length, objects, real against drawn
 
-* Length: about 33 s finished (31.7 s of speech plus head and tail). The final length is whatever the take measures;
-  the cut table follows the take, not the other way round.
-* Distinct objects: 11. Four exist in the repo already (waveform, room in a phone frame, the simultaneity pair,
+* 23 shots, 11 distinct objects. Four exist in the repo (waveform, room in a phone frame, the simultaneity pair,
   the identity strip). Seven are new (three channels, the voice chips, the counter, the tier table, the voice menu,
-  the comment box, the closing frame).
-* Real images: one, the room photograph used in shots 2, 3, 4 and 15 (CC BY 2.0, Shixart1985, Wikimedia Commons;
-  recorded in `projects/wa_tg_senses/SOURCES.md` with its manifest row). If this film publishes, the credit travels
-  with the post package. Everything else is drawn in the cream world.
+  the comment box, the closing frame). The extra shots are states of the same object, not new subjects.
+* Real images: one, the room photograph in shots 2, 3, 4 and 21 (CC BY 2.0, Shixart1985, Wikimedia Commons; recorded
+  in `projects/wa_tg_senses/SOURCES.md` with its manifest row). Everything else is drawn in the cream world.
 
-## 5. New work against what is already in the repo
+## 6. New work against what is already in the repo
 
-Already in the repo, and reusable as it stands:
+Reusable as it stands: the four existing objects and their drawing code; the caption band and the lock that nothing
+sits under the words; the safe-area band; the frame gates (19 pass with counts on the test film); fill with beat
+kinds and the edge clause; the shared declaration reader; `engine/alignment.py`; `engine/motion_sound.py` and the cue
+families; `tools/encode_film.py` at 60 fps with the hole check.
 
-* the four existing objects and their drawing code (`projects/wa_tg_senses/mk_senses.py`);
-* the caption band and the lock that nothing sits under the words, the safe-area band, the frame gates (19 pass
-  with counts on the test film), fill with beat kinds and the edge clause, the shared declaration reader;
-* `engine/alignment.py` (the aligner is written and takes a take and a script);
-* `engine/motion_sound.py`, the cue families, and the six sound gates that could not run on a hand-placed mix;
-* `tools/encode_film.py` at 60 fps with the hole check.
+New: the seven new objects; the cut/caption/cue table generated from `alignment.json` (section 1, the actual fix);
+the cut-overlap rule and its gate; the mix built from the plan; the project directory and its `projects/status.json`
+entry.
 
-New work:
-
-1. The full take: five sentences, one take, Achird Egyptian raw, the same voice as the test.
-2. The alignment run, and the cut/caption/cue table generated from it (section 1). This is the actual fix.
-3. Seven new objects, each with the sentence's own subject, each stopping on a clean edge above the caption band.
-4. The overlap rule at every cut, as a build rule plus a measurement: `gates/cut_overlap_gate.py`, which reads the
-   two frames on each side of every cut and fails a static side. Proposed, not written.
-5. The mix from the plan, so the six sound gates run for the first time on a film that was built for them.
-6. A new project directory for the film, declared in `projects/status.json` when it is created.
-
-## 6. Where this film starts (the sound debt)
+## 7. Where this film starts (the sound debt)
 
 `docs/SOUND.md` records that a hand-placed mix is an unverified mix: variety, sync, motion-cue, cue-family,
 cue-offset and palette have never run on a real film because no film has been built from a motion-sound plan. This
-film is built from one. Those six gates are part of this film's definition of done, not an optional pass.
+film is built from one, so those six gates are part of its done, not an optional pass.
 
-## 7. The one thing blocking the build
+## 8. State
 
-`tools speak` is main-agent only, so the full take cannot be generated from here. The plan above is complete
-without it; the aligner, the cut table and the build need it. Send the take (or a path to it) and the next step is
-the alignment run.
+The take is chosen and measured; `alignment.json` exists for take A in `projects/wa_tg_full/`. Nothing is drawn,
+nothing is rendered. The length moved from the planned 33 s to 46.7 s, which is the owner's call, not main's or mine.
