@@ -56,7 +56,7 @@ def width(t):
 
 # The caption is on screen longest, so it carries the correct spelling where his fast typing dropped a hamza.
 # The spoken form stays as it was transcribed: that is the audio, and the audio is the clock.
-SPELLING = {"عامل اي": "عامل إيه"}
+SPELLING = {"عامل اي": "عامل إيه", "اهلا": "أهلا"}
 
 beats = cuts["beats"]
 caps = []

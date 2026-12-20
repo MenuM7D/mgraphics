@@ -52,6 +52,10 @@ NEEDS = {
     "encode_gate.py":        {"all": []},
     "grid_gate.py":          {"all": ["layout.json", "build/timeline.json"], "any": [["build/hf/compositions"]]},
     "handoff_gate.py":       {"all": ["build/timeline.json"], "any": [["build/hf/compositions"]]},
+    # the three gates the flaw list asked for, one per class of defect
+    "script_match_gate.py":  {"all": ["film.html"]},
+    "single_state_gate.py":  {"all": ["film.html"]},
+    "containment_gate.py":   {"all": ["film.html"], "stage": "render", "browser": True},
     "header_gate.py":        {"all": ["film.html"]},
     "icon_gate.py":          {"all": []},
     "inversion_gate.py":     {"all": ["scenes/*.html"]},
