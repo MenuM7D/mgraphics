@@ -21,7 +21,7 @@ ICONS = os.path.join(HERE, "assets", "icons")
 GHOST = open(os.path.join(ICONS, "snapchat.svg"), encoding="utf-8").read()
 FLIP = open(os.path.join(ICONS, "switch-camera.svg"), encoding="utf-8").read()
 BEATS = cuts["beats"]
-HELD = {4, 5}
+HELD = set()
 
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
@@ -70,6 +70,26 @@ section.on{opacity:1}
 .held{position:absolute;inset:0;background:#FEFAF4}
 .held .lbl{position:absolute;left:0;right:0;top:900px;text-align:center;font-size:34px;opacity:.35}
 .fullflash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:9}
+.wallwrap{position:absolute;inset:0;background:linear-gradient(180deg,#F8F1E3 0%,#EFE3D0 100%)}
+.wl{position:absolute;inset:0;opacity:0}
+.wl.warm{background:radial-gradient(125% 95% at 80% 6%,rgba(255,193,104,.9),rgba(255,193,104,0) 62%)}
+.wl.cold{background:radial-gradient(125% 95% at 18% 10%,rgba(140,172,232,.8),rgba(140,172,232,0) 64%)}
+.wl.lamp{background:radial-gradient(95% 75% at 50% 98%,rgba(255,178,86,.92),rgba(255,178,86,0) 62%)}
+.wsh{position:absolute;left:205px;top:480px;width:670px;height:810px;border-radius:72px;background:rgba(23,18,17,.13);filter:blur(30px)}
+.ph2{position:absolute;left:190px;top:455px;width:700px;height:820px;border:7px solid #171211;border-radius:60px;
+  background:#F6EFE3;overflow:hidden;box-shadow:0 40px 80px rgba(23,18,17,.20)}
+.ph2.tilt{transform:rotate(-5deg)}
+.ph2 .scr{position:absolute;inset:0;background:#F6EFE3}
+.ph2 .notch{position:absolute;left:50%;margin-left:-92px;top:16px;width:184px;height:34px;border-radius:18px;background:#171211;z-index:3}
+.ph2 .stb{position:absolute;left:0;right:0;top:0;height:96px;background:#F6EFE3;z-index:2}
+.ph2 .sbar{position:absolute;left:0;right:0;top:96px;height:60px;z-index:2;background:linear-gradient(180deg,rgba(23,18,17,.12),rgba(23,18,17,0))}
+.ph2 .feed{position:absolute;left:0;right:0;top:96px}
+.frow{position:relative;height:250px;border-bottom:2px solid rgba(23,18,17,.07)}
+.frow .fc{position:absolute;left:22px;top:22px;width:170px;height:206px;border-radius:18px;background:#E4D7C0}
+.frow .fb{position:absolute;left:216px;height:15px;border-radius:8px;background:#D5C5AC}
+.frow .fb.a{top:60px}
+.frow .fb.b{top:96px}
+.frow .pl{position:absolute;left:80px;top:104px;width:0;height:0;border-left:26px solid #171211;border-top:17px solid transparent;border-bottom:17px solid transparent;opacity:.5}
 .snapcam{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;overflow:hidden;
   background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14)}
 .snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:164px;border-radius:46px;background:#F6EFE3;overflow:hidden}
@@ -111,7 +131,8 @@ window.setTime = function(t){
     const u = Math.max(0, t - a);
     s.querySelectorAll('.drift').forEach(function(el){
       const k = parseFloat(el.dataset.k || '1'), ph = parseFloat(el.dataset.ph || '0');
-      el.style.transform = 'translate(' + (Math.sin(u * k + ph) * 9).toFixed(2) + 'px,' + (Math.cos(u * k * 0.8 + ph) * 7).toFixed(2) + 'px)';
+      const rot = el.dataset.rot ? 'rotate(' + el.dataset.rot + 'deg) ' : '';
+      el.style.transform = rot + 'translate(' + (Math.sin(u * k + ph) * 9).toFixed(2) + 'px,' + (Math.cos(u * k * 0.8 + ph) * 7).toFixed(2) + 'px)';
     });
     s.querySelectorAll('.rise').forEach(function(el){
       const d = parseFloat(el.dataset.d || '0');
@@ -121,6 +142,19 @@ window.setTime = function(t){
       const d = parseFloat(el.dataset.d || '40');
       el.style.transform = 'translateX(' + (Math.sin(u * 0.6) * d).toFixed(2) + 'px)';
     });
+    s.querySelectorAll('.scroll').forEach(function(el){
+      const v = parseFloat(el.dataset.v || '200'), per = parseFloat(el.dataset.period || '1250');
+      el.style.transform = 'translateY(' + (-((u * v) % per)).toFixed(1) + 'px)';
+    });
+    if (s.querySelector('.wl')) {
+      const uu = Math.max(0, Math.min(1, (t - __L0__) / (__L1__ - __L0__)));
+      const warm = Math.max(0, Math.min(1, 1 - 1.7 * uu));
+      const cold = Math.max(0, Math.min(1, Math.min(2.0 * uu, 2.6 * (1 - uu))));
+      const lamp = Math.max(0, Math.min(1, (uu - 0.62) / 0.38));
+      [['warm', warm], ['cold', cold], ['lamp', lamp]].forEach(function(kv){
+        s.querySelectorAll('.wl.' + kv[0]).forEach(function(el){ el.style.opacity = kv[1].toFixed(3); });
+      });
+    }
     const hd = s.querySelector('.head'), cp = s.querySelector('.cap');
     if (cp && s.dataset.capdelay) {
       const cd = parseFloat(s.dataset.capdelay);
@@ -206,6 +240,41 @@ def beat3(c):
     return head('عامل <span class="ac">إيه</span>') + cap(c) + phone(inner)
 
 
+def wall():
+    # the light is the clock: warm afternoon, then the cold of a screen in a dark room, then lamplight
+    return ('<div class="wallwrap"><div class="wl warm"></div><div class="wl cold"></div><div class="wl lamp"></div>'
+            '<div class="wsh drift" data-k="0.25" data-ph="1.2"></div></div>')
+
+
+def feed(rows=12, cycle=5):
+    out = []
+    for i in range(rows):
+        k = i % cycle
+        out.append('<div class="frow"><i class="fc"></i><span class="pl"></span>'
+                   '<span class="fb a" style="width:%dpx"></span><span class="fb b" style="width:%dpx"></span></div>'
+                   % (330 + (k * 37) % 90, 210 + (k * 53) % 120))
+    return "".join(out)
+
+
+def beat4(c):
+    # WhatsApp closed, TikTok open: the scroll is the small motion, the light on the wall is the two hours
+    inner = ('<div class="ph2 drift" data-k="0.35" data-ph="0.6" data-rot="-5"><div class="scr">'
+             '<div class="feed scroll" data-v="210" data-period="1250">%s</div>'
+             '<div class="stb"></div><div class="notch"></div><div class="sbar"></div>'
+             '</div></div>' % feed())
+    return wall() + head('قفل <span class="ac">وفتح</span>') + cap(c) + inner
+
+
+def beat5(c):
+    # the two hours are over: the phone has come back to the front and the scroll is still running under it,
+    # while the light finishes what it started - lamplight, carried, not reset
+    inner = ('<div class="ph2 drift" data-k="0.3" data-ph="2.4"><div class="scr">'
+             '<div class="feed scroll" data-v="95" data-period="1250">%s</div>'
+             '<div class="stb"></div><div class="notch"></div><div class="sbar"></div>'
+             '</div></div>' % feed())
+    return wall() + head('ساعتين') + cap(c) + inner
+
+
 def beat6(c):
     inner = ('<div class="thread">'
              '<div class="bub out drift" data-k="0.45" data-ph="0.2" style="top:40px">أهلا</div>'
@@ -242,7 +311,7 @@ def beat9(c):
     return head('سيلفي') + cap(c) + cam
 
 
-BUILD = {1: beat1, 2: beat2, 3: beat3, 6: beat6, 7: beat7, 8: beat8, 9: beat9}
+BUILD = {1: beat1, 2: beat2, 3: beat3, 4: beat4, 5: beat5, 6: beat6, 7: beat7, 8: beat8, 9: beat9}
 
 sections = []
 for b in BEATS:
@@ -283,6 +352,11 @@ def _lines(sec):
             self.out = []
 
         def handle_starttag(self, tag, attrs):
+            if tag == "br":
+                # a break inside a bubble is a line of type ending, not two words meeting
+                if self.stack:
+                    self.stack[-1][1].append("|")
+                return
             if self.stack and tag in BLOCK:
                 self.stack[-1][2] = True
             self.stack.append([tag, [], False])
@@ -321,6 +395,6 @@ BEATS_DECL = "const BEATS = " + json.dumps(
 
 html = ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>wa_tg_sketch2</title>'
         '<style>' + CSS + '</style></head><body><div id="handle">@mesh3arf.official</div>'
-        + "\n".join(sections) + '<script>' + BEATS_DECL + JS.replace('__DUR__', '%.2f' % DUR) + '</script></body></html>')
+        + "\n".join(sections) + '<script>' + BEATS_DECL + JS.replace('__DUR__', '%.2f' % DUR).replace('__L0__', '%.2f' % 8.36).replace('__L1__', '%.2f' % 13.68) + '</script></body></html>')
 open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(html)
 print("film.html: %d sections, %.2f s, held %s" % (len(sections), DUR, sorted(HELD)))
