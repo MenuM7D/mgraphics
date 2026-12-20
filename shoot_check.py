@@ -13,7 +13,7 @@ R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 
 HTML = os.path.abspath('projects/wa_tg_sketch2/film.html')
-TIMES = [8.70, 9.10, 13.85, 14.30]
+TIMES = [19.60, 20.60]
 OUT = '/downloads/sk2'
 os.makedirs(OUT, exist_ok=True)
 

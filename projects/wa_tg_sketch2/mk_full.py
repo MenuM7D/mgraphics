@@ -60,6 +60,7 @@ section.on{opacity:1}
 .inbar .ph{position:absolute;right:32px;top:26px;font-size:28px;opacity:.34}
 .typing{position:absolute;right:26px;display:flex;gap:10px;padding:16px 20px;border-radius:22px;background:#F1E7D8}
 .typing i{width:14px;height:14px;border-radius:7px;background:#B8A992;display:block}
+.typed{position:absolute;right:26px;top:20px;font-weight:700;font-size:34px;color:#171211}
 .inbar .caret{position:absolute;right:30px;top:20px;width:6px;height:44px;background:#7C28E4;border-radius:3px;opacity:0}
 .inbar .send{position:absolute;left:0;top:14px;width:76px;height:76px;border-radius:38px;background:#7C28E4;box-shadow:0 6px 14px rgba(124,40,228,.28)}
 .inbar .send i{position:absolute;left:20px;top:26px;width:34px;height:26px;background:#FFFDF9;
@@ -177,8 +178,7 @@ window.setTime = function(t){
       const gold = Math.max(0, Math.min(1, Math.min(uu / 0.22, (0.72 - uu) / 0.26)));
       const amber = Math.max(0, Math.min(1, (uu - 0.42) / 0.30));
       const lamp = Math.max(0, Math.min(1, (uu - 0.68) / 0.32));
-      const dim = Math.max(0, Math.min(1, uu * 0.95));
-      [['warm', warm], ['gold', gold], ['amber', amber], ['lamp', lamp], ['dim', dim]].forEach(function(kv){
+      [['warm', warm], ['gold', gold], ['amber', amber], ['lamp', lamp]].forEach(function(kv){
         s.querySelectorAll('.wl.' + kv[0]).forEach(function(el){ el.style.opacity = kv[1].toFixed(3); });
       });
     }
@@ -191,6 +191,33 @@ window.setTime = function(t){
     if (fb) {
       const sc = 1 + 0.022 * Math.sin(u * 0.9);
       fb.style.transform = 'scale(' + sc.toFixed(4) + ')';
+    }
+    s.querySelectorAll('.typed').forEach(function(el){
+      const txt = el.dataset.text || '', f0 = parseFloat(el.dataset.from || '0'), f1 = parseFloat(el.dataset.to || '1');
+      const p = Math.max(0, Math.min(1, (u - f0) / Math.max(0.001, f1 - f0)));
+      const n = Math.round(p * txt.length);
+      el.textContent = txt.slice(0, n);
+    });
+    const lr = s.querySelector('.listrun');
+    if (lr) {
+      const d = parseFloat(lr.dataset.d || '40');
+      // a look down the list: it travels and settles, and never quite stops before the cut
+      s.querySelectorAll('.row').forEach(function(row, i){
+        row.style.marginTop = (-d * (1 - Math.exp(-u * 1.6)) + i * 0).toFixed(2) + 'px';
+      });
+    }
+    const tr = s.querySelector('.threadrun');
+    if (tr) {
+      const at = parseFloat(tr.dataset.at || '0'), d = parseFloat(tr.dataset.d || '30');
+      const k = Math.max(0, Math.min(1, (u - at) / 0.55));
+      const th = s.querySelector('.thread');
+      if (th) th.style.marginTop = (-d * k).toFixed(2) + 'px';
+    }
+    const ac = s.querySelector('.appclose');
+    if (ac) {
+      const k = Math.max(0, Math.min(1, (u - 0.35) / 0.75));
+      ac.style.opacity = (1 - k).toFixed(3);
+      ac.style.transform = 'scale(' + (1 - 0.04 * k).toFixed(4) + ')';
     }
     const hd = s.querySelector('.head'), cp = s.querySelector('.cap');
     if (cp && s.dataset.capdelay) {
@@ -238,11 +265,12 @@ def cap(text):
     return '<div class="cap">%s</div>' % text
 
 
-def phone(inner, who="محمد", caret=None, ph="0.0"):
+def phone(inner, who="محمد", caret=None, ph="0.0", typed=None):
     # a caret is only ever drawn while he is actually typing, and it stops the instant the message leaves
     field = ('<div class="inbar"><div class="send"><i></i></div><div class="field">'
-             '<div class="ph">رسالة</div>%s</div></div>'
-             % ('<div class="caret" data-until="%.2f"></div>' % caret if caret is not None else ''))
+             '<div class="ph">رسالة</div>%s%s</div></div>'
+             % (('<div class="typed" data-text="%s" data-from="%.2f" data-to="%.2f"></div>' % typed) if typed else '',
+                '<div class="caret" data-until="%.2f"></div>' % caret if caret is not None else ''))
     return ('<div class="phone drift" data-k="0.45" data-ph="%s"><div class="screen"><div class="notch"></div><div class="bar"></div>' % ph +
             '<div class="av drift" data-k="0.9"><i></i></div><div class="who">%s</div>%s%s</div></div>'
             % (who, inner, field))
@@ -257,16 +285,19 @@ def beat1(c):
     rows = ('<div class="row drift" data-k="0.7" data-ph="0.4"><div class="b"></div><div class="n">محمد</div>'
             '<div class="s">أمس</div></div>'
             '<div class="row drift" data-k="0.5" data-ph="2.1" style="top:104px"><div class="b"></div>'
-            '<div class="n">محمد</div><div class="s">الأسبوع اللي فات</div></div>')
+            '<div class="n">محمد</div><div class="s">الأسبوع اللي فات</div></div>'
+            # the list is being looked down: it travels and settles, and the two timestamps lean against each other
+            '<div class="listrun" data-d="46"></div>')
     inner = '<div class="thread">%s</div>' % rows
     return head('محمد <span class="ac">×</span> محمد') + cap(c) + phone(inner)
 
 
 def beat2(c):
+    # the action is the sentence: «أهلا» is typed letter by letter, the caret rides its end, then it is sent
     inner = ('<div class="thread">'
-             '<div class="bub out drift" data-in="0.30" data-k="0.6" data-ph="1.1" style="top:120px">أهلا'
-             '<span class="tick" data-at="0.0"><i></i><i></i></span></div></div>')
-    return head('أهلا') + cap(c) + phone(inner, caret=0.30)
+             '<div class="bub out drift" data-in="1.06" data-k="0.6" data-ph="1.1" style="top:120px">أهلا'
+             '<span class="tick" data-at="1.10"><i></i><i></i></span></div></div>')
+    return head('أهلا') + cap(c) + phone(inner, caret=1.04, typed=("أهلا", 0.24, 1.02), ph="0.4")
 
 
 def beat3(c):
@@ -279,7 +310,7 @@ def beat3(c):
 
 def wall():
     # the light is the clock: warm afternoon, then the cold of a screen in a dark room, then lamplight
-    return ('<div class="wallwrap"><div class="wl warm"></div><div class="wl gold"></div><div class="wl amber"></div><div class="wl lamp"></div><div class="wl dim"></div>'
+    return ('<div class="wallwrap"><div class="wl warm"></div><div class="wl gold"></div><div class="wl amber"></div><div class="wl lamp"></div>'
             '<div class="wsh drift" data-k="0.25" data-ph="1.2"></div></div>')
 
 
@@ -325,17 +356,23 @@ def beat6(c):
 
 
 def beat7(c):
+    # the punchline is typed the same way the first message was: dry, letter by letter, and then it goes
     inner = ('<div class="thread">'
              '<div class="bub out drift" data-k="0.4" data-ph="0.6" style="top:40px">أهلا</div>'
              '<div class="bub in drift" data-k="0.45" data-ph="2.0" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
-             '<div class="bub out drift" data-k="0.5" data-ph="3.2" style="top:420px">الحمدلله</div></div>')
-    return head('الحمد<span class="ac">لله</span>') + cap(c) + phone(inner)
+             '<div class="bub out drift" data-in="1.52" data-k="0.5" data-ph="3.2" style="top:420px">الحمدلله'
+             '<span class="tick" data-at="1.56"><i></i><i></i></span></div>'
+             '<div class="threadrun" data-d="34" data-at="1.52"></div></div>')
+    return head('الحمد<span class="ac">لله</span>') + cap(c) + phone(inner, caret=1.50, typed=("الحمدلله", 0.34, 1.46), ph="1.7")
 
 
 def beat8(c):
-    inner = ('<div class="thread">'
-             '<div class="bub out drift" data-k="0.4" data-ph="1.4" style="top:300px">الحمدلله</div></div>')
-    return head('قفل') + cap(c) + phone(inner)
+    # the action is closing: the thread goes out of the app and the screen empties behind it
+    inner = ('<div class="thread appclose">'
+             '<div class="bub out drift" data-k="0.4" data-ph="0.6" style="top:10px">أهلا</div>'
+             '<div class="bub in drift" data-k="0.45" data-ph="2.0" style="top:160px">أهلا يا محمد<br>عامل إيه</div>'
+             '<div class="bub out drift" data-k="0.5" data-ph="3.2" style="top:390px">الحمدلله</div></div>')
+    return head('قفل') + cap(c) + phone(inner, ph="2.9")
 
 
 def beat9(c):
