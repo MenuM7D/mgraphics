@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Film two's page: the phone world, one section per beat, every cut on its measured word.
+
+    python3 projects/wa_tg_sketch2/mk_full.py
+
+Writes film.html. Picture only; the mix is muxed after. Nothing here is timed by character count: the shot and caption
+times come from cut_table.json and caption_chunks.json, which come from the alignment of the take.
+
+Beats 4 and 5 are held: the wall behind the phone is not built yet (main is settling the change with the owner), so they
+render as the held page and are named as held in the declaration. Everything else is built.
+"""
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+cuts = json.load(open(os.path.join(HERE, "cut_table.json"), encoding="utf-8"))
+caps = json.load(open(os.path.join(HERE, "caption_chunks.json"), encoding="utf-8"))
+DUR = cuts["film_end"]
+BEATS = cuts["beats"]
+HELD = {4, 5}
+
+CSS = """
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;background:#FEFAF4;overflow:hidden}
+body{font-family:Kufi;color:#171211;-webkit-font-smoothing:antialiased}
+@font-face{font-family:Kufi;src:url("assets/fonts/NotoKufiArabic-Bold.ttf");font-weight:700}
+@font-face{font-family:Kufi;src:url("assets/fonts/NotoKufiArabic-Black.ttf");font-weight:900}
+#handle{position:absolute;top:64px;right:48px;font-weight:700;font-size:26px;color:#171211;opacity:.5;z-index:9;direction:ltr}
+section{position:absolute;inset:0;opacity:0}
+section.on{opacity:1}
+.head{position:absolute;left:0;right:0;top:230px;text-align:center;font-weight:900;font-size:88px;line-height:1.45;padding:0 40px}
+.head .ac{color:#7C28E4}
+.cap{position:absolute;left:34px;right:34px;top:1385px;text-align:center;font-weight:700;font-size:38px;color:#171211}
+/* the phone: a body on the cream page, never a screenshot of one */
+.phone{position:absolute;left:190px;top:470px;width:700px;height:800px;border:5px solid #171211;border-radius:52px;overflow:hidden;background:#FFFDF9}
+.phone .notch{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:150px;height:26px;border-radius:13px;background:#171211;opacity:.9}
+.phone .bar{position:absolute;left:0;right:0;top:56px;height:96px;border-bottom:2px solid rgba(23,18,17,.14)}
+.phone .who{position:absolute;right:28px;top:78px;font-weight:700;font-size:34px}
+.phone .av{position:absolute;left:28px;top:74px;width:60px;height:60px;border-radius:30px;background:#7C28E4;opacity:.16}
+.phone .av i{position:absolute;left:18px;top:14px;width:24px;height:32px;border-radius:12px;background:#7C28E4;opacity:.55}
+.row{position:absolute;left:26px;right:26px;height:104px;border-bottom:2px solid rgba(23,18,17,.10)}
+.row .n{position:absolute;right:104px;top:26px;font-weight:700;font-size:36px}
+.row .s{position:absolute;right:104px;top:68px;font-size:24px;opacity:.42}
+.row .b{position:absolute;left:0;top:24px;width:56px;height:56px;border-radius:28px;background:#7C28E4;opacity:.18}
+.thread{position:absolute;left:26px;right:26px;top:170px;bottom:24px}
+.bub{position:absolute;max-width:470px;padding:22px 28px;border-radius:34px;font-weight:700;font-size:36px;line-height:1.35}
+.bub.out{left:0;background:#7C28E4;color:#FFFDF9;border-bottom-left-radius:12px}
+.bub.in{right:0;background:#F0EAE0;color:#171211;border-bottom-right-radius:12px}
+.tick{position:absolute;left:14px;width:34px;height:16px;opacity:.55}
+.tick i{position:absolute;top:6px;width:20px;height:3px;background:#7C28E4;transform:rotate(-45deg)}
+.tick i:last-child{left:12px}
+.held{position:absolute;inset:0;background:#FEFAF4}
+.held .lbl{position:absolute;left:0;right:0;top:900px;text-align:center;font-size:34px;opacity:.35}
+.flash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:8}
+.snapcam{position:absolute;left:190px;top:470px;width:700px;height:800px;border:5px solid #171211;border-radius:52px;overflow:hidden;background:#F7F1E6}
+.snapcam .lens{position:absolute;left:260px;top:150px;width:180px;height:180px;border-radius:90px;border:5px solid #171211;opacity:.22}
+.snapcam .shutter{position:absolute;left:290px;bottom:64px;width:120px;height:120px;border-radius:60px;border:5px solid #171211}
+.snapcam .tile{position:absolute;right:28px;bottom:48px;width:120px;height:120px;border-radius:18px;background:#FFFDF9;border:3px solid #171211}
+"""
+
+JS = """
+const secs = Array.from(document.querySelectorAll('section'));
+const T = %(dur)s;
+function seg(t,a,b){ return Math.max(0, Math.min(1, (t-a)/(b-a))); }
+window.setTime = function(t){
+  secs.forEach(function(s){
+    const a = parseFloat(s.dataset.a), b = parseFloat(s.dataset.b);
+    const on = t >= a - 0.001 && t < b - 0.001;
+    s.classList.toggle('on', on);
+    if(!on) return;
+    // every element carries a life that cannot finish: a drift that runs the whole shot, never an entrance then a stop
+    const u = Math.max(0, t - a);
+    s.querySelectorAll('.drift').forEach(function(el){
+      const k = parseFloat(el.dataset.k || '1'), ph = parseFloat(el.dataset.ph || '0');
+      el.style.transform = 'translate(' + (Math.sin(u * k + ph) * 9).toFixed(2) + 'px,' + (Math.cos(u * k * 0.8 + ph) * 7).toFixed(2) + 'px)';
+    });
+    s.querySelectorAll('.rise').forEach(function(el){
+      const d = parseFloat(el.dataset.d || '0');
+      el.style.transform = 'translateY(' + (-u * d).toFixed(2) + 'px)';
+    });
+    s.querySelectorAll('.slide').forEach(function(el){
+      const d = parseFloat(el.dataset.d || '40');
+      el.style.transform = 'translateX(' + (Math.sin(u * 0.6) * d).toFixed(2) + 'px)';
+    });
+    const hd = s.querySelector('.head'), cp = s.querySelector('.cap');
+    [hd, cp].forEach(function(el){
+      if(!el) return;
+      const e = seg(t, a + 0.04, a + 0.30);
+      el.style.opacity = e.toFixed(3);
+      el.style.transform = 'translateY(' + ((1 - e) * 18).toFixed(1) + 'px)';
+    });
+    s.querySelectorAll('.tick').forEach(function(tk){
+      const d = parseFloat(tk.dataset.at || '0');
+      tk.style.opacity = seg(t, a + d, a + d + 0.22).toFixed(3);
+    });
+    const fl = s.querySelector('.flash');
+    if(fl){
+      const ft = parseFloat(fl.dataset.at || '0');
+      const k = seg(t, a + ft, a + ft + 0.034);
+      fl.style.opacity = (k > 0 && k < 1 ? 1 - Math.abs(k - 0.5) * 2 : 0).toFixed(3);
+    }
+  });
+};
+window.setTime(0);
+"""
+
+
+def head(text):
+    return '<div class="head">%s</div>' % text
+
+
+def cap(text):
+    return '<div class="cap">%s</div>' % text
+
+
+def phone(inner, who="محمد"):
+    return ('<div class="phone"><div class="notch"></div><div class="bar"></div>'
+            '<div class="av drift" data-k="0.9"><i></i></div><div class="who">%s</div>%s</div>' % (who, inner))
+
+
+def section(n, a, b, body):
+    return ('<section class="q%d" data-a="%.3f" data-b="%.3f">%s</section>' % (n, a, b, body))
+
+
+def beat1(c):
+    rows = ('<div class="row drift" data-k="0.7" data-ph="0.4"><div class="b"></div><div class="n">محمد</div>'
+            '<div class="s">أهلا يا محمد عامل إيه</div></div>'
+            '<div class="row drift" data-k="0.5" data-ph="2.1" style="top:104px"><div class="b"></div>'
+            '<div class="n">محمد</div><div class="s">بعت أهلا</div></div>')
+    inner = '<div class="thread">%s</div>' % rows
+    return head('محمد <span class="ac">×</span> محمد') + cap(c) + phone(inner)
+
+
+def beat2(c):
+    inner = ('<div class="thread">'
+             '<div class="bub out drift" data-k="0.6" data-ph="1.1" style="top:120px">أهلا'
+             '<span class="tick" data-at="0.0"><i></i><i></i></span></div></div>')
+    return head('أهلا') + cap(c) + phone(inner)
+
+
+def beat3(c):
+    inner = ('<div class="thread">'
+             '<div class="bub out drift" data-k="0.5" data-ph="0.3" style="top:40px">أهلا</div>'
+             '<div class="bub in drift" data-k="0.55" data-ph="2.4" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
+             '</div>')
+    return head('عامل <span class="ac">إيه</span>') + cap(c) + phone(inner)
+
+
+def beat6(c):
+    inner = ('<div class="thread">'
+             '<div class="bub out drift" data-k="0.45" data-ph="0.2" style="top:40px">أهلا</div>'
+             '<div class="bub in drift" data-k="0.5" data-ph="1.8" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
+             '<div class="bub in slide" data-d="26" style="top:400px;opacity:.28">…</div></div>')
+    return head('لسه <span class="ac">ما ردّش</span>') + cap(c) + phone(inner)
+
+
+def beat7(c):
+    inner = ('<div class="thread">'
+             '<div class="bub out drift" data-k="0.4" data-ph="0.6" style="top:40px">أهلا</div>'
+             '<div class="bub in drift" data-k="0.45" data-ph="2.0" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
+             '<div class="bub out drift" data-k="0.5" data-ph="3.2" style="top:420px">الحمدلله</div></div>')
+    return head('الحمد<span class="ac">لله</span>') + cap(c) + phone(inner)
+
+
+def beat8(c):
+    inner = ('<div class="thread">'
+             '<div class="bub out drift" data-k="0.4" data-ph="1.4" style="top:300px">الحمدلله</div></div>')
+    return head('قفل') + cap(c) + phone(inner)
+
+
+def beat9(c):
+    cam = ('<div class="snapcam"><div class="lens drift" data-k="0.7"></div>'
+           '<div class="shutter drift" data-k="0.9" data-ph="1.2"></div>'
+           '<div class="tile rise" data-d="4"></div></div><div class="flash" data-at="1.05"></div>')
+    return head('سيلفي') + cap(c) + cam
+
+
+BUILD = {1: beat1, 2: beat2, 3: beat3, 6: beat6, 7: beat7, 8: beat8, 9: beat9}
+
+sections = []
+for b in BEATS:
+    n = b["beat"]
+    c = next(x for x in caps if x["beat"] == n)
+    a, bb = b["t0"], b["t1"]
+    if n == 1:
+        a = 0.0
+    if n in HELD:
+        body = ('<div class="held"><div class="lbl">held - the wall is not built</div></div>'
+                + head(c["headline"]) + cap(c["text"]))
+    else:
+        body = BUILD[n](c["text"])
+    sections.append(section(n, a, bb, body))
+
+html = ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>wa_tg_sketch2</title>'
+        '<style>' + CSS + '</style></head><body><div id="handle">@mesh3arf.official</div>'
+        + "\n".join(sections) + '<script>' + (JS % {"dur": DUR}) + '</script></body></html>')
+open(os.path.join(HERE, "film.html"), "w", encoding="utf-8").write(html)
+print("film.html: %d sections, %.2f s, held %s" % (len(sections), DUR, sorted(HELD)))
