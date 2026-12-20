@@ -1,0 +1,26 @@
+{
+ "voice": "take.wav",
+ "model": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
+ "frame": 0.02,
+ "lines": 1,
+ "whisper_model": "small",
+ "whisper_words": 40,
+ "lines_placed_by": "whisper word times",
+ "lines_interpolated": [],
+ "words": 42,
+ "whisper_vs_measured": {
+  "n": 39,
+  "mean": 0.2256,
+  "median": 0.12,
+  "p95": 0.712,
+  "max": 1.32,
+  "signed_mean": 0.2256
+ },
+ "onset_agreement": {
+  "measured": 0.6905,
+  "whisper": 0.2051,
+  "note": "share of word starts that land on a rise in the take's own energy - a check neither aligner can influence"
+ },
+ "voice_sha256": "81a220e4267577b4f5c26ef70d90f07c8c9052620f7fa90703d532af90a8c706",
+ "voice_dur": 23.88
+}
