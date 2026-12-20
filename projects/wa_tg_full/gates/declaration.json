@@ -1,0 +1,283 @@
+{
+ "generated_by": "projects/wa_tg_full/mk_plan.py",
+ "voice": "speech-20261220-024800-68e6ff0a.wav",
+ "voice_dur": 46.68,
+ "shots": [
+  {
+   "shot": 1,
+   "t0": 0.24,
+   "t1": 2.68,
+   "kind": "scene",
+   "sentence": "شات جي بي تي بقى بيتكلم مصري بشري",
+   "subject": "the waveform that turns Egyptian",
+   "answers_to": "شات جي بي تي بقى بيتكلم مصري بشري",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 2,
+   "t0": 3.46,
+   "t1": 5.12,
+   "kind": "scene",
+   "sentence": "وبيقدر يشوف اللي إنت واقف قصاده",
+   "subject": "the room photo held in a phone frame",
+   "answers_to": "وبيقدر يشوف اللي إنت واقف قصاده",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 3,
+   "t0": 5.24,
+   "t1": 6.64,
+   "kind": "scene",
+   "sentence": "بكاميرا موبايلك في نفس اللحظة اللي بيتكلم فيها",
+   "subject": "same frame, the viewfinder corners tighten",
+   "answers_to": "بكاميرا موبايلك في نفس اللحظة اللي بيتكلم فيها",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 4,
+   "t0": 6.64,
+   "t1": 8.32,
+   "kind": "scene",
+   "sentence": "في نفس اللحظة",
+   "subject": "waveform and viewfinder side by side, one second",
+   "answers_to": "في نفس اللحظة",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 5,
+   "t0": 8.8,
+   "t1": 10.84,
+   "kind": "scene",
+   "sentence": "الموديل اسمه GPT-Live-1.2",
+   "subject": "the identity strip, the name set in it",
+   "answers_to": "الموديل اسمه GPT-Live-1.2",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 6,
+   "t0": 10.92,
+   "t1": 12.3,
+   "kind": "scene",
+   "sentence": "ونزل يوم 18 ديسمبر",
+   "subject": "same strip, the date stamped on it",
+   "answers_to": "ونزل يوم 18 ديسمبر",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 7,
+   "t0": 12.84,
+   "t1": 14.52,
+   "kind": "scene",
+   "sentence": "ومعمارية full-duplex معناها إنه بيسمع ويتكلم ويشوف الفيديو في نفس الثانية",
+   "subject": "three channels: listen, speak, see, open together",
+   "answers_to": "ومعمارية full-duplex معناها إنه بيسمع ويتكلم ويشوف الفيديو في نفس الثانية",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 8,
+   "t0": 14.52,
+   "t1": 17.14,
+   "kind": "scene",
+   "sentence": "بيسمع",
+   "subject": "same three channels, the take-and-give shown as one loop",
+   "answers_to": "بيسمع",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 9,
+   "t0": 17.62,
+   "t1": 19.1,
+   "kind": "scene",
+   "sentence": "من غير ما يستنى دوره",
+   "subject": "the turn-taking gap closed, nothing to wait for",
+   "answers_to": "من غير ما يستنى دوره",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 10,
+   "t0": 19.3,
+   "t1": 21.58,
+   "kind": "scene",
+   "sentence": "جاب 15 صوت جديد منهم صوت مصري",
+   "subject": "a row of 15 voice chips, the Egyptian one marked",
+   "answers_to": "جاب 15 صوت جديد منهم صوت مصري",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 11,
+   "t0": 22.34,
+   "t1": 24.78,
+   "kind": "scene",
+   "sentence": "والعدد الكلي بقى 41 صوت في 11 لغة",
+   "subject": "41 chips in 11 groups, the translated-English line struck through",
+   "answers_to": "والعدد الكلي بقى 41 صوت في 11 لغة",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 12,
+   "t0": 25.36,
+   "t1": 27.98,
+   "kind": "scene",
+   "sentence": "وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم",
+   "subject": "native Egyptian against translated English, side by side",
+   "answers_to": "وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 13,
+   "t0": 28.56,
+   "t1": 29.62,
+   "kind": "scene",
+   "sentence": "لو إنت على Free أو Go اللي وصلك اسمه GPT-Live-1.2 Quip",
+   "subject": "the tier table, Free and Go lit, Quip named",
+   "answers_to": "لو إنت على Free أو Go اللي وصلك اسمه GPT-Live-1.2 Quip",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 14,
+   "t0": 29.62,
+   "t1": 31.68,
+   "kind": "scene",
+   "sentence": "اللي وصلك",
+   "subject": "same table, the name lands on the Free row",
+   "answers_to": "اللي وصلك",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 15,
+   "t0": 31.7,
+   "t1": 33.02,
+   "kind": "scene",
+   "sentence": "وبيشتغل أخف",
+   "subject": "the same table, 'lighter' shown as one shorter bar",
+   "answers_to": "وبيشتغل أخف",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 16,
+   "t0": 33.86,
+   "t1": 35.58,
+   "kind": "scene",
+   "sentence": "والـPlus والـPro والـBusiness عليهم النسخة الكاملة بالكاميرا ومشاركة الشاشة",
+   "subject": "same table, the paid rows lit",
+   "answers_to": "والـPlus والـPro والـBusiness عليهم النسخة الكاملة بالكاميرا ومشاركة الشاشة",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 17,
+   "t0": 35.58,
+   "t1": 36.62,
+   "kind": "scene",
+   "sentence": "عليهم النسخة",
+   "subject": "the full version, camera and screen-share marks",
+   "answers_to": "عليهم النسخة",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 18,
+   "t0": 36.62,
+   "t1": 38.66,
+   "kind": "scene",
+   "sentence": "بالكاميرا",
+   "subject": "the two marks held, the table settles",
+   "answers_to": "بالكاميرا",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 19,
+   "t0": 38.62,
+   "t1": 39.9,
+   "kind": "scene",
+   "sentence": "افتح Voice mode",
+   "subject": "the menu, Voice mode opening",
+   "answers_to": "افتح Voice mode",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 20,
+   "t0": 39.96,
+   "t1": 41.14,
+   "kind": "scene",
+   "sentence": "دوّر على الصوت المصري في القائمة",
+   "subject": "same menu, the Egyptian voice highlighted",
+   "answers_to": "دوّر على الصوت المصري في القائمة",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 21,
+   "t0": 41.52,
+   "t1": 43.08,
+   "kind": "scene",
+   "sentence": "وري الكاميرا أي حاجة قصادك",
+   "subject": "the viewfinder over the room photo again",
+   "answers_to": "وري الكاميرا أي حاجة قصادك",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 22,
+   "t0": 43.52,
+   "t1": 44.88,
+   "kind": "scene",
+   "sentence": "وبعدها ابعتلي النتيجة في كومنت",
+   "subject": "the comment box, the line typed into it",
+   "answers_to": "وبعدها ابعتلي النتيجة في كومنت",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 23,
+   "t0": 45.32,
+   "t1": 46.38,
+   "kind": "scene",
+   "sentence": "عشان نعمل حلقة تانية عليها",
+   "subject": "the comment becomes the next film's first frame",
+   "answers_to": "عشان نعمل حلقة تانية عليها",
+   "object": {
+    "continues": false
+   }
+  }
+ ]
+}
