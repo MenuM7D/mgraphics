@@ -79,11 +79,11 @@ section.on{opacity:1}
   box-shadow:0 10px 18px rgba(23,18,17,.10)}
 .snapcam .shade{position:absolute;left:0;bottom:0;width:100%;height:46%;background:linear-gradient(0deg, rgba(23,18,17,.20), rgba(23,18,17,0))}
 .snapcam .grain{position:absolute;inset:0;opacity:.10;background-image:radial-gradient(rgba(23,18,17,.35) 1px, transparent 1px);background-size:7px 7px}
-.vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85}
+.vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85;z-index:7}
 .vf.tl{left:28px;top:28px;border-right:0;border-bottom:0;border-top-left-radius:10px}
 .vf.tr{right:28px;top:28px;border-left:0;border-bottom:0;border-top-right-radius:10px}
-.vf.bl{left:28px;bottom:28px;border-right:0;border-top:0;border-bottom-left-radius:10px}
-.vf.br{right:28px;bottom:28px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.vf.bl{left:28px;bottom:180px;height:28px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.vf.br{right:28px;bottom:180px;height:28px;border-left:0;border-top:0;border-bottom-right-radius:10px}
 .focus{position:absolute;left:50%;top:200px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
 .dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:#F6EFE3;border-top:3px solid rgba(23,18,17,.16)}
 .dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
@@ -231,8 +231,8 @@ def beat9(c):
            '<div class="room"></div><div class="wall"></div><div class="floor"></div><div class="edge"></div>'
            '<div class="shade"></div>'
            '<div class="grain"></div>'
-           '<div class="vf tl drift" data-k="0.5" data-ph="0.2"></div><div class="vf tr drift" data-k="0.5" data-ph="1.0"></div>'
-           '<div class="vf bl drift" data-k="0.5" data-ph="2.0"></div><div class="vf br drift" data-k="0.5" data-ph="2.8"></div>'
+           '<div class="vf tl"></div><div class="vf tr"></div>'
+           '<div class="vf bl"></div><div class="vf br"></div>'
            '<div class="focus drift" data-k="0.8"></div>'
            '<div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9">' + GHOST + '</div>'
            '<div class="flip drift" data-k="0.7" data-ph="1.4">' + FLIP + '</div></div>'
