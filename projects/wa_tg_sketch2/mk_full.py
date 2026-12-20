@@ -79,7 +79,7 @@ section.on{opacity:1}
 .wl.amber{background:radial-gradient(130% 110% at 70% 20%,rgba(226,142,52,.88),rgba(226,142,52,0) 68%)}
 .wl.dim{background:linear-gradient(180deg,rgba(58,36,16,.0) 0%,rgba(58,36,16,.26) 100%)}
 .wl.lamp{background:radial-gradient(95% 75% at 50% 98%,rgba(255,178,86,.92),rgba(255,178,86,0) 62%)}
-.wsh{position:absolute;left:205px;top:480px;width:670px;height:810px;border-radius:72px;background:rgba(23,18,17,.13);filter:blur(30px)}
+.wsh{position:absolute;left:150px;top:430px;width:780px;height:910px;background:radial-gradient(56% 54% at 50% 50%,rgba(23,18,17,.17) 0%,rgba(23,18,17,.12) 44%,rgba(23,18,17,.05) 62%,rgba(23,18,17,0) 74%)}
 .ph2{position:absolute;left:190px;top:455px;width:700px;height:820px;border:7px solid #171211;border-radius:60px;
   background:#F6EFE3;overflow:hidden;box-shadow:0 40px 80px rgba(23,18,17,.20)}
 .ph2.tilt{transform:rotate(-5deg)}
