@@ -81,7 +81,7 @@ section.on{opacity:1}
 .vf.tr{right:34px;top:34px;border-left:0;border-bottom:0;border-top-right-radius:10px}
 .vf.bl{left:34px;bottom:170px;border-right:0;border-top:0;border-bottom-left-radius:10px}
 .vf.br{right:34px;bottom:170px;border-left:0;border-top:0;border-bottom-right-radius:10px}
-.focus{position:absolute;left:50%;top:340px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
+.focus{position:absolute;left:50%;top:200px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
 .dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(246,239,227,.82);border-top:3px solid rgba(23,18,17,.16)}
 .dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
 .dock .flash i{position:absolute;left:14px;top:8px;width:22px;height:32px;background:#171211;clip-path:polygon(50% 0,100% 55%,58% 55%,62% 100%,0 42%,42% 42%)}
@@ -122,8 +122,14 @@ window.setTime = function(t){
       el.style.opacity = e.toFixed(3);
       el.style.transform = 'translateY(' + ((1 - e) * 18).toFixed(1) + 'px)';
     });
+    s.querySelectorAll('.bub[data-in]').forEach(function(bb){
+      const at = parseFloat(bb.dataset.in || '0');
+      bb.style.opacity = seg(t, a + at, a + at + 0.14).toFixed(3);
+    });
     s.querySelectorAll('.caret').forEach(function(cr){
-      cr.style.opacity = (Math.floor(t * 3.2) % 2 === 0 ? 0.85 : 0).toFixed(2);
+      const until = parseFloat(cr.dataset.until || '0');
+      const typing = (t - a) < until;
+      cr.style.opacity = (typing && Math.floor(t * 3.2) % 2 === 0) ? '0.85' : '0';
     });
     s.querySelectorAll('.tick').forEach(function(tk){
       const d = parseFloat(tk.dataset.at || '0');
@@ -149,9 +155,11 @@ def cap(text):
     return '<div class="cap">%s</div>' % text
 
 
-def phone(inner, who="محمد", caret=False):
+def phone(inner, who="محمد", caret=None):
+    # a caret is only ever drawn while he is actually typing, and it stops the instant the message leaves
     field = ('<div class="inbar"><div class="send"><i></i></div><div class="field">'
-             '<div class="ph">رسالة</div>%s</div></div>' % ('<div class="caret"></div>' if caret else ''))
+             '<div class="ph">رسالة</div>%s</div></div>'
+             % ('<div class="caret" data-until="%.2f"></div>' % caret if caret is not None else ''))
     return ('<div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div>'
             '<div class="av drift" data-k="0.9"><i></i></div><div class="who">%s</div>%s%s</div></div>'
             % (who, inner, field))
@@ -173,9 +181,9 @@ def beat1(c):
 
 def beat2(c):
     inner = ('<div class="thread">'
-             '<div class="bub out drift" data-k="0.6" data-ph="1.1" style="top:120px">أهلا'
+             '<div class="bub out drift" data-in="0.30" data-k="0.6" data-ph="1.1" style="top:120px">أهلا'
              '<span class="tick" data-at="0.0"><i></i><i></i></span></div></div>')
-    return head('أهلا') + cap(c) + phone(inner)
+    return head('أهلا') + cap(c) + phone(inner, caret=0.30)
 
 
 def beat3(c):
@@ -183,7 +191,7 @@ def beat3(c):
              '<div class="bub out drift" data-k="0.5" data-ph="0.3" style="top:40px">أهلا</div>'
              '<div class="bub in drift" data-k="0.55" data-ph="2.4" style="top:190px">أهلا يا محمد<br>عامل إيه</div>'
              '</div>')
-    return head('عامل <span class="ac">إيه</span>') + cap(c) + phone(inner, caret=True)
+    return head('عامل <span class="ac">إيه</span>') + cap(c) + phone(inner)
 
 
 def beat6(c):
