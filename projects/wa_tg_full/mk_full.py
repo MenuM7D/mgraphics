@@ -63,7 +63,7 @@ def env_at(t):
     return ENV[i] * (1 - fr) + ENV[i + 1] * fr
 
 
-def bars(t0, t1, base, h, grow=True):
+def bars(t0, t1, base, h, grow=True, tbase=None):
     """The take's own loudness, one bar per frame of it. With grow=True every bar is drawn at zero and grows to its
     height as the playhead reaches it (data-t is the bar's own moment), so the waveform moves with the voice instead of
     sitting still behind a travelling line."""
@@ -77,8 +77,10 @@ def bars(t0, t1, base, h, grow=True):
     for i, v in enumerate(vals):
         aa = min(1.0, v / ref) ** 0.85
         hh = max(5.0, aa * h)
-        attrs = (' data-t="%.3f" data-h="%.1f" data-base="%.1f"'
-                 % (t0 + (i / float(k - 1)) * (t1 - t0), hh, base)) if grow else ""
+        # tbase lets a shot draw the same wave on its own clock: the closing frame is shot 1's geometry, growing from
+        # zero at the closing shot's own start, so the film ends on the identical drawing it opened with
+        tt = (tbase if tbase is not None else t0) + (i / float(k - 1)) * (t1 - t0)
+        attrs = (' data-t="%.3f" data-h="%.1f" data-base="%.1f"' % (tt, hh, base)) if grow else ""
         out.append('<rect%s x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/>'
                    % (attrs, i * pitch + (pitch - bw) / 2.0, base - hh, bw, 2 * hh, min(bw / 2.0, 3.0)))
     return "".join(out)
@@ -207,7 +209,7 @@ def o_comment(i):
                 '<div class="cbtn">إرسال</div></div>' + cap(s["a"]))
     # the film ends by becoming the next one: the comment's own line is the headline, and the waveform has just begun
     return ('<div class="head nexthead">شات جي بي تي بقى بيتكلم مصري</div>'
-            + svg(bars(0.24, 0.64, 895, 425), "a") + cap(s["a"]))
+            + svg(bars(SHOTS[0]["a"], SHOTS[0]["b"], 895, 425, tbase=s["a"]), "a") + cap(s["a"]))
 
 
 HEADS = ["بيتكلم <span class=\"ac\">مصري</span>", "اللي إنت <span class=\"ac\">واقف قصاده</span>",
