@@ -30,7 +30,7 @@ section.on{opacity:1}
 .inbar .field{position:absolute;left:96px;right:0;top:14px;height:76px;border-radius:38px;background:#F3ECE0;
   box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
 .inbar .ph{position:absolute;right:32px;top:26px;font-size:28px;opacity:.34}
-.inbar .caret{position:absolute;right:32px;top:24px;width:3px;height:36px;background:#7C28E4;opacity:0}
+.inbar .caret{position:absolute;right:30px;top:20px;width:6px;height:44px;background:#7C28E4;border-radius:3px;opacity:0}
 .inbar .send{position:absolute;left:0;top:14px;width:76px;height:76px;border-radius:38px;background:#7C28E4;box-shadow:0 6px 14px rgba(124,40,228,.28)}
 .inbar .send i{position:absolute;left:20px;top:26px;width:34px;height:26px;background:#FFFDF9;
   clip-path:polygon(0 40%,100% 0,60% 100%,46% 60%)}
@@ -48,9 +48,10 @@ section.on{opacity:1}
 .snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:46px;background:#F6EFE3;overflow:hidden}
 .snapcam .room{position:absolute;inset:0;background:radial-gradient(120% 70% at 72% 12%, rgba(255,255,255,.9), rgba(246,239,227,0) 62%)}
 .snapcam .wall{position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,#FBF6EC 0%,#F4EBDC 62%,#EFE3CF 100%)}
-.snapcam .floor{position:absolute;left:0;right:0;top:62%;bottom:0;background:#E3D3B6;
-  clip-path:polygon(8% 0, 92% 0, 100% 100%, 0 100%)}
-.snapcam .edge{position:absolute;left:8%;right:8%;top:62%;height:3px;background:rgba(23,18,17,.22)}
+.snapcam .floor{position:absolute;left:0;right:0;top:62%;bottom:0;
+  background:linear-gradient(180deg,#DDCBA9 0%,#E7D6B6 34%,#F2E6CE 74%,#F8EFDD 100%)}
+.snapcam .edge{position:absolute;left:0;right:0;top:62%;height:4px;background:rgba(23,18,17,.20);
+  box-shadow:0 10px 18px rgba(23,18,17,.10)}
 .snapcam .shade{position:absolute;left:0;bottom:0;width:100%;height:46%;background:linear-gradient(0deg, rgba(23,18,17,.20), rgba(23,18,17,0))}
 .snapcam .grain{position:absolute;inset:0;opacity:.10;background-image:radial-gradient(rgba(23,18,17,.35) 1px, transparent 1px);background-size:7px 7px}
 .vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85}
@@ -138,7 +139,7 @@ window.setTime = function(t){
     s.querySelectorAll('.caret').forEach(function(cr){
       const until = parseFloat(cr.dataset.until || '0');
       const typing = (t - a) < until;
-      cr.style.opacity = (typing && Math.floor(t * 3.2) % 2 === 0) ? '0.85' : '0';
+      cr.style.opacity = (typing && Math.floor(t * 3.2) % 2 === 0) ? '1' : '0';
     });
     s.querySelectorAll('.tick').forEach(function(tk){
       const d = parseFloat(tk.dataset.at || '0');
