@@ -42,7 +42,7 @@ json.dump(ENV, open(HERE / "voice_envelope.json", "w"), separators=(",", ":"))
 SHOTS = json.load(open(HERE / "shots_A.json", encoding="utf-8"))
 CAPS = json.load(open(HERE / "caption_chunks.json", encoding="utf-8"))
 for i, s in enumerate(SHOTS):
-    s["a"] = s["start"]
+    s["a"] = 0.0 if i == 0 else s["start"]
     s["b"] = s["end"] + (TAIL if i == len(SHOTS) - 1 else 0.0)
 # A section runs until the next shot begins, not until its sentence stops: the pause between two clauses belongs to the
 # shot that is on screen when the words stop, and that is what carries the pause. A section that ended at its own last
@@ -63,7 +63,7 @@ def env_at(t):
     return ENV[i] * (1 - fr) + ENV[i + 1] * fr
 
 
-def bars(t0, t1, base, h, grow=True, tbase=None):
+def bars(t0, t1, base, h, grow=True, tbase=None, tspan=None):
     """The take's own loudness, one bar per frame of it. With grow=True every bar is drawn at zero and grows to its
     height as the playhead reaches it (data-t is the bar's own moment), so the waveform moves with the voice instead of
     sitting still behind a travelling line."""
@@ -79,7 +79,8 @@ def bars(t0, t1, base, h, grow=True, tbase=None):
         hh = max(5.0, aa * h)
         # tbase lets a shot draw the same wave on its own clock: the closing frame is shot 1's geometry, growing from
         # zero at the closing shot's own start, so the film ends on the identical drawing it opened with
-        tt = (tbase if tbase is not None else t0) + (i / float(k - 1)) * (t1 - t0)
+        span = tspan if tspan is not None else (t1 - t0)
+        tt = (tbase if tbase is not None else t0) + (i / float(k - 1)) * span
         attrs = (' data-t="%.3f" data-h="%.1f" data-base="%.1f"' % (tt, hh, base)) if grow else ""
         out.append('<rect%s x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/>'
                    % (attrs, i * pitch + (pitch - bw) / 2.0, base - hh, bw, 2 * hh, min(bw / 2.0, 3.0)))
@@ -209,7 +210,8 @@ def o_comment(i):
                 '<div class="cbtn">إرسال</div></div>' + cap(s["a"]))
     # the film ends by becoming the next one: the comment's own line is the headline, and the waveform has just begun
     return ('<div class="head nexthead">شات جي بي تي بقى بيتكلم مصري</div>'
-            + svg(bars(SHOTS[0]["a"], SHOTS[0]["b"], 895, 425, tbase=s["a"]), "a") + cap(s["a"]))
+            + svg(bars(SHOTS[0]["a"], SHOTS[0]["b"], 895, 425, tbase=s["a"],
+                        tspan=(s["b"] - s["a"])), "a") + cap(s["a"]))
 
 
 HEADS = ["بيتكلم <span class=\"ac\">مصري</span>", "اللي إنت <span class=\"ac\">واقف قصاده</span>",
@@ -410,6 +412,19 @@ window.setTime = function(t){
        on the shot's own progress u, so the object is still moving on the frame before the cut. This is the rule the
        still gate measures (gates/still_gate.py): no run of more than 8 frames below the motion floor. */
     const u = seg(t, a, b);
+    /* every object also keeps a slow life of its own for the whole shot: the drivers above can finish (a bar reaches its
+       length, a strike crosses the line), and an object that finishes is an object that freezes. These never finish. */
+    const st = s.querySelector(".stage");
+    if(st) st.style.transform = "scale(" + (1.0 + 0.012*u).toFixed(4) + ") translateY(" + (-8*u).toFixed(1) + "px)";
+    const breathe = function(el, amp, rate, phase){
+      if(!el) return;
+      // transform, not margin: a margin write forces layout on every frame, which is what made the render crawl
+      el.style.transform = "translateY(" + (amp * Math.sin(u*rate + (phase||0))).toFixed(2) + "px)";
+    };
+    breathe(s.querySelector(".cmp .native"), 6, 2.2, 0);
+    breathe(s.querySelector(".cmp .trans"), 6, 2.2, 1.6);
+    breathe(s.querySelector(".big41"), 4, 1.8, 0);
+    breathe(s.querySelector(".chiplb"), 3, 2.6, 0);
     const idb = s.querySelector(".ident");
     if(idb) idb.style.transform = "translateY(" + (-16*u).toFixed(1) + "px) scale(" + (1 + 0.02*u).toFixed(3) + ")";
     const fo = s.querySelector(".vf .fo");
@@ -433,12 +448,20 @@ window.setTime = function(t){
       r.style.opacity = (0.14 + 0.86*p).toFixed(2);
       r.style.transform = "translateX(" + ((1-p)*44).toFixed(1) + "px)";
       const bar = r.querySelector(".bar");
-      if(bar) bar.style.transform = "scaleX(" + p.toFixed(3) + ")";
+      if(bar) bar.style.transform = "scaleX(" + (p * (1 + 0.012*Math.sin(u*9 + k))).toFixed(3) + ")";
     });
     const mrows = s.querySelectorAll(".menu .mrow");
     if(mrows.length){
-      const idx = Math.min(mrows.length - 1, Math.floor(u * mrows.length));
-      mrows.forEach(function(r, k){ r.classList.toggle("on", k === idx); });
+      /* the highlight travels down the list without stopping: a stepped highlight is still for most of the shot */
+      const pos = u * (mrows.length - 1);
+      mrows.forEach(function(r, k){
+        const dd = Math.max(0, 1 - Math.abs(pos - k));
+        r.style.background = "rgba(124,40,228," + (0.16*dd).toFixed(3) + ")";
+        r.style.transform = "translateX(" + (-10*dd).toFixed(1) + "px)";
+        const dot = r.querySelector(".dotv");
+        if(dot){ dot.style.background = dd > 0.5 ? "#7C28E4" : "rgba(23,18,17,0.16)";
+                 dot.style.transform = "scale(" + (1 + 0.35*dd).toFixed(3) + ")"; }
+      });
     }
     const cl = s.querySelector(".cline");
     if(cl && cl.dataset.type) cl.textContent = cl.dataset.type.slice(0, Math.round(cl.dataset.type.length * Math.min(1, u*1.12)));
