@@ -19,6 +19,7 @@ caps = json.load(open(os.path.join(HERE, "caption_chunks.json"), encoding="utf-8
 DUR = cuts["film_end"]
 ICONS = os.path.join(HERE, "assets", "icons")
 GHOST = open(os.path.join(ICONS, "snapchat.svg"), encoding="utf-8").read()
+FLIP = open(os.path.join(ICONS, "switch-camera.svg"), encoding="utf-8").read()
 BEATS = cuts["beats"]
 HELD = {4, 5}
 
@@ -42,8 +43,8 @@ section.on{opacity:1}
   overflow:hidden;box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
 .phone .notch{position:absolute;left:50%;top:26px;margin-left:-75px;width:150px;height:26px;border-radius:13px;background:#171211;opacity:.9;z-index:4}
 .phone .bar{position:absolute;left:0;right:0;top:44px;height:96px;border-bottom:2px solid rgba(23,18,17,.12)}
-.phone .who{position:absolute;right:96px;top:70px;font-weight:700;font-size:34px}
-.phone .av{position:absolute;right:24px;top:64px;width:60px;height:60px;border-radius:30px;background:#7C28E4;opacity:.16}
+.phone .who{position:absolute;right:92px;top:72px;font-weight:700;font-size:34px}
+.phone .av{position:absolute;right:18px;top:64px;width:60px;height:60px;border-radius:30px;background:#7C28E4;opacity:.16}
 .phone .av i{position:absolute;left:18px;top:14px;width:24px;height:32px;border-radius:12px;background:#7C28E4;opacity:.55}
 .row{position:absolute;left:26px;right:26px;height:104px;border-bottom:2px solid rgba(23,18,17,.10)}
 .row .n{position:absolute;right:104px;top:26px;font-weight:700;font-size:36px}
@@ -71,16 +72,17 @@ section.on{opacity:1}
   background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14)}
 .snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:46px;background:#F6EFE3;overflow:hidden}
 .snapcam .room{position:absolute;inset:0;background:radial-gradient(120% 70% at 72% 12%, rgba(255,255,255,.9), rgba(246,239,227,0) 62%)}
-.snapcam .wall{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,#FBF6EC,#F1E7D6)}
-.snapcam .floor{position:absolute;left:0;right:0;top:62%;bottom:0;background:#E3D3B6}
-.snapcam .edge{position:absolute;left:0;right:0;top:62%;height:5px;background:rgba(23,18,17,.30)}
+.snapcam .wall{position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,#FBF6EC 0%,#F4EBDC 62%,#EFE3CF 100%)}
+.snapcam .floor{position:absolute;left:0;right:0;top:62%;bottom:0;background:#E3D3B6;
+  clip-path:polygon(8% 0, 92% 0, 100% 100%, 0 100%)}
+.snapcam .edge{position:absolute;left:8%;right:8%;top:62%;height:3px;background:rgba(23,18,17,.22)}
 .snapcam .shade{position:absolute;left:0;bottom:0;width:100%;height:46%;background:linear-gradient(0deg, rgba(23,18,17,.20), rgba(23,18,17,0))}
 .snapcam .grain{position:absolute;inset:0;opacity:.10;background-image:radial-gradient(rgba(23,18,17,.35) 1px, transparent 1px);background-size:7px 7px}
 .vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85}
-.vf.tl{left:34px;top:34px;border-right:0;border-bottom:0;border-top-left-radius:10px}
-.vf.tr{right:34px;top:34px;border-left:0;border-bottom:0;border-top-right-radius:10px}
-.vf.bl{left:34px;bottom:170px;border-right:0;border-top:0;border-bottom-left-radius:10px}
-.vf.br{right:34px;bottom:170px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.vf.tl{left:28px;top:28px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.vf.tr{right:28px;top:28px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.vf.bl{left:28px;bottom:172px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.vf.br{right:28px;bottom:172px;border-left:0;border-top:0;border-bottom-right-radius:10px}
 .focus{position:absolute;left:50%;top:200px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
 .dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(246,239,227,.82);border-top:3px solid rgba(23,18,17,.16)}
 .dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
@@ -89,6 +91,7 @@ section.on{opacity:1}
   border:6px solid #171211;background:#FFFDF9;box-shadow:0 0 0 9px rgba(23,18,17,.08)}
 .dock .shutter svg{position:absolute;left:27px;top:24px;width:50px;height:50px;fill:#171211}
 .dock .flip{position:absolute;right:60px;top:38px;width:56px;height:56px;border-radius:28px;border:4px solid #171211;opacity:1}
+.dock .flip svg{position:absolute;left:12px;top:12px;width:26px;height:26px;stroke:#171211;fill:none;stroke-width:2.2}
 """
 
 JS = """
@@ -116,10 +119,16 @@ window.setTime = function(t){
       el.style.transform = 'translateX(' + (Math.sin(u * 0.6) * d).toFixed(2) + 'px)';
     });
     const hd = s.querySelector('.head'), cp = s.querySelector('.cap');
+    if (cp && s.dataset.capdelay) {
+      const cd = parseFloat(s.dataset.capdelay);
+      cp.style.opacity = seg(t, a + cd, a + cd + 0.16).toFixed(3);
+    }
     [hd, cp].forEach(function(el){
       if(!el) return;
+      if(el === cp && s.dataset.capdelay) return;   // the delayed caption is set by its own rule
       const e = seg(t, a + 0.04, a + 0.30);
-      el.style.opacity = e.toFixed(3);
+      // dim before spoken, not gone: a word at 0.3 opacity on cream disappears on a phone in daylight
+      el.style.opacity = (0.62 + 0.38 * e).toFixed(3);
       el.style.transform = 'translateY(' + ((1 - e) * 18).toFixed(1) + 'px)';
     });
     s.querySelectorAll('.bub[data-in]').forEach(function(bb){
@@ -225,7 +234,7 @@ def beat9(c):
            '<div class="vf bl drift" data-k="0.5" data-ph="2.0"></div><div class="vf br drift" data-k="0.5" data-ph="2.8"></div>'
            '<div class="focus drift" data-k="0.8"></div>'
            '<div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9">' + GHOST + '</div>'
-           '<div class="flip drift" data-k="0.7" data-ph="1.4"></div></div>'
+           '<div class="flip drift" data-k="0.7" data-ph="1.4">' + FLIP + '</div></div>'
            '</div></div><div class="fullflash" data-at="1.05"></div>')
     return head('سيلفي') + cap(c) + cam
 
@@ -244,7 +253,9 @@ for b in BEATS:
                 + head(c["headline"]) + cap(c["text"]))
     else:
         body = BUILD[n](c["text"])
-    sections.append(section(n, a, bb, body))
+    body = body if n != 2 else body
+    sections.append(section(n, a, bb, body).replace('data-a="%.3f"' % a, 'data-a="%.3f" data-capdelay="0.30"' % a) if n == 2
+                    else section(n, a, bb, body))
 
 html = ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>wa_tg_sketch2</title>'
         '<style>' + CSS + '</style></head><body><div id="handle">@mesh3arf.official</div>'
