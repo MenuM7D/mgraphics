@@ -46,7 +46,12 @@ def onset_at(path, at):
     # the threshold is relative to the cue's own peak as well as absolute: a whoosh fades in, so a fixed -40 dBFS floor
     # cannot see its attack and reports a silent stem for a sound that is plainly there
     peak = float(np.abs(a).max()) if len(a) else 0.0
-    thr = min(10 ** (ONSET_DB / 20.0), max(peak * 10 ** (-25 / 20.0), 1e-6))
+    # The threshold is a fixed fraction of the stem's own peak, with no absolute cap: an absolute cap makes the same
+    # sound cross its threshold later when the cue is quieter, so a soft whoosh at -19 dBFS read as "late" or "silent"
+    # while the identical whoosh at -12 dBFS read on time. Detection has to be scale-invariant or it measures gain.
+    if peak < 10 ** (-60 / 20.0):
+        return None                       # a stem this quiet holds no cue at all
+    thr = max(peak * 10 ** (-25 / 20.0), 1e-6)
     idx = np.nonzero(np.abs(seg) >= thr)[0]
     return ((i0 + idx[0]) / float(SR)) if len(idx) else None
 

@@ -22,17 +22,53 @@ def fail(problems):
     return 1
 
 
+def _rate(file):
+    """The file's own sample rate.
+
+    A measurement taken at a rate the file does not have is a measurement of the resampler: a click decoded 44.1k ->
+    48k came out 3 dB above the sample peak its table names, and the gate read that as one hot cue. Ask the file.
+    """
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate",
+                        "-of", "csv=p=0", str(file)], capture_output=True, text=True)
+    try:
+        return int((r.stdout or "0").strip().splitlines()[0])
+    except (ValueError, IndexError):
+        return 48000
+
+
+def _corr(a, b):
+    """Correlation of two audio files, decoded at their own rates and compared over the shorter of the two."""
+    import numpy as np
+    xa = _samples(a)
+    xb = _samples(b)
+    n = min(len(xa), len(xb))
+    if n < 1000:
+        return 0.0
+    return float(np.corrcoef(xa[:n], xb[:n])[0, 1])
+
+
+def _samples(file):
+    import numpy as np
+    rate = _rate(file)
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(file), "-map", "0:a:0", "-ac", "1", "-ar", str(rate),
+                        "-f", "f32le", "-"], capture_output=True)
+    if r.returncode or not r.stdout:
+        raise ValueError("no decodable audio in %s" % file)
+    return np.frombuffer(r.stdout, dtype=np.float32).astype(float)
+
+
 def stem_stats(file):
     """duration, RMS dBFS and peak dBFS of one stem."""
     import numpy as np
-    result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(file), "-map", "0:a:0", "-ac", "1", "-ar", "48000",
+    rate = _rate(file)
+    result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(file), "-map", "0:a:0", "-ac", "1",
                              "-f", "f32le", "-"], capture_output=True)
     if result.returncode or not result.stdout:
         raise ValueError("no decodable audio")
     x = np.frombuffer(result.stdout, dtype=np.float32).astype(float)
     peak = 20 * math.log10(max(float(np.abs(x).max()), 1e-9))
     rms = 20 * math.log10(max(float(np.sqrt((x ** 2).mean())), 1e-9))
-    return len(x) / 48000.0, rms, peak
+    return len(x) / float(rate), rms, peak
 
 
 def audio_stats(file):
@@ -106,17 +142,30 @@ def main():
         if actual != expected:
             return fail([f"plan versus actual mix: missing {dict(expected - actual)}; unexpected {dict(actual - expected)}"])
         wav_duration, wav_level = audio_stats(wav)
+        # A film does not carry the mix, it carries the delivery master: mastered audio is the same sound at the
+        # delivery loudness, so comparing the film to mix.wav read a correct film as an 8 dB error. The film is
+        # compared to the master it was muxed from, and the master is separately held to the mix by correlation -
+        # a master that is not the mix fails here, which is the check that was missing when a film shipped with audio
+        # nobody could recognise.
+        master = build / "audio.m4a"
+        ref = master if master.is_file() else wav
+        ref_duration, ref_level = audio_stats(ref)
+        if master.is_file():
+            r = _corr(wav, master)
+            if r < 0.90:
+                return fail([f"build/audio.m4a is not the mix: r {r:.3f} against build/mix.wav (floor 0.90)"])
+            print(f"master is the mix: r {r:.3f} against mix.wav")
         mp4s = sorted(project.glob("*.mp4"), key=os.path.getmtime) + sorted((project / "out").glob("*.mp4"), key=os.path.getmtime)
         if mp4s:
             video = max(mp4s, key=os.path.getmtime)
-            if video.stat().st_mtime_ns < wav.stat().st_mtime_ns:
-                print(f"SKIP delivery comparison: {video.name} predates the mix")
+            if video.stat().st_mtime_ns < ref.stat().st_mtime_ns:
+                print(f"SKIP delivery comparison: {video.name} predates {ref.name}")
             else:
                 duration, level = audio_stats(video)
-                if abs(duration - wav_duration) > .10 or abs(level - wav_level) > 1:
-                    return fail([f"{video.name} audio differs from mix.wav: {duration:.3f}/{wav_duration:.3f}s, "
-                                 f"{level:.1f}/{wav_level:.1f} dBFS RMS"])
-                print(f"Delivery duration and RMS match: {video.name} vs mix.wav")
+                if abs(duration - ref_duration) > .10 or abs(level - ref_level) > 1:
+                    return fail([f"{video.name} audio differs from {ref.name}: {duration:.3f}/{ref_duration:.3f}s, "
+                                 f"{level:.1f}/{ref_level:.1f} dBFS RMS"])
+                print(f"Delivery duration and RMS match: {video.name} vs {ref.name}")
         else:
             print("SKIP delivery comparison: no MP4; the mixer events and WAV were checked")
     except (OSError, ValueError, KeyError, TypeError) as exc:
