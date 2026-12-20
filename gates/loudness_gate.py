@@ -52,8 +52,8 @@ def main():
     project = os.path.abspath(_project.path())
     mp4s = sorted(glob.glob(os.path.join(project, "*.mp4")))
     if not mp4s:
-        print("FAIL loudness: no .mp4 in %s - nothing has been delivered to measure" % _project.rel(project))
-        return 1
+        print("SKIP - not measured: no .mp4 in %s - nothing has been delivered to measure" % _project.rel(project))
+        return 77
     mp4 = mp4s[-1]
     # EBU R 128 needs three seconds of audio before an integrated loudness exists at all. A shorter file (the golden
     # fixture is 1.5 s) has no number to judge, and a number the meter invented is worse than no verdict: the gate

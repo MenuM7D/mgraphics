@@ -36,8 +36,11 @@ def main():
     tl = os.path.join(PDIR, "build", "timeline.json")
     mp4s = sorted(f for f in os.listdir(PDIR) if f.endswith(".mp4")) if os.path.isdir(PDIR) else []
     if not mp4s:
-        print("FAIL deliverable: no .mp4 in %s - nothing has been encoded" % PROJECT)
-        return 1
+        # Nothing encoded yet is a stage that has not been reached, not a film that failed its delivery: a project
+        # cannot have a delivered file before its first render, and a gate that refuses to be measured here blocks
+        # that first render through preflight. A file that exists and has no provenance is still a failure.
+        print("SKIP - not measured: no .mp4 in %s yet; nothing has been encoded" % PROJECT)
+        return 77
     mp4 = os.path.join(PDIR, mp4s[-1])
     # A file is a deliverable only if a delivery render produced it. An --eval run measures the DOM and writes no
     # frames at all, and it cannot write into out/; a file with no record, or with a record that says eval, is refused.

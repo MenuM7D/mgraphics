@@ -157,3 +157,9 @@ The rules that come out of it, and they are rules for the next film, not notes a
    (r 0.04 at every setting). Any master made through it is not the mix, whatever it measures. `tools/master_limit.py`
    does the limiting on the samples where it can be measured; `engine/sfx.master` still needs a limiter that is checked
    against its own input before it is trusted again.
+
+**Twice in one day.** The same assumption broke two different things on 20 Dec 2026: the voice (a 24 kHz take read as
+44.1 kHz) and a gate (every stem decoded at 48 kHz whatever the file was, which put one click's inter-sample peak 3 dB
+above the level its table names and read as a hot cue). Both were fixed by asking the file. So, stated as a rule and not
+as a story: **no code in this repo may name a sample rate for a file it did not open.** Read it with
+`wave.getframerate()` or `ffprobe`, and resample once, at the door. A constant rate is a constant bug.
