@@ -92,7 +92,7 @@ section.on{opacity:1}
 .ph2 .tkmark{position:absolute;left:50%;top:50%;margin:-90px 0 0 -90px;width:180px;height:180px;z-index:4}
 .ph2 .tkmark svg{width:180px;height:180px;fill:#171211;opacity:.82}
 .ph2 .sbar{position:absolute;left:0;right:0;top:96px;height:60px;z-index:2;background:linear-gradient(180deg,rgba(23,18,17,.12),rgba(23,18,17,0))}
-.ph2 .feed{position:absolute;left:0;right:0;top:96px}
+.ph2 .feed{position:absolute;left:0;right:0;top:96px;bottom:0;background-image:url("assets/feed/strip.png");background-repeat:repeat-y;background-size:700px 1250px}
 .frow{position:relative;height:250px;border-bottom:2px solid rgba(23,18,17,.07)}
 .frow .fc{position:absolute;left:22px;top:22px;width:170px;height:206px;border-radius:18px;background:#E4D7C0}
 .frow .fb{position:absolute;left:216px;height:15px;border-radius:8px;background:#D5C5AC}
@@ -154,7 +154,7 @@ window.setTime = function(t){
     });
     s.querySelectorAll('.scroll').forEach(function(el){
       const v = parseFloat(el.dataset.v || '200'), per = parseFloat(el.dataset.period || '1250');
-      el.style.transform = 'translateY(' + (-((u * v) % per)).toFixed(1) + 'px)';
+      el.style.backgroundPositionY = (-((u * v) % per)).toFixed(1) + 'px';
     });
     const carry = s.querySelector('.carry');
     if (carry) {
@@ -315,13 +315,8 @@ def wall():
 
 
 def feed(rows=12, cycle=5):
-    out = []
-    for i in range(rows):
-        k = i % cycle
-        out.append('<div class="frow"><i class="fc"></i><span class="pl"></span>'
-                   '<span class="fb a" style="width:%dpx"></span><span class="fb b" style="width:%dpx"></span></div>'
-                   % (330 + (k * 37) % 90, 210 + (k * 53) % 120))
-    return "".join(out)
+    # the strip is one baked image scrolled by background-position; nothing in the DOM moves
+    return ''
 
 
 def beat4(c):
@@ -376,7 +371,7 @@ def beat8(c):
 
 
 def beat9(c):
-    cam = ('<div class="snapcam"><div class="surface">'
+    cam = ('<div class="snapcam drift" data-k="0.42" data-ph="1.9"><div class="surface">'
            '<div class="room"></div><div class="wall"></div><div class="floor"></div><div class="edge"></div>'
            '<div class="shade"></div>'
            '<div class="grain"></div>'
