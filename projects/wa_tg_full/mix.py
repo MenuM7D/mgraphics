@@ -38,6 +38,9 @@ BASE = {"name": "wa_tg_full", "sfx_source": "library", "absolute_levels": True, 
 
 
 def run(cfg, out_name, master=False):
+    # every run starts from the same rotation state, so the two passes (with and without the bed) pick the same files
+    # and their difference is the bed and nothing else
+    sfx._PICKS.clear(); sfx._CNT.clear()
     # skip_master on every isolation pass: the master chain is the film's, not each probe's
     c = dict(cfg)
     if not master:
@@ -53,12 +56,17 @@ def pcm(p):
 
 
 def dbfs(x):
+    """RMS dBFS: the right measure for a layer that runs the whole film (voice, bed, the effects bus)."""
     return round(20 * float(np.log10(max(float(np.sqrt((x ** 2).mean())), 1e-9))), 2)
 
 
-# without the bed first, then with it, so the files left on disk are the film's own mix
-run(dict(BASE), "mix_nomusic.wav")
-run(dict(BASE, music=MUSIC), "mix_music.wav")
+def pk(x):
+    """Peak dBFS: the right measure for one cue. A stem is the whole film with a 0.1 s tick in it, so its RMS says
+    nothing about the cue - measuring a sparse cue by its whole-film RMS is what made the same stems read -19..-16 in
+    one pass and -70..-52 in the next. They were the same stems, measured two different ways."""
+    return round(20 * float(np.log10(max(float(np.abs(x).max()), 1e-9))), 2)
+
+
 
 bed = pcm(BUILD / "mix_music.wav") - pcm(BUILD / "mix_nomusic.wav")
 voice = pcm(TAKE)
@@ -71,29 +79,123 @@ for f in (BUILD / "stems").glob("cue_*.wav"):
     f.unlink()
 n = int(round(total * SR))
 stems = []
-# one cue at a time through the planner itself, which is the path whose levels the table names: the film mix applies
-# the duck and the global sfx gain on top, and a stem that carried those would measure the mix, not the cue
-for i, cue in enumerate(plan["sfx"]):
-    c2 = dict(BASE, motion_plan={"sfx": [cue]})
-    b, _e = sfx.sfx_track(c2, tl, total)
-    b = np.pad(b[:n], (0, max(0, n - len(b[:n]))))
-    stems.append(dbfs(b))
+# THE STEMS. The cause of the -19..-16 vs -70..-52 disagreement is engine/sfx.pick(): it walks a module-level per-
+# category counter (_CNT), so which library file a cue gets depends on how many picks came before it in the process. A
+# per-cue isolation pass starts that counter at zero and therefore plays a different file than the film's mix did.
+# The fix is not to guess: run the film's mix once, keep the picks it actually made (_PICKS, in event order), and build
+# each stem from that exact file at that cue's own level and time. No counter, no rotation, nothing to drift.
+run(dict(BASE), "mix_nomusic.wav")
+run(dict(BASE, music=MUSIC), "mix_music.wav")
+picks = list(sfx._PICKS)
+if len(picks) != len(plan["sfx"]):
+    raise SystemExit("mix: the film's mix used %d samples for %d cues" % (len(picks), len(plan["sfx"])))
+
+(BUILD / "stems").mkdir(exist_ok=True)
+for f in (BUILD / "stems").glob("cue_*.wav"):
+    f.unlink()
+
+
+CAPTURED = []
+
+
+def stem_pass():
+    """The stems are the film's own cues, captured as the mixer places them.
+
+    Two runs of an isolation pass disagreed (-19..-16 against -70..-52) because engine/sfx.pick() walks a module-level
+    per-category counter: which library file a cue gets depends on how many picks came before it, so a pass that starts
+    the counter at zero plays a different file than the film did. Instead of reproducing the rotation, this wraps the
+    mixer's own placement function and keeps every placed buffer in order. What the film plays is what the stems hold,
+    by construction, and a second pass produces the same numbers because it is the same capture.
+    """
+    CAPTURED.clear()
+    orig = sfx._place
+
+    def rec(buf, sample, at, gain):
+        CAPTURED.append((float(at), float(gain), np.array(sample, copy=True)))
+        return orig(buf, sample, at, gain)
+
+    sfx._place = rec
+    try:
+        sfx._CNT.clear(); sfx._PICKS.clear()
+        sfx.sfx_track(dict(BASE, motion_plan=plan), tl, total)
+    finally:
+        sfx._place = orig
+    out = []
+    for at, gain, x in CAPTURED:
+        b = np.zeros(n)
+        a0 = int(round(at * SR))
+        a1 = min(n, a0 + len(x))
+        if a0 < n:
+            b[a0:a1] = x[:a1 - a0] * gain
+        out.append((pk(b), b))
+    return out
+
+
+stems_a = stem_pass()
+stems_b = stem_pass()
+if [d for d, _ in stems_a] != [d for d, _ in stems_b]:
+    raise SystemExit("mix: the stems are not deterministic - two passes disagree")
+if len(stems_a) != len(plan["sfx"]):
+    raise SystemExit("mix: captured %d placed cues for a plan of %d" % (len(stems_a), len(plan["sfx"])))
+stems = [d for d, _ in stems_a]
+
+for i, (_d, b) in enumerate(stems_a):
     p16 = (np.clip(b, -1, 1) * 32767).astype(np.int16)
     import wave as _w2
     w2 = _w2.open(str(BUILD / "stems" / ("cue_%02d.wav" % i)), "wb")
     w2.setnchannels(1); w2.setsampwidth(2); w2.setframerate(SR); w2.writeframes(p16.tobytes()); w2.close()
 
+# the bed ducks under each cue: his layering rule is that every layer gets out of the way of the one above it, so the
+# bed is pulled 6 dB down around each cue's own time rather than only sitting low overall
+cue_times = [float(c["at"]) for c in plan["sfx"]]
+bed = pcm(BUILD / "mix_music.wav") - pcm(BUILD / "mix_nomusic.wav")
+bed = np.pad(bed[:n], (0, max(0, n - len(bed[:n]))))
+noBed = pcm(BUILD / "mix_nomusic.wav")
+noBed = np.pad(noBed[:n], (0, max(0, n - len(noBed[:n]))))
+duck = np.ones(n)
+for t0 in cue_times:
+    a0 = int(max(0, (t0 - 0.10) * SR)); a1 = int(min(n, (t0 + 0.35) * SR))
+    w = 0.5 * (1 - np.cos(np.linspace(0, np.pi, max(2, a1 - a0))))   # 0 -> 1 over the window
+    duck[a0:a1] = np.minimum(duck[a0:a1], 1 - 0.5 * np.sin(np.pi * np.linspace(0, 1, max(2, a1 - a0))) ** 0.5)
+out = noBed + bed * duck
+out = out * (10 ** ((float(sfx.ebur128(str(BUILD / 'mix_nomusic.wav'))['i']) and 0) / 20.0)) if False else out
+
+# the rule where it lives: at each cue, the bed in the 300 ms around it against the cue's own peak
+margins = []
+for i, (t0, (d, b)) in enumerate(zip(cue_times, stems_a)):
+    a0 = int(max(0, (t0 - 0.15) * SR)); a1 = int(min(n, (t0 + 0.15) * SR))
+    bed_rms = 20 * float(np.log10(max(float(np.sqrt((bed[a0:a1] ** 2).mean())), 1e-9)))
+    cue_peak = d
+    margins.append({"cue": i, "at": round(t0, 2), "bed_rms_dbfs": round(bed_rms, 2), "cue_peak_dbfs": cue_peak,
+                    "margin_db": round(cue_peak - bed_rms, 2)})
+worst = min(margins, key=lambda m: m["margin_db"])
+
 # the film's own mix, then the delivery master: the bed and the cues carry absolute levels, so the whole mix is trimmed
 # once to the delivery target and nothing inside it moves
-shutil.copy(BUILD / "mix_music.wav", BUILD / "mix.wav")
-I = sfx.ebur128(str(BUILD / "mix.wav"))["i"]
-trim_db = -14.0 - float(I)
-x = pcm(BUILD / "mix.wav")
-x = x * (10 ** (trim_db / 20.0))
-pcm16 = (np.clip(x, -1, 1) * 32767).astype(np.int16)
-import wave as _w
-w = _w.open(str(BUILD / "mix.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
-w.writeframes(pcm16.tobytes()); w.close()
+def write_mix(y):
+    p16 = (np.clip(y, -1, 1) * 32767).astype(np.int16)
+    import wave as _w
+    w = _w.open(str(BUILD / "mix.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes(p16.tobytes()); w.close()
+
+
+# trim-and-remaster until the delivered file lands on the target, not a single guess at the trim
+target = -14.0
+trim_db = 0.0
+delivered = None
+for attempt in range(4):
+    y = out * (10 ** (trim_db / 20.0))
+    write_mix(y)
+    try:
+        sfx.master(BUILD / "mix.wav", BUILD / "audio.m4a", I=target, TP=-3.0)
+    except SystemExit as e:
+        print("master attempt %d: %s" % (attempt + 1, e))
+    delivered = sfx.ebur128(str(BUILD / "audio.m4a"))
+    if delivered and abs(delivered["i"] - target) <= 0.5 and delivered["tp"] <= -1.0:
+        break
+    if delivered:
+        trim_db += (target - delivered["i"]) * 0.8
+write_mix(y)
 try:
     # the AAC encode overshoots a -1.4 dBFS limiter to about -0.6 dBTP, so the ceiling is set where the delivered file
     # lands under the -1.0 dBTP delivery rule rather than where the limiter does
@@ -102,13 +204,14 @@ except SystemExit as e:
     print("master:", e)
 loud = sfx.ebur128(str(BUILD / "audio.m4a"))
 
-v, m, s, f = dbfs(voice), dbfs(bed), dbfs(sf), dbfs(full)
+v, m, s, f = dbfs(voice), dbfs(bed), dbfs(sf), dbfs(out)
 rep = {"cues": len(plan["sfx"]), "duration": total,
        "layers": {"voice": {"rms_dbfs": v}, "sfx": {"rms_dbfs": s}, "music": {"rms_dbfs": m, "style": MUSIC["style"],
                   "bpm": MUSIC["bpm"], "root": MUSIC["root"], "under_db": MUSIC["under_db"],
                   "source": "engine/synth.py music_track, generated for this film (no third-party track, no licence to log)"}},
        "voice_over_music_db": round(v - m, 2), "voice_over_sfx_db": round(v - s, 2), "sfx_over_music_db": round(s - m, 2),
-       "mix_rms_dbfs": f, "trim_db_to_target": round(trim_db, 2), "delivered": loud, "peak_dbfs": round(20 * float(np.log10(max(float(np.abs(full).max()), 1e-9))), 2),
+       "mix_rms_dbfs": f, "trim_db": round(trim_db, 2), "delivered": delivered,
+       "film_picks": picks, "cue_bed_margins": margins, "worst_cue_margin": worst, "peak_dbfs": round(20 * float(np.log10(max(float(np.abs(full).max()), 1e-9))), 2),
        "stems_silent": [i for i, d in enumerate(stems) if d < -60],
        "stem_peak_range": [min(stems), max(stems)] if stems else None}
 json.dump(rep, open(BUILD / "mix_report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -116,5 +219,9 @@ print("mix: %d cues, %.2f s, peak %.2f dBFS" % (rep["cues"], total, rep["peak_db
 print("layers rms: voice %.2f / sfx %.2f / music %.2f dBFS" % (v, s, m))
 print("voice over music %+.2f dB, voice over sfx %+.2f dB, sfx over music %+.2f dB" %
       (rep["voice_over_music_db"], rep["voice_over_sfx_db"], rep["sfx_over_music_db"]))
-print("stems: %d, silent %s, peaks %.1f to %.1f dBFS" % (len(stems), rep["stems_silent"] or "none",
-                                                         rep["stem_peak_range"][0], rep["stem_peak_range"][1]))
+print("stems: %d, deterministic over two passes, silent %s, peaks %.1f to %.1f dBFS"
+      % (len(stems), rep["stems_silent"] or "none", rep["stem_peak_range"][0], rep["stem_peak_range"][1]))
+print("bed at each cue: %d cues measured, worst margin %+.2f dB (cue %d at %.2f s), bed below the cue at %d of %d"
+      % (len(margins), worst["margin_db"], worst["cue"], worst["at"],
+         sum(1 for m in margins if m["margin_db"] > 0), len(margins)))
+print("delivered: %.2f LUFS, %.2f dBTP" % (delivered["i"], delivered["tp"]) if delivered else "delivered: not measured")

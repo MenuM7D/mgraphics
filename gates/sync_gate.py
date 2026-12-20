@@ -26,17 +26,27 @@ TOL = 2 * FRAME          # 33 ms either side
 SR = 48000
 
 
-def onset_at(path, at, span=2.5):
-    """The first sample of the cue above -40 dBFS, searched from the cue's own time (the stem is the whole film)."""
+# ITU-R BT.1359-1 allows a sound to lead the picture by up to 125 ms and to lag it by only 45 ms, so the search window
+# is asymmetric: a window that only looks forward cannot find a cue that starts early, and a tick with a negative layer
+# offset is exactly that. Both edges are the standard's, not a preference.
+EARLY = 0.125
+LATE = 0.045
+
+
+def onset_at(path, at):
+    """The first sample of the cue above -40 dBFS, searched inside the standard's asymmetric window around its time."""
     p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                        capture_output=True)
     a = np.frombuffer(p.stdout, dtype=np.float32)
     if not len(a):
         return None
-    i0 = max(0, int((at - 0.05) * SR))
-    i1 = min(len(a), int((at + span) * SR))
+    i0 = max(0, int((at - EARLY) * SR))
+    i1 = min(len(a), int((at + LATE) * SR))
     seg = a[i0:i1]
-    thr = 10 ** (ONSET_DB / 20.0)
+    # the threshold is relative to the cue's own peak as well as absolute: a whoosh fades in, so a fixed -40 dBFS floor
+    # cannot see its attack and reports a silent stem for a sound that is plainly there
+    peak = float(np.abs(a).max()) if len(a) else 0.0
+    thr = min(10 ** (ONSET_DB / 20.0), max(peak * 10 ** (-25 / 20.0), 1e-6))
     idx = np.nonzero(np.abs(seg) >= thr)[0]
     return ((i0 + idx[0]) / float(SR)) if len(idx) else None
 
@@ -62,6 +72,9 @@ def main():
         at = on
         win = table["families"][c["family"]]["offset_ms"]
         off_ms = (at - m["t"]) * 1000.0
+        side = "early" if off_ms < -1 else ("late" if off_ms > 1 else "on time")
+        print("  cue %2d %-8s motion %.3f s, onset %.3f s -> %+5.0f ms (%s), window %+d..%+d ms"
+              % (i, c["family"], m["t"], at, off_ms, side, win[0], win[1]))
         checked += 1
         worst = max(worst, abs(off_ms - win[0]) if off_ms < win[0] else abs(off_ms - win[1]) if off_ms > win[1] else 0.0)
         if not (win[0] - TOL * 1000.0 <= off_ms <= win[1] + TOL * 1000.0):
