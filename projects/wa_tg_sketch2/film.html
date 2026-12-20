@@ -25,7 +25,15 @@ section.on{opacity:1}
 .row .n{position:absolute;right:104px;top:26px;font-weight:700;font-size:36px}
 .row .s{position:absolute;left:0;top:34px;font-size:24px;opacity:.40}
 .row .b{position:absolute;right:0;top:24px;width:56px;height:56px;border-radius:28px;background:#7C28E4;opacity:.18}
-.thread{position:absolute;left:26px;right:26px;top:170px;bottom:24px}
+.thread{position:absolute;left:26px;right:26px;top:170px;bottom:150px}
+.inbar{position:absolute;left:18px;right:18px;bottom:20px;height:104px}
+.inbar .field{position:absolute;left:96px;right:0;top:14px;height:76px;border-radius:38px;background:#F3ECE0;
+  box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
+.inbar .ph{position:absolute;right:32px;top:26px;font-size:28px;opacity:.34}
+.inbar .caret{position:absolute;right:32px;top:24px;width:3px;height:36px;background:#7C28E4;opacity:0}
+.inbar .send{position:absolute;left:0;top:14px;width:76px;height:76px;border-radius:38px;background:#7C28E4;opacity:.16}
+.inbar .send i{position:absolute;left:22px;top:26px;width:32px;height:24px;background:#7C28E4;
+  clip-path:polygon(0 40%,100% 0,60% 100%,46% 60%)}
 .bub{position:absolute;max-width:470px;padding:22px 28px;border-radius:34px;font-weight:700;font-size:36px;line-height:1.35;box-shadow:0 10px 22px rgba(23,18,17,.10);transform-origin:50% 100%}
 .bub.out{left:0;background:#7C28E4;color:#FFFDF9;border-bottom-left-radius:12px}
 .bub.in{right:0;background:#F0EAE0;color:#171211;border-bottom-right-radius:12px}
@@ -37,28 +45,34 @@ section.on{opacity:1}
 .fullflash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:9}
 .snapcam{position:absolute;left:180px;top:450px;width:720px;height:830px;border:6px solid #171211;border-radius:58px;
   background:#F6EFE3;box-shadow:0 38px 72px rgba(23,18,17,.14)}
-.snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:46px;background:#1C1714;overflow:hidden}
-.snapcam .grain{position:absolute;inset:0;opacity:.16;background-image:radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px);background-size:7px 7px}
-.vf{position:absolute;width:64px;height:64px;border:5px solid #FFFDF9;opacity:.92}
+.snapcam .surface{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:46px;background:#F6EFE3;overflow:hidden}
+.snapcam .room{position:absolute;inset:0;background:radial-gradient(120% 70% at 72% 12%, rgba(255,255,255,.9), rgba(246,239,227,0) 62%)}
+.snapcam .wall{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,#FBF6EC,#F1E7D6)}
+.snapcam .floor{position:absolute;left:0;right:0;top:62%;bottom:0;background:#E3D3B6}
+.snapcam .edge{position:absolute;left:0;right:0;top:62%;height:5px;background:rgba(23,18,17,.30)}
+.snapcam .frame{position:absolute;left:70px;top:150px;width:130px;height:170px;border:6px solid rgba(23,18,17,.40);background:rgba(255,253,249,.75)}
+.snapcam .shade{position:absolute;left:0;bottom:0;width:100%;height:46%;background:linear-gradient(0deg, rgba(23,18,17,.20), rgba(23,18,17,0))}
+.snapcam .grain{position:absolute;inset:0;opacity:.10;background-image:radial-gradient(rgba(23,18,17,.35) 1px, transparent 1px);background-size:7px 7px}
+.vf{position:absolute;width:64px;height:64px;border:5px solid #171211;opacity:.85}
 .vf.tl{left:34px;top:34px;border-right:0;border-bottom:0;border-top-left-radius:10px}
 .vf.tr{right:34px;top:34px;border-left:0;border-bottom:0;border-top-right-radius:10px}
 .vf.bl{left:34px;bottom:170px;border-right:0;border-top:0;border-bottom-left-radius:10px}
 .vf.br{right:34px;bottom:170px;border-left:0;border-top:0;border-bottom-right-radius:10px}
-.focus{position:absolute;left:50%;top:300px;margin-left:-140px;width:280px;height:280px;border:4px solid #FFFDF9;opacity:.55;border-radius:8px}
-.dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(23,18,17,.62)}
-.dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #FFFDF9;opacity:.9}
-.dock .flash i{position:absolute;left:14px;top:8px;width:22px;height:32px;background:#FFFDF9;clip-path:polygon(50% 0,100% 55%,58% 55%,62% 100%,0 42%,42% 42%)}
-.dock .shutter{position:absolute;left:50%;top:26px;margin-left:-49px;width:98px;height:98px;border-radius:49px;border:6px solid #FFFDF9;box-shadow:0 0 0 8px rgba(255,253,249,.16)}
-.dock .flip{position:absolute;right:60px;top:38px;width:56px;height:56px;border-radius:28px;border:4px solid #FFFDF9;opacity:.9}
-</style></head><body><div id="handle">@mesh3arf.official</div><section class="q1" data-a="0.000" data-b="3.000"><div class="head">محمد <span class="ac">×</span> محمد</div><div class="cap">محمد بيكلم صاحبه محمد</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="row drift" data-k="0.7" data-ph="0.4"><div class="b"></div><div class="n">محمد</div><div class="s">أمس</div></div><div class="row drift" data-k="0.5" data-ph="2.1" style="top:104px"><div class="b"></div><div class="n">محمد</div><div class="s">الأسبوع اللي فات</div></div></div></div></div></section>
-<section class="q2" data-a="3.000" data-b="4.580"><div class="head">أهلا</div><div class="cap">بعت اهلا</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.6" data-ph="1.1" style="top:120px">أهلا<span class="tick" data-at="0.0"><i></i><i></i></span></div></div></div></div></section>
-<section class="q3" data-a="4.580" data-b="8.360"><div class="head">عامل <span class="ac">إيه</span></div><div class="cap">صاحبه بعت اهلا يا محمد عامل اي</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.5" data-ph="0.3" style="top:40px">أهلا</div><div class="bub in drift" data-k="0.55" data-ph="2.4" style="top:190px">أهلا يا محمد<br>عامل إيه</div></div></div></div></section>
+.focus{position:absolute;left:50%;top:340px;margin-left:-110px;width:220px;height:220px;border:4px solid #171211;opacity:.40;border-radius:8px}
+.dock{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(246,239,227,.82);border-top:3px solid rgba(23,18,17,.16)}
+.dock .flash{position:absolute;left:60px;top:38px;width:56px;height:56px;border-radius:14px;border:4px solid #171211;opacity:1}
+.dock .flash i{position:absolute;left:14px;top:8px;width:22px;height:32px;background:#171211;clip-path:polygon(50% 0,100% 55%,58% 55%,62% 100%,0 42%,42% 42%)}
+.dock .shutter{position:absolute;left:50%;top:26px;margin-left:-49px;width:98px;height:98px;border-radius:49px;border:6px solid #171211;box-shadow:0 0 0 8px rgba(23,18,17,.10)}
+.dock .flip{position:absolute;right:60px;top:38px;width:56px;height:56px;border-radius:28px;border:4px solid #171211;opacity:1}
+</style></head><body><div id="handle">@mesh3arf.official</div><section class="q1" data-a="0.000" data-b="3.000"><div class="head">محمد <span class="ac">×</span> محمد</div><div class="cap">محمد بيكلم صاحبه محمد</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="row drift" data-k="0.7" data-ph="0.4"><div class="b"></div><div class="n">محمد</div><div class="s">أمس</div></div><div class="row drift" data-k="0.5" data-ph="2.1" style="top:104px"><div class="b"></div><div class="n">محمد</div><div class="s">الأسبوع اللي فات</div></div></div><div class="inbar"><div class="send"><i></i></div><div class="field"><div class="ph">رسالة</div></div></div></div></div></section>
+<section class="q2" data-a="3.000" data-b="4.580"><div class="head">أهلا</div><div class="cap">بعت اهلا</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.6" data-ph="1.1" style="top:120px">أهلا<span class="tick" data-at="0.0"><i></i><i></i></span></div></div><div class="inbar"><div class="send"><i></i></div><div class="field"><div class="ph">رسالة</div></div></div></div></div></section>
+<section class="q3" data-a="4.580" data-b="8.360"><div class="head">عامل <span class="ac">إيه</span></div><div class="cap">صاحبه بعت اهلا يا محمد عامل اي</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.5" data-ph="0.3" style="top:40px">أهلا</div><div class="bub in drift" data-k="0.55" data-ph="2.4" style="top:190px">أهلا يا محمد<br>عامل إيه</div></div><div class="inbar"><div class="send"><i></i></div><div class="field"><div class="ph">رسالة</div><div class="caret"></div></div></div></div></div></section>
 <section class="q4" data-a="8.360" data-b="11.380"><div class="held"><div class="lbl">held - the wall is not built</div></div><div class="head">قفل وفتح</div><div class="cap">بعدين محمد قفل الواتساب وفتح تيك توك</div></section>
 <section class="q5" data-a="11.380" data-b="13.680"><div class="held"><div class="lbl">held - the wall is not built</div></div><div class="head">ساعتين</div><div class="cap">وفضل يتصفح ساعتين</div></section>
-<section class="q6" data-a="13.680" data-b="16.220"><div class="head">لسه <span class="ac">ما ردّش</span></div><div class="cap">بعدين بعد الساعتين رجع واتساب</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.45" data-ph="0.2" style="top:40px">أهلا</div><div class="bub in drift" data-k="0.5" data-ph="1.8" style="top:190px">أهلا يا محمد<br>عامل إيه</div><div class="bub in slide" data-d="26" style="top:400px;opacity:.28">…</div></div></div></div></section>
-<section class="q7" data-a="16.220" data-b="19.180"><div class="head">الحمد<span class="ac">لله</span></div><div class="cap">ورد ع صاحبه قاله الحمدلله</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.4" data-ph="0.6" style="top:40px">أهلا</div><div class="bub in drift" data-k="0.45" data-ph="2.0" style="top:190px">أهلا يا محمد<br>عامل إيه</div><div class="bub out drift" data-k="0.5" data-ph="3.2" style="top:420px">الحمدلله</div></div></div></div></section>
-<section class="q8" data-a="19.180" data-b="21.020"><div class="head">قفل</div><div class="cap">وقفل واتساب ف ساعتها</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.4" data-ph="1.4" style="top:300px">الحمدلله</div></div></div></div></section>
-<section class="q9" data-a="21.020" data-b="24.380"><div class="head">سيلفي</div><div class="cap">وفتح سناب شات واتصور سيلفي</div><div class="snapcam"><div class="surface"><div class="grain"></div><div class="vf tl drift" data-k="0.5" data-ph="0.2"></div><div class="vf tr drift" data-k="0.5" data-ph="1.0"></div><div class="vf bl drift" data-k="0.5" data-ph="2.0"></div><div class="vf br drift" data-k="0.5" data-ph="2.8"></div><div class="focus drift" data-k="0.8"></div><div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9"></div><div class="flip drift" data-k="0.7" data-ph="1.4"></div></div></div></div><div class="fullflash" data-at="1.05"></div></section><script>
+<section class="q6" data-a="13.680" data-b="16.220"><div class="head">لسه <span class="ac">ما ردّش</span></div><div class="cap">بعدين بعد الساعتين رجع واتساب</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.45" data-ph="0.2" style="top:40px">أهلا</div><div class="bub in drift" data-k="0.5" data-ph="1.8" style="top:190px">أهلا يا محمد<br>عامل إيه</div></div><div class="inbar"><div class="send"><i></i></div><div class="field"><div class="ph">رسالة</div></div></div></div></div></section>
+<section class="q7" data-a="16.220" data-b="19.180"><div class="head">الحمد<span class="ac">لله</span></div><div class="cap">ورد ع صاحبه قاله الحمدلله</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.4" data-ph="0.6" style="top:40px">أهلا</div><div class="bub in drift" data-k="0.45" data-ph="2.0" style="top:190px">أهلا يا محمد<br>عامل إيه</div><div class="bub out drift" data-k="0.5" data-ph="3.2" style="top:420px">الحمدلله</div></div><div class="inbar"><div class="send"><i></i></div><div class="field"><div class="ph">رسالة</div></div></div></div></div></section>
+<section class="q8" data-a="19.180" data-b="21.020"><div class="head">قفل</div><div class="cap">وقفل واتساب ف ساعتها</div><div class="phone"><div class="screen"><div class="notch"></div><div class="bar"></div><div class="av drift" data-k="0.9"><i></i></div><div class="who">محمد</div><div class="thread"><div class="bub out drift" data-k="0.4" data-ph="1.4" style="top:300px">الحمدلله</div></div><div class="inbar"><div class="send"><i></i></div><div class="field"><div class="ph">رسالة</div></div></div></div></div></section>
+<section class="q9" data-a="21.020" data-b="24.380"><div class="head">سيلفي</div><div class="cap">وفتح سناب شات واتصور سيلفي</div><div class="snapcam"><div class="surface"><div class="room"></div><div class="wall"></div><div class="floor"></div><div class="edge"></div><div class="frame drift" data-k="0.4" data-ph="0.6"></div><div class="shade"></div><div class="grain"></div><div class="vf tl drift" data-k="0.5" data-ph="0.2"></div><div class="vf tr drift" data-k="0.5" data-ph="1.0"></div><div class="vf bl drift" data-k="0.5" data-ph="2.0"></div><div class="vf br drift" data-k="0.5" data-ph="2.8"></div><div class="focus drift" data-k="0.8"></div><div class="dock"><div class="flash"><i></i></div><div class="shutter drift" data-k="0.9"></div><div class="flip drift" data-k="0.7" data-ph="1.4"></div></div></div></div><div class="fullflash" data-at="1.05"></div></section><script>
 const secs = Array.from(document.querySelectorAll('section'));
 const T = 24.38;
 function seg(t,a,b){ return Math.max(0, Math.min(1, (t-a)/(b-a))); }
@@ -88,6 +102,9 @@ window.setTime = function(t){
       const e = seg(t, a + 0.04, a + 0.30);
       el.style.opacity = e.toFixed(3);
       el.style.transform = 'translateY(' + ((1 - e) * 18).toFixed(1) + 'px)';
+    });
+    s.querySelectorAll('.caret').forEach(function(cr){
+      cr.style.opacity = (Math.floor(t * 3.2) % 2 === 0 ? 0.85 : 0).toFixed(2);
     });
     s.querySelectorAll('.tick').forEach(function(tk){
       const d = parseFloat(tk.dataset.at || '0');
