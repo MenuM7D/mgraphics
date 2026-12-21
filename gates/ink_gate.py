@@ -24,6 +24,21 @@ BAND = (0.28, 0.70)          # the scene band: below the header, above the capti
 STEP = 0.5                   # seconds between measured frames
 
 
+SURFACES = []          # declared device surfaces: a screen is a thing in the shot, not the page it sits on
+
+
+def load_surfaces(project):
+    """A device screen is a surface, not background. The project declares its own screen colours, and a pixel within
+    tolerance of one of them is part of the shot rather than empty page - otherwise a film built around a phone reads
+    as a blank page with a thin outline on it, and the gate measures the palette instead of the picture."""
+    import json
+    p = os.path.join(project, "gates", "surfaces.json") if project else ""
+    if p and os.path.exists(p):
+        for c in json.load(open(p, encoding="utf-8")).get("surfaces", []):
+            h = c.lstrip("#")
+            SURFACES.append((int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)))
+
+
 def ink(path, band=BAND):
     a = np.asarray(Image.open(path).convert("RGB")).astype(np.int16)
     h = a.shape[0]
@@ -34,7 +49,10 @@ def ink(path, band=BAND):
     vals, counts = np.unique(key, return_counts=True)
     k = vals[counts.argmax()]
     bg = np.array([(k // 1024) * 16 + 8, ((k // 32) % 32) * 16 + 8, (k % 32) * 16 + 8])
-    return float((np.abs(flat - bg).max(axis=1) > 24).mean())
+    used = np.abs(flat - bg).max(axis=1) > 24
+    for surf in SURFACES:
+        used |= (np.abs(flat - np.array(surf)).max(axis=1) <= 6)
+    return float(used.mean())
 
 
 def main():
@@ -49,6 +67,7 @@ def main():
                          "ships an mp4 and no frames)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    load_surfaces(getattr(a, "project", "") or os.environ.get("MG_PROJECT", ""))
     if not a.frames:
         if not a.project:
             print("FAIL ink: give --frames or --project")

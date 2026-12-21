@@ -20,7 +20,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BEFORE, AFTER = 0.05, 0.05
+BEFORE, AFTER = 0.12, 0.12   # wide enough that each labelled moment brackets its change, not straddles it
 
 
 def transitions(src):
@@ -68,7 +68,7 @@ def render(project, entries, w=1080, h=1920):
                 c.ev("window.setTime(%f)" % t)
                 shot = c.cmd("Page.captureScreenshot", format="png", optimizeForSpeed=True,
                              clip={"x": 0, "y": 0, "width": w, "height": h, "scale": 1})
-                name = "%03d_beat%d_%s_%s.png" % (e["n"], e["beat"], e["what"].replace(" ", "-"), tag)
+                name = "%03d_%06.2fs_beat%d_%s_%s.png" % (e["n"], t, e["beat"], e["what"].replace(" ", "-"), tag)
                 open(os.path.join(out, name), "wb").write(base64.b64decode(shot["data"]))
     finally:
         try:
