@@ -261,7 +261,7 @@ function buildCaption(){
   CHUNKS_ALL.forEach((c)=>{
     const wrap = document.createElement("div");
     wrap.style.cssText = `position:absolute;top:0;bottom:0;inset-inline-end:${PAD}px;display:flex;align-items:center;justify-content:flex-end;gap:${GAP}px;opacity:0;font-family:Kufi;font-weight:700;font-size:45px;line-height:1;color:#171211;white-space:nowrap;`;
-    const spans = c.w.map((w)=>{ const sp=document.createElement("span"); sp.style.display="inline-block"; sp.__gi = c.first + g.idx[0];
+    const spans = c.w.map((w,k)=>{ const sp=document.createElement("span"); sp.style.display="inline-block"; sp.__gi = c.first + k;
       const clean = w.replace(/[\u060c.,\u061f!\u2026:]/g,"");
       sp.textContent = clean;
       if(KUFI_WORDS.has(clean)){ sp.style.fontFamily = "Kufi"; sp.style.fontWeight = "700"; }
