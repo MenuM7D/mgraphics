@@ -187,7 +187,7 @@ function track(h,w){const e=el('el track',stage);box(e,0,0,w||700,h||26);const f
   return {w:e,f:f};}
 const T1=track(), T2=track(), T3=track();
 const THUMB=box(el('el thumb',stage),0,0,118,118);
-const ZERO=el('el n3',stage,'<span style="display:inline-block;padding:6px 22px;border-radius:16px;background:rgba(23,18,17,.08)">٠٪</span>');
+const ZERO=el('el n3',stage,'<span style="display:inline-block;padding:6px 22px;border-radius:16px;background:rgba(23,18,17,.08)">٠٪</span>'); ZERO.classList.add('num');
 const CARD_A=box(el('el card',stage,'<div class="n3">٨ ثواني</div>'),0,0,340,190);
 const CARD_B=box(el('el card',stage,'<div class="n3">٩ ثواني</div>'),0,0,340,190);
 // The number 100 set in this face: its zero is a square dot, and at 104 px beside a percent sign whose dots are the same
@@ -208,7 +208,10 @@ const CELLS=[];for(let i=0;i<71;i++){CELLS.push(el('el cell',stage));}
 const COUNT=el('el n2',stage,'٠'); COUNT.classList.add('num');
 const STAMP=el('el mid',stage,'ارتباط ≠ سببية');
 const AX1=el('el rowlab',stage,'انتباه'), V1=el('el n2',stage,'٠'); V1.classList.add('num');
-const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el n3',stage,'−0.15'); V2.classList.add('num');
+// A negative number is isolated left-to-right inside the RTL line, so its minus leads. Without the isolate the bidi
+// algorithm treats U+2212 as a neutral and puts it at the visual right, where the frame read "0.15-" - a number with a
+// trailing dash, which parses as a range or a hyphen, not as a value below zero.
+const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el n3',stage,'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">−0.15</span>'); V2.classList.add('num');
 const ZLINE=el('el track',stage);box(ZLINE,0,0,700,8);
 const YEAR=el('el n3',stage,'٢٠١٥'); YEAR.classList.add('num');
 const CITE=el('el sml',stage,'Psychological Bulletin ٢٠٢٥');
