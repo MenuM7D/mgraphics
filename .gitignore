@@ -24,3 +24,4 @@ fixtures/soundcheck/build/
 
 # built by fixtures/motion_sound/make_mix.py: build output, never committed
 fixtures/*/build/
+projects/wa_tg_full/out/*.mp4
