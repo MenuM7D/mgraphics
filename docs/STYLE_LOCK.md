@@ -443,6 +443,23 @@ is the traditional dot and it reads correctly; at 104 px it has no numeral shape
    readouts, the year, the axis values - in IBM Plex Sans Arabic 700, and left every word, caption, chip and handle in
    Noto Kufi. Two numeral styles in one film is worse than one wrong one.
 
+### Two failure modes the next film will meet (locked 2026-12-21)
+
+Neither is hypothetical; the first is what film 3 actually hit, and both are cheap to check before a face is adopted.
+
+1. **The zero is a size-dependent choice.** The same square zero was invisible in this film's captions at 38 px, where it
+   reads as the traditional dot, and fatal in the readout at 104 px, where it reads as a box. A face that is right for
+   caption type is therefore not thereby right for display type, and the check belongs at the size the numeral is
+   actually drawn, not at the size the family was chosen at. Render ٠١٢٣٤٥٦٧٨٩ at every size the film uses and look at
+   each one.
+2. **The numeral face may not cover every character the numerals need.** A display-numeral face is often a subset: the
+   Plex file used here carries the Arabic-Indic digits and not the Latin ones, so a numeral like «−0.15» falls back to
+   the text face character by character, and one numeral is then drawn in two faces at once. Before adopting a face,
+   list every character the numerals actually use - Arabic-Indic digits, the percent sign, the thousands separator, the
+   minus, any Latin digit a mixed string needs - and confirm the face carries all of them, or decide deliberately that
+   the fallback is acceptable and say which characters take it.
+
+
 ## A numeral face is a density decision (locked 2026-12-21)
 
 Changing the numeral face cost film 3 density, and the cost was measured rather than argued:
