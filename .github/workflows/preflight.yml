@@ -52,10 +52,15 @@ jobs:
               echo "::error file=$p::tools/project_sources.py refused $p for sound/gen.py (exit $rc)"
               exit "$rc"
             fi
-            if ! python3 "$gen"; then
+            genlog=$(mktemp)
+            if ! python3 "$gen" > "$genlog" 2>&1; then
               echo "::error file=$p::sound/gen.py failed on a clean checkout - the mix it rebuilds is not reproducible here"
+              tail -40 "$genlog"
+              echo "python: $(python --version 2>&1)  ffmpeg: $(ffmpeg -version 2>&1 | head -1)"
               exit 1
             fi
+            tail -3 "$genlog"
+            rm -f "$genlog"
             if ! git diff --quiet -- "$p/sound/cues.json"; then
               echo "::error file=$p::sound/gen.py rewrote $p/sound/cues.json - the cue table is not reproducible on this runner"
               git --no-pager diff -- "$p/sound/cues.json" | head -60
