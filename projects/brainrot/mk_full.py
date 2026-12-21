@@ -97,6 +97,7 @@ strings = sorted({b["hl"][0] for b in beats} | {b["cap"] for b in beats} | frag 
 
 CSS = """
 @font-face{font-family:'Noto Kufi Arabic';src:url('fonts/NotoKufiArabic-Black.ttf');font-weight:900}
+@font-face{font-family:'IBM Plex Sans Arabic';src:url('fonts/IBMPlexSansArabic-Bold.ttf');font-weight:700}
 @font-face{font-family:'Noto Kufi Arabic';src:url('fonts/NotoKufiArabic-Bold.ttf');font-weight:700}
 @font-face{font-family:'Noto Kufi Arabic';src:url('fonts/NotoKufiArabic-Medium.ttf');font-weight:500}
 html,body{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;--red:#C8452F}
@@ -128,6 +129,9 @@ body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smooth
 .card{row-gap:10px;border-radius:26px;background:#E8DED1;box-shadow:0 12px 34px rgba(23,18,17,.13),0 0 0 2px rgba(23,18,17,.16);
       display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 .n1{font-weight:900;font-size:200px;line-height:1.25;letter-spacing:-2px}
+/* A numeral at display size is drawn in the numeral face: Noto Kufi draws its zero as a solid square, which reads
+   as a box once the type is 100 px. Plex's zero is a circle. Words, captions, chips and the handle stay Kufi. */
+.num{font-family:'IBM Plex Sans Arabic','Noto Kufi Arabic';font-weight:700}
 .n2{font-weight:900;font-size:104px;line-height:1.3}
 .n3{font-weight:900;font-size:64px;line-height:1.6}
 .mid{font-weight:700;font-size:42px;line-height:1.7}
@@ -190,7 +194,7 @@ const CARD_B=box(el('el card',stage,'<div class="n3">٩ ثواني</div>'),0,0,3
 // size the readout stopped reading as a number and read as boxes. The digits are the face's own and stay at full size;
 // the percent is a unit, so it is set as one - smaller, raised - and stops competing with the zeros.
 const PCT='١٠٠٪';
-const READ=el('el n2',stage,'٠');
+const READ=el('el n2',stage,'٠'); READ.classList.add('num');
 const SLOT1=box(el('el card',stage,''),0,0,600,140);
 const SLOT2=box(el('el card',stage,''),0,0,600,210);
 const SLOT3=box(el('el card',stage,''),0,0,600,140);
@@ -201,15 +205,15 @@ const CONN=el('el',stage,'<div style="width:7px;height:0;border-radius:4px;backg
 const NAT=box(el('el card',stage,'<div class="n3">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,700,380);
 const NATL=el('el mid',stage,'');
 const CELLS=[];for(let i=0;i<71;i++){CELLS.push(el('el cell',stage));}
-const COUNT=el('el n2',stage,'٠');
+const COUNT=el('el n2',stage,'٠'); COUNT.classList.add('num');
 const STAMP=el('el mid',stage,'ارتباط ≠ سببية');
-const AX1=el('el rowlab',stage,'انتباه'), V1=el('el n2',stage,'٠');
-const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el n3',stage,'−0.15');
+const AX1=el('el rowlab',stage,'انتباه'), V1=el('el n2',stage,'٠'); V1.classList.add('num');
+const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el n3',stage,'−0.15'); V2.classList.add('num');
 const ZLINE=el('el track',stage);box(ZLINE,0,0,700,8);
-const YEAR=el('el n3',stage,'٢٠١٥');
+const YEAR=el('el n3',stage,'٢٠١٥'); YEAR.classList.add('num');
 const CITE=el('el sml',stage,'Psychological Bulletin ٢٠٢٥');
 const STUDY=el('el mid',stage,'٢٠٢٦ دراسة');
-const N497=el('el n3',stage,'٠');
+const N497=el('el n3',stage,'٠'); N497.classList.add('num');
 const TIME=el('el sml',stage,'بوقت استخدام من الجهاز');
 const WHAT=el('el mid',stage,'اللي ظهر');
 const TRIALS=[];for(let i=0;i<7;i++){TRIALS.push(el('el',stage,'<div style="width:700px;height:52px;border-radius:14px;background:rgba(23,18,17,.12);overflow:hidden"><b style="display:block;height:100%;width:0;background:#7C28E4"></b></div>'));}
@@ -285,6 +289,10 @@ R.grid=(t,b)=>{                                    // 71 studies: the frame, the
     box(c, 0+col*58, drift+row*68, 52, 52);
     c.className=cls; show(c,o);});
   show(COUNT,1);
+  // the roll finishes at g1-0.2 = 32.68 s, a beat after the caption that names ninety-eight thousand. Moving it into
+  // beat 19 was tried on 21 December and cost the film 0.21 moving frames a second at the 1.00 threshold (1.29 against
+  // the reference's 1.42), because the roll was beat 20's only motion: the number settles with the beat, and the beat
+  // that names it waits. Held at the measured timing until the owner rules on how to give beat 20 its own motion.
   COUNT.textContent = sh>=18 ? ar(lerp(0,98000, ease(seg(t,b.g0+0.9,b.g1-0.2)))) : (sh>=17 ? '٧١' : '');
   put(COUNT, 480, 430+lerp(20,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
   show(CITE, sh>=16?1:0);
