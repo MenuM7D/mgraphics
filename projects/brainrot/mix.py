@@ -119,7 +119,7 @@ for f in (BUILD / "stems").glob("cue_*.wav"):
 CAPTURED = []
 
 
-def stem_pass():
+def stem_pass(write=False):
     """The stems are the film's own cues, captured as the mixer places them.
 
     Two runs of an isolation pass disagreed (-19..-16 against -70..-52) because engine/sfx.pick() walks a module-level
@@ -141,30 +141,33 @@ def stem_pass():
         sfx.sfx_track(dict(BASE, motion_plan=plan), tl, total)
     finally:
         sfx._place = orig
-    out = []
-    for at, gain, x in CAPTURED:
+    # one buffer at a time, written to disk as it is built. Holding all 86 full-length stems in a list cost 86 x 25 MB
+    # in float64 and killed the process on a 72 s film (it survived 24 s); the numbers are identical, the memory is one
+    # stem. The peaks are what the determinism check compares, so only those are kept.
+    peaks = []
+    import wave as _w1
+    for k, (at, gain, x) in enumerate(CAPTURED):
         b = np.zeros(n)
         a0 = int(round(at * SR))
         a1 = min(n, a0 + len(x))
         if a0 < n:
             b[a0:a1] = x[:a1 - a0] * gain
-        out.append((pk(b), b))
-    return out
+        peaks.append(pk(b))
+        if write:
+            w1 = _w1.open(str(BUILD / "stems" / ("cue_%02d.wav" % k)), "wb")
+            w1.setnchannels(1); w1.setsampwidth(2); w1.setframerate(SR)
+            w1.writeframes((np.clip(b, -1, 1) * 32767).astype(np.int16).tobytes()); w1.close()
+        del b
+    return peaks
 
 
-stems_a = stem_pass()
-stems_b = stem_pass()
-if [d for d, _ in stems_a] != [d for d, _ in stems_b]:
+stems_a = stem_pass(write=True)
+stems_b = stem_pass(write=False)
+if stems_a != stems_b:
     raise SystemExit("mix: the stems are not deterministic - two passes disagree")
 if len(stems_a) != len(plan["sfx"]):
     raise SystemExit("mix: captured %d placed cues for a plan of %d" % (len(stems_a), len(plan["sfx"])))
-stems = [d for d, _ in stems_a]
-
-for i, (_d, b) in enumerate(stems_a):
-    p16 = (np.clip(b, -1, 1) * 32767).astype(np.int16)
-    import wave as _w2
-    w2 = _w2.open(str(BUILD / "stems" / ("cue_%02d.wav" % i)), "wb")
-    w2.setnchannels(1); w2.setsampwidth(2); w2.setframerate(SR); w2.writeframes(p16.tobytes()); w2.close()
+stems = stems_a
 
 # the bed ducks under each cue: his layering rule is that every layer gets out of the way of the one above it, so the
 # bed is pulled 6 dB down around each cue's own time rather than only sitting low overall
@@ -187,7 +190,7 @@ out = out * (10 ** ((float(sfx.ebur128(str(BUILD / 'mix_nomusic.wav'))['i']) and
 
 # the rule where it lives: at each cue, the bed in the 300 ms around it against the cue's own peak
 margins = []
-for i, (t0, (d, b)) in enumerate(zip(cue_times, stems_a)):
+for i, (t0, d) in enumerate(zip(cue_times, stems_a)):
     a0 = int(max(0, (t0 - 0.15) * SR)); a1 = int(min(n, (t0 + 0.15) * SR))
     bed_rms = 20 * float(np.log10(max(float(np.sqrt((bed[a0:a1] ** 2).mean())), 1e-9)))
     cue_peak = d
