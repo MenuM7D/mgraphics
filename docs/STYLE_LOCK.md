@@ -389,3 +389,33 @@ the whole reel, and the only one the density measurement caught as a single bloc
 render otherwise, reading the film's own `BEATS` table — the list the renderer draws from, so a shot cannot pass the
 gate and still enter late on the frames. In `mk.py` this is the clamp that binds every `class="el"` to `t0 + 0.35`
 however deep in the beat its `data-w` anchor sits; the stagger belongs inside the shot, never before it.
+
+## A palette starts above the measured floor (locked 2026-12-21)
+
+Film 2 (`projects/wa_tg_sketch2`) shipped with three text elements the owner could not read, and every one of them was
+a palette decision rather than a layout one: the handle was a grey (`#8C8681`, 3.46:1 on the cream ground), the search
+placeholder was the ink colour at 34% opacity (2.16:1 even as pure black at that opacity), and the chat-list timestamps
+were the ink at 40% (2.59:1). None of them looked wrong in a stylesheet. All three were found by measuring the render.
+
+The floor is WCAG 1.4.3 and it does not move: **4.5:1 for body text, 3.0:1 for large text** (40 px and up, or 28 px
+bold and up), measured against the colour actually behind the words at their effective opacity, best reading per shot.
+What this clause adds is where a new palette has to start, so the floor is met by design instead of discovered late:
+
+| carrier | film 2 value | measured |
+| --- | --- | --- |
+| body ink `#171211` on ground `#FEFAF4` | as declared | 17.85:1 |
+| secondary grey (handle) `#74706B` on ground | the darkened value | 4.73:1 |
+| placeholder, ink at opacity | 0.62 | 4.91:1 on the chip `#F3ECE0` |
+| de-emphasised timestamp (chat list) | 0.62 | 5.19:1 |
+| white `#FFFDF9` on accent `#7C28E4` | full | 6.30:1 |
+| white on accent, bubble text at 0.61 | as drawn in beat 8 | 3.21:1 (large text, floor 3.0 — the film's tightest reading) |
+
+1. **A secondary grey is chosen by its ratio, not by its look.** On this ground `#74706B` is the lightest grey that
+   clears 4.5:1; `#78746F` measures 4.46 and does not.
+2. **De-emphasis is opacity on the ink, never a paler ink.** A pale grey at low opacity stacks two reductions and lands
+   near 2:1. The ink at 0.62 keeps the hue and clears the floor.
+3. **Every de-emphasised element is measured, not assumed.** The handle, the placeholder and the timestamps were three
+   separate failures of the same idea, so a new palette checks all three classes before the first render.
+4. **The accent is a surface, not a text colour.** White on `#7C28E4` is 6.30:1 and fine; the accent itself on the
+   cream ground is 6.16:1, so accent-coloured type is allowed but leaves little room, and accent type at reduced
+   opacity is not.
