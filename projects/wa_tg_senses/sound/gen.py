@@ -6,7 +6,7 @@ a transient on each of the three cuts. Code-generated through the engine's own s
 
 The picture does not depend on this file: the frames render without it, and the mix is muxed last.
 """
-import json, subprocess, sys, wave
+import json, os, subprocess, sys, wave
 from pathlib import Path
 import numpy as np
 
@@ -15,7 +15,10 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 from engine import synth  # noqa: E402
 
-WAV = Path("/downloads/speech-20261219-122729-91077178.wav")
+# The voice is a take, and a take is never committed: it sits beside the project as voice.wav (gitignored) and is
+# declared in sources.json, so a checkout without it says "skipped: missing source" instead of dying on a path that
+# only ever existed on the machine the film was built on.
+WAV = Path(os.environ.get("MG_VOICE") or (HERE / "voice.wav"))
 SR = 44100
 DUR = 12.0
 CUTS = [2.575, 7.042, 10.15]

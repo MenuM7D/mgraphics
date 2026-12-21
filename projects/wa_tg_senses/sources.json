@@ -1,0 +1,10 @@
+{
+ "sources": [
+  "voice.wav"
+ ],
+ "needed_by": {
+  "voice.wav": [
+   "sound/gen.py"
+  ]
+ }
+}
