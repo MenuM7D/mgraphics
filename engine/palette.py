@@ -33,7 +33,23 @@ POOL = 10                   # how many of them one film may use, per family
 # ten variants cannot cover forty-six ticks. Only the family named here is widened, and it is widened from the seed
 # alone - the draws the other families make are untouched, so no other family's pool moves and two films still do not
 # share a texture.
-POOL_EXTRA = {"tick": 16}
+# A film opts in with projects/<slug>/palette_pools.json, e.g. {"tick": 16}. Film 3 needed it: one punctuation tick per
+# cut meant forty-six ticks over ten variants, four to five uses each against the variety ceiling of three. It is opt-in
+# rather than global because widening a pool repo-wide silently changes every other film's cue plan - the samples in a
+# delivered film's cues.json would no longer be the samples that film shipped with.
+POOL_EXTRA = {}
+
+
+def pool_extra(slug):
+    """The pool sizes this film declares, if any. No file means the default pool for every family."""
+    import json as _json
+    p = ROOT / "projects" / str(slug) / "palette_pools.json"
+    if p.exists():
+        try:
+            return _json.loads(p.read_text(encoding="utf-8"))
+        except ValueError:
+            return {}
+    return {}
 MAX_SIMILARITY = 0.30       # the design's ceiling against the last five films
 MAX_ATTEMPTS = 8
 HISTORY_DEPTH = 5
@@ -107,7 +123,7 @@ def from_seed(slug, seed, version=VERSION):
         for f in fams:
             picks = sorted(rng.sample(range(VARIANTS), POOL))
             pools[f] = picks
-        for f, n in POOL_EXTRA.items():
+        for f, n in {**POOL_EXTRA, **pool_extra(slug)}.items():
             if f in pools and n > len(pools[f]):
                 rest = [v for v in range(VARIANTS) if v not in pools[f]]
                 head = hashlib.sha256(("%s/%s/%d" % (slug, f, seed)).encode()).digest()
