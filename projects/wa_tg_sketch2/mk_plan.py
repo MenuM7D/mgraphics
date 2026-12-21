@@ -113,7 +113,7 @@ for i, c in enumerate(caps):
 # caption changing.
 for b, off in ((2, 1.06), (7, 1.52)):
     beat = next(x for x in beats if x["beat"] == b)
-    motions.append({"t": round(beat["t0"] + off, 3), "type": "state_swap", "family": "knock",
+    motions.append({"t": round(beat["t0"] + off, 3), "type": "state_swap", "family": "tick",
                     "label": "send beat %d" % b})
 motions.sort(key=lambda m: m["t"])
 plan = motion_sound.plan(motions, film="wa_tg_sketch2")
