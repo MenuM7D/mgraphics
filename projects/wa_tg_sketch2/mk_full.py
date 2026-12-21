@@ -31,7 +31,7 @@ html,body{--accent:#7C28E4;width:1080px;height:1920px;background:#FEFAF4;overflo
 body{font-family:Kufi;color:#171211;-webkit-font-smoothing:antialiased}
 @font-face{font-family:Kufi;src:url("assets/fonts/NotoKufiArabic-Bold.ttf");font-weight:700}
 @font-face{font-family:Kufi;src:url("assets/fonts/NotoKufiArabic-Black.ttf");font-weight:900}
-#handle{position:absolute;top:64px;left:0;right:0;padding-right:251px;text-align:right;font-weight:700;font-size:26px;color:#8C8681;z-index:9;direction:ltr}
+#handle{position:absolute;top:64px;left:0;right:0;padding-right:251px;text-align:right;font-weight:700;font-size:26px;color:#74706B;z-index:9;direction:ltr}
 #handle:before{content:"";position:absolute;right:171px;top:50%;margin-top:-1.5px;width:46px;height:3px;border-radius:2px;background:var(--accent,#7C28E4)}
 section{position:absolute;inset:0;opacity:0}
 section.on{opacity:1}
@@ -51,13 +51,13 @@ section.on{opacity:1}
 .phone .av i{position:absolute;left:18px;top:14px;width:24px;height:32px;border-radius:12px;background:#7C28E4;opacity:.55}
 .row{position:absolute;left:26px;right:26px;height:104px;border-bottom:2px solid rgba(23,18,17,.10)}
 .row .n{position:absolute;right:104px;top:26px;font-weight:700;font-size:36px}
-.row .s{position:absolute;left:0;top:34px;font-size:24px;opacity:.40}
+.row .s{position:absolute;left:0;top:34px;font-size:24px;opacity:.62}
 .row .b{position:absolute;right:0;top:24px;width:56px;height:56px;border-radius:28px;background:#7C28E4;opacity:.18}
 .thread{position:absolute;left:26px;right:26px;top:170px;bottom:150px}
 .inbar{position:absolute;left:18px;right:18px;bottom:20px;height:104px}
 .inbar .field{position:absolute;left:96px;right:0;top:14px;height:76px;border-radius:38px;background:#F3ECE0;
   box-shadow:inset 0 0 0 2px rgba(23,18,17,.10)}
-.inbar .ph{position:absolute;right:32px;top:0;height:76px;display:flex;align-items:center;font-size:28px;opacity:.34}
+.inbar .ph{position:absolute;right:32px;top:0;height:76px;display:flex;align-items:center;font-size:28px;opacity:.62}
 .typing{position:absolute;right:26px;display:flex;gap:10px;padding:16px 20px;border-radius:22px;background:#F1E7D8}
 .typing i{width:14px;height:14px;border-radius:7px;background:#B8A992;display:block}
 .typed{position:absolute;right:32px;top:0;height:76px;display:flex;align-items:center;gap:3px;font-weight:700;font-size:28px;line-height:1.4;color:#171211;text-shadow:none;letter-spacing:0}
@@ -207,7 +207,7 @@ window.setTime = function(t){
       if (tx) tx.textContent = txt.slice(0, n);
       // the placeholder belongs to an empty field: it goes on the first letter and comes back only when the field is empty
       const fld = el.parentElement, ph = fld ? fld.querySelector('.ph') : null;
-      if (ph) ph.style.opacity = (n > 0 ? '0' : '0.34');
+      if (ph) ph.style.opacity = (n > 0 ? '0' : '0.62');
       const cur = el.querySelector('.cur');
       if (cur) {
         const on = u < send && Math.floor(t * 3.4) % 2 === 0;
