@@ -89,6 +89,10 @@ const THUMB=box(el('el thumb',stage),0,0,118,118);
 const ZERO=el('el n3',stage,'<span style="display:inline-block;padding:6px 22px;border-radius:16px;background:rgba(23,18,17,.08)">٠٪</span>');
 const CARD_A=box(el('el card',stage,'<div class="n3">٨ ثواني</div>'),0,0,340,190);
 const CARD_B=box(el('el card',stage,'<div class="n3">٩ ثواني</div>'),0,0,340,190);
+// The number 100 set in this face: its zero is a square dot, and at 104 px beside a percent sign whose dots are the same
+// size the readout stopped reading as a number and read as boxes. The digits are the face's own and stay at full size;
+// the percent is a unit, so it is set as one - smaller, raised - and stops competing with the zeros.
+const PCT='١٠٠٪';
 const READ=el('el n2',stage,'٠');
 const SLOT1=box(el('el card',stage,''),0,0,600,140);
 const SLOT2=box(el('el card',stage,''),0,0,600,210);
@@ -114,7 +118,7 @@ const WHAT=el('el mid',stage,'اللي ظهر');
 const TRIALS=[];for(let i=0;i<7;i++){TRIALS.push(el('el',stage,'<div style="width:700px;height:52px;border-radius:14px;background:rgba(23,18,17,.12);overflow:hidden"><b style="display:block;height:100%;width:0;background:#7C28E4"></b></div>'));}
 const BORE=el('el',stage,'<div style="width:150px;height:470px;border-radius:20px;background:rgba(23,18,17,.10);position:relative;overflow:hidden"><b style="position:absolute;bottom:0;left:0;width:100%;height:0;background:#C8452F;display:block"></b></div>');
 const BORELAB=el('el sml',stage,'ملل');
-const CHECK=el('el',stage,'<div style="position:relative;width:260px;height:260px"><b style="position:absolute;left:44px;top:118px;width:96px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(45deg);display:block"></b><b style="position:absolute;left:104px;top:96px;width:150px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(-45deg);display:block"></b></div>');
+const CHECK=el('el',stage,'<svg viewBox="0 0 24 24" width="230" height="230" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink);display:block"><path d="M20 6 9 17l-5-5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>');
 const ALL=[THUMB,ZERO,CARD_A,CARD_B,READ,CH1,CH2,CH3,CONN,NAT,NATL,COUNT,STAMP,AX1,AX2,V1,V2,ZLINE,BORE,BORELAB,CHECK,YEAR,CITE,STUDY,N497,TIME,WHAT,SLOT1,SLOT2,SLOT3];
 
 function hideAll(){
@@ -247,17 +251,19 @@ R.finish=(t,b)=>{                                  // the turn: the capacity is 
     show(T2.w,1); put(T2.w, 0, 60, 1, 0.22); T2.f.style.width='140px';
     show(T3.w,1); put(T3.w, 0, 150, 1, 0.22); T3.f.style.width='90px';
   }
-  show(READ,1); READ.textContent=(sh===36 && t>b.t1-0.15)?'١٠٠٪':''; put(READ, 250, 400, 1, sh===36?1:0);
+  show(READ,1); READ.innerHTML=(sh===36 && t>b.t1-0.15)?PCT:''; put(READ, 250, 400, 1, sh===36?1:0);
 };
 
 R.done=(t,b)=>{                                    // the only instruction
   const p=seg(t,b.g0,b.g1);
   show(T1.w,1); put(T1.w, 0, 300+Math.sin(p*Math.PI*2)*2.5, 1, 1); T1.f.style.width='700px';
   show(CHECK,1); const draw=ease(seg(p,0.04,0.5));
-  const bars=CHECK.querySelectorAll('b');
-  bars.forEach((b,i)=>{b.style.transform='rotate('+(i? -45:45)+'deg) scaleX('+Math.max(0.001,draw*(i?1:0.85))+')';});
+  // the library's own check, drawn the way the library drew it: one path, stroked in the film's ink, and the moment is
+  // the stroke arriving rather than a colour invented for it (the hand-drawn bars were a green no other frame uses)
+  const cpath=CHECK.querySelector('path');
+  cpath.setAttribute('stroke-dashoffset', String(Math.max(0.001, 1-draw)));
   put(CHECK, 240, 10, 1, 1);
-  show(READ,1); READ.textContent='١٠٠٪'; put(READ, 240, 380, 1, 0.9);
+  show(READ,1); READ.innerHTML=PCT; put(READ, 240, 380, 1, 0.9);
 };
 
 function setTime(t){

@@ -1,7 +1,17 @@
 # Sources
 
-This film has no image assets. Everything on screen is drawn in CSS by `mk_full.py` - the sheet, the feed's cards, the
-track, the grid, the cards, the check - and no photograph, screenshot or generated image is used anywhere in it.
+The film has one image asset, the check, and it is vendored. Everything else on screen is drawn in CSS by `mk_full.py` -
+the sheet, the feed's cards, the track, the grid, the cards - and no photograph, screenshot or generated image is used
+anywhere in it.
+
+| asset | what | source | licence | native size |
+| --- | --- | --- | --- | --- |
+| `icons/check.svg` | icon (Lucide `check`) | https://lucide.dev/icons/check | ISC, Lucide Icons, licence text vendored at `icons/LICENSE-lucide.txt` | 24x24 viewBox, vector |
+
+The check was hand-drawn as two rotated bars until 21 December 2026. That broke the style lock's own rule - an icon is a
+vendored file, never assembled by hand - and it was a green no other frame uses. It is now the library's own `check`,
+drawn as the library drew it, stroked in the film's ink, with the moment carried by the settle instead of by a colour
+that had to be invented for it.
 
 ## The typeface
 
