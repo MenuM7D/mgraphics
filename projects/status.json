@@ -55,6 +55,18 @@
   "wa_tg_senses": {
    "status": "current",
    "reason": "the standalone four-sentence object test, built from scratch on the new take with its own mix (mk_senses.py + mix.py); it is the film the style is judged on next, so the film gates should measure it."
+  },
+  "brainrot": {
+   "status": "current",
+   "reason": "film 3, the third film and the test of whether the style and the gates generalise: one subject, the feed, built by mk_full.py from a timing file, with its picture and its voice measured against the same gates as the films before it"
+  },
+  "wa_tg_full": {
+   "status": "archived",
+   "reason": "a working build carried in by the film-3 merge: film.html, mk_full.py, mix.py and a build folder, with no mk.py and no declared sources. The film that shipped lives in projects/brainrot, which is the project declared current; this one stays as the record of the full-length build it came from and is not measured."
+  },
+  "wa_tg_sketch2": {
+   "status": "archived",
+   "reason": "a sketch carried in by the film-3 merge: alignment reports, a build folder and notes, no mk.py and no declared sources, and the film that shipped is projects/brainrot. Kept as the record of the sketch it is and not measured."
   }
  }
 }
