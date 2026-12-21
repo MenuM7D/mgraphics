@@ -45,3 +45,18 @@
 - Then: gates/preflight.py --project $PWD/projects/brainrot (all green, no override), tools/review_frames.py
   --project projects/brainrot --render, zip to /downloads, deliver with specs + verbatim gate lines + the note that
   the film is 72.01 s because the line-8 re-take added 2.17 s.
+
+## Preflight on the encoded film (12:27) — five reds, all real
+1. visual-density FAIL: at threshold 1.70 the film moves 0.47 frames/s against the reference's 0.86, static 95.3%,
+   longest silence 4.80 s. The shots are too long for what moves inside them: line 3 (7-10), line 5 (13-15) and line 7
+   (19-22) hold one object while the voice talks. This is the motion pass, and it is the one that decides the film.
+2. coverage FAIL on 9 samples between 13.0 and 22.0 s at 0.140-0.149 against the 0.150 floor: the same stretch, the
+   same cause. More picture in the band and more motion are the same fix.
+3. cue-offset FAIL, 74 problems "no rendered stem": build/stems/cue_NN.wav was never written, so sync_gate has nothing
+   to measure either. mix.py ended without its report - it needs a clean run and a check that the stems exist.
+4. variety FAIL, 9 problems: a tick sample takes 4 cues where the ceiling is 3. Re-plan with a different palette seed
+   or spread the families.
+5. manifest FAIL: the gate does not find the font paths my SOURCES.md table names. Read gates/manifest_gate.py to see
+   what shape it expects (film 2's manifest.json may be the real input, not SOURCES.md).
+Encode is verified: 4320 frames / 72.000 s, no irregular pts, frames either side of all three concat joins match their
+source at 44.4-45.5 dB, audio has no silent window at any join.
