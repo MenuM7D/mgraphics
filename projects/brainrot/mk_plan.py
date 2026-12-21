@@ -43,7 +43,7 @@ json.dump(caps, open(os.path.join(P, "caption_chunks.json"), "w", encoding="utf-
 
 # the shots whose object carries over from the previous shot instead of arriving: a grid that keeps filling, a card
 # that stays while the next line is spoken
-CONTINUES = {10, 11, 12, 16, 17, 18, 19, 21, 22, 24, 25, 26, 27, 28, 30, 31, 33, 35, 38}
+CONTINUES = {10, 11, 12, 14, 15, 17, 18, 19, 20, 22, 23, 25, 26, 27, 28, 29, 31, 32, 34, 36, 39}
 FAMILY = {"appears": "swish", "state_swap": "crack", "caption_advance": "tick"}
 motions = []
 for b in beats:
@@ -54,9 +54,9 @@ for c in caps:
 
 # the bar returning to zero: the renderer resets it every 1/0.85 s inside the reset groups, so the cues are the same
 # arithmetic the picture uses, not a second guess at the rhythm
-R32 = next(b for b in beats if b["beat"] == 32)
-R33 = next(b for b in beats if b["beat"] == 33)
-R36 = next(b for b in beats if b["beat"] == 36)
+R32 = next(b for b in beats if b["beat"] == 33)
+R33 = next(b for b in beats if b["beat"] == 34)
+R36 = next(b for b in beats if b["beat"] == 37)
 for lo, hi in ((R32["t0"], R33["t1"]), (R36["t0"], R36["t1"])):
     k = 1
     while k / 0.85 < hi - lo:

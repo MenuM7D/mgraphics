@@ -21,26 +21,51 @@ FILM_END = cuts["film_end"]
 # headline per shot: short, drawn at the top. Every word here is a word of his script, which is what the
 # script-match gate checks (word by word, not as a phrase).
 HL = {
-    1: "جملة كل يوم", 2: "التيك توك بوّظ مخك", 3: "ومبقيتش تكمّل",
-    4: "الرقم اللي بيستدلوا بيه", 5: "٨ ثواني", 6: "أقل من سمكة ذهبية",
-    7: "الرقم ده مش من بحث", 8: "BBC رجّعت السلسلة", 9: "لتقرير Microsoft Canada",
-    10: "سنة ٢٠١٥", 11: "والتقرير نفسه", 12: "Statistic Brain",
-    13: "Nature، مايو ٢٠٢٦", 14: "القدرة مش بتقل",
-    15: "وأكبر مراجعة", 16: "Psychological Bulletin ٢٠٢٥", 17: "٧١ دراسة", 18: "و٩٨ ألف واحد",
-    19: "ارتباط بالاكتئاب والقلق",
-    20: "١٤ دراسة بس", 21: "كلها في الصين", 22: "ارتباط مش سببية",
-    23: "٢٠٢٦ دراسة", 24: "٤٩٧ واحد", 25: "بوقت استخدام من الجهاز", 26: "مفيش علاقة بالانتباه",
-    27: "اللي ظهر", 28: "اللي بيتفرج أكتر فاكر أقل",
-    29: "يبقى إيه اللي بيحصل؟", 30: "تجربة JEP ٢٠٢٤", 31: "٧ تجارب و١٢٠٠ واحد",
-    32: "بيحس بملل أكتر", 33: "مش أقل",
-    34: "مخك مش متعفّن", 35: "اللي بيتكسّر إنك تخلّص", 36: "بتسحب وتسيب قبل الآخر",
-    37: "جرّب مرة واحدة", 38: "سيب الفيديو يخلّص",
+    1: "جملة كل يوم",
+    2: "التيك توك بوّظ مخك",
+    3: "ومبقيتش تكمّل",
+    4: "الرقم اللي بيستدلوا بيه",
+    5: "٨ ثواني",
+    6: "أقل من سمكة ذهبية",
+    7: "الرقم ده مش من بحث",
+    8: "BBC رجّعت السلسلة",
+    9: "لتقرير Microsoft Canada",
+    10: "سنة ٢٠١٥",
+    11: "والتقرير نفسه",
+    12: "التقرير مش بحث",
+    13: "Nature، مايو ٢٠٢٦",
+    14: "القدرة نفسها",
+    15: "مش بتقل",
+    16: "وأكبر مراجعة",
+    17: "Psychological Bulletin ٢٠٢٥",
+    18: "٧١ دراسة",
+    19: "و٩٨ ألف واحد",
+    20: "ارتباط بالاكتئاب والقلق",
+    21: "١٤ دراسة بس",
+    22: "كلها في الصين",
+    23: "ارتباط مش سببية",
+    24: "٢٠٢٦ دراسة",
+    25: "٤٩٧ واحد",
+    26: "بوقت استخدام من الجهاز",
+    27: "مفيش علاقة بالانتباه",
+    28: "اللي ظهر",
+    29: "اللي بيتفرج أكتر فاكر أقل",
+    30: "يبقى إيه اللي بيحصل؟",
+    31: "تجربة JEP ٢٠٢٤",
+    32: "٧ تجارب و١٢٠٠ واحد",
+    33: "بيحس بملل أكتر",
+    34: "مش أقل",
+    35: "مخك مش متعفّن",
+    36: "اللي بيتكسّر إنك تخلّص",
+    37: "بتسحب وتسيب قبل الآخر",
+    38: "جرّب مرة واحدة",
+    39: "سيب الفيديو يخلّص",
 }
 
 GROUPS = [("claim", [1, 2, 3]), ("num", [4, 5, 6]), ("chain", [7, 8, 9, 10, 11, 12]),
-          ("nature", [13, 14]), ("grid", [15, 16, 17, 18, 19]), ("grid14", [20, 21, 22]),
-          ("rows", [23, 24, 25, 26, 27, 28]), ("trials", [29, 30, 31]), ("reset", [32, 33]),
-          ("finish", [34, 35]), ("swipe", [36]), ("done", [37, 38])]
+          ("nature", [13, 14, 15]), ("grid", [16, 17, 18, 19, 20]), ("grid14", [21, 22, 23]),
+          ("rows", [24, 25, 26, 27, 28, 29]), ("trials", [30, 31, 32]), ("reset", [33, 34]),
+          ("finish", [35, 36]), ("swipe", [37]), ("done", [38, 39])]
 T0 = {b["beat"]: b["t0"] for b in cuts["beats"]}
 T1 = {b["beat"]: b["t1"] for b in cuts["beats"]}
 REND, SPAN = {}, {}
@@ -100,7 +125,7 @@ body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smooth
 .track{height:26px;border-radius:13px;background:rgba(23,18,17,.12);overflow:hidden}
 .track b{display:block;height:100%;border-radius:13px;background:var(--accent);float:right;width:0}
 .thumb{width:118px;height:118px;border-radius:50%;background:rgba(23,18,17,.90)}
-.card{row-gap:10px;border-radius:26px;background:#fff;box-shadow:0 12px 34px rgba(23,18,17,.11),0 0 0 2px rgba(23,18,17,.07);
+.card{row-gap:10px;border-radius:26px;background:#E8DED1;box-shadow:0 12px 34px rgba(23,18,17,.13),0 0 0 2px rgba(23,18,17,.16);
       display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 .n1{font-weight:900;font-size:200px;line-height:1.25;letter-spacing:-2px}
 .n2{font-weight:900;font-size:104px;line-height:1.3}
@@ -162,9 +187,12 @@ const ZERO=el('el n3',stage,'<span style="display:inline-block;padding:6px 22px;
 const CARD_A=box(el('el card',stage,'<div class="n3">٨ ثواني</div>'),0,0,340,190);
 const CARD_B=box(el('el card',stage,'<div class="n3">٩ ثواني</div>'),0,0,340,190);
 const READ=el('el n2',stage,'٠');
-const CH1=box(el('el card',stage,'<div class="mid">BBC</div>'),0,0,700,140);
-const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,700,240);
-const CH3=box(el('el card',stage,'<div class="mid">Statistic Brain</div>'),0,0,700,140);
+const SLOT1=box(el('el card',stage,''),0,0,600,140);
+const SLOT2=box(el('el card',stage,''),0,0,600,210);
+const SLOT3=box(el('el card',stage,''),0,0,600,140);
+const CH1=box(el('el card',stage,'<div class="mid">BBC</div>'),0,0,600,140);
+const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,600,210);
+const CH3=box(el('el card',stage,'<div class="mid">Statistic Brain</div>'),0,0,600,140);
 const CONN=el('el',stage,'<div style="width:7px;height:0;border-radius:4px;background:#7C28E4"></div>');
 const NAT=box(el('el card',stage,'<div class="n3">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,700,380);
 const NATL=el('el mid',stage,'');
@@ -184,7 +212,7 @@ const TRIALS=[];for(let i=0;i<7;i++){TRIALS.push(el('el',stage,'<div style="widt
 const BORE=el('el',stage,'<div style="width:150px;height:470px;border-radius:20px;background:rgba(23,18,17,.10);position:relative;overflow:hidden"><b style="position:absolute;bottom:0;left:0;width:100%;height:0;background:#C8452F;display:block"></b></div>');
 const BORELAB=el('el sml',stage,'ملل');
 const CHECK=el('el',stage,'<div style="position:relative;width:260px;height:260px"><b style="position:absolute;left:44px;top:118px;width:96px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(45deg);display:block"></b><b style="position:absolute;left:104px;top:96px;width:150px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(-45deg);display:block"></b></div>');
-const ALL=[THUMB,ZERO,CARD_A,CARD_B,READ,CH1,CH2,CH3,CONN,NAT,NATL,COUNT,STAMP,AX1,AX2,V1,V2,ZLINE,BORE,BORELAB,CHECK,YEAR,CITE,STUDY,N497,TIME,WHAT];
+const ALL=[THUMB,ZERO,CARD_A,CARD_B,READ,CH1,CH2,CH3,CONN,NAT,NATL,COUNT,STAMP,AX1,AX2,V1,V2,ZLINE,BORE,BORELAB,CHECK,YEAR,CITE,STUDY,N497,TIME,WHAT,SLOT1,SLOT2,SLOT3];
 
 function hideAll(){
   [T1,T2,T3].forEach(o=>{o.w.style.opacity=0;o.f.style.width='0px';});
@@ -212,16 +240,20 @@ R.num=(t,b)=>{                                     // the number, and the fish i
 };
 R.chain=(t,b)=>{                                   // the chain of re-quotes: one card per cut, the line drawn on the words
   const p=seg(t,b.t0,b.t1), sh=b.shot;
-  show(CONN,1); put(CONN, 330, 140, 1, 1);
-  CONN.firstChild.style.height=(sh>=11 ? 260*ease(seg(t,b.g0,b.g1)) : 0)+'px';
+  // the chain's three places exist before the names do: empty cards on the first cut, filled one per cut after it
+  const slot=(e,y)=>{ show(e, sh<=8 ? 1 : 0); put(e, 0, y, 1, sh===7 ? 1 : Math.max(0, 1-(t-b.t0)*2)); };
+  slot(SLOT1,-70); slot(SLOT2,100); slot(SLOT3,330);
+  // no connector line: a bar beside three cards has to be explained, and the cards arriving in order already say
+  // which one led to which. The chain is the order, not a stroke.
+  show(CONN,0);
   const first=[8,9,12];
   const vis=(i)=> sh>=first[i] ? 1 : 0;
   const pop=(i)=> sh>first[i] ? 1 : ease(seg(t,b.t0,b.t1));
   show(CH1,vis(0)); show(CH2,vis(1)); show(CH3,vis(2));
   const slide=(i)=>{ const first=[8,9,12][i]; return sh>first?0:lerp(240,0,ease(seg(t,b.t0,b.t1))); };
-  put(CH1, slide(0), 0, 1, vis(0));
-  put(CH2, slide(1), 180, 1, vis(1));
-  put(CH3, slide(2), 400, 1, vis(2));
+  put(CH1, slide(0), -70, 1, vis(0));
+  put(CH2, slide(1), 100, 1, vis(1));
+  put(CH3, slide(2), 330, 1, vis(2));
   const yr=CH2.querySelector('.sml');            // the year line in the Microsoft card is the state for shot 10
   if(yr){ yr.style.color = sh>=10 ? '#171211' : '#74706B';
           yr.style.transform='translateY('+(sh>10?0:lerp(10,0,ease(seg(t,b.t0,b.t1))))+'px)'; }
@@ -297,13 +329,21 @@ R.reset=(t,b)=>{                                   // a bar that returns to zero
   BORE.querySelector('b').style.height=(Math.round(q*7)/7*470)+'px';
   show(BORELAB,1); put(BORELAB, 550, 500, 1, 1);
 };
-R.finish=(t,b)=>{                                  // the turn: one of them finishes
-  const p=seg(t,b.g0,b.g1), q=ease(p);
-  show(T2.w,1); put(T2.w, 0, 120, 1, 0.30);
-  show(T3.w,1); put(T3.w, 0, 210, 1, 0.30);
-  show(T1.w,1); put(T1.w, 0, 320, 1, 1); T1.f.style.width=(700*Math.min(1,q*1.02))+'px';
-  show(READ,1); READ.textContent=q>0.94?'١٠٠٪':ar(Math.round(q*100)); put(READ, 250, 380, 1, 1);
+R.finish=(t,b)=>{                                  // the turn: the capacity is not what breaks, finishing is
+  const sh=b.shot;
+  show(T1.w,1); put(T1.w, 0, 300, 1, 1);
+  if(sh===35){                                     // nothing accumulates: the fill rises and drains, twice
+    const pulse=Math.abs(Math.sin((t-b.t0)/Math.max(0.2,(b.t1-b.t0))*Math.PI*2));
+    T1.f.style.width=(700*0.14*pulse)+'px';
+    show(T2.w,0); show(T3.w,0);
+  } else {                                         // and then one of them finishes
+    T1.f.style.width=(700*Math.min(1,ease(seg(t,b.t0,b.t1))*1.02))+'px';
+    show(T2.w,1); put(T2.w, 0, 60, 1, 0.22); T2.f.style.width='140px';
+    show(T3.w,1); put(T3.w, 0, 150, 1, 0.22); T3.f.style.width='90px';
+  }
+  show(READ,1); READ.textContent=(sh===36 && t>b.t1-0.15)?'١٠٠٪':''; put(READ, 250, 400, 1, sh===36?1:0);
 };
+
 R.done=(t,b)=>{                                    // the only instruction
   const p=seg(t,b.g0,b.g1);
   show(T1.w,1); put(T1.w, 0, 300+Math.sin(p*Math.PI*2)*2.5, 1, 1); T1.f.style.width='700px';
