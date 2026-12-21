@@ -166,12 +166,12 @@ R.grid14=(t,b)=>{                                  // what that review actually 
 R.rows=(t,b)=>{                                    // the study that measured the phone
   const p=seg(t,b.g0,b.g1), q=ease(p);
   show(ZLINE,1); put(ZLINE, 0, 290, 1, 1);
-  show(AX1,1); show(V1,1); show(AX2,1); show(V2,1);
-  put(AX1, 360, 70, 1, 1); put(V1, 30, 50, 1, 1);
+  show(AX1,1); show(AX2,1); show(V2,1);          // the attention row's value IS the empty line: zero fill, no glyph
+  put(AX1, 360, 70, 1, 1);
   put(AX2, 340, 330, 1, 1);
   put(V2, 20, 320+lerp(-150,0,q), 1, 1);
   const grey=q>0.45?'#74706B':'#171211';
-  V1.style.color=grey; AX1.style.color=grey;
+  AX1.style.color=grey;
 };
 R.trials=(t,b)=>{                                  // the experiment: seven trials, twelve hundred people
   const p=seg(t,b.g0,b.g1), q=ease(p);
