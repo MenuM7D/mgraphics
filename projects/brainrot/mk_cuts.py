@@ -1,0 +1,76 @@
+"""The cut table for film 3, from the take's own word times: one shot per clause, each cut on its clause's first word.
+
+A shot here is a caption chunk, not a script line. The ten script lines carry 30 shots between them; a line's object
+persists across its own shots and the motion inside the line is what moves the shot on. Nothing is cut on a guess:
+every cut is the first word of its clause in the take.
+"""
+import json
+
+P = 'projects/brainrot'
+A = json.load(open(P + '/alignment.json', encoding='utf-8'))
+words = [w for ln in A['lines'] for w in ln['words']]
+dur = A['voice_dur']
+
+# (shot, script line, caption text, the shot's first word). The caption text is a contiguous run of script.txt.
+SHOTS = [
+    (1,  1, 'فيه جملة بتتقال كل يوم', 'فيه'),
+    (2,  1, 'التيك توك بوّظ مخك', 'التيك'),
+    (3,  1, 'ومبقيتش تقدر تكمّل فيديو طويل', 'ومبقيتش'),
+    (4,  2, 'والرقم اللي بيستدلوا بيه', 'والرقم'),
+    (5,  2, 'مدى انتباهك بقى ٨ ثواني', 'مدى'),
+    (6,  2, 'أقل من سمكة ذهبية', 'أقل'),
+    (7,  3, 'الرقم ده مش من بحث', 'الرقم'),
+    (8,  3, 'BBC رجّعت السلسلة لتقرير Microsoft Canada سنة ٢٠١٥', 'BBC'),
+    (9,  3, 'والتقرير نفسه ناقل عن Statistic Brain', 'والتقرير'),
+    (10, 4, 'وفي Nature في مايو ٢٠٢٦', 'وفي'),
+    (11, 4, 'القدرة نفسها على الانتباه مش بتقل', 'القدرة'),
+    (12, 5, 'وأكبر مراجعة، Psychological Bulletin ٢٠٢٥', 'وأكبر'),
+    (13, 5, '٧١ دراسة و٩٨ ألف واحد', '٧١'),
+    (14, 5, 'لقوا ارتباط بالاكتئاب والقلق', 'لقوا'),
+    (15, 6, 'بس جزء الانتباه كان ١٤ دراسة بس', 'بس'),
+    (16, 6, 'كلها في الصين، وأغلبها بيقيس الإدمان', 'كلها'),
+    (17, 6, 'وارتباط مش سببية', 'وارتباط'),
+    (18, 7, 'وفي ٢٠٢٦ دراسة على ٤٩٧ واحد', 'وفي'),
+    (19, 7, 'بوقت استخدام من الجهاز', 'بوقت'),
+    (20, 7, 'مفيش علاقة بالانتباه', 'مفيش'),
+    (21, 7, 'اللي ظهر: اللي بيتفرج أكتر فاكر أقل', 'اللي'),
+    (22, 8, 'يبقى إيه اللي بيحصل؟', 'يبقى'),
+    (23, 8, 'تجربة JEP ٢٠٢٤، ٧ تجارب و١٢٠٠ واحد', 'تجربة'),
+    (24, 8, 'اللي بيتنقل بين الفيديوهات بيحس بملل أكتر', 'اللي'),
+    (25, 8, 'مش أقل', 'مش'),
+    (26, 9, 'مخك مش متعفّن', 'مخك'),
+    (27, 9, 'اللي بيتكسّر إنك تخلّص', 'اللي'),
+    (28, 9, 'بتسحب، اللي قدامك يبان ممل، وتسيب قبل الآخر', 'بتسحب'),
+    (29, 10, 'جرّب مرة واحدة', 'جرّب'),
+    (30, 10, 'سيب الفيديو يخلّص من غير ما تلمس الشاشة', 'سيب'),
+]
+
+# the k-th shot starts at the next occurrence of its head word after the previous shot's head
+heads = []
+start = 0
+for n, line, text, head in SHOTS:
+    for i in range(start, len(words)):
+        if words[i]['w'] == head:
+            heads.append((n, line, text, i, words[i]['s']))
+            start = i + 1
+            break
+    else:
+        raise SystemExit('shot %d: head %r not found in the aligned words after index %d' % (n, head, start))
+
+TAIL = 1.0
+end = round(words[-1]['e'] + TAIL, 2)
+rows = []
+for k, (n, line, text, i, t0) in enumerate(heads):
+    t1 = heads[k + 1][4] if k + 1 < len(heads) else end
+    j = heads[k + 1][3] if k + 1 < len(heads) else len(words)
+    rows.append({'beat': n, 'line': line, 't0': round(t0, 2), 't1': round(t1, 2), 'dur': round(t1 - t0, 2),
+                 'text': text, 'words': [w['w'] for w in words[i:j]]})
+
+print('film %.2f s (last word ends %.2f, tail %.2f), %d shots' % (end, words[-1]['e'], TAIL, len(rows)))
+print('shot line  t0     t1     dur   words')
+for r in rows:
+    print('%4d %4d  %5.2f  %5.2f  %5.2f  %2d  %s' % (r['beat'], r['line'], r['t0'], r['t1'], r['dur'],
+                                                     len(r['words']), r['text']))
+json.dump({'film_end': end, 'voice_dur': dur, 'beats': rows, 'words': words},
+          open(P + '/cut_table.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print('wrote %s/cut_table.json' % P)
