@@ -439,9 +439,15 @@ is the traditional dot and it reads correctly; at 104 px it has no numeral shape
    character exist in a face I declared". It cannot answer "is this character the right shape at this size", and it
    says so in its own output rather than implying otherwise. The second question is answered by looking at the
    rendered string, which is what caught this.
-4. **One numeral face per film.** Film 3 set the six elements that are numerals and nothing else - the counters, the
-   readouts, the year, the axis values - in IBM Plex Sans Arabic 700, and left every word, caption, chip and handle in
-   Noto Kufi. Two numeral styles in one film is worse than one wrong one.
+4. **The boundary is the size, not the element.** Display numerals - the number that IS the message - take the display
+   face. Every number at text size takes the text face, because at text size a square zero reads in context and is the
+   same numeral the captions have been showing all film, and at display size it stops being a numeral at all. Film 3:
+   the two 104 px numbers and the closing readout are in IBM Plex Sans Arabic 700; the 64 px badge, the year, the 497
+   and the axis value are in Noto Kufi. The badge was moved to the display face and put back - at 64 px a badge matching
+   the display face matched nothing else on screen, while a badge matching the captions looked like part of the film.
+   A second lesson from the same badge: a lone Arabic-Indic zero has no numeral shape in any face. Two zeros and a bar
+   make a number; one zero is a dot in the display face and a square in the text face, at every size. A number that has
+   to stand alone needs context - a neighbour, a bar, a unit - and no face supplies it.
 
 ### Two failure modes the next film will meet (locked 2026-12-21)
 
