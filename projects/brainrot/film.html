@@ -185,7 +185,12 @@ R.grid=(t,b)=>{                                    // 71 studies: the frame, the
     let o=0, cls='el cell';
     if(sh===15) o=0.18*ease(seg(t,b.t0,b.t1));
     else if(sh===16) o=0.18;
-    else if(sh===17) o=lerp(0.18,0.55,ease(seg(t,b.t0,b.t1)));
+    // beat 17: the citation stands behind the number, so the studies take their places behind it - every cell travels
+    // from a slightly scattered position into its slot, once, as the citation lands. Before this the beat only
+    // brightened, which read as a held picture because nothing on it moved.
+    else if(sh===17){ const q=ease(seg(t,b.t0,b.t1));
+      box(c, col*58+(i%7-3)*9*(1-q), lerp(40,0,q)+row*68+(i%5-2)*7*(1-q), 52, 52);
+      cls+=' on'; o=lerp(0.18,0.55,q); c.className=cls; show(c,o); return; }
     else if(sh===18){ const lit=(i/71)<ease(seg(t,b.g0+0.9,b.g1-0.2)); cls+=(lit?' on':''); o=lit?1:0.55; }
     // Beats 19-20 argue that seventy-one studies and ninety-eight thousand people come down to one finding: the
     // association holds across all of it. So the field gathers into the number - every cell travels to the count and
