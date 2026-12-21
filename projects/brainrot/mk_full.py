@@ -172,12 +172,12 @@ const CELLS=[];for(let i=0;i<71;i++){CELLS.push(el('el cell',stage));}
 const COUNT=el('el n2',stage,'٠');
 const STAMP=el('el mid',stage,'ارتباط ≠ سببية');
 const AX1=el('el rowlab',stage,'انتباه'), V1=el('el n2',stage,'٠');
-const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el n2',stage,'−0.15');
+const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el n3',stage,'−0.15');
 const ZLINE=el('el track',stage);box(ZLINE,0,0,700,8);
 const YEAR=el('el n3',stage,'٢٠١٥');
 const CITE=el('el sml',stage,'Psychological Bulletin ٢٠٢٥');
-const STUDY=box(el('el card',stage,'<div class="mid">٢٠٢٦ دراسة</div>'),0,0,700,150);
-const N497=el('el n2',stage,'٠');
+const STUDY=el('el mid',stage,'٢٠٢٦ دراسة');
+const N497=el('el n3',stage,'٠');
 const TIME=el('el sml',stage,'بوقت استخدام من الجهاز');
 const WHAT=el('el mid',stage,'اللي ظهر');
 const TRIALS=[];for(let i=0;i<7;i++){TRIALS.push(el('el',stage,'<div style="width:700px;height:52px;border-radius:14px;background:rgba(23,18,17,.12);overflow:hidden"><b style="display:block;height:100%;width:0;background:#7C28E4"></b></div>'));}
@@ -222,9 +222,9 @@ R.chain=(t,b)=>{                                   // the chain of re-quotes: on
   put(CH1, slide(0), 0, 1, vis(0));
   put(CH2, slide(1), 180, 1, vis(1));
   put(CH3, slide(2), 400, 1, vis(2));
-  show(YEAR, sh>=10?1:0);
-  put(YEAR, 520, 240, sh>10?1:lerp(1.6,1,ease(seg(t,b.t0,b.t1))), sh>=10?1:0);
-  YEAR.style.transform+=' rotate('+(sh>10?0:lerp(-18,0,ease(seg(t,b.t0,b.t1))))+'deg)';
+  const yr=CH2.querySelector('.sml');            // the year line in the Microsoft card is the state for shot 10
+  if(yr){ yr.style.color = sh>=10 ? '#171211' : '#74706B';
+          yr.style.transform='translateY('+(sh>10?0:lerp(10,0,ease(seg(t,b.t0,b.t1))))+'px)'; }
 };
 
 R.nature=(t,b)=>{                                  // the science holds
@@ -237,48 +237,48 @@ R.nature=(t,b)=>{                                  // the science holds
 };
 R.grid=(t,b)=>{                                    // 71 studies: the frame, the citation, the count, then the fill
   const sh=b.shot;
-  CELLS.forEach((c,i)=>{const col=i%10, row=Math.floor(i/10);
-    box(c, 0+col*72, 0+row*72, 58, 58);
+  CELLS.forEach((c,i)=>{const col=i%12, row=Math.floor(i/12);
+    box(c, 0+col*58, 0+row*68, 52, 52);
     let o=0, cls='el cell';
     if(sh===15) o=0.18*ease(seg(t,b.t0,b.t1));
     else if(sh===16) o=0.18;
     else if(sh===17) o=lerp(0.18,0.55,ease(seg(t,b.t0,b.t1)));
     else if(sh===18){ const lit=(i/71)<ease(seg(t,b.g0+0.9,b.g1-0.2)); cls+=(lit?' on':''); o=lit?1:0.55; }
     else { const wave=(Math.sin((i*0.35) - (t-b.t0)*7)+1)/2; cls+=' on'; o=0.55+0.45*wave; }
-    const drift=lerp(70,0,ease(seg(t,b.t0,b.t1)));
-    box(c, 0+col*72, drift+row*72, 58, 58);
+    const drift=lerp(40,0,ease(seg(t,b.t0,b.t1)));
+    box(c, 0+col*58, drift+row*68, 52, 52);
     c.className=cls; show(c,o);});
   show(COUNT,1);
   COUNT.textContent = sh>=18 ? ar(lerp(0,98000, ease(seg(t,b.g0+0.9,b.g1-0.2)))) : (sh>=17 ? '٧١' : '');
-  put(COUNT, 80, 500+lerp(40,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
+  put(COUNT, 480, 455+lerp(30,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
   show(CITE, sh>=16?1:0);
-  put(CITE, 300, 500, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
+  put(CITE, 120, 460, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
 };
 
 R.grid14=(t,b)=>{                                  // what that review actually measured
   const p=seg(t,b.g0,b.g1), q=ease(p);
-  CELLS.forEach((c,i)=>{const col=i%10, row=Math.floor(i/10);
-    box(c, 0+col*72, 0+row*72, 58, 58);
+  CELLS.forEach((c,i)=>{const col=i%12, row=Math.floor(i/12);
+    box(c, 0+col*58, 0+row*68, 52, 52);
     const lit=(i%5===0)&&i<70;
     c.className='el cell'+(lit?' cn':''); show(c, lit?1:Math.max(0,0.9-q*1.3));});
   show(STAMP,1); put(STAMP, 90, 520, lerp(1.3,1,ease(seg(p,0.3,0.7))), seg(p,0.25,0.55));
 };
 R.rows=(t,b)=>{                                    // the study that measured the phone, one state per cut
   const sh=b.shot;
-  show(STUDY, sh>=23?1:0); put(STUDY, 20, lerp(-160,20, sh>23?1:ease(seg(t,b.t0,b.t1))), 1, sh>=23?1:0);
+  show(STUDY, sh>=23?1:0); put(STUDY, 20, lerp(-120,0, sh>23?1:ease(seg(t,b.t0,b.t1))), 1, sh>=23?1:0);
   show(N497, sh>=24?1:0);
   N497.textContent = ar(lerp(0,497, sh>24?1:ease(seg(t,b.t0,b.t1))));
-  put(N497, 40, 60, 1, sh>=24?1:0);
-  show(TIME, sh>=25?1:0); put(TIME, 40, 190, lerp(1.3,1,ease(seg(t,b.t0,b.t1))), sh>=25?1:0);
+  put(N497, 30, 70, 1, sh>=24?1:0);
+  show(TIME, sh>=25?1:0); put(TIME, 40, 200, lerp(1.3,1,ease(seg(t,b.t0,b.t1))), sh>=25?1:0);
   show(ZLINE, sh>=26?1:0);
   ZLINE.style.width = (700*(sh>26?1:ease(seg(t,b.t0,b.t1))))+'px';
-  put(ZLINE, 0, 300, 1, sh>=26?1:0);
-  show(AX1, sh>=26?1:0); put(AX1, 360, 330, 1, sh>=26?1:0);
+  put(ZLINE, 0, 290, 1, sh>=26?1:0);
+  show(AX1, sh>=26?1:0); put(AX1, 380, 310, 1, sh>=26?1:0);
   AX1.style.color = sh>26 ? '#74706B' : '#171211';
-  show(WHAT, sh>=27?1:0); put(WHAT, 20, 360, lerp(1.3,1,ease(seg(t,b.t0,b.t1))), sh>=27?1:0);
-  show(AX2, sh>=28?1:0); put(AX2, 340, 470, 1, sh>=28?1:0);
+  show(WHAT, sh>=27?1:0); put(WHAT, 20, 375, lerp(1.3,1,ease(seg(t,b.t0,b.t1))), sh>=27?1:0);
+  show(AX2, sh>=28?1:0); put(AX2, 380, 470, 1, sh>=28?1:0);
   show(V2, sh>=28?1:0);
-  put(V2, 20, 450+lerp(-140,0, sh>28?1:ease(seg(t,b.t0,b.t1))), 1, sh>=28?1:0);
+  put(V2, 20, 440+lerp(-90,0, sh>28?1:ease(seg(t,b.t0,b.t1))), 1, sh>=28?1:0);
 };
 
 R.trials=(t,b)=>{                                  // the experiment: seven trials, twelve hundred people

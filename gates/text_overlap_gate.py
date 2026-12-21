@@ -1,10 +1,20 @@
-"""GATE text-overlap: no two text layers may share a pixel.
+#!/usr/bin/env python3
+"""GATE text-overlap: no two visible texts occupy the same ink at the same instant, and no text sits on a surface.
 
-The owner caught this on the full-frame pilot: «إنه بيسمع ويتكلم ويشوف الفيديو» ran into the «رؤية» label and its
-sub-line. Two lines of type on one pixel is unreadable whatever the contrast, and it is measurable without an eye:
-every text box against every other text box, at several moments inside every beat.
+The owner caught this on the film 3 density clip (2026-12-21) three times in twenty-six seconds: «−0.15» drawn on top
+of another value, a citation lying across the grid it was describing, and a year chip alone in a card while the card
+stack ran past the frame. Containment checks a text against its own container and says nothing about a text crossing
+another text; every geometry gate we had passed that clip.
 
-    python3 gates/text_overlap_gate.py --project projects/wa_tg_v2
+What this measures, on the running page:
+  * every pair of text boxes that are both visible at the same sampled instant must not intersect, compared on the
+    ink rect (the glyphs), not on the CSS box, and with the effective opacity of each, so a faded element on its way
+    out is still counted while it is visible;
+  * text must not cross a surface the page declares with data-surface: the grid block, a card that carries content of
+    its own. A declared surface is a thing in the shot, and a citation printed over it is the same defect as a word
+    over a word.
+
+    python3 gates/text_overlap_gate.py --project projects/brainrot
 """
 import json
 import os
@@ -16,52 +26,87 @@ import _project
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = _project.path()
 FILM = "film.html"
-SAMPLES = 2
+VISIBLE = 0.12
+MIN_AREA = 24          # an intersection smaller than this is a rounding of two inks, not a collision
+_sf = os.path.join(PROJECT, "gates", "text_surfaces.json") if PROJECT else ""
+SURFACE_CLASSES = (json.load(open(_sf, encoding="utf-8")).get("classes", ["cell"])
+                   if _sf and os.path.exists(_sf) else ["cell"])
+
+
+def rects(t):
+    """Text ink rects and surface rects at one instant, measured on the running page.
+
+    A surface is declared by class in the project (gates/text_surfaces.json, default: the grid's cells). It is a thing
+    in the shot, so text printed over it is the same defect as a word over a word.
+    """
+    boxes = _layout.measure(PROJECT, FILM, t)
+    texts, surfaces = [], []
+    for b in boxes:
+        if b.get("op", 1) < VISIBLE:
+            continue
+        cls = (b.get("cls") or "")
+        if any(name in cls for name in SURFACE_CLASSES):
+            surfaces.append({"name": cls, "x": b["x"], "y": b["y"], "w": b["w"], "h": b["h"]})
+            continue
+        if not b.get("text") or not b.get("ink"):
+            continue
+        texts.append({"text": b["text"], "op": round(b["op"], 2), "ink": b["ink"], "path": b.get("path", "")})
+    return texts, surfaces
+
+
+def inter(a, b):
+    x = max(a["x"], b["x"])
+    y = max(a["y"], b["y"])
+    r = min(a["x"] + a["w"], b["x"] + b["w"])
+    bo = min(a["y"] + a["h"], b["y"] + b["h"])
+    if r <= x or bo <= y:
+        return 0
+    return (r - x) * (bo - y)
 
 
 def main():
-    tl = os.path.join(PROJECT, "build", "timeline.json")
-    if not os.path.exists(tl):
-        print("FAIL text-overlap: no build/timeline.json - the gate does not know where the beats are")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--project", default=None)
+    ap.add_argument("--times", default="", help="comma-separated times instead of the declared shots")
+    a = ap.parse_args()
+    decl = os.path.join(PROJECT, "gates", "declaration.json")
+    if a.times:
+        times = [float(x) for x in a.times.split(",") if x.strip()]
+    elif os.path.exists(decl):
+        shots = json.load(open(decl, encoding="utf-8")).get("shots") or []
+        times = [float(s["t0"]) + 0.75 * (float(s["t1"]) - float(s["t0"])) for s in shots]
+    else:
+        print("FAIL text-overlap: no gates/declaration.json and no --times - the gate does not know where to look")
         return 1
-    data = json.load(open(tl, encoding="utf-8"))
+
     fails, checked = [], 0
-    for i, (s, d) in enumerate(zip(data["starts"], data["durs"]), start=1):
-        for k in range(SAMPLES):
-            t = s + d * (0.15 + 0.70 * k / max(1, SAMPLES - 1))
-            boxes = [dict(b, **(b.get("ink") or {})) for b in _layout.measure(PROJECT, FILM, t)
-                     if b.get("text") and b["op"] > 0.12]
-            checked += len(boxes)
-            for a in range(len(boxes)):
-                for c in range(a + 1, len(boxes)):
-                    p, q = boxes[a], boxes[c]
-                    ox = min(p["x"] + p["w"], q["x"] + q["w"]) - max(p["x"], q["x"])
-                    oy = min(p["y"] + p["h"], q["y"] + q["h"]) - max(p["y"], q["y"])
-                    if ox <= 1 or oy <= 1:
-                        continue
-                    # one block measured twice, or a line box bleeding into the line above, is not an overlap:
-                    # a real one puts the centre of one ink box inside the other and covers a real share of it
-                    small = min(p["w"] * p["h"], q["w"] * q["h"])
-                    if ox * oy >= 0.5 * small:
-                        continue
-                    cx, cy = p["x"] + p["w"] / 2, p["y"] + p["h"] / 2
-                    inside = (q["x"] <= cx <= q["x"] + q["w"]) and (q["y"] <= cy <= q["y"] + q["h"])
-                    cx2, cy2 = q["x"] + q["w"] / 2, q["y"] + q["h"] / 2
-                    inside2 = (p["x"] <= cx2 <= p["x"] + p["w"]) and (p["y"] <= cy2 <= p["y"] + p["h"])
-                    if not (inside or inside2):
-                        continue
-                    if ox * oy >= 0.10 * small:
-                        fails.append("beat %d %.2fs: «%s» (%d,%d %dx%d) overlaps «%s» (%d,%d %dx%d) by %dx%d px"
-                                     % (i, t, p["text"][:26], p["x"], p["y"], p["w"], p["h"],
-                                        q["text"][:26], q["x"], q["y"], q["w"], q["h"], ox, oy))
+    for t in times:
+        texts, surfaces = rects(t)
+        checked += len(texts)
+        for i in range(len(texts)):
+            for j in range(i + 1, len(texts)):
+                area = inter(texts[i]["ink"], texts[j]["ink"])
+                if area > MIN_AREA:
+                    fails.append("%.2fs: «%s» and «%s» share %d px2 of ink"
+                                 % (t, texts[i]["text"], texts[j]["text"], area))
+        for s in surfaces:
+            for x in texts:
+                area = inter(x["ink"], s)
+                if area > MIN_AREA:
+                    fails.append("%.2fs: «%s» sits on the declared surface %r (%d px2)"
+                                 % (t, x["text"], s["name"], area))
     if checked == 0:
         print("FAIL text-overlap: measured no text at all - a pass over nothing is not a pass")
         return 1
-    for m in fails:
-        print("FAIL text-overlap: " + m)
     if fails:
+        print("FAIL text-overlap: %d collision(s) over %d text boxes at %d instant(s)"
+              % (len(fails), checked, len(times)))
+        for f in fails:
+            print("  - " + f)
         return 1
-    print("PASS text-overlap: %d text boxes over %d beats, no two share a pixel" % (checked, len(data["starts"])))
+    print("PASS text-overlap: %d text boxes over %d instant(s), no two texts share ink and none sits on a declared "
+          "surface" % (checked, len(times)))
     return 0
 
 
