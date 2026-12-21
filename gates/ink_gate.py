@@ -4,7 +4,17 @@
 A frame that shows one small chip in a big empty card reads as a primitive slide, and every geometry gate passes it.
 So this gate measures the thing the eye misses in numbers: the share of the scene band that is not the background.
 
-The floor is not invented here. It comes from the reference film the owner set as the bar
+WHAT THIS MEASURES, in its own words: coverage - the share of the scene band that is neither the page's own
+background nor a declared device surface (gates/surfaces.json). It answers "is there a picture here or is this an
+empty page" and nothing else.
+
+Until 21 Dec 2026 this gate measured contrast: the share of the band differing from the frame's dominant colour. On a
+film built around a phone that number was 0.089, because the phone's screen WAS the dominant colour, so a full screen
+read as empty page. It was measuring the palette, not the picture. The quantity is retired and its floor with it: a
+different quantity does not inherit a threshold. Contrast did not go away - it is gates/contrast_gate.py, which asks
+each text box for the colour actually behind it and applies WCAG.
+
+The reference numbers below are kept for context only; they were measured the old way and are NOT this floor.
 (gemini_transcribe_synced_v8-e9673836.mp4, measured at 2 fps over its 168 frames in the same band):
     median 0.336, p25 0.239, p10 0.090, min 0.017
 The floor is the reference's p10, so the emptiest tenth of the reference's own frames is the line a frame may not cross.
@@ -14,11 +24,13 @@ import numpy as np
 from PIL import Image
 
 REFERENCE = {"median": 0.336, "p25": 0.239, "p10": 0.090, "min": 0.017, "frames": 168}
-FLOOR = REFERENCE["p10"]
+# the style's own rule, declared: no shot is more than 85% empty page. Not inherited from the old contrast percentile.
+COVERAGE_FLOOR = 0.15
+FLOOR = COVERAGE_FLOOR
 # A beat's entry is not a steady frame: the reference's own beat starts read 0.013, 0.048, 0.149, 0.251, 0.275, 0.258
 # and 0.225 - the first frame of a cut is allowed to be emptier than the tenth percentile of the whole film, but no
 # emptier than the reference's emptiest entry. Anything later than ENTRY_WINDOW is held to the steady floor.
-ENTRY_FLOOR = 0.013
+ENTRY_FLOOR = 0.05
 ENTRY_WINDOW = 0.4
 BAND = (0.28, 0.70)          # the scene band: below the header, above the caption
 STEP = 0.5                   # seconds between measured frames
@@ -118,10 +130,10 @@ def main():
     if a.json:
         print(json.dumps(out, ensure_ascii=False))
     else:
-        print("ink: %d frames, median %.3f (reference %.3f), min %.3f, floor %.3f (reference p10)"
-              % (len(vals), out["median"], REFERENCE["median"], out["min"], FLOOR))
+        print("coverage: %d frames, median %.3f, min %.3f, floor %.3f (declared: no shot more than 85%% empty page)"
+              % (len(vals), out["median"], out["min"], FLOOR))
         for t, x in low[:12]:
-            print("FAIL ink: %.2fs uses %.3f of the scene band (floor %.3f%s)"
+            print("FAIL coverage: %.2fs covers %.3f of the scene band (floor %.3f%s)"
                   % (t, x, floor_at(t), ", a beat entry" if floor_at(t) == ENTRY_FLOOR else ""))
     return 0 if not low else 1
 

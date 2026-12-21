@@ -45,7 +45,7 @@ NEEDS = {
     "static_tint_gate.py":      {"all": ["build/timeline.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     # coverage reads the arrivals off the page and the sound off the film's own effects bus
     "sfx_coverage_gate.py":     {"all": ["film.html", "sound/sfx.wav"]},
-    "contrast_gate.py":      {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
+    "contrast_gate.py":      {"all": ["film.html"], "stage": "render", "browser": True},
     "defects_gate.py":       {"all": []},
     "deliverable_gate.py":   {"all": ["build/timeline.json"], "any": [["out/*.mp4"], ["*.mp4"]], "stage": "render"},
     "empty_region.py":       {"all": ["config.json", "build/timeline.json"], "any": [["out/*.mp4"]], "stage": "render"},

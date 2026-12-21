@@ -23,10 +23,18 @@ LARGE_PX, LARGE_BOLD_PX = 40, 28
 def main():
     import json
     tl = os.path.join(PROJECT, "build", "timeline.json")
-    if not os.path.exists(tl):
-        print("FAIL contrast: no build/timeline.json - the gate does not know where the beats are")
-        return 1
-    data = json.load(open(tl, encoding="utf-8"))
+    if os.path.exists(tl):
+        data = json.load(open(tl, encoding="utf-8"))
+    else:
+        # a film that declares its shots instead of a timeline is measured the same way: every shot, seven tenths of
+        # the way through it, where everything that enters has entered
+        decl = os.path.join(PROJECT, "gates", "declaration.json")
+        if not os.path.exists(decl):
+            print("FAIL contrast: no build/timeline.json and no gates/declaration.json - the gate does not know where "
+                  "the beats are")
+            return 1
+        shots = json.load(open(decl, encoding="utf-8")).get("shots") or []
+        data = {"starts": [float(x["t0"]) for x in shots], "durs": [float(x["t1"]) - float(x["t0"]) for x in shots]}
     fails, checked = [], 0
     for i, (s, d) in enumerate(zip(data["starts"], data["durs"]), start=1):
         t = s + 0.7 * d
