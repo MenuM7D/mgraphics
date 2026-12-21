@@ -31,3 +31,17 @@
 ## Watch
 - coverage: line 1 is the sparsest beat (thumb + track + a big ٠٪). If ink_gate fails there, bring main the frame and
   the number rather than adding an exemption - the sheet's side strips of feed are what carry the band.
+
+## State at the end of the 21 Dec 11:30 run
+- 4321 frames rendered into build/frames (72.01 s at 60 fps), coverage on line 1 measured 0.191 median / 0.164 min
+  against the 0.150 floor, script_match PASS.
+- mk_plan.py written and run: 32 captions, 72 motions, 74 cues, build/motions.json.
+- mix.py adapted and run: build/audio.m4a, 72.01 s, 44.1 kHz mono AAC (no build/mix_report.json was written - the script
+  printed its two passes and then ended; check whether the report tail ran).
+- THE ENCODE IS THE ONE THING LEFT: `ffmpeg -framerate 60 -i build/frames/f%05d.png -i build/audio.m4a -c:v libx264
+  -preset medium -crf 18 -pix_fmt yuv420p -c:a copy -shortest out/wa_tg_brainrot_60fps.mp4` needs about three minutes
+  and this sandbox kills a detached job when the bash call returns, so it has to be run in a call that can hold it
+  (or with -preset fast, which finishes inside the window; disclose the preset if it differs from film 2's medium).
+- Then: gates/preflight.py --project $PWD/projects/brainrot (all green, no override), tools/review_frames.py
+  --project projects/brainrot --render, zip to /downloads, deliver with specs + verbatim gate lines + the note that
+  the film is 72.01 s because the line-8 re-take added 2.17 s.
