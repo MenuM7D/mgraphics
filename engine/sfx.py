@@ -438,40 +438,61 @@ def master(wav, out, I=-14.0, TP=-1.0, limit_dbfs=-2.0):
     import tempfile
     x = read_wav(str(wav))
     src = ebur128(str(wav))
-    ceiling = 10 ** (limit_dbfs / 20.0)
-    gain = max(-6.0, min(14.0, I - src["i"])) if src else 0.0
+    gain0 = max(-6.0, min(14.0, I - src["i"])) if src else 0.0
     best = None
-    for attempt in range(4):
-        y = _limit(x * (10 ** (gain / 20.0)), ceiling, SR)
-        pcm16 = (np.clip(y, -1, 1) * 32767).astype(np.int16)
-        tmp = tempfile.mktemp(suffix=".wav")
-        w = wave.open(tmp, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
-        w.writeframes(pcm16.tobytes()); w.close()
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-ar', str(SR), '-c:a', 'aac',
-                        '-b:a', '192k', str(out)], check=True)
-        os.unlink(tmp)
-        meas = ebur128(out)
-        r = _check(read_wav(str(out)), x)
-        log('master: attempt %d, gain %+.1f dB -> %.2f LUFS, %.2f dBTP, LRA %.1f, r against the mix %.4f'
-            % (attempt + 1, gain, meas['i'] if meas else float('nan'), meas['tp'] if meas else float('nan'),
-               (meas['lra'] or 0.0) if meas else 0.0, r))
-        if r < 0.90:
-            try:
-                os.unlink(str(out))
-            except OSError:
-                pass
-            raise SystemExit('master: %s does not correlate with its input (r %.3f) - the chain is not a master, '
-                             'and the file has been removed rather than delivered' % (out, r))
-        if meas is None:
+    ceiling_db = limit_dbfs
+    # The limiter holds the ceiling on the samples. An encoder's inter-sample peaks sit above them, so a mix whose
+    # crest is high can come out over the true-peak ceiling at the very moment it reaches the target. The targets are
+    # the owner's and do not move; the headroom is what gives. Each pass measures how far the loudest attempt went
+    # over and asks the next one for exactly that much, so nothing here is a tuned constant.
+    for ceiling_pass in range(3):
+        ceiling = 10 ** (ceiling_db / 20.0)
+        gain = gain0
+        best = None
+        loudest_tp = None
+        for attempt in range(4):
+            y = _limit(x * (10 ** (gain / 20.0)), ceiling, SR)
+            pcm16 = (np.clip(y, -1, 1) * 32767).astype(np.int16)
+            tmp = tempfile.mktemp(suffix=".wav")
+            w = wave.open(tmp, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+            w.writeframes(pcm16.tobytes()); w.close()
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-ar', str(SR), '-c:a', 'aac',
+                            '-b:a', '192k', str(out)], check=True)
+            os.unlink(tmp)
+            meas = ebur128(out)
+            r = _check(read_wav(str(out)), x)
+            log('master: attempt %d%s, gain %+.1f dB -> %.2f LUFS, %.2f dBTP, LRA %.1f, r against the mix %.4f'
+                % (attempt + 1, (' at %+.1f dBFS' % ceiling_db) if ceiling_pass else '', gain,
+                   meas['i'] if meas else float('nan'), meas['tp'] if meas else float('nan'),
+                   (meas['lra'] or 0.0) if meas else 0.0, r))
+            if r < 0.90:
+                try:
+                    os.unlink(str(out))
+                except OSError:
+                    pass
+                raise SystemExit('master: %s does not correlate with its input (r %.3f) - the chain is not a master, '
+                                 'and the file has been removed rather than delivered' % (out, r))
+            if meas is None:
+                break
+            if loudest_tp is None or meas['tp'] > loudest_tp:
+                loudest_tp = meas['tp']
+            ok = (I - 1.0 <= meas['i'] <= I + 1.0) and meas['tp'] <= TP + 1e-9
+            if ok and (best is None or abs(meas['i'] - I) < abs(best['i'] - I)):
+                best = meas
+            elif best is None:
+                best = meas
+            if ok and abs(meas['i'] - I) <= 0.3:
+                break
+            gain += max(-4.0, min(8.0, I - meas['i']))
+        if best is not None and (I - 1.0 <= best['i'] <= I + 1.0) and best['tp'] <= TP + 1e-9:
             break
-        ok = (I - 1.0 <= meas['i'] <= I + 1.0) and meas['tp'] <= TP + 1e-9
-        if ok and (best is None or abs(meas['i'] - I) < abs(best['i'] - I)):
-            best = meas
-        elif best is None:
-            best = meas
-        if ok and abs(meas['i'] - I) <= 0.3:
-            break
-        gain += max(-4.0, min(8.0, I - meas['i']))
+        over = (loudest_tp - TP) if loudest_tp is not None else 0.0
+        if over <= 0.0:
+            break   # the ceiling is not what stopped it; more headroom would only make it quieter
+        ceiling_db -= max(0.5, over + 0.2)
+        log('master: %.2f dBTP went over the %.1f dBTP ceiling on samples held at %+.1f dBFS - '
+            'trying again with %+.1f dBFS, the target and the ceiling unchanged'
+            % (loudest_tp, TP, ceiling_db + max(0.5, over + 0.2), ceiling_db))
     if best is None or not ((I - 1.0 <= best['i'] <= I + 1.0) and best['tp'] <= TP + 1e-9):
         raise SystemExit('master: %s cannot be mastered to %.0f LUFS under %.1f dBTP (best %.2f LUFS / %.2f dBTP)'
                          % (out, I, TP, best['i'] if best else 0.0, best['tp'] if best else 0.0))
