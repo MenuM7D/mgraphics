@@ -77,18 +77,18 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground);co
 body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
 #world{position:absolute;inset:0;overflow:hidden;background:var(--ground)}
 .feed{position:absolute;top:-40px;left:0;width:1080px}
-.feed i{position:absolute;display:block;border-radius:20px;background:#EDE6DC;
+.feed i{position:absolute;display:block;border-radius:20px;background:#E4D9CA;
         box-shadow:inset 0 0 0 2px rgba(23,18,17,.07)}
-.feed i s{position:absolute;display:block;left:16px;right:16px;height:14px;border-radius:7px;background:#DCD2C6}
-#sheet{position:absolute;left:140px;top:100px;width:800px;height:1370px;background:var(--ground);
+.feed i s{position:absolute;display:block;left:16px;right:16px;height:14px;border-radius:7px;background:#CFC2B0}
+#sheet{position:absolute;left:180px;top:100px;width:720px;height:1370px;background:var(--ground);
        border-radius:30px;box-shadow:0 24px 70px rgba(23,18,17,.13), 0 0 0 2px rgba(23,18,17,.06)}
-#hdr{position:absolute;top:161px;left:140px;width:800px;text-align:center;font-size:44px;font-weight:700;
+#hdr{position:absolute;top:161px;left:180px;width:720px;text-align:center;font-size:44px;font-weight:700;
      color:var(--grey);direction:ltr}
-#dots{position:absolute;top:169px;left:186px;display:flex;gap:21px}
+#dots{position:absolute;top:169px;left:226px;display:flex;gap:21px}
 #dots b{width:24px;height:24px;border-radius:50%;background:var(--ink);display:block;opacity:.85}
-#hl{position:absolute;left:170px;top:390px;width:740px;text-align:center;font-weight:900;
+#hl{position:absolute;left:190px;top:390px;width:700px;text-align:center;font-weight:900;
     font-size:56px;line-height:1.62;color:var(--ink)}
-#stage{position:absolute;left:170px;top:700px;width:740px;height:600px}
+#stage{position:absolute;left:190px;top:700px;width:700px;height:600px}
 #cap{position:absolute;left:34px;top:1372px;width:1012px;height:97px;border-radius:48.5px;
      background:var(--chip);display:flex;align-items:center;justify-content:center;
      font-size:38px;font-weight:700;line-height:1.4;color:var(--ink);padding:0 30px;white-space:nowrap}
@@ -154,7 +154,7 @@ function track(h,w){const e=el('el track',stage);box(e,0,0,w||700,h||26);const f
   return {w:e,f:f};}
 const T1=track(), T2=track(), T3=track();
 const THUMB=box(el('el thumb',stage),0,0,118,118);
-const ZERO=el('el n1',stage,'٠٪');
+const ZERO=el('el n3',stage,'<span style="display:inline-block;padding:6px 22px;border-radius:16px;background:rgba(23,18,17,.08)">٠٪</span>');
 const CARD_A=box(el('el card',stage,'<div class="n3">٨ ثواني</div>'),0,0,340,190);
 const CARD_B=box(el('el card',stage,'<div class="n3">٩ ثواني</div>'),0,0,340,190);
 const READ=el('el n2',stage,'٠');
@@ -187,7 +187,7 @@ const R={};
 R.claim=(t,b)=>{                                   // the claim, and a thumb about to watch
   const p=seg(t,b.g0,b.g1), q=ease(p);
   const shake=Math.sin((t-b.t0)*20)*3*Math.max(0,1-p*1.4);
-  show(ZERO,1); put(ZERO, 190, 350, 1, 1);
+  show(ZERO,1); put(ZERO, 250, 350, 1, 1);
   show(T1.w,1); put(T1.w, shake*1.5, 300, 1, 1);
   put(THUMB, 300+shake*1.6, lerp(-170,225,q), lerp(1.2,.94,q), 1);
 };
