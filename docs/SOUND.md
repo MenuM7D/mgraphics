@@ -122,3 +122,44 @@ under the voice.
 4. The level is absolute dBFS, measured on each cue's own rendered stem.
 5. A motion the film deliberately leaves silent is declared and counted in the report.
 6. No rule here is invented: a rule the matrix does not support is not a gate.
+
+## A hand-placed mix is an unverified mix (20 December 2026)
+
+Five gates verify a film's sound against a declared motion table: `variety`, `sync`, `motion_cue`, `cue_family` and
+`cue_offset`. They read `build/motions.json`, where every cue carries the motion it answers to and the offset the table
+allows. A film whose cues are placed by hand in its own script cannot feed them: the cues exist, the tie does not, and
+five gates that would have measured the sound pass over it.
+
+So: **a film whose cues bypass the motion-sound plan is a film with unverified sound.** It may sound right, and nobody
+has measured that it does. The object test of 20 December 2026 is one of these, and its gate list says so in one line
+rather than leaving the absence to be noticed later.
+
+The next film is built through the plan: `engine/motion_sound.py` turns each declared motion into its family and offset,
+the cues are written by that path, and the five gates run on the result. Not retrofitted onto this one.
+
+## A chain that reads audio never assumes a sample rate
+
+20 Dec 2026, the full film: a 24 kHz take was read with the `wave` module and handed to the mixer as if its samples were
+at the engine's 44.1 kHz. The voice played 1.84x too fast, an octave up, and stopped at 26.2 s of a 47.6 s film. Every
+audio gate in this repo passed it - level per layer, LUFS and true peak, cue placement, bed under cue - because the file
+was the right file at the right loudness and only the clock was wrong. The owner heard it in one sentence.
+
+The rules that come out of it, and they are rules for the next film, not notes about this one:
+
+1. **Ask the file.** `read_wav` resamples from the file's own rate to the engine's SR. No function that opens an audio
+   file may assume a rate, and no project script may carry its own SR constant: `mix.py` reads `engine.synth.SR`.
+2. **One clock.** A second rate constant anywhere in the chain is a bug waiting for the one take that is not at the
+   house rate.
+3. **A gate that asks whether the right sound is in the film.** `gates/voice_gate.py` correlates the delivered mix
+   against the take the mix was built from and prints r, the lag and where the voice ends, with the same take at the
+   wrong clock as a control (r 0.01). Level metering cannot see a clock error; correlation can.
+4. **A master is the mix.** 20 Dec 2026 this build's `alimiter` returned a signal that shared nothing with its input
+   (r 0.04 at every setting). Any master made through it is not the mix, whatever it measures. `tools/master_limit.py`
+   does the limiting on the samples where it can be measured; `engine/sfx.master` still needs a limiter that is checked
+   against its own input before it is trusted again.
+
+**Twice in one day.** The same assumption broke two different things on 20 Dec 2026: the voice (a 24 kHz take read as
+44.1 kHz) and a gate (every stem decoded at 48 kHz whatever the file was, which put one click's inter-sample peak 3 dB
+above the level its table names and read as a hot cue). Both were fixed by asking the file. So, stated as a rule and not
+as a story: **no code in this repo may name a sample rate for a file it did not open.** Read it with
+`wave.getframerate()` or `ffprobe`, and resample once, at the door. A constant rate is a constant bug.

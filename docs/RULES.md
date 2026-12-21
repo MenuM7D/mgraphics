@@ -8,7 +8,7 @@ which gate stops it happening again.
 | # | rule | enforced by |
 | --- | --- | --- |
 | 1 | Nothing moves without a cause in the voice or in new information | `docs/STYLE_LOCK.md` 2, `gates/phrase_gate.py`, `gates/trigger_gate.py` |
-| 2 | Icons are vendored files, never drawn | `gates/icon_gate.py` |
+| 2 | Icons are vendored files, never drawn; a declared plot of measured data is not an icon | `gates/icon_gate.py` |
 | 3 | A film starts from the library and adds to it | `gates/library_gate.py`, `library/registry.json` |
 | 4 | No render starts with a red gate | `gates/preflight.py` |
 | 5 | One encode path, and it cannot write an unplayable file | `gates/encode_gate.py`, `tools/encode_film.py` |
@@ -16,6 +16,28 @@ which gate stops it happening again.
 | 6b | A narrated film ships with a bed and a cue on every transition and caption change, and the mix keeps the measured hierarchy | `gates/sound_gate.py`, `sound/reference_mix.json` |
 | 7 | Measure it, and say what was not measured | `docs/STYLE_LOCK.md` 8, every report |
 | 8 | A caught defect is closed by a guard, not by an intention | `gates/defects_gate.py`, `docs/defects/register.json` |
+| 9 | Which projects exist is declared once, in `projects/status.json`, and every tool reads it | `tools/lint_config.py`, `gates/preflight.py` |
+
+## 2. What counts as an icon, and what does not
+
+**20 December 2026.** The icon gate read every inline `<svg>` in a film as an icon. On the object test that failed
+honest work twice: the grain texture in the CSS (a background painted through a data URI, never an icon) and the
+waveform, which is the take's own loudness drawn bar by bar from a measured envelope. The waveform is the one object in
+that film which is literally data, and the gate's answer to it was "drawn by hand".
+
+The rule is now explicit, in the gate's own docstring and here:
+
+- **An icon** is a file from a vendored library, used as the library drew it, every shape carrying its geometry. It is
+  compared against the vendored library by shape signature.
+- **A background texture** painted through a CSS data URI is not an inline icon and the rule does not reach it.
+- **A plot** is declared by the film: `data-plot="waveform"` plus `data-source="<the measured file it draws>"`. It is
+  held to the plot rule instead: every shape carries its geometry, there are at least eight shapes (a plot draws data,
+  a logo has a few shapes), and the source is named. It is never compared against the vendored library, because no
+  library can contain a waveform that does not exist yet.
+
+The reason to write it down: a gate that fails honest work teaches the next person to stop doing honest work. The
+cheaper fix was to redraw the waveform as a picture the gate would accept, and that would have made the film worse to
+make the check happy.
 
 ## 1. Nothing moves without a cause
 
@@ -86,3 +108,18 @@ instead of on a thumbnail.
 symptom as it looked on screen, the root cause, the gate or rule that now prevents it and the file that enforces it.
 `docs/DEFECTS.md` is rendered from it. `gates/defects_gate.py` fails preflight while any row is open, when an enforcing
 file has gone missing, and when the page has drifted from the register. Adding a defect row is part of fixing it.
+
+## 9. One declaration of which projects exist
+
+**20 December 2026.** The preflight already read `projects/status.json`: every project says `current` or `archived`, an
+archived one is printed with its reason and skipped, and a project with no entry fails the run. The standing-rule lint
+did not read it. It listed every directory with a `config.json`, so an archived film was still linted: on 20 December
+that was 82 broken rules reported against a project the preflight had already stopped measuring. Two tools disagreeing
+about which projects exist is not a strict gate, it is noise that makes a green build impossible.
+
+The lint now reads the same file and prints the archived projects it skips, with their reasons. Its repo-wide rules
+(a committed mp4, a file over the size cap) follow the same declaration: a rule about what a live film may carry does
+not reach into a film that is kept as reference. What it checks is unchanged, and a project with no entry is still
+linted, so nothing can hide by staying undeclared. **No second skip
+mechanism exists and none may be added:** if a film should stop being measured, it is archived in `projects/status.json`
+with its evidence, and both tools follow that one line.

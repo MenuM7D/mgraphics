@@ -58,6 +58,19 @@ GATES = [
     "loudness_gate.py",         # the delivered file is at -14 LUFS and under -1 dBTP
     "still_frame_gate.py",      # no line of narration runs over a still frame (ceiling: the reference film)
     "sync_gate.py",             # each cue's own onset lands inside its family's window
+    "shot_enter_gate.py",       # no shot holds an empty middle: the object enters with its shot
+    "asset_ink_gate.py",        # an asset's drawn ink sits inside its own box, never clipped
+    "text_overlap_gate.py",     # no two text layers share a pixel
+    "edge_clip_gate.py",        # text keeps its distance from the frame edge and the reels unsafe bands
+    "decoration_under_text_gate.py",  # no ring, glow or line is drawn under a word
+    "safe_area_gate.py",        # every readable block inside the token file's safe box
+    "fill_gate.py",             # no dead band at either edge, two edges touched
+    "flash_gate.py",            # no more than three luminance reversals in a second
+    "silhouette_gate.py",       # no silhouette three times in a row, no signature three times
+    "hold_gate.py",             # every line held for its reading time
+    "movers_gate.py",           # never more than two movers, four events a second
+    "reason_gate.py",           # every drawn element is anchored to a script word
+    "pops_gate.py",             # nothing appears or disappears in under six frames
     "visual_density_gate.py",  # the picture answers the voice as often as the approved film does, at every threshold
     "sentence_element_gate.py",  # every spoken sentence has an element that reacts on its own measured words
     "ink_gate.py",               # a frame uses enough of its scene band to read as a composition

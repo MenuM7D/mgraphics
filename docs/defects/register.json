@@ -149,6 +149,86 @@
    "enforced_by": "gate",
    "enforced_in": "gates/sound_gate.py",
    "status": "closed"
+  },
+  {
+   "id": "openai-mark-clipped",
+   "date": "2026-12-19",
+   "caught_by": "owner",
+   "symptom": "The ChatGPT mark lost a flat slice of its right edge in every frame of the opening shot. The builder's bounds check passed and the main agent's first look at normal size passed; the owner zoomed the actual frame and found the cut.",
+   "root_cause": "The vendored openai.svg carries width=\"180\" height=\"180\" and no viewBox. An svg without a viewBox does not scale: drawn at 128 px its artwork stayed in 180 px coordinates and the element box cut it off. The missing ink was never drawn, so nothing that measured element boxes could see it.",
+   "prevented_by": "The asset carries its own viewBox and engine icon() adds one to any asset that lacks it; gates/asset_ink_gate.py resolves every path in every vendored svg (absolute and relative commands) and fails when the ink touches or passes its box, or when an svg is drawn at a size it cannot scale from.",
+   "enforced_by": "gate",
+   "enforced_in": "gates/asset_ink_gate.py",
+   "status": "closed"
+  },
+  {
+   "id": "pilot-text-overlap",
+   "date": "2026-12-19",
+   "caught_by": "main",
+   "symptom": "On the full-frame pilot a caption line ran into the «رؤية» label and its sub-line: two lines of type on one pixel, unreadable at any contrast.",
+   "root_cause": "The pilot placed labels by hand at fixed offsets while the caption band moves with the line's own words, and nothing measured text against text.",
+   "prevented_by": "gates/text_overlap_gate.py measures every text ink box against every other at two moments in every beat and fails any pair that shares a pixel.",
+   "enforced_by": "gate",
+   "enforced_in": "gates/text_overlap_gate.py",
+   "status": "closed"
+  },
+  {
+   "id": "pilot-edge-clip",
+   "date": "2026-12-19",
+   "caught_by": "main",
+   "symptom": "«وشايف الكادر» started at x=0 and its first letter was cut by the frame edge; the headline's ink started around y=20, under the reels header.",
+   "root_cause": "The pilot composed against the full 1080x1920 canvas instead of the safe box the channel actually shows.",
+   "prevented_by": "The safe box is a token (style.tokens.json safe), and gates/edge_clip_gate.py plus gates/safe_area_gate.py fail any text ink within 48 px of a frame edge, above y=160 or below y=1500, or outside the token box.",
+   "enforced_by": "gate",
+   "enforced_in": "gates/edge_clip_gate.py",
+   "status": "closed"
+  },
+  {
+   "id": "pilot-decoration-under-text",
+   "date": "2026-12-19",
+   "caught_by": "main",
+   "symptom": "The pilot's concentric rings passed over the headline and over two of the labels, eating the contrast the type was carrying and reading as noise.",
+   "root_cause": "Decoration was drawn as siblings of the type with no mask and no measurement, so nothing knew where the words were.",
+   "prevented_by": "gates/decoration_under_text_gate.py fails any ring, glow, line or shape whose box enters a text ink box grown by a 12 px halo; contrast_gate.py then measures what is actually behind each word.",
+   "enforced_by": "gate",
+   "enforced_in": "gates/decoration_under_text_gate.py",
+   "status": "closed"
+  },
+  {
+   "id": "lint-measured-archived-projects",
+   "date": "2026-12-20",
+   "caught_by": "builder",
+   "symptom": "The standing-rule lint reported 82 broken rules against a project the preflight had already stopped measuring, so the branch could not go green however correct the change was.",
+   "root_cause": "Two tools decided which projects exist in two different ways: the preflight read projects/status.json, the lint listed every directory that holds a config.json.",
+   "prevented_by": "tools/lint_config.py reads the same projects/status.json and skips an archived project, printing its reason; the rules it checks are unchanged and an undeclared project is still linted (docs/RULES.md 9).",
+   "enforced_by": "rule",
+   "enforced_in": "docs/RULES.md",
+   "status": "closed"
+  },
+  {
+   "id": "icon-gate-read-data-as-icons",
+   "date": "2026-12-20",
+   "caught_by": "builder",
+   "symptom": "The icon gate failed the object test on two graphics that are not icons: the grain texture in the CSS and the waveform drawn from the take's own measured loudness.",
+   "root_cause": "The gate treated every inline svg in a film as an icon, so a background painted through a data URI and a chart of measured data were both read as hand-drawn logos.",
+   "prevented_by": "A CSS data-URI texture is out of scope, and a plot is declared by the film (data-plot plus the measured data-source) and held to the plot rule instead: geometry on every shape, at least eight shapes, a named source, and no comparison against the vendored library (gates/icon_gate.py, docs/RULES.md 2).",
+   "enforced_by": "rule",
+   "enforced_in": "docs/RULES.md",
+   "status": "closed"
+  }
+ ],
+ "planned_gates": [
+  {
+   "id": "object-gate",
+   "date": "2026-12-19",
+   "caught_by": "owner",
+   "symptom": "A beat's object was a circle inside a circle: nothing on screen was the thing the sentence was about, so the frame had no meaning a viewer could read.",
+   "root_cause": "The build could prove a frame was legal (contrast, safe area, no clip) and could not prove it meant anything. Every existing gate measures pixels, and meaning was never a declared value anywhere in the pipeline.",
+   "would_prevent": "A gate that reads each shot file's declared object and the word of the line it answers to, and fails a shot that declares neither, or whose declared object any other line in the film could claim.",
+   "enforced_by": "gate",
+   "enforced_in": "gates/object_gate.py",
+   "status": "unbuilt",
+   "note": "Held outside the rows array on purpose: defects_gate.py fails the build on any row that is not closed, so an unbuilt gate cannot sit in rows without turning every build red for a gate that does not exist yet. Promote to a row the day gates/object_gate.py exists."
   }
  ]
 }

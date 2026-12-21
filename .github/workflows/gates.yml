@@ -40,6 +40,8 @@ jobs:
         run: python3 tools/test_builder.py
       - name: the caption chunker breaks only at punctuation
         run: python3 tools/test_captions.py
+      - name: the state gates reject the defects they were written for
+        run: python3 tools/test_state_gates.py
 
   probe:
     name: render probe

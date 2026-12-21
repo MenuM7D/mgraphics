@@ -37,8 +37,32 @@ def tracked():
     return [ROOT / p for p in out.stdout.splitlines() if p.strip()]
 
 
+def project_status():
+    """The same declaration the preflight reads (projects/status.json): every project says current or archived, with a
+    reason. One place decides which projects exist for a tool, so two tools cannot disagree about it."""
+    f = ROOT / 'projects' / 'status.json'
+    if not f.exists():
+        return {}
+    return (json.loads(f.read_text(encoding='utf-8')).get('projects') or {})
+
+
 def projects():
-    return sorted(p for p in (ROOT / 'projects').iterdir() if (p / 'config.json').exists()) if (ROOT / 'projects').exists() else []
+    if not (ROOT / 'projects').exists():
+        return []
+    st = project_status()
+    out = []
+    for p in sorted((ROOT / 'projects').iterdir()):
+        if not (p / 'config.json').exists():
+            continue
+        rec = st.get(p.name) or {}
+        if rec.get('status') == 'archived':
+            # 20 Dec 2026: the lint stops checking a film that has been archived with its evidence on the record, the
+            # same way the preflight already did. The rules it checks are unchanged; the scope follows one declaration
+            # instead of two. A project with no entry is still linted, so nothing can hide by staying undeclared.
+            print('archived: %-16s %s' % (p.name, rec.get('reason', '(no reason given)')))
+            continue
+        out.append(p)
+    return out
 
 
 def declared_worlds(style):
@@ -182,11 +206,21 @@ def lint_project(pdir, fails):
         fails.append(f'{name}: the sourcing gate could not run ({e})')
 
 
+def archived_prefixes():
+    """The directories of projects archived in projects/status.json. One declaration decides which projects exist, and a
+    repo-wide rule about what a live film may carry does not reach into a film that is kept as reference (RULES.md 9)."""
+    st = project_status()
+    return tuple('projects/%s/' % name for name, rec in st.items() if (rec or {}).get('status') == 'archived')
+
+
 def lint_repo(fails):
     files = tracked()
+    keep = archived_prefixes()
     # 5. no produced video is committed
     for f in files:
         rel = f.relative_to(ROOT).as_posix()
+        if rel.startswith(keep):
+            continue
         if rel.startswith(('out/', 'projects/')) and rel.endswith(('.mp4', '.mov', '.m4a')):
             fails.append(f'{rel}: a produced media file is committed; out/ and build/ belong outside the repo')
         # fixtures/golden/master.mp4 is the one committed video on purpose: a real 1.5 s render with its provenance,

@@ -64,6 +64,15 @@ def assert_deliverable(path):
 
 def encode(frames, audio, out, fps, crf, preset, segment, cache=None):
     files = sorted(Path(frames).glob('f*.png'))
+    # A sequence with a hole in it encodes a short film silently: on 20 Dec 2026 a render chunk was killed by a timeout,
+    # four frames went missing, and ffmpeg happily wrote 3.77 s of a 12.00 s film. The hole is checked before anything
+    # is encoded, because a duration probe afterwards is a rescue, not a guard.
+    if files:
+        idx = sorted(int(f.stem[1:]) for f in files)
+        missing = sorted(set(range(idx[0], idx[-1] + 1)) - set(idx))
+        if missing:
+            raise SystemExit('%s: the frame sequence has %d hole(s) - first missing index %05d. Re-render the gap '
+                             'before encoding; a short film is not a small film.' % (frames, len(missing), missing[0]))
     if not files:
         raise SystemExit(f'{frames}: no frames')
     total = len(files)

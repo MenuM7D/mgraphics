@@ -1,0 +1,125 @@
+{
+ "generated_by": "projects/wa_tg_sketch2/mk_plan.py",
+ "voice": "take.wav",
+ "voice_dur": 23.88,
+ "shots": [
+  {
+   "shot": 1,
+   "t0": 0.28,
+   "t1": 3.0,
+   "kind": "scene",
+   "sentence": "محمد بيكلم صاحبه محمد",
+   "subject": "محمد وصاحبه محمد",
+   "answers_to": "محمد بيكلم صاحبه محمد",
+   "headline": "محمد وصاحبه محمد",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 2,
+   "t0": 3.0,
+   "t1": 4.58,
+   "kind": "scene",
+   "sentence": "بعت اهلا",
+   "subject": "أهلا",
+   "answers_to": "بعت اهلا",
+   "headline": "أهلا",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 3,
+   "t0": 4.58,
+   "t1": 8.36,
+   "kind": "scene",
+   "sentence": "صاحبه بعت اهلا يا محمد عامل اي",
+   "subject": "عامل إيه",
+   "answers_to": "صاحبه بعت اهلا يا محمد عامل اي",
+   "headline": "عامل إيه",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 4,
+   "t0": 8.36,
+   "t1": 11.38,
+   "kind": "scene",
+   "sentence": "بعدين محمد قفل الواتساب وفتح تيك توك",
+   "subject": "قفل وفتح",
+   "answers_to": "بعدين محمد قفل الواتساب وفتح تيك توك",
+   "headline": "قفل وفتح",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 5,
+   "t0": 11.38,
+   "t1": 13.68,
+   "kind": "scene",
+   "sentence": "وفضل يتصفح ساعتين",
+   "subject": "ساعتين",
+   "answers_to": "وفضل يتصفح ساعتين",
+   "headline": "ساعتين",
+   "object": {
+    "continues": true
+   }
+  },
+  {
+   "shot": 6,
+   "t0": 13.68,
+   "t1": 16.22,
+   "kind": "scene",
+   "sentence": "بعدين بعد الساعتين رجع واتساب",
+   "subject": "رجع",
+   "answers_to": "بعدين بعد الساعتين رجع واتساب",
+   "headline": "رجع",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 7,
+   "t0": 16.22,
+   "t1": 19.18,
+   "kind": "scene",
+   "sentence": "ورد ع صاحبه قاله الحمدلله",
+   "subject": "الحمدلله",
+   "answers_to": "ورد ع صاحبه قاله الحمدلله",
+   "headline": "الحمدلله",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 8,
+   "t0": 19.18,
+   "t1": 21.02,
+   "kind": "scene",
+   "sentence": "وقفل واتساب ف ساعتها",
+   "subject": "قفل",
+   "answers_to": "وقفل واتساب ف ساعتها",
+   "headline": "قفل",
+   "object": {
+    "continues": false
+   }
+  },
+  {
+   "shot": 9,
+   "t0": 21.02,
+   "t1": 24.38,
+   "kind": "scene",
+   "sentence": "وفتح سناب شات واتصور سيلفي",
+   "subject": "سيلفي",
+   "answers_to": "وفتح سناب شات واتصور سيلفي",
+   "headline": "سيلفي",
+   "object": {
+    "continues": false
+   }
+  }
+ ],
+ "film_end": 24.38
+}

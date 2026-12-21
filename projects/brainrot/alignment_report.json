@@ -1,0 +1,13 @@
+{
+ "voice": "take.wav",
+ "model": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
+ "frame": 0.02,
+ "lines": 1,
+ "lines_placed_by": "character share between measured pauses (no recogniser available)",
+ "lines_interpolated": [
+  1
+ ],
+ "words": 153,
+ "voice_sha256": "7b8ae432fd4f0718e4133e25abf47011669725f14cfd76ca38a9b7e418a6b5ac",
+ "voice_dur": 69.08
+}

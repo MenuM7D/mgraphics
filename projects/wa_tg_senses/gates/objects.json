@@ -1,0 +1,42 @@
+{
+ "generated_by": "projects/wa_tg_senses/mk_senses.py",
+ "how": "one row per shot, generated from the film's own subjects and stylesheet; do not hand-edit",
+ "objects": [
+  {
+   "beat": 1,
+   "name": "the take's own loudness, the bars filling the frame",
+   "selector": ".wf.a",
+   "w": 1080,
+   "h": 1920,
+   "radius": 0,
+   "answers_to": "بيتكلم"
+  },
+  {
+   "beat": 2,
+   "name": "the room the camera is pointed at",
+   "selector": ".cam",
+   "w": 1080,
+   "h": 1920,
+   "radius": 0,
+   "answers_to": "يشوف"
+  },
+  {
+   "beat": 3,
+   "name": "the simultaneity: two channels, one playhead crossing both",
+   "selector": ".q3",
+   "w": 1080,
+   "h": 1920,
+   "radius": 0,
+   "answers_to": "في نفس اللحظة"
+  },
+  {
+   "beat": 4,
+   "name": "the name as written, with the date hanging off it",
+   "selector": ".ident",
+   "w": 860,
+   "h": 550,
+   "radius": 0,
+   "answers_to": "اسمه"
+  }
+ ]
+}

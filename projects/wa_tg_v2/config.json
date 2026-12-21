@@ -1,0 +1,366 @@
+{
+ "film": "film.html",
+ "image_policy": "smart",
+ "scenes": [
+  {
+   "beat": 1,
+   "kind": "obj",
+   "comp": "scenes/beat_1.html",
+   "text": "ChatGPT بقى <span class=\"accent\">مصري</span> شات جي بي تي بقى بيتكلم مصري بشري،",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "kind": "obj",
+   "comp": "scenes/beat_2.html",
+   "text": "بيشوف اللي <span class=\"accent\">قصادك</span> وبيقدر يشوف اللي إنت واقف قصاده",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "kind": "obj",
+   "comp": "scenes/beat_3.html",
+   "text": "في نفس <span class=\"accent\">الثانية</span>  بكاميرا موبايلك في نفس اللحظة اللي بيتكلم فيها.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "kind": "obj",
+   "comp": "scenes/beat_4.html",
+   "text": "GPT-Live-1.2 <span class=\"accent\">18</span> ديسمبر الموديل اسمه GPT-Live-1.2 ونزل يوم 18 ديسمبر،",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 5,
+   "kind": "obj",
+   "comp": "scenes/beat_5.html",
+   "text": "full-duplex سمع وكلام <span class=\"accent\">ورؤية</span> ومعمارية full-duplex معناها إنه بيسمع ويتكلم ويشوف الفيديو في نفس",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 6,
+   "kind": "obj",
+   "comp": "scenes/beat_6.html",
+   "text": "إنه <span class=\"accent\">بيسمع</span> الثانية من غير ما يستنى دوره.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 7,
+   "kind": "obj",
+   "comp": "scenes/beat_7.html",
+   "text": "ويتكلم  جاب 15 صوت جديد منهم صوت مصري،",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 8,
+   "kind": "obj",
+   "comp": "scenes/beat_8.html",
+   "text": "ويشوف <span class=\"accent\">الفيديو</span> والعدد الكلي بقى 41 صوت في 11 لغة، وده اللي بيخلي التجربة مختلفة عن أي إنجليزي مترجم.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 9,
+   "kind": "count",
+   "comp": "scenes/beat_9.html",
+   "text": "مفيش دور <span class=\"accent\">مستني</span> لو إنت على Free أو Go، اللي وصلك اسمه GPT-Live-1.2 Quip",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 10,
+   "kind": "count",
+   "comp": "scenes/beat_10.html",
+   "text": "15 صوت منهم <span class=\"accent\">مصري</span> وبيشتغل أخف، والـPlus والـPro والـBusiness عليهم النسخة الكاملة بالكاميرا ومشاركة الشاشة.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 11,
+   "kind": "obj",
+   "comp": "scenes/beat_11.html",
+   "text": "41 صوت في <span class=\"accent\">11</span> لغة افتح Voice mode، دوّر على الصوت المصري في القائمة، ووري الكاميرا أي حاجة قصادك،",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 12,
+   "kind": "obj",
+   "comp": "scenes/beat_12.html",
+   "text": "Free / Go نسخة <span class=\"accent\">Quip</span> وبعدها ابعتلي النتيجة في كومنت عشان نعمل حلقة تانية عليها.",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 13,
+   "kind": "obj",
+   "comp": "scenes/beat_13.html",
+   "text": "Plus / Pro / Business النسخة <span class=\"accent\">الكاملة</span> ",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 14,
+   "kind": "obj",
+   "comp": "scenes/beat_14.html",
+   "text": "Voice mode اختار <span class=\"accent\">المصري</span> ",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "beat": 15,
+   "kind": "obj",
+   "comp": "scenes/beat_15.html",
+   "text": "النتيجة في <span class=\"accent\">كومنت</span> ",
+   "subjects": [
+    {
+     "name": "Telegram",
+     "kind": "LOGO",
+     "file": "assets/icons/telegram.svg",
+     "source": "https://telegram.org/img/t_logo.svg",
+     "licence": "trademark, the mark itself, unmodified, downloaded from Telegram's own site",
+     "date": "2026-12-18"
+    },
+    {
+     "name": "WhatsApp",
+     "kind": "LOGO",
+     "file": "assets/icons/whatsapp.svg",
+     "source": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+     "licence": "trademark, the mark itself, unmodified; the file is WhatsApp Media Library's own vector",
+     "date": "2026-12-18"
+    }
+   ]
+  }
+ ]
+}

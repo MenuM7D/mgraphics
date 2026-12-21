@@ -1,0 +1,361 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>attn pilot</title>
+<style>
+@font-face{font-family:'Cairo';src:url('assets/fonts/Cairo-Black.ttf') format('truetype');font-weight:900;}
+@font-face{font-family:'Kufi';src:url('assets/fonts/NotoKufiArabic-Bold.ttf') format('truetype');font-weight:700;}
+@font-face{font-family:'Mono';src:url('assets/fonts/DejaVuSansMono-Bold.ttf') format('truetype');font-weight:700;}
+
+html, body { --accent:#7C28E4; margin:0; padding:0; width:1080px; height:1920px; overflow:hidden; background:#FEFAF4; }
+/* the chapter turn is a full-frame inversion in the film's own accent: the reference marks a chapter change with
+   an inversion, and a change the eye can miss is a change the film did not make. 0.4 s wide, peaking on the boundary. */
+.turn { position:absolute; left:60px; right:60px; top:636px; height:18px; opacity:0; border-radius:9px;
+  transform:scaleX(0); transform-origin:left center;
+  background:linear-gradient(90deg, rgba(124,40,228,0.0), #7C28E4 18%, #7C28E4 82%, rgba(124,40,228,0.0)); }
+#frame { position:absolute; left:0; top:0; width:1080px; height:1920px; overflow:hidden;
+  background:linear-gradient(168deg,#FEFAF4 0%,#FBF1E6 62%,#F8DFCB 100%); }
+.washbg { position:absolute; inset:0; background:
+  radial-gradient(60% 40% at 18% 12%, rgba(124,40,228,0.06), transparent 70%),
+  radial-gradient(50% 36% at 86% 78%, rgba(222,118,79,0.07), transparent 70%); }
+.grid { position:absolute; inset:0; opacity:0.35;
+  background-image:linear-gradient(rgba(120,78,48,0.07) 1px, transparent 1px),
+                   linear-gradient(90deg, rgba(120,78,48,0.07) 1px, transparent 1px);
+  background-size:72px 72px; }
+/* the strip: three dots and the handle, the same on every beat */
+/* the strip draws no browser chrome: the dots are declared and hidden, the channel is named by the handle */
+#dots { display:none !important; }
+
+
+#handle { position:absolute; left:0; right:0; top:161px; text-align:center; direction:ltr;
+  font-family:"Mono",monospace; font-weight:700; font-size:44px; color:#171211; opacity:0.72; }
+/* the headline: one or two lines, Cairo Black, the accent word is the only colour in it */
+.hl { position:absolute; right:209px; width:760px; text-align:right; direction:rtl;
+  font-family:"Cairo",sans-serif; font-weight:900; font-size:85px; line-height:113px; color:#171211; }
+.hl .l1 { position:absolute; right:0; top:412px; width:760px; }
+.hl .l2 { position:absolute; right:0; top:525px; width:760px; }
+.hl .accent { color:#7C28E4; }
+/* the stage: one card per beat, in the band the lock fixes */
+.stage { position:absolute; left:176px; top:700px; width:728px; height:383px; }
+.beat { position:absolute; inset:0; opacity:0; }
+.card { position:absolute; inset:0; border-radius:38px; background:#FEFBFA; overflow:hidden;
+  box-shadow:0 30px 70px rgba(120,78,48,0.26), 0 6px 18px rgba(120,78,48,0.12), inset 0 0 0 3px rgba(120,78,48,0.13); }
+.wash { position:absolute; inset:0; background:linear-gradient(135deg, rgba(124,40,228,0.16), rgba(124,40,228,0.05));
+  opacity:0; }
+.row { position:absolute; left:24px; right:24px; display:flex; align-items:center; justify-content:center; gap:18px; }
+.tile { width:168px; height:124px; border-radius:26px; background:#F4EBE1; display:flex; align-items:center;
+  justify-content:center; box-shadow:0 14px 30px rgba(120,78,48,0.16), inset 0 0 0 2px rgba(120,78,48,0.12); }
+.tile img { width:100px; height:100px; display:block; }
+.bubble { min-width:196px; height:96px; padding:0 26px; border-radius:28px 28px 28px 8px; background:#EADFD2;
+  display:flex; align-items:center; justify-content:center; font-family:"Kufi",sans-serif; font-weight:700;
+  font-size:32px; color:#2A2320; white-space:nowrap; box-shadow:inset 0 0 0 2px rgba(24,30,20,0.14); }
+.chip { font-family:"Kufi",sans-serif; font-weight:700; font-size:26px; color:#2A2320; background:#F1E9E0;
+  padding:12px 18px; border-radius:20px; white-space:nowrap; box-shadow:inset 0 0 0 1.5px rgba(120,78,48,0.10); }
+/* the stage marks are solid accent and full size: a moving element has to carry enough area and enough contrast
+   that its change stays above the eye's threshold for the whole of its 320 ms, not only for its first frame */
+.dot { width:64px; height:64px; border-radius:32px; background:#7C28E4; }
+.line { height:16px; border-radius:8px; background:#7C28E4; transform-origin:100% 50%; width:240px; }
+/* the caption: two layers, so a line arrives by cross-fading into the next one instead of being replaced */
+.capwrap { position:absolute; left:0; right:0; top:1250px; height:97px; }
+.capline { position:absolute; left:40px; right:40px; top:0; height:97px; display:flex; align-items:center;
+  justify-content:center; gap:14px; direction:rtl; font-family:"Kufi",sans-serif; font-weight:700;
+  font-size:45px; color:#171211; white-space:nowrap; text-shadow:0 3px 0 rgba(255,252,248,0.98),
+  0 0 18px rgba(254,250,244,0.85); opacity:0; }
+.capline .w { position:relative; }
+.capline .w .mk { position:absolute; left:-10px; right:-10px; top:-14px; bottom:-6px; border-radius:14px;
+  background:rgba(124,40,228,0.16); opacity:0; transform:rotate(-1.2deg); }
+/* the figure: the one real thing inside a card. A wave that moves with the voice, a number that counts, three
+   channels running at once, a lens opening. Each is drawn from the line it sits under. */
+.fig { position:absolute; left:0; right:0; top:6px; height:236px; display:flex; align-items:center;
+  justify-content:center; }
+.fig .wv { display:flex; align-items:center; gap:16px; height:170px; }
+.fig .wv i { width:20px; border-radius:10px; background:#7C28E4; height:24px; }
+.fig .cnt { font-family:"Cairo",sans-serif; font-weight:900; font-size:158px; color:#171211; line-height:1;
+  direction:ltr; }
+.fig .cnt em { font-style:normal; font-size:64px; color:#7C28E4; }
+.fig .ln { display:flex; flex-direction:column; gap:26px; width:520px; }
+.fig .ln span { display:block; height:26px; border-radius:13px; background:rgba(124,40,228,0.18); }
+.fig .ln b { display:block; height:26px; border-radius:13px; background:#7C28E4; width:0%; }
+.fig .lens { width:186px; height:186px; border-radius:50%; border:16px solid #7C28E4; position:relative;
+  background:rgba(124,40,228,0.10); }
+.fig .lens i { position:absolute; inset:44px; border-radius:50%; background:#7C28E4; opacity:0.35; }
+.fig .xs { position:absolute; right:8px; top:16px; display:flex; flex-direction:column; gap:12px; align-items:flex-end; }
+.fig .x { display:block; opacity:0; }
+.fig .xa { width:34px; height:34px; border-radius:50%; background:#7C28E4; }
+.fig .xb { width:56px; height:14px; border-radius:7px; background:rgba(124,40,228,0.45); }
+.fig .xc { width:88px; height:4px; border-radius:2px; background:rgba(23,18,17,0.35); }
+/* the headline: one layer per state, so a beat swaps its line by cross-fading rather than by replacing text */
+.hlstate { position:absolute; left:0; top:0; width:760px; height:1920px; opacity:0; }
+</style>
+</head>
+<body>
+<div id="frame"><div class="washbg"></div><div class="grid"></div><div class="turn" id="turn"></div>
+<div id="dots"><i></i><i></i><i></i></div><div id="handle">@mesh3arf.official</div>
+<div class="hl" id="hb1"><div class="hlstate" id="hs1_0"><div class="l1">شات جي بي تي</div><div class="l2"><span class="accent">بقى بيتكلم مصري</span></div></div></div>
+<div class="hl" id="hb2"><div class="hlstate" id="hs2_0"><div class="l1">في نفس اللحظة</div><div class="l2"></div></div></div>
+<div class="hl" id="hb3"><div class="hlstate" id="hs3_0"><div class="l1">GPT-Live-1.2 نزل 18 ديسمبر</div><div class="l2"></div></div></div>
+<div class="hl" id="hb4"><div class="hlstate" id="hs4_0"><div class="l1">full-duplex</div><div class="l2"></div></div></div>
+<div class="hl" id="hb5"><div class="hlstate" id="hs5_0"><div class="l1">من غير ما يستنى دوره</div><div class="l2"></div></div></div>
+<div class="hl" id="hb6"><div class="hlstate" id="hs6_0"><div class="l1">جاب 15 صوت</div><div class="l2"><span class="accent">منهم مصري</span></div></div></div>
+<div class="hl" id="hb7"><div class="hlstate" id="hs7_0"><div class="l1">في 11 لغة مش مترجم</div><div class="l2"></div></div></div>
+<div class="hl" id="hb8"><div class="hlstate" id="hs8_0"><div class="l1">Free أو Go</div><div class="l2"></div></div></div>
+<div class="hl" id="hb9"><div class="hlstate" id="hs9_0"><div class="l1">GPT-Live-1.2 Quip</div><div class="l2"></div></div></div>
+<div class="hl" id="hb10"><div class="hlstate" id="hs10_0"><div class="l1">Plus و Pro و Business</div><div class="l2"></div></div></div>
+<div class="hl" id="hb11"><div class="hlstate" id="hs11_0"><div class="l1">افتح Voice mode</div><div class="l2"><span class="accent">دوّر على الصوت المصري</span></div></div></div>
+<div class="hl" id="hb12"><div class="hlstate" id="hs12_0"><div class="l1">في كومنت</div><div class="l2"></div></div></div>
+<div class="stage"><div class="beat" id="b1"><div class="card"><div class="wash" id="b1-wash"></div><div class="fig fig-wave" id="b1-voz" data-fig="wave"><div class="wv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="xs"><i class="x xa"></i><i class="x xb"></i><i class="x xc"></i></div></div><div class="row" style="top:272px;height:86px"><div class="tile" id="b1-ph"><img src="assets/icons/smartphone.svg" alt=""></div><div class="tile" id="b1-cam"><img src="assets/icons/monitor.svg" alt=""></div></div></div></div><div class="beat" id="b2"><div class="card"><div class="wash" id="b2-wash"></div><div class="fig fig-lanes" id="b2-dup" data-fig="lanes"><div class="ln"><span><b></b></span><span><b></b></span><span><b></b></span></div><div class="xs"><i class="x xa"></i><i class="x xb"></i><i class="x xc"></i></div></div><div class="row" style="top:272px;height:86px"><div class="chip" id="b2-sp">بيسمع</div><div class="chip" id="b2-tk">بيتكلم</div><div class="chip" id="b2-sh">بيشوف</div></div></div></div><div class="beat" id="b3"><div class="card"><div class="wash" id="b3-wash"></div><div class="row" style="top:138px;height:86px"><div class="tile" id="b3-d1"><img src="assets/icons/check.svg" alt=""></div><div class="tile" id="b3-d2"><img src="assets/icons/file-text.svg" alt=""></div><div class="chip" id="b3-nm">موديل جديد</div></div></div></div><div class="beat" id="b4"><div class="card"><div class="wash" id="b4-wash"></div><div class="fig fig-lanes" id="b4-fd" data-fig="lanes"><div class="ln"><span><b></b></span><span><b></b></span><span><b></b></span></div><div class="xs"><i class="x xa"></i><i class="x xb"></i><i class="x xc"></i></div></div><div class="row" style="top:272px;height:86px"><div class="chip" id="b4-sm">بيسمع</div><div class="chip" id="b4-kl">بيتكلم</div></div></div></div><div class="beat" id="b5"><div class="card"><div class="wash" id="b5-wash"></div><div class="row" style="top:138px;height:86px"><div class="tile" id="b5-w4"><img src="assets/icons/monitor.svg" alt=""></div><div class="tile" id="b5-w6"><img src="assets/icons/check.svg" alt=""></div><div class="chip" id="b5-w5">مش مستني دوره</div></div></div></div><div class="beat" id="b6"><div class="card"><div class="wash" id="b6-wash"></div><div class="fig fig-counter" id="b6-cnt" data-fig="counter"><div class="cnt" data-from="15" data-to="41">15<em>صوت</em></div><div class="xs"><i class="x xa"></i><i class="x xb"></i><i class="x xc"></i></div></div><div class="row" style="top:272px;height:86px"><div class="tile" id="b6-us"><img src="assets/icons/users.svg" alt=""></div><div class="chip" id="b6-eg">صوت مصري</div></div></div></div><div class="beat" id="b7"><div class="card"><div class="wash" id="b7-wash"></div><div class="row" style="top:138px;height:86px"><div class="tile" id="b7-i1"><img src="assets/icons/file-text.svg" alt=""></div><div class="tile" id="b7-i2"><img src="assets/icons/search.svg" alt=""></div><div class="chip" id="b7-tr">مش مترجم</div></div></div></div><div class="beat" id="b8"><div class="card"><div class="wash" id="b8-wash"></div><div class="row" style="top:138px;height:86px"><div class="chip" id="b8-fr">Free</div><div class="chip" id="b8-go">Go</div><div class="tile" id="b8-pn"><img src="assets/icons/users.svg" alt=""></div></div></div></div><div class="beat" id="b9"><div class="card"><div class="wash" id="b9-wash"></div><div class="row" style="top:138px;height:86px"><div class="tile" id="b9-q3"><img src="assets/icons/cloud.svg" alt=""></div><div class="tile" id="b9-q5"><img src="assets/icons/check.svg" alt=""></div><div class="chip" id="b9-q4">أخف</div></div></div></div><div class="beat" id="b10"><div class="card"><div class="wash" id="b10-wash"></div><div class="row" style="top:138px;height:86px"><div class="chip" id="b10-p1">Plus</div><div class="chip" id="b10-p2">Pro</div><div class="chip" id="b10-p3">Business</div></div></div></div><div class="beat" id="b11"><div class="card"><div class="wash" id="b11-wash"></div><div class="fig fig-lens" id="b11-lens" data-fig="lens"><div class="lens"><i></i></div><div class="xs"><i class="x xa"></i><i class="x xb"></i><i class="x xc"></i></div></div><div class="row" style="top:272px;height:86px"><div class="tile" id="b11-v3"><img src="assets/icons/search.svg" alt=""></div><div class="chip" id="b11-v2">الصوت المصري</div></div></div></div><div class="beat" id="b12"><div class="card"><div class="wash" id="b12-wash"></div><div class="row" style="top:138px;height:86px"><div class="tile" id="b12-r3"><img src="assets/icons/message-circle.svg" alt=""></div><div class="tile" id="b12-r5"><img src="assets/icons/megaphone.svg" alt=""></div><div class="chip" id="b12-r4">حلقة تانية</div></div></div></div></div>
+<div class="capwrap"><div class="capline" id="capA"></div><div class="capline" id="capB"></div></div>
+</div>
+<script>
+
+const BEATS = [{"t0": 0.0, "t1": 3.675, "turn": true, "chunks": [{"id": "1_0", "t0": 1.4, "t1": 2.335, "words": [{"t": "شات", "s": 1.4, "e": 1.62}, {"t": "جي", "s": 1.62, "e": 1.785}, {"t": "بي", "s": 1.785, "e": 1.95}, {"t": "تي", "s": 1.95, "e": 2.115}, {"t": "بقى", "s": 2.115, "e": 2.335}]}, {"id": "1_1", "t0": 2.335, "t1": 3.945, "words": [{"t": "بيتكلم", "s": 2.335, "e": 2.72}, {"t": "مصري", "s": 2.72, "e": 2.995}, {"t": "بشري", "s": 2.995, "e": 3.27}, {"t": "وبيقدر", "s": 3.27, "e": 3.945}]}], "hl": ["شات جي بي تي", "بقى بيتكلم مصري"], "accent": 1, "swaps": []}, {"t0": 3.675, "t1": 6.48, "turn": false, "chunks": [{"id": "2_0", "t0": 3.945, "t1": 5.32, "words": [{"t": "يشوف", "s": 3.945, "e": 4.22}, {"t": "اللي", "s": 4.22, "e": 4.495}, {"t": "إنت", "s": 4.495, "e": 4.715}, {"t": "واقف", "s": 4.715, "e": 4.99}, {"t": "قصاده", "s": 4.99, "e": 5.32}]}, {"id": "2_1", "t0": 5.32, "t1": 6.765, "words": [{"t": "بكاميرا", "s": 5.32, "e": 5.76}, {"t": "موبايلك", "s": 5.76, "e": 6.2}, {"t": "في", "s": 6.2, "e": 6.365}, {"t": "نفس", "s": 6.365, "e": 6.765}]}], "hl": ["في نفس اللحظة", ""], "accent": -1, "swaps": []}, {"t0": 6.48, "t1": 12.49, "turn": false, "chunks": [{"id": "3_0", "t0": 6.765, "t1": 9.378, "words": [{"t": "اللحظة", "s": 6.765, "e": 7.15}, {"t": "اللي", "s": 7.15, "e": 7.425}, {"t": "بيتكلم", "s": 7.425, "e": 7.81}, {"t": "فيها", "s": 7.81, "e": 8.14}, {"t": "الموديل", "s": 8.85, "e": 9.378}]}, {"id": "3_1", "t0": 9.378, "t1": 11.356, "words": [{"t": "اسمه", "s": 9.378, "e": 9.707}, {"t": "GPT-Live-12", "s": 9.707, "e": 10.565}, {"t": "ونزل", "s": 10.565, "e": 10.895}, {"t": "يوم", "s": 10.895, "e": 11.159}, {"t": "18", "s": 11.159, "e": 11.356}]}, {"id": "3_2", "t0": 11.356, "t1": 12.852, "words": [{"t": "ديسمبر", "s": 11.356, "e": 11.818}, {"t": "ومعمارية", "s": 11.818, "e": 12.852}]}], "hl": ["GPT-Live-1.2 نزل 18 ديسمبر", ""], "accent": -1, "swaps": []}, {"t0": 12.49, "t1": 16.49, "turn": false, "chunks": [{"id": "4_0", "t0": 12.852, "t1": 15.756, "words": [{"t": "full-duplex", "s": 12.852, "e": 13.643}, {"t": "معناها", "s": 13.643, "e": 14.385}, {"t": "إنه", "s": 14.385, "e": 14.649}, {"t": "بيسمع", "s": 14.649, "e": 15.044}, {"t": "ويتكلم", "s": 15.044, "e": 15.756}]}, {"id": "4_1", "t0": 15.756, "t1": 16.94, "words": [{"t": "ويشوف", "s": 15.756, "e": 16.152}, {"t": "الفيديو", "s": 16.152, "e": 16.94}]}], "hl": ["full-duplex", ""], "accent": -1, "swaps": []}, {"t0": 16.49, "t1": 21.56, "turn": false, "chunks": [{"id": "5_0", "t0": 16.94, "t1": 18.391, "words": [{"t": "في", "s": 16.94, "e": 17.137}, {"t": "نفس", "s": 17.137, "e": 17.401}, {"t": "الثانية", "s": 17.401, "e": 17.929}, {"t": "من", "s": 17.929, "e": 18.127}, {"t": "غير", "s": 18.127, "e": 18.391}]}, {"id": "5_1", "t0": 18.391, "t1": 20.596, "words": [{"t": "ما", "s": 18.391, "e": 18.589}, {"t": "يستنى", "s": 18.589, "e": 18.984}, {"t": "دوره", "s": 18.984, "e": 19.38}, {"t": "جاب", "s": 20.15, "e": 20.405}, {"t": "15", "s": 20.405, "e": 20.596}]}, {"id": "5_2", "t0": 20.596, "t1": 21.649, "words": [{"t": "صوت", "s": 20.596, "e": 20.851}, {"t": "جديد", "s": 20.851, "e": 21.17}, {"t": "منهم", "s": 21.17, "e": 21.649}]}], "hl": ["من غير ما يستنى دوره", ""], "accent": -1, "swaps": []}, {"t0": 21.56, "t1": 25.55, "turn": false, "chunks": [{"id": "6_0", "t0": 21.649, "t1": 23.636, "words": [{"t": "صوت", "s": 21.649, "e": 21.903}, {"t": "مصري", "s": 21.903, "e": 22.222}, {"t": "والعدد", "s": 22.222, "e": 22.998}, {"t": "الكلي", "s": 22.998, "e": 23.381}, {"t": "بقى", "s": 23.381, "e": 23.636}]}, {"id": "6_1", "t0": 23.636, "t1": 24.719, "words": [{"t": "41", "s": 23.636, "e": 23.827}, {"t": "صوت", "s": 23.827, "e": 24.082}, {"t": "في", "s": 24.082, "e": 24.273}, {"t": "11", "s": 24.273, "e": 24.464}, {"t": "لغة", "s": 24.464, "e": 24.719}]}, {"id": "6_2", "t0": 24.719, "t1": 26.135, "words": [{"t": "وده", "s": 24.719, "e": 24.974}, {"t": "اللي", "s": 24.974, "e": 25.293}, {"t": "بيخلي", "s": 25.293, "e": 26.135}]}], "hl": ["جاب 15 صوت", "منهم مصري"], "accent": 1, "swaps": []}, {"t0": 25.55, "t1": 28.805, "turn": false, "chunks": [{"id": "7_0", "t0": 26.135, "t1": 27.984, "words": [{"t": "التجربة", "s": 26.135, "e": 26.645}, {"t": "مختلفة", "s": 26.645, "e": 27.091}, {"t": "عن", "s": 27.091, "e": 27.283}, {"t": "أي", "s": 27.283, "e": 27.474}, {"t": "إنجليزي", "s": 27.474, "e": 27.984}]}, {"id": "7_1", "t0": 27.984, "t1": 28.43, "words": [{"t": "مترجم", "s": 27.984, "e": 28.43}]}], "hl": ["في 11 لغة مش مترجم", ""], "accent": -1, "swaps": []}, {"t0": 28.805, "t1": 30.365, "turn": true, "chunks": [{"id": "8_0", "t0": 29.18, "t1": 30.585, "words": [{"t": "لو", "s": 29.18, "e": 29.35}, {"t": "إنت", "s": 29.35, "e": 29.576}, {"t": "على", "s": 29.576, "e": 29.803}, {"t": "Free", "s": 29.803, "e": 30.086}, {"t": "أو", "s": 30.086, "e": 30.585}]}], "hl": ["Free أو Go", ""], "accent": -1, "swaps": []}, {"t0": 30.365, "t1": 34.13, "turn": false, "chunks": [{"id": "9_0", "t0": 30.585, "t1": 32.34, "words": [{"t": "Go", "s": 30.585, "e": 30.755}, {"t": "اللي", "s": 30.755, "e": 31.038}, {"t": "وصلك", "s": 31.038, "e": 31.321}, {"t": "اسمه", "s": 31.321, "e": 31.604}, {"t": "GPT-Live-12", "s": 31.604, "e": 32.34}]}, {"id": "9_1", "t0": 32.34, "t1": 34.681, "words": [{"t": "Quip", "s": 32.34, "e": 32.623}, {"t": "وبيشتغل", "s": 32.623, "e": 33.386}, {"t": "أخف", "s": 33.386, "e": 33.612}, {"t": "والـPlus", "s": 33.612, "e": 34.681}]}], "hl": ["GPT-Live-1.2 Quip", ""], "accent": -1, "swaps": []}, {"t0": 34.13, "t1": 38.855, "turn": false, "chunks": [{"id": "10_0", "t0": 34.681, "t1": 37.058, "words": [{"t": "والـPro", "s": 34.681, "e": 35.134}, {"t": "والـBusiness", "s": 35.134, "e": 35.87}, {"t": "عليهم", "s": 35.87, "e": 36.21}, {"t": "النسخة", "s": 36.21, "e": 36.606}, {"t": "الكاملة", "s": 36.606, "e": 37.058}]}, {"id": "10_1", "t0": 37.058, "t1": 38.53, "words": [{"t": "بالكاميرا", "s": 37.058, "e": 37.624}, {"t": "ومشاركة", "s": 37.624, "e": 38.077}, {"t": "الشاشة", "s": 38.077, "e": 38.53}]}], "hl": ["Plus و Pro و Business", ""], "accent": -1, "swaps": []}, {"t0": 38.855, "t1": 43.68, "turn": true, "chunks": [{"id": "11_0", "t0": 39.18, "t1": 40.555, "words": [{"t": "افتح", "s": 39.18, "e": 39.419}, {"t": "Voice", "s": 39.419, "e": 39.706}, {"t": "mode", "s": 39.706, "e": 39.945}, {"t": "دوّر", "s": 39.945, "e": 40.364}, {"t": "على", "s": 40.364, "e": 40.555}]}, {"id": "11_1", "t0": 40.555, "t1": 42.251, "words": [{"t": "الصوت", "s": 40.555, "e": 40.842}, {"t": "المصري", "s": 40.842, "e": 41.176}, {"t": "في", "s": 41.176, "e": 41.32}, {"t": "القائمة", "s": 41.32, "e": 42.012}, {"t": "ووري", "s": 42.012, "e": 42.251}]}, {"id": "11_2", "t0": 42.251, "t1": 43.885, "words": [{"t": "الكاميرا", "s": 42.251, "e": 42.681}, {"t": "أي", "s": 42.681, "e": 42.824}, {"t": "حاجة", "s": 42.824, "e": 43.063}, {"t": "قصادك", "s": 43.063, "e": 43.35}, {"t": "وبعدها", "s": 43.35, "e": 43.885}]}], "hl": ["افتح Voice mode", "دوّر على الصوت المصري"], "accent": 1, "swaps": []}, {"t0": 43.68, "t1": 47.92, "turn": false, "chunks": [{"id": "12_0", "t0": 43.885, "t1": 45.271, "words": [{"t": "ابعتلي", "s": 43.885, "e": 44.219}, {"t": "النتيجة", "s": 44.219, "e": 44.602}, {"t": "في", "s": 44.602, "e": 44.745}, {"t": "كومنت", "s": 44.745, "e": 45.032}, {"t": "عشان", "s": 45.032, "e": 45.271}]}, {"id": "12_1", "t0": 45.271, "t1": 46.37, "words": [{"t": "نعمل", "s": 45.271, "e": 45.51}, {"t": "حلقة", "s": 45.51, "e": 45.749}, {"t": "تانية", "s": 45.749, "e": 46.035}, {"t": "عليها", "s": 46.035, "e": 46.37}]}], "hl": ["في كومنت", ""], "accent": -1, "swaps": []}];
+const TL = [{"s": "#b1 .card", "t": 0.02, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b1-voz", "t": 0.16, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [104.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b1-ph", "t": 0.16, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [104.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b1-cam", "t": 0.16, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [104.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b2 .card", "t": 3.695, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b2-dup", "t": 3.835, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b2-sp", "t": 3.835, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b2-tk", "t": 3.835, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b3 .card", "t": 6.5, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b3-nm", "t": 6.64, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b3-d1", "t": 6.64, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b3-d2", "t": 6.64, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b4 .card", "t": 12.51, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b4-fd", "t": 12.65, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b4-sm", "t": 12.65, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b4-kl", "t": 12.65, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b5 .card", "t": 16.51, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b5-w4", "t": 16.65, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b5-w6", "t": 16.65, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b5-w5", "t": 16.65, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b6 .card", "t": 21.58, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b6-cnt", "t": 21.72, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b6-us", "t": 21.72, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b6-eg", "t": 21.72, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b7 .card", "t": 25.57, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b7-i1", "t": 25.71, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b7-i2", "t": 25.71, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b7-tr", "t": 25.71, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b8 .card", "t": 28.825, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b8-fr", "t": 28.965, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b8-go", "t": 28.965, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b8-pn", "t": 28.965, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b9 .card", "t": 30.385, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b9-q3", "t": 30.525, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b9-q5", "t": 30.525, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b9-q4", "t": 30.525, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b10 .card", "t": 34.15, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b10-p1", "t": 34.29, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b10-p2", "t": 34.29, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b10-p3", "t": 34.29, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b11 .card", "t": 38.875, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b11-lens", "t": 39.015, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b11-v3", "t": 39.015, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b11-v2", "t": 39.015, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b12 .card", "t": 43.7, "d": 0.16, "e": [0.16, 1.0, 0.3, 1.0], "p": {"x": [170.0, 0.0], "o": [0.0, 1.0]}}, {"s": "#b12-r3", "t": 43.84, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b12-r5", "t": 43.84, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}, {"s": "#b12-r4", "t": 43.84, "d": 0.32, "e": [0.16, 1.0, 0.3, 1.0], "p": {"y": [96.0, 0.0], "s": [0.9, 1.0], "o": [0.0, 1.0]}, "lin": ["o"]}];
+const TL_BY = {};
+TL.forEach(function(e){ (TL_BY[e.s] = TL_BY[e.s] || []).push(e); });
+Object.keys(TL_BY).forEach(function(k){ TL_BY[k].sort(function(a,b){ return a.t - b.t; }); });
+const WORDS = [{"w": "شات", "s": 1.4}, {"w": "جي", "s": 1.62}, {"w": "بي", "s": 1.785}, {"w": "تي", "s": 1.95}, {"w": "بقى", "s": 2.115}, {"w": "بيتكلم", "s": 2.335}, {"w": "مصري", "s": 2.72}, {"w": "بشري", "s": 2.995}, {"w": "وبيقدر", "s": 3.27}, {"w": "يشوف", "s": 3.945}, {"w": "اللي", "s": 4.22}, {"w": "إنت", "s": 4.495}, {"w": "واقف", "s": 4.715}, {"w": "قصاده", "s": 4.99}, {"w": "بكاميرا", "s": 5.32}, {"w": "موبايلك", "s": 5.76}, {"w": "في", "s": 6.2}, {"w": "نفس", "s": 6.365}, {"w": "اللحظة", "s": 6.765}, {"w": "اللي", "s": 7.15}, {"w": "بيتكلم", "s": 7.425}, {"w": "فيها.", "s": 7.81}, {"w": "الموديل", "s": 8.85}, {"w": "اسمه", "s": 9.378}, {"w": "GPT-Live-1.2", "s": 9.707}, {"w": "ونزل", "s": 10.565}, {"w": "يوم", "s": 10.895}, {"w": "18", "s": 11.159}, {"w": "ديسمبر", "s": 11.356}, {"w": "ومعمارية", "s": 11.818}, {"w": "full-duplex", "s": 12.852}, {"w": "معناها", "s": 13.643}, {"w": "إنه", "s": 14.385}, {"w": "بيسمع", "s": 14.649}, {"w": "ويتكلم", "s": 15.044}, {"w": "ويشوف", "s": 15.756}, {"w": "الفيديو", "s": 16.152}, {"w": "في", "s": 16.94}, {"w": "نفس", "s": 17.137}, {"w": "الثانية", "s": 17.401}, {"w": "من", "s": 17.929}, {"w": "غير", "s": 18.127}, {"w": "ما", "s": 18.391}, {"w": "يستنى", "s": 18.589}, {"w": "دوره.", "s": 18.984}, {"w": "جاب", "s": 20.15}, {"w": "15", "s": 20.405}, {"w": "صوت", "s": 20.596}, {"w": "جديد", "s": 20.851}, {"w": "منهم", "s": 21.17}, {"w": "صوت", "s": 21.649}, {"w": "مصري", "s": 21.903}, {"w": "والعدد", "s": 22.222}, {"w": "الكلي", "s": 22.998}, {"w": "بقى", "s": 23.381}, {"w": "41", "s": 23.636}, {"w": "صوت", "s": 23.827}, {"w": "في", "s": 24.082}, {"w": "11", "s": 24.273}, {"w": "لغة", "s": 24.464}, {"w": "وده", "s": 24.719}, {"w": "اللي", "s": 24.974}, {"w": "بيخلي", "s": 25.293}, {"w": "التجربة", "s": 26.135}, {"w": "مختلفة", "s": 26.645}, {"w": "عن", "s": 27.091}, {"w": "أي", "s": 27.283}, {"w": "إنجليزي", "s": 27.474}, {"w": "مترجم.", "s": 27.984}, {"w": "لو", "s": 29.18}, {"w": "إنت", "s": 29.35}, {"w": "على", "s": 29.576}, {"w": "Free", "s": 29.803}, {"w": "أو", "s": 30.086}, {"w": "Go", "s": 30.585}, {"w": "اللي", "s": 30.755}, {"w": "وصلك", "s": 31.038}, {"w": "اسمه", "s": 31.321}, {"w": "GPT-Live-1.2", "s": 31.604}, {"w": "Quip", "s": 32.34}, {"w": "وبيشتغل", "s": 32.623}, {"w": "أخف", "s": 33.386}, {"w": "والـPlus", "s": 33.612}, {"w": "والـPro", "s": 34.681}, {"w": "والـBusiness", "s": 35.134}, {"w": "عليهم", "s": 35.87}, {"w": "النسخة", "s": 36.21}, {"w": "الكاملة", "s": 36.606}, {"w": "بالكاميرا", "s": 37.058}, {"w": "ومشاركة", "s": 37.624}, {"w": "الشاشة.", "s": 38.077}, {"w": "افتح", "s": 39.18}, {"w": "Voice", "s": 39.419}, {"w": "mode", "s": 39.706}, {"w": "دوّر", "s": 39.945}, {"w": "على", "s": 40.364}, {"w": "الصوت", "s": 40.555}, {"w": "المصري", "s": 40.842}, {"w": "في", "s": 41.176}, {"w": "القائمة", "s": 41.32}, {"w": "ووري", "s": 42.012}, {"w": "الكاميرا", "s": 42.251}, {"w": "أي", "s": 42.681}, {"w": "حاجة", "s": 42.824}, {"w": "قصادك", "s": 43.063}, {"w": "وبعدها", "s": 43.35}, {"w": "ابعتلي", "s": 43.885}, {"w": "النتيجة", "s": 44.219}, {"w": "في", "s": 44.602}, {"w": "كومنت", "s": 44.745}, {"w": "عشان", "s": 45.032}, {"w": "نعمل", "s": 45.271}, {"w": "حلقة", "s": 45.51}, {"w": "تانية", "s": 45.749}, {"w": "عليها.", "s": 46.035}];
+const FADE = 0.18;
+// the attention standard's entrances: a change of state travels across its whole window, easing at both ends, so
+// the movement is spread over 320 ms instead of landing in the first 100 ms of it.
+const STATE = [0.33, 0.0, 0.67, 1.0];
+const WORD_S = 0.32;    // a word's colour takes 320 ms to arrive
+const MARK_S = 0.26;    // and the marker under it goes as it is said
+const LINE_S = 0.32;    // a caption line cross-fades in over 320 ms
+const HL_S = 0.32;      // a headline state cross-fades over 320 ms
+
+function bez(p1x,p1y,p2x,p2y){
+  return function(t){
+    if(t<=0) return 0; if(t>=1) return 1;
+    let lo=0, hi=1, x=t;
+    for(let k=0;k<26;k++){
+      const m=(lo+hi)/2, xm=3*(1-m)*(1-m)*m*p1x+3*(1-m)*m*m*p2x+m*m*m;
+      if(xm < x) lo=m; else hi=m;
+    }
+    const u=(lo+hi)/2;
+    return 3*(1-u)*(1-u)*u*p1y+3*(1-u)*u*u*p2y+u*u*u;
+  };
+}
+const CURVES = {};
+function curve(e){ const k=e.join(","); if(!CURVES[k]) CURVES[k]=bez(e[0],e[1],e[2],e[3]); return CURVES[k]; }
+
+function applyEntry(el, t, entry){
+  const f = curve(entry.e);
+  const p = f(Math.max(0, Math.min(1, (t - entry.t) / entry.d)));
+  const pr = entry.p;
+  const v = function(k, def){ return (k in pr) ? pr[k][0] + (pr[k][1]-pr[k][0])*p : def; };
+  let tr = "";
+  const x = v("x", 0), y = v("y", 0), s = v("s", 1), w = v("w", 1), r = v("r", 0);
+  if(x || y) tr += "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px) ";
+  if(s !== 1) tr += "scale(" + s.toFixed(4) + ") ";
+  if(w !== 1) tr += "scaleX(" + w.toFixed(4) + ") ";
+  if(r) tr += "rotate(" + r.toFixed(2) + "deg) ";
+  el.style.transform = tr || "none";
+  if("o" in pr) el.style.opacity = ((entry.lin && entry.lin.indexOf("o") >= 0)
+      ? (pr.o[0] + (pr.o[1]-pr.o[0]) * Math.max(0, Math.min(1, (t - entry.t) / entry.d)))
+      : v("o", 1)).toFixed(3);
+}
+
+// the headline is at most two lines: each line is fitted to one visual line, and the stage starts below the
+// headline's own ink rather than at a fixed 700 px, so no card can ever sit on a headline's last line
+function fit(){
+  const LH = 113, stage = document.querySelector(".stage");
+  let ink = 0;
+  document.querySelectorAll(".hlstate").forEach(function(st){
+    st.querySelectorAll(".l1,.l2").forEach(function(el){
+      if(!el.textContent.trim()) return;
+      let fs = 85, guard = 0;
+      el.style.fontSize = fs + "px";
+      while(el.offsetHeight > LH * 1.35 && fs > 50 && guard++ < 40){
+        fs -= 2; el.style.fontSize = fs + "px";
+      }
+      ink = Math.max(ink, el.getBoundingClientRect().bottom);
+    });
+  });
+  if(ink > 0 && stage) stage.style.top = Math.max(700, Math.round(ink + 64)) + "px";
+}
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fit); }
+fit();
+
+// the line is fitted again once the real fonts are in: a fit measured against the fallback face is a fit for the
+// wrong typeface, and the caption is what ends up touching the frame edge
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){
+    document.querySelectorAll(".capline").forEach(fitLine);
+    fit();
+    setTime(lastT);
+  });
+}
+
+function beatAt(t){
+  for(let i=0;i<BEATS.length;i++){ if(t < BEATS[i].t1) return i; }
+  return BEATS.length-1;
+}
+
+const INK = [23,18,17], UNSAID = [150,140,130];
+let capCur = null, capPrev = null, capAt = -9, capChunk = null;
+
+function mix(a,b,p){
+  return "rgb(" + Math.round(a[0]+(b[0]-a[0])*p) + "," + Math.round(a[1]+(b[1]-a[1])*p) + ","
+       + Math.round(a[2]+(b[2]-a[2])*p) + ")";
+}
+
+// a caption line never touches the frame: it fits inside the 40 px margins, and only if it still will not fit at
+// the smallest readable size does it break onto a second line
+function fitLine(el){
+  if(!el) return;
+  el.style.whiteSpace = "nowrap"; el.style.lineHeight = ""; el.style.fontSize = "45px";
+  const wide = function(){
+    const kids = Array.prototype.slice.call(el.children);
+    if(!kids.length) return 0;
+    const cs = getComputedStyle(el);
+    let w = (parseFloat(cs.columnGap || cs.gap) || 0) * (kids.length - 1);
+    kids.forEach(function(k){ w += k.getBoundingClientRect().width; });
+    return w;
+  };
+  let fs = 45, guard = 0;
+  const room = el.clientWidth * 0.94;
+  while(wide() > room && fs > 32 && guard++ < 20){
+    fs -= 1; el.style.fontSize = fs + "px";
+  }
+  if(wide() > room){ el.style.whiteSpace = "normal"; el.style.lineHeight = "1.1"; }
+}
+
+let lastT = 0;
+
+function setCaption(t){
+  const b = BEATS[beatAt(t)];
+  const chunk = b.chunks.find(c => t >= c.t0 - 0.001 && t < c.t1 + 0.001) || b.chunks[b.chunks.length-1];
+  if(!chunk) return;
+  // a new line: it is rendered into the free layer and the two cross-fade, so no line ever blinks in or out
+  if(!capChunk || capChunk.id !== chunk.id){
+    const next = (capCur === "A") ? "B" : "A";
+    const el = document.getElementById("cap" + next);
+    if(el){
+      el.innerHTML = chunk.words.map(function(w,k){
+        return '<span class="w" id="w'+next+'_'+k+'"><i class="mk"></i>'+w.t+'</span>';
+      }).join("");
+    }
+    capPrev = capCur; capCur = next; capAt = chunk.t0; capChunk = chunk;
+    fitLine(el);
+  }
+  const p = curve(STATE)(Math.max(0, Math.min(1, (t - capAt) / LINE_S)));
+  const cur = document.getElementById("cap" + capCur);
+  if(cur) cur.style.opacity = p.toFixed(3);
+  if(capPrev){
+    const old = document.getElementById("cap" + capPrev);
+    if(old) old.style.opacity = (1 - p).toFixed(3);
+  }
+  // one line, one colour: the words are ink from the moment the line arrives. Only the marker moves - it lands on
+  // the word being said and leaves when the next one starts, so the line is never a kinetic caption.
+  const ease = curve(STATE);
+  chunk.words.forEach(function(w,k){
+    const el = document.getElementById("w" + capCur + "_" + k);
+    if(!el) return;
+    el.style.color = "rgb(23,18,17)";
+    const a = ease(Math.max(0, Math.min(1, (t - w.s) / MARK_S)));
+    const m = ease(Math.max(0, Math.min(1, (t - w.e) / MARK_S)));
+    el.querySelector(".mk").style.opacity = (a * (1 - m)).toFixed(3);
+  });
+}
+
+// the figure moves on the film's clock, so it is drawn per frame like everything else
+function setFigures(t){
+  const ease = curve(STATE);
+  document.querySelectorAll(".fig").forEach(function(f){
+    const beat = f.closest(".beat");
+    if(!beat) return;
+    const i = parseInt(beat.id.slice(1), 10) - 1;
+    const b = BEATS[i];
+    if(!b) return;
+    const u = Math.max(0, Math.min(1, (t - (b.t0 + 0.02)) / 0.22));   // the event's own window, then rest: the
+    // figure used to start 0.35 s after the boundary and run 0.45 s, so a beat was still moving 0.8 s in and
+    // never settled. Everything the beat does now happens inside its first 0.37 s.
+    f.querySelectorAll(".x").forEach(function(el, j){
+      const v = Math.max(0, Math.min(1, (t - (b.t0 + 0.02 + j * 0.03)) / 0.12));
+      el.style.opacity = v.toFixed(3);
+      el.style.transform = "translateY(" + ((1 - v) * 14).toFixed(1) + "px) scale(" + (0.88 + 0.12 * v).toFixed(3) + ")";
+    });
+    const k = f.dataset.fig;
+    if(k === "wave"){
+      f.querySelectorAll(".wv i").forEach(function(el, j){
+        const ph = Math.sin((u * 5.5 + j * 0.7) * Math.PI);
+        el.style.height = (26 + 118 * Math.abs(ph) * (0.55 + 0.45 * Math.sin((u * 3 + j) * 1.7))) + "px";
+        el.style.opacity = (0.55 + 0.45 * Math.abs(ph)).toFixed(3);
+      });
+    } else if(k === "counter"){
+      const el = f.querySelector(".cnt");
+      if(!el) return;
+      const from = parseFloat(el.dataset.from), to = parseFloat(el.dataset.to);
+      el.firstChild.nodeValue = String(Math.round(from + (to - from) * ease(u)));
+    } else if(k === "lanes"){
+      f.querySelectorAll(".ln b").forEach(function(el, j){
+        const v = Math.max(0, Math.min(1, (u - j * 0.08) / 0.7));
+        el.style.width = (100 * (0.18 + 0.82 * v)).toFixed(1) + "%";
+      });
+    } else if(k === "lens"){
+      const el = f.querySelector(".lens");
+      if(el) el.style.transform = "scale(" + (0.82 + 0.18 * ease(u)).toFixed(3) + ")";
+    }
+  });
+}
+
+window.setTime = function(t){
+  setFigures(t);
+  lastT = t;
+  // the beats: a sequential fade, the outgoing gone at the boundary and the incoming arriving after it
+  BEATS.forEach(function(b, i){
+    const el = document.getElementById("b" + (i+1));
+    if(!el) return;
+    // the beat switches in one frame, like the reference's cut. The fade that used to be here dimmed the whole
+    // beat - headline, card and caption at 55% over the cream ground for 11 frames, a washed-out picture - and it
+    // spread the boundary change over 180 ms, so the cut detector stopped finding the beats.
+    const o = (t >= b.t0 && t < b.t1) ? 1 : 0;
+    el.style.opacity = o.toFixed(3);
+    // the headline rides the same window; a beat with more than one headline cross-fades between its states on
+    // its own clock, so a line change is a 320 ms change and never a text swap inside one frame
+    const st = (b.swaps && b.swaps.length) ? b.swaps : null;
+    const ease = curve(STATE);
+    const n = st ? st.length : 1;
+    let k = 0;
+    if(st){ for(let j=0;j<st.length;j++){ if(t >= st[j].t) k = j; } }
+    for(let j=0;j<n;j++){
+      const e = document.getElementById("hs" + (i+1) + "_" + j);
+      if(!e) continue;
+      let so;
+      if(!st) so = 1;
+      else if(j === k) so = ease(Math.max(0, Math.min(1, (t - st[j].t) / HL_S)));
+      else if(j === k - 1) so = 1 - ease(Math.max(0, Math.min(1, (t - st[k].t) / HL_S)));
+      else so = 0;
+      e.style.opacity = (o * so).toFixed(3);
+    }
+  });
+  // the chapter turn: a band of the film's accent wipes across the frame on the boundary, so a chapter change is a
+  // change the eye (and the detector) can see, not a card quietly replaced by another card
+  let turn = 0;
+  // the band lands ON the boundary: a 60 ms attack, a 100 ms hold at full, a 180 ms release. A symmetric triangle
+  // put its strongest frame change 340 ms before the boundary, which is where the detector then took the cut.
+  BEATS.forEach(function(b, i){
+    if(i === 0) return;
+    const d = t - b.t0;
+    let v = 0;
+    if(d >= -0.06 && d < 0) v = (d + 0.06) / 0.06;
+    else if(d >= 0 && d < 0.16) v = 1;
+    else if(d >= 0.16 && d < 0.28) v = 1 - (d - 0.16) / 0.12;
+    turn = Math.max(turn, v);
+  });
+  // a stripe that wipes in from the left and out again: the boundary is marked inside the frame, and the ground
+  // under it never changes colour. A full-frame wash made the whole picture lavender for 0.4 s - a world break.
+  const te = document.getElementById("turn");
+  if(te){ te.style.opacity = (turn*0.85).toFixed(3); te.style.transform = "scaleX(" + turn.toFixed(3) + ")"; }
+  // the timeline: one entry per selector at a time - the last one that has started - so a later entrance cannot
+  // blank out an element that is already on screen
+  for(const sel in TL_BY){
+    const list = TL_BY[sel];
+    let pick = null;
+    for(let k=0;k<list.length;k++){ if(list[k].t <= t) pick = list[k]; else break; }
+    if(!pick) continue;
+    const el = document.querySelector(sel);
+    if(el) applyEntry(el, t, pick);
+  }
+  setCaption(t);
+};
+setTime(0);
+</script>
+</body></html>

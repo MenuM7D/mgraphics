@@ -234,6 +234,21 @@
    "max_share": 0.6,
    "max_strip": 96,
    "source": "Dec 7 test: the defect that killed two cuts measured 26.5% empty columns with 99 px dead strips on both sides and looked fine to the eye; the fixed frames measured 0.0%. Measured on this channel's own beats, a single centred line on the bare ground leaves 59-68% of columns without substantial content, so the share limit is set at 60% (it catches a frame that is emptier than our own spare look) and the edge-strip limit at 96 px is what catches the real defect: content that does not reach the edge it was meant to reach. A beat that is legitimately sparser declares empty_region_ok with a written reason."
+  },
+  "contrast_floor": {
+   "body": 4.5,
+   "large": 3.0,
+   "large_px": 40,
+   "large_bold_px": 28,
+   "measured_film2_2026_12_21": {
+    "ink_on_ground": 17.85,
+    "handle_74706B_on_ground": 4.73,
+    "placeholder_ink_0.62_on_chip": 4.91,
+    "chat_timestamp_ink_0.62": 5.19,
+    "white_on_accent": 6.3,
+    "white_on_accent_bubble_0.61": 3.21
+   },
+   "source": "film 2 shipped with three unreadable text elements, all palette decisions: a grey handle #8C8681 at 3.46:1, a placeholder at ink 34% opacity at 2.16:1, chat-list timestamps at ink 40% at 2.59:1. Measured on the delivery render of 21 Dec 2026; the values above are the floors a new palette starts from, and docs/STYLE_LOCK.md records the clause. 4.5:1 body / 3.0:1 large is WCAG 1.4.3 and is not ours to move."
   }
  },
  "superseded_2026_12_10": {

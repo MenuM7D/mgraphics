@@ -1,0 +1,77 @@
+{
+ "generated_by": "projects/wa_tg_senses/mk_senses.py",
+ "how": "shot boundaries are the take's measured pauses (voice_envelope.json); sentences, subjects, headlines and the word each subject answers to are the film's own; object numbers are the stylesheet mk_senses.py writes. Regenerate with `python3 mk_senses.py`. Do not hand-edit: a declaration typed to pass measures nothing.",
+ "film": "film.html",
+ "canvas": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 60
+ },
+ "duration": 12.0,
+ "shots": [
+  {
+   "shot": 1,
+   "kind": "scene",
+   "t0": 0.0,
+   "t1": 2.575,
+   "sentence": "شات جي بي تي بقى بيتكلم مصري بشري",
+   "headline": "بيتكلم مصري",
+   "subject": "the take's own loudness, the bars filling the frame",
+   "answers_to": "بيتكلم",
+   "object": {
+    "selector": ".wf.a",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0
+   }
+  },
+  {
+   "shot": 2,
+   "kind": "scene",
+   "t0": 2.575,
+   "t1": 7.042,
+   "sentence": "وبيقدر يشوف اللي إنت واقف قصاده",
+   "headline": "اللي إنت واقف قصاده",
+   "subject": "the room the camera is pointed at",
+   "answers_to": "يشوف",
+   "object": {
+    "selector": ".cam",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0
+   }
+  },
+  {
+   "shot": 3,
+   "kind": "scene",
+   "t0": 7.042,
+   "t1": 10.15,
+   "sentence": "بكاميرا موبايلك في نفس اللحظة اللي بيتكلم فيها",
+   "headline": "في نفس اللحظة",
+   "subject": "the simultaneity: two channels, one playhead crossing both",
+   "answers_to": "في نفس اللحظة",
+   "object": {
+    "selector": ".q3",
+    "w": 1080,
+    "h": 1920,
+    "radius": 0
+   }
+  },
+  {
+   "shot": 4,
+   "kind": "title",
+   "t0": 10.15,
+   "t1": 12.0,
+   "sentence": "الموديل اسمه GPT-Live-1.2 ونزل يوم 18 ديسمبر",
+   "headline": "الموديل اسمه",
+   "subject": "the name as written, with the date hanging off it",
+   "answers_to": "اسمه",
+   "object": {
+    "selector": ".ident",
+    "w": 860,
+    "h": 550,
+    "radius": 0
+   }
+  }
+ ]
+}

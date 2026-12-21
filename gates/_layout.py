@@ -6,6 +6,10 @@ is, what is behind it, and which ancestor would cut it. This module asks the pag
 read the answer.
 
     boxes = layout.measure(project_dir, "film.html", 20.0)
+
+The reader measures from #root when a film has one, and from body when it does not: a film composed full frame has no
+wrapper element, and on 20 December 2026 that made every text gate measure nothing at all and fail a film for being
+structured differently rather than for being wrong.
 """
 import json
 import os
@@ -24,7 +28,8 @@ def _js(t):
         "var p=q.parentElement;if(p){var i=1,s=q;while((s=s.previousElementSibling)){i++;}t+=':nth-child('+i+')';}"
         "parts.unshift(t);if(parts.length>=4)break;q=q.parentElement;}return parts.join('>');}"
         "var HTMLNS='http://www.w3.org/1999/xhtml';"
-        "var all=[].slice.call(document.querySelectorAll('#root *'));all.forEach(function(e,k){e.__i=k;});"
+        "var all=[].slice.call((document.getElementById('root')||document.body).querySelectorAll('*'));"
+        "all.forEach(function(e,k){e.__i=k;});"
         "all.forEach(function(e){"
         "if(e.namespaceURI!==HTMLNS&&e.tagName.toLowerCase()!=='svg')return;"
         "var r=e.getBoundingClientRect();"
@@ -39,7 +44,8 @@ def _js(t):
         "clip={x:cr.x,y:cr.y,w:cr.width,h:cr.height,cls:clsOf(q),path:pathOf(q)};break;}q=q.parentElement;}"
         "var par=e.parentElement?clsOf(e.parentElement):'';"
         "var anc=[];var q2=e.parentElement;while(q2&&q2!==document.documentElement){if(q2.__i!==undefined)anc.push(q2.__i);q2=q2.parentElement;}"
-        "out.push({i:e.__i,anc:anc,ownBg:cs.backgroundColor,tag:e.tagName,cls:clsOf(e),path:pathOf(e),par:par,x:Math.round(r.x),y:Math.round(r.y),"
+        "var ink=null;try{if(own.trim()){var rg=document.createRange();rg.selectNodeContents(e);var rr=rg.getBoundingClientRect();if(rr.width>0&&rr.height>0)ink={x:Math.round(rr.x),y:Math.round(rr.y),w:Math.round(rr.width),h:Math.round(rr.height)};}}catch(err){}"
+        "out.push({i:e.__i,anc:anc,ink:ink,ownBg:cs.backgroundColor,tag:e.tagName,cls:clsOf(e),path:pathOf(e),par:par,x:Math.round(r.x),y:Math.round(r.y),"
         "w:Math.round(r.width),h:Math.round(r.height),color:cs.color,bg:bg,op:eff(e),text:own.slice(0,40),"
         "sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,ov:cs.overflow,"
         "font:parseFloat(cs.fontSize),weight:cs.fontWeight,clip:clip});});"
@@ -48,8 +54,52 @@ def _js(t):
 
 
 def measure(project, film, t):
-    cmd = [sys.executable, os.path.join(project, "render.py"), "--html", film, "--dur", "0", "--fps", "60",
-           "--out", "/tmp/layout_gate", "--env", os.path.join(project, "env.json"), "--eval", _js(t)]
+    """The same measurement, cached per (page bytes, instant).
+
+    Every text gate asks the page once per sampled instant, and one sample costs a browser launch. A 72 s film sampled
+    four times a shot is 156 launches, which is longer than a single check should take and made the gates hard to run
+    again after a change. The page's own bytes are part of the key: a changed film misses the cache, so nothing stale is
+    ever read back, and a gate re-run on an unchanged page is instant. This is a cache of a measurement, not a shortcut
+    around one.
+    """
+    import hashlib
+    page = os.path.join(project, film)
+    try:
+        h = hashlib.sha1(open(page, "rb").read()).hexdigest()[:16]
+    except OSError:
+        h = "nopage"
+    cdir = os.path.join(project, "build", "layout_cache")
+    cpath = os.path.join(cdir, "%s_%.3f.json" % (h, float(t)))
+    if os.path.exists(cpath):
+        try:
+            with open(cpath, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            pass
+    boxes = _measure_live(project, film, t)
+    try:
+        os.makedirs(cdir, exist_ok=True)
+        tmp = cpath + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(boxes, f)
+        os.replace(tmp, cpath)
+    except OSError:
+        pass
+    return boxes
+
+
+def _measure_live(project, film, t):
+    # a project built on the locked engine has no render.py of its own and no env.json: measure it with the engine's
+    # renderer, which is the same one the film was drawn with
+    renderer = os.path.join(project, "render.py")
+    if not os.path.exists(renderer):
+        renderer = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "engine", "locked", "render.py")
+    cmd = [sys.executable, renderer, "--html", film, "--dur", "0", "--fps", "60",
+           "--out", "/tmp/layout_gate", "--eval", _js(t)]
+    env = os.path.join(project, "env.json")
+    if os.path.exists(env):
+        cmd += ["--env", env]
     r = subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=180)
     for line in r.stdout.splitlines():
         if line.startswith("EVAL: "):

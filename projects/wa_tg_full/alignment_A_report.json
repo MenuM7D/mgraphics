@@ -1,0 +1,26 @@
+{
+ "voice": "speech-20261220-024800-68e6ff0a.wav",
+ "model": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
+ "frame": 0.02,
+ "lines": 5,
+ "whisper_model": "small",
+ "whisper_words": 119,
+ "lines_placed_by": "whisper word times",
+ "lines_interpolated": [],
+ "words": 115,
+ "whisper_vs_measured": {
+  "n": 110,
+  "mean": 0.1391,
+  "median": 0.06,
+  "p95": 0.542,
+  "max": 1.06,
+  "signed_mean": 0.1009
+ },
+ "onset_agreement": {
+  "measured": 0.4522,
+  "whisper": 0.322,
+  "note": "share of word starts that land on a rise in the take's own energy - a check neither aligner can influence"
+ },
+ "voice_sha256": "ccd5b19811c10d035e85bb7e1b6f4b68487d6f640cdd2387c850a9e475d9f0b3",
+ "voice_dur": 46.68
+}

@@ -28,6 +28,12 @@ HISTORY = ROOT / "sound" / "films" / "index.json"
 VERSION = 3                 # bump to re-roll every film's palette
 VARIANTS = 48               # the variant space each family is drawn from (a pool of 10 out of 48 keeps two films under ~15% overlap)
 POOL = 10                   # how many of them one film may use, per family
+# Punctuation is not a texture: a film places one tick on every cut, so a 72 s film with 39 shots needs a tick pool
+# larger than the ten that suit a sound heard a handful of times. The variety gate caps one sample at three uses, and
+# ten variants cannot cover forty-six ticks. Only the family named here is widened, and it is widened from the seed
+# alone - the draws the other families make are untouched, so no other family's pool moves and two films still do not
+# share a texture.
+POOL_EXTRA = {"tick": 16}
 MAX_SIMILARITY = 0.30       # the design's ceiling against the last five films
 MAX_ATTEMPTS = 8
 HISTORY_DEPTH = 5
@@ -101,6 +107,12 @@ def from_seed(slug, seed, version=VERSION):
         for f in fams:
             picks = sorted(rng.sample(range(VARIANTS), POOL))
             pools[f] = picks
+        for f, n in POOL_EXTRA.items():
+            if f in pools and n > len(pools[f]):
+                rest = [v for v in range(VARIANTS) if v not in pools[f]]
+                head = hashlib.sha256(("%s/%s/%d" % (slug, f, seed)).encode()).digest()
+                order = sorted(rest, key=lambda v: hashlib.sha256(head + bytes([v])).digest())
+                pools[f] = sorted(pools[f] + order[: n - len(pools[f])])
         return {"film": slug, "version": version, "seed": seed, "archetype": name,
                 "pools": pools, "processing": processing,
                 "fingerprint": fingerprint(pools, processing, name)}

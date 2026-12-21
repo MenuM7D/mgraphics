@@ -300,8 +300,16 @@ def music_file(m, total):
     return seq
 
 def read_wav(p):
-    w = wave.open(str(p)); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768
-    return x if w.getnchannels() == 1 else x.reshape(-1, w.getnchannels()).mean(1)
+    """A WAV at the engine's own rate, whatever rate the file is.
+
+    The rate is asked of the file, never assumed. On 2026-12-20 a 24 kHz take read as if it were 44.1 kHz played 1.84x
+    too fast, an octave up, and stopped 21 s before the film did - and every level meter in the repo called that voice
+    healthy, because it was the right file at the right loudness and only the clock was wrong. The resample happens in
+    the one function that opens the file, so nothing downstream has to know where the samples came from.
+    """
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-f', 's16le', '-ar', str(SR), '-ac', '1', '-'],
+                       capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.int16).astype(float) / 32768
 
 def mix(cfg, build, tl, narration_wav):
     total = tl['total']; n = int(total * SR)
@@ -414,38 +422,48 @@ def ebur128(path):
     return {"i": float(i[-1]), "tp": float(tp[-1]), "lra": float(lra[-1]) if lra else None}
 
 
-def master(wav, out, I=-14.0, TP=-1.0, limit_dbfs=-1.4):
-    """Two-pass loudnorm, then a gain into a limiter that holds the ceiling - and the result is measured, not assumed.
+def master(wav, out, I=-14.0, TP=-1.0, limit_dbfs=-2.0):
+    """Bring a mix to the delivery loudness with the limiting done on the samples, and check it is still the mix.
 
-    A voice film with sparse cues carries a crest of about 19 dB: loudnorm alone stops at -15.6 LUFS because reaching
-    -14 would break its true-peak ceiling, so it gives up on the target instead. The answer is headroom before the
-    limiter, not a wider gate: the mix is lifted to the target and the limiter catches the peaks. Each attempt is
-    measured with ebur128, and the loop stops on the first master that is inside the target band and under the ceiling.
+    This used to run ffmpeg's loudnorm and then alimiter. On 2026-12-20 that chain delivered a film whose audio
+    correlated with its own mix at r -0.18: alimiter, in this build, returns a signal that shares nothing with its
+    input (r 0.04 at every attack/release tried). Level survived it - LUFS and true peak were on target - and nothing
+    in the repo asked whether the master was still the mix, so the film shipped with audio nobody could recognise.
+
+    Now: the mix is read at the engine's rate, the gain is applied, engine/limiter.py holds the ceiling on the
+    samples, the result is encoded and measured, and every attempt is correlated against its input. A master that
+    does not correlate with its own mix is refused and removed rather than delivered.
     """
-    import re as _re
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(wav), '-map', '0:a:0',
-                        '-af', 'loudnorm=I=%s:TP=%s:LRA=11:print_format=json' % (I, TP), '-f', 'null', '-'],
-                       capture_output=True, text=True)
-    m = _re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stdout + r.stderr, _re.S)
-    ln = 'loudnorm=I=%s:TP=%s:LRA=11' % (I, TP)
-    if m:
-        d = json.loads(m.group(0))
-        ln += (':measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s'
-               % (d['input_i'], d['input_tp'], d['input_lra'], d['input_thresh'], d['target_offset']))
-    lim = 'alimiter=limit=%.3f:level=false:attack=2:release=80' % (10 ** (limit_dbfs / 20.0))
-    # first guess from the source itself, so the loop normally settles on its first pass
-    src = ebur128(wav)
+    from .limiter import limit as _limit, check as _check
+    import tempfile
+    x = read_wav(str(wav))
+    src = ebur128(str(wav))
+    ceiling = 10 ** (limit_dbfs / 20.0)
     gain = max(-6.0, min(14.0, I - src["i"])) if src else 0.0
     best = None
-    for attempt in range(3):
-        af = ln + ((',volume=%.2fdB' % gain) if abs(gain) > 1e-6 else '') + ',' + lim
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af', af, '-ar', '44100',
-                        '-c:a', 'aac', '-b:a', '192k', str(out)], check=True)
+    for attempt in range(4):
+        y = _limit(x * (10 ** (gain / 20.0)), ceiling, SR)
+        pcm16 = (np.clip(y, -1, 1) * 32767).astype(np.int16)
+        tmp = tempfile.mktemp(suffix=".wav")
+        w = wave.open(tmp, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes(pcm16.tobytes()); w.close()
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-ar', str(SR), '-c:a', 'aac',
+                        '-b:a', '192k', str(out)], check=True)
+        os.unlink(tmp)
         meas = ebur128(out)
+        r = _check(read_wav(str(out)), x)
+        log('master: attempt %d, gain %+.1f dB -> %.2f LUFS, %.2f dBTP, LRA %.1f, r against the mix %.4f'
+            % (attempt + 1, gain, meas['i'] if meas else float('nan'), meas['tp'] if meas else float('nan'),
+               (meas['lra'] or 0.0) if meas else 0.0, r))
+        if r < 0.90:
+            try:
+                os.unlink(str(out))
+            except OSError:
+                pass
+            raise SystemExit('master: %s does not correlate with its input (r %.3f) - the chain is not a master, '
+                             'and the file has been removed rather than delivered' % (out, r))
         if meas is None:
             break
-        log('master: attempt %d, gain %+.1f dB -> %.2f LUFS, %.2f dBTP, LRA %.1f'
-            % (attempt + 1, gain, meas['i'], meas['tp'], meas['lra'] or 0.0))
         ok = (I - 1.0 <= meas['i'] <= I + 1.0) and meas['tp'] <= TP + 1e-9
         if ok and (best is None or abs(meas['i'] - I) < abs(best['i'] - I)):
             best = meas
@@ -453,7 +471,6 @@ def master(wav, out, I=-14.0, TP=-1.0, limit_dbfs=-1.4):
             best = meas
         if ok and abs(meas['i'] - I) <= 0.3:
             break
-        # headroom before the limiter: the gap to the target, capped so the limiter is never asked for more than 8 dB
         gain += max(-4.0, min(8.0, I - meas['i']))
     if best is None or not ((I - 1.0 <= best['i'] <= I + 1.0) and best['tp'] <= TP + 1e-9):
         raise SystemExit('master: %s cannot be mastered to %.0f LUFS under %.1f dBTP (best %.2f LUFS / %.2f dBTP)'

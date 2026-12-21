@@ -86,16 +86,30 @@ Motion cause rule, which the transitions obey and every other move must too: **n
 voice or in new information on screen.** The owner rejected an earlier film with «كل حاجة في الفيديو بتتحرك بدون
 فايدة حرفيًا».
 
-## 3. Captions: karaoke, no punctuation
+## 3. Captions: one static line, no punctuation
 
-- The caption is the spoken words as spoken, in a white pill: the whole current chunk visible, spoken words in ink
-  `#171211`, the word being spoken turning accent `#7C28E4` over 0.15 s, words not yet spoken in `rgb(201,190,180)`.
-- **No punctuation on any on-screen text.** Commas, full stops, question marks, colons and ellipses are stripped
-  before layout, not hidden with colour. The voice carries the punctuation.
-- Chunks break at commas, and no chunk runs past 6 words.
-- Technical words stay in Latin inside the Arabic line (`Record`, `Time stamp`, `Hugging Face`), in the Latin face.
-- One pill, one line, centred; if a chunk is wider than 660 px the type scales down to fit rather than wrapping.
-- Font: Noto Kufi Arabic Bold 700 at 45 px inside the pill, padding 41 px, word gap 12 px.
+The owner's rule, quoted from `/memory/knowledge/preferences/instinct/instinct-video-production.md`:
+
+> «On-screen captions use the original engine style - one wide line with a dark shadow/outline, no boxes, **not word
+> by word**»
+
+and the word-by-word caption system was removed from the engine (`/memory/knowledge/decisions/kinetic-captions-removed.md`),
+and the caption style library was deleted from the project on his word
+(`/memory/knowledge/decisions/caption-styles-library.md`).
+
+- One wide line of ink `#171211` with a shadow. **No box, no pill.**
+- The whole line arrives at once and stays still: no word takes the accent, no unspoken word is greyed. Colouring a
+  word, in any colour, is word-by-word and is not this style.
+- No punctuation on any on-screen text. Commas, full stops, question marks, colons and ellipses are stripped before
+  layout, not hidden with colour. The voice carries the punctuation.
+- A line breaks where the meaning ends, never mid-phrase; six words is the ceiling, not a place to cut.
+- A technical or product name stays in Latin inside the Arabic line and is isolated LTR, so `GPT-Live-1.2` and
+  `@mesh3arf.official` keep their order and their dot.
+- Font: Noto Kufi Arabic Bold 700 at 45 px, centred at 71.5% of the frame height.
+
+*What this section said before 2026-12-19 - a white pill, the spoken word turning accent over 0.15 s and unspoken
+words in grey - came from the rejected `upgrade/attention-standard` branch, not from the owner. It is replaced above
+with his own words.*
 
 ## 4. Type, and the two Cairo Black traps
 
@@ -364,3 +378,178 @@ frame, and no line of narration runs while the frame sits still.
 5. What a still frame is measured against: `gates/no_progress_gate.py` and `gates/presence_gate.py` already measure
    the frame, but neither of them can see a sentence with nothing happening. The map is the check for that until a
    gate measures motion per caption chunk.
+
+## No shot holds an empty middle (locked 2026-12-19)
+
+A stage object is bound to the shot, never to a word deep inside it. The Plus/Pro/Business shot opened at 31.68 s and
+its card entered at 35.58 s, so the film showed a headline on an empty background for 3.9 s — the longest dead run in
+the whole reel, and the only one the density measurement caught as a single block.
+
+**Every beat's stage object is on screen within 0.35 s of the shot opening.** `gates/shot_enter_gate.py` fails the
+render otherwise, reading the film's own `BEATS` table — the list the renderer draws from, so a shot cannot pass the
+gate and still enter late on the frames. In `mk.py` this is the clamp that binds every `class="el"` to `t0 + 0.35`
+however deep in the beat its `data-w` anchor sits; the stagger belongs inside the shot, never before it.
+
+## A palette starts above the measured floor (locked 2026-12-21)
+
+Film 2 (`projects/wa_tg_sketch2`) shipped with three text elements the owner could not read, and every one of them was
+a palette decision rather than a layout one: the handle was a grey (`#8C8681`, 3.46:1 on the cream ground), the search
+placeholder was the ink colour at 34% opacity (2.16:1 even as pure black at that opacity), and the chat-list timestamps
+were the ink at 40% (2.59:1). None of them looked wrong in a stylesheet. All three were found by measuring the render.
+
+The floor is WCAG 1.4.3 and it does not move: **4.5:1 for body text, 3.0:1 for large text** (40 px and up, or 28 px
+bold and up), measured against the colour actually behind the words at their effective opacity, best reading per shot.
+What this clause adds is where a new palette has to start, so the floor is met by design instead of discovered late:
+
+| carrier | film 2 value | measured |
+| --- | --- | --- |
+| body ink `#171211` on ground `#FEFAF4` | as declared | 17.85:1 |
+| secondary grey (handle) `#74706B` on ground | the darkened value | 4.73:1 |
+| placeholder, ink at opacity | 0.62 | 4.91:1 on the chip `#F3ECE0` |
+| de-emphasised timestamp (chat list) | 0.62 | 5.19:1 |
+| white `#FFFDF9` on accent `#7C28E4` | full | 6.30:1 |
+| white on accent, bubble text at 0.61 | as drawn in beat 8 | 3.21:1 (large text, floor 3.0 — the film's tightest reading) |
+
+1. **A secondary grey is chosen by its ratio, not by its look.** On this ground `#74706B` is the lightest grey that
+   clears 4.5:1; `#78746F` measures 4.46 and does not.
+2. **De-emphasis is opacity on the ink, never a paler ink.** A pale grey at low opacity stacks two reductions and lands
+   near 2:1. The ink at 0.62 keeps the hue and clears the floor.
+3. **Every de-emphasised element is measured, not assumed.** The handle, the placeholder and the timestamps were three
+   separate failures of the same idea, so a new palette checks all three classes before the first render.
+4. **The accent is a surface, not a text colour.** White on `#7C28E4` is 6.30:1 and fine; the accent itself on the
+   cream ground is 6.16:1, so accent-coloured type is allowed but leaves little room, and accent type at reduced
+   opacity is not.
+
+## Display numerals are chosen by the shape of their zero (locked 2026-12-21)
+
+Film 3 closed on «١٠٠٪» at 104 px and the last thing on screen did not read as a number: the two zeros drew as filled
+squares, so the line read as a percent sign, a bar, and two boxes. Earlier in the same film «١٠» read as a Latin I and
+a Latin O. Nothing was missing. **The glyph coverage check passed** - every character existed in the declared face,
+`gates/glyph_gate.py` proved it, 903 cmap entries across the three weights - and the numeral was still unreadable.
+
+The cause was the shape, not the coverage: Noto Kufi Arabic draws U+0660 as a closed solid square. At caption size that
+is the traditional dot and it reads correctly; at 104 px it has no numeral shape left.
+
+1. **Display numerals use the display-numeral face.** The rule is not "avoid this font". The rule is that a face is
+   chosen for a zero that reads as a zero at the final pixel size the film will use, checked by rendering ٠١٢٣٤٥٦٧٨٩ at
+   that size before the face is adopted.
+2. **A closed solid zero disqualifies a face at display size.** Round, diamond and open shapes read as numerals; a
+   filled square does not, whatever its coverage says.
+3. **Coverage and legibility are two different checks, and a film needs both.** A glyph gate answers "does this
+   character exist in a face I declared". It cannot answer "is this character the right shape at this size", and it
+   says so in its own output rather than implying otherwise. The second question is answered by looking at the
+   rendered string, which is what caught this.
+4. **The boundary is the size, not the element.** Display numerals - the number that IS the message - take the display
+   face. Every number at text size takes the text face, because at text size a square zero reads in context and is the
+   same numeral the captions have been showing all film, and at display size it stops being a numeral at all. Film 3:
+   the two 104 px numbers and the closing readout are in IBM Plex Sans Arabic 700; the 64 px badge, the year, the 497
+   and the axis value are in Noto Kufi. The badge was moved to the display face and put back - at 64 px a badge matching
+   the display face matched nothing else on screen, while a badge matching the captions looked like part of the film.
+   A second lesson from the same badge: a lone Arabic-Indic zero has no numeral shape in any face. Two zeros and a bar
+   make a number; one zero is a dot in the display face and a square in the text face, at every size. A number that has
+   to stand alone needs context - a neighbour, a bar, a unit - and no face supplies it.
+
+### Two failure modes the next film will meet (locked 2026-12-21)
+
+Neither is hypothetical; the first is what film 3 actually hit, and both are cheap to check before a face is adopted.
+
+1. **The zero is a size-dependent choice.** The same square zero was invisible in this film's captions at 38 px, where it
+   reads as the traditional dot, and fatal in the readout at 104 px, where it reads as a box. A face that is right for
+   caption type is therefore not thereby right for display type, and the check belongs at the size the numeral is
+   actually drawn, not at the size the family was chosen at. Render ٠١٢٣٤٥٦٧٨٩ at every size the film uses and look at
+   each one.
+2. **The numeral face may not cover every character the numerals need.** A display-numeral face is often a subset: the
+   Plex file used here carries the Arabic-Indic digits and not the Latin ones, so a numeral like «−0.15» falls back to
+   the text face character by character, and one numeral is then drawn in two faces at once. Before adopting a face,
+   list every character the numerals actually use - Arabic-Indic digits, the percent sign, the thousands separator, the
+   minus, any Latin digit a mixed string needs - and confirm the face carries all of them, or decide deliberately that
+   the fallback is acceptable and say which characters take it.
+
+
+## A numeral face is a density decision (locked 2026-12-21)
+
+Changing the numeral face cost film 3 density, and the cost was measured rather than argued:
+
+| build | moving frames/s at 1.00 | at 1.70 | static |
+| --- | --- | --- | --- |
+| before the face change | 1.50 | 1.02 | 85.0% |
+| after the face change | 1.38 | 0.96 | 86.2% |
+| after the motion work | 1.63 | 0.97 | 83.7% |
+
+The reference the gate scores against is 1.42/s at 1.00 and 0.86/s at 1.70.
+
+1. **A lighter face moves fewer pixels.** Plex's strokes are thinner than Kufi Black's, so a rolling counter changes
+   less of the frame per tick and more of those frames fall under the gate's per-frame difference threshold. About
+   0.12 moving frames a second, on this film, for this reason.
+2. **The bar is the reference's own number, at every threshold the declaration records.** `gates/visual_density.json`
+   carries both 1.00 and 1.70 with the reference scored at each, so a film is held to the same numbers the approved
+   film was, and a stricter threshold cannot be used to fail work the reference itself would fail. It is not licence
+   to report only the threshold that passes: film 3 failed 1.00 at 1.38 and that was a breach, not a margin note.
+3. **Budget the motion; never lower the threshold.** The 1.38 was recovered by giving three beats real motion from
+   their own ideas - the studies taking their places behind the citation in beat 17, the field gathering into one line
+   under the number in beat 20, and the 98,000 counter landing inside the beat whose caption names it - and by nothing
+   else. No threshold moved and no gate was exempted.
+4. **A move that repeats to fill time is not motion.** The grid in beats 19-20 was swept by a sine wave: every cell
+   moved, every frame, for no reason but that the beat needed movement. It was replaced, not retuned. If the reason
+   cannot be said in one line, the move is decoration.
+
+### The measurements behind it, film 3, 2026-12-21
+
+| what | film 3 |
+| --- | --- |
+| beats / shots | 39 |
+| motions in the plan | 86 |
+| sound cues | 88 |
+| moving frames at 1.00 | 1.63/s of 719 sampled (reference 1.42) |
+| longest held picture | 2.60 s (reference 4.20 s) |
+| beats that had to be given motion | 3 - beat 17, beat 20, and the closing beat |
+
+What the three looked like before they were fixed, because each is a shape a later film will repeat:
+
+- **beat 17** brightened its grid from 0.18 to 0.55 over 2.6 s. Every cell changed, slowly, evenly, and the beat read
+  as a held picture because nothing on it moved. A gradual opacity ramp is not motion.
+- **beats 19-20** swept the same grid with a sine wave. Every cell moved every frame, which satisfied the measurement
+  and meant nothing: it is a loop, and a loop is how a film fills time it has not earned.
+- **the closing beat** held the mark and the number from the first frame to the last. Sequencing the two arrivals -
+  the check lands, then the readout rises into place - gave the beat an order instead of a hold.
+
+`docs/MOTION_DEVICES.md` owns what the devices are; this clause owns what a device has to earn. The test is one line:
+if the move cannot be stated as something the beat is arguing, it is decoration, whatever the density reads.
+
+
+## Arabic captions need three checks a Latin caption never does (locked 2026-12-21)
+
+`gates/caption_line_gate.py` measures the first question - does the caption fit its band on one line, in its own face at
+its own size - and these are the three it cannot see:
+
+1. **A line breaks on a word boundary, never inside one.** Arabic letters join; a break inside a word does not look like
+   a wrap, it looks like two words or a broken glyph run. The break opportunity is the space and nothing else: neither a
+   kashida (U+0640) nor a zero-width non-joiner creates one, so a caption being fitted loses words to a second line or
+   loses a word, and never gains a break.
+2. **Punctuation sits at the logical end of the line, which is the visual left.** The full stop, comma and question mark
+   of an Arabic sentence belong on the left of its last line. A mark at the visual right of a line is a leading mark and
+   reads as a mistake. Brackets and quotes mirror: the opening mark is on the right.
+3. **A Latin run inside an Arabic line is isolated.** Names the script keeps in Latin - BBC, JEP, Microsoft Canada,
+   Psychological Bulletin - are embedded in right-to-left text, and without isolation the bidi algorithm reorders the
+   punctuation and any digits that touch them. The run is wrapped (dir="ltr", or U+2066 ... U+2069), and the caption
+   order gate checks the rendered order, not the source string.
+
+## Kashida is measured, not felt (locked 2026-12-21)
+
+Kashida is the only legal way to widen an Arabic word - letter-spacing disconnects the letters - and how much it widens
+is a number, measured in Noto Kufi Arabic Black on 2026-12-21 on the word «انتباه»:
+
+| size | width at k=0 | per kashida | width at k=20 |
+| --- | --- | --- | --- |
+| 38 px (caption) | 96.6 px | 6.7 px | 228.1 px |
+| 86 px | 236 px | 14.9 px | 533 px |
+| 104 px (display) | 285.4 px | 18.3 px | 645.1 px |
+
+One kashida is about 0.17 em at every size, so a word's width is predictable before it is drawn.
+
+1. **Only between letters that connect forward.** Not after ا د ذ ر ز و ة ء.
+2. **Up to about k=8-10 a word still reads as a stretched word.** At k=12 it reads as stretched. From k=16 the word is
+   a bar: the strip rendered at 86 px is unreadable as a word by k=16 and is a picture by k=20. Stretching past about
+   ten kashidas is a texture decision, not a type decision, and should be made deliberately.
+3. **A kashida is not a break opportunity.** It does not license a line break and it does not count as a space for the
+   caption line gate.
