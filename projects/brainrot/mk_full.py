@@ -250,9 +250,9 @@ R.grid=(t,b)=>{                                    // 71 studies: the frame, the
     c.className=cls; show(c,o);});
   show(COUNT,1);
   COUNT.textContent = sh>=18 ? ar(lerp(0,98000, ease(seg(t,b.g0+0.9,b.g1-0.2)))) : (sh>=17 ? '٧١' : '');
-  put(COUNT, 500, 380+lerp(30,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
+  put(COUNT, 480, 430+lerp(20,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
   show(CITE, sh>=16?1:0);
-  put(CITE, 100, 490, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
+  put(CITE, 100, 592, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
 };
 
 R.grid14=(t,b)=>{                                  // what that review actually measured
