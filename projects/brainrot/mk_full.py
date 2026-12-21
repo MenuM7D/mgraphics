@@ -7,11 +7,12 @@
 Reads   cut_table.json (32 shots, each on the first word of its clause) and script.txt
 Writes  film.html, content/strings.json, gates/declaration.json
 
-The film is one object - a track that is filled - recomposed once per script line. The world is an endless feed
+The film is one object - a track that gets filled - recomposed once per script line. The world is an endless feed
 sliding up behind a sheet of paper: the surface carries the subject, the objects stay on the paper.
 """
 import json
 import os
+import re
 
 P = os.path.dirname(os.path.abspath(__file__))
 cuts = json.load(open(os.path.join(P, "cut_table.json"), encoding="utf-8"))
@@ -33,56 +34,79 @@ HL = {
     31: "جرّب مرة واحدة", 32: "سيب الفيديو يخلّص",
 }
 
+GROUPS = [("claim", [1, 2, 3]), ("num", [4, 5, 6]), ("chain", [7, 8, 9, 10]), ("nature", [11, 12]),
+          ("grid", [13, 14, 15]), ("grid14", [16, 17, 18]), ("rows", [19, 20, 21, 22]),
+          ("trials", [23, 24, 25]), ("reset", [26, 27]), ("finish", [28, 29]), ("swipe", [30]),
+          ("done", [31, 32])]
+T0 = {b["beat"]: b["t0"] for b in cuts["beats"]}
+T1 = {b["beat"]: b["t1"] for b in cuts["beats"]}
+REND, SPAN = {}, {}
+for name, shots in GROUPS:
+    for n in shots:
+        REND[n] = "reset" if name == "swipe" else name
+        SPAN[n] = (T0[shots[0]], T1[shots[-1]])
+
 beats = []
 for b in cuts["beats"]:
     n = b["beat"]
-    beats.append({"t0": b["t0"], "t1": b["t1"], "line": b["line"], "shot": n,
-                  "hl": HL[n], "cap": b["text"]})
+    beats.append({"t0": b["t0"], "t1": b["t1"], "g0": SPAN[n][0], "g1": SPAN[n][1], "line": b["line"],
+                  "shot": n, "r": REND[n], "hl": [HL[n]], "cap": b["text"]})
 
-strings = sorted({b["hl"] for b in beats} | {b["cap"] for b in beats} |
+# the gate reads an on-screen line as its Arabic runs, so a headline that mixes Latin and Arabic yields fragments;
+# every fragment is an approved string in its own right, which is what the approved list is for.
+ARUN = re.compile(r"[\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061F\u00AB\u00BB0-9.\-]*")
+frag = set()
+for b in beats:
+    for t in [b["hl"][0], b["cap"]]:
+        for m in ARUN.findall(t):
+            m = " ".join(m.split()).strip(" .-")
+            if len(m) > 1:
+                frag.add(m)
+strings = sorted({b["hl"][0] for b in beats} | {b["cap"] for b in beats} | frag |
                  {"انتباه", "ذاكرة", "٠", "−0.15", "١٠٠٪", "الصين", "٩٨٬٠٠٠", "٧١", "١٤", "٤٩٧", "١٢٠٠",
-                  "٨ ثواني", "٩ ثواني", "ارتباط ≠ سببية", "@mesh3arf.official"})
+                  "٨ ثواني", "٩ ثواني", "ارتباط ≠ سببية", "@mesh3arf.official", "٠٪", "٧١ دراسة",
+                  "٩٨٬٠٠٠ واحد", "١٤ دراسة", "٤٩٧ واحد", "١٢٠٠ واحد", "٧ تجارب"})
 
 CSS = """
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Black.ttf');font-weight:900}
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Bold.ttf');font-weight:700}
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Medium.ttf');font-weight:500}
-:root{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;}
+:root{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;--red:#C8452F}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground);color:var(--ink)}
 body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
-#world{position:absolute;inset:0;overflow:hidden}
-.feed{position:absolute;top:0;bottom:0;width:118px;overflow:hidden}
-.feed.l{left:0}.feed.r{right:0}
-.feed i{position:absolute;display:block;width:92px;height:124px;border-radius:16px;left:13px;
-        background:linear-gradient(180deg,rgba(23,18,17,.16),rgba(23,18,17,.09));
-        border:2px solid rgba(23,18,17,.10)}
-.feed i.wide{height:168px}
-#sheet{position:absolute;left:120px;top:300px;width:840px;height:1150px;background:var(--ground);
-       border-radius:26px;box-shadow:0 18px 60px rgba(23,18,17,.10), 0 0 0 2px rgba(23,18,17,.06)}
-#hdr{position:absolute;top:161px;left:0;width:1080px;text-align:center;font-size:44px;font-weight:700;
-     color:var(--grey);direction:ltr;letter-spacing:.2px}
-#dots{position:absolute;top:169px;left:150px;display:flex;gap:21px}
+#world{position:absolute;inset:0;overflow:hidden;background:var(--ground)}
+.feed{position:absolute;top:-40px;left:0;width:1080px}
+.feed i{position:absolute;display:block;border-radius:20px;background:#EDE6DC;
+        box-shadow:inset 0 0 0 2px rgba(23,18,17,.07)}
+.feed i s{position:absolute;display:block;left:16px;right:16px;height:14px;border-radius:7px;background:#DCD2C6}
+#sheet{position:absolute;left:140px;top:100px;width:800px;height:1370px;background:var(--ground);
+       border-radius:30px;box-shadow:0 24px 70px rgba(23,18,17,.13), 0 0 0 2px rgba(23,18,17,.06)}
+#hdr{position:absolute;top:161px;left:140px;width:800px;text-align:center;font-size:44px;font-weight:700;
+     color:var(--grey);direction:ltr}
+#dots{position:absolute;top:169px;left:186px;display:flex;gap:21px}
 #dots b{width:24px;height:24px;border-radius:50%;background:var(--ink);display:block;opacity:.85}
-#hl{position:absolute;left:200px;top:392px;width:680px;text-align:center;font-weight:900;
-    font-size:58px;line-height:1.9;color:var(--ink)}
-#stage{position:absolute;left:140px;top:700px;width:800px;height:600px}
-#cap{position:absolute;left:34px;top:1352px;width:1012px;height:96px;border-radius:48px;
+#hl{position:absolute;left:170px;top:390px;width:740px;text-align:center;font-weight:900;
+    font-size:56px;line-height:1.62;color:var(--ink)}
+#stage{position:absolute;left:170px;top:700px;width:740px;height:600px}
+#cap{position:absolute;left:34px;top:1372px;width:1012px;height:97px;border-radius:48.5px;
      background:var(--chip);display:flex;align-items:center;justify-content:center;
-     font-size:38px;font-weight:700;line-height:1.4;color:var(--ink);padding:0 28px;white-space:nowrap}
-.el{position:absolute;will-change:transform,opacity}
-.track{height:22px;border-radius:11px;background:rgba(23,18,17,.13);overflow:hidden}
-.track b{display:block;height:100%;border-radius:11px;background:var(--accent);float:right}
-.thumb{width:96px;height:96px;border-radius:50%;background:rgba(23,18,17,.90)}
-.card{border-radius:24px;background:#fff;box-shadow:0 10px 30px rgba(23,18,17,.10),0 0 0 2px rgba(23,18,17,.07);
-      display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
-.big{font-weight:900;font-size:74px;line-height:1.6}
-.mid{font-weight:700;font-size:40px;line-height:1.6}
-.sml{font-weight:700;font-size:30px;line-height:1.6;color:var(--grey)}
-.cell{position:absolute;width:52px;height:52px;border-radius:10px;background:rgba(23,18,17,.10)}
+     font-size:38px;font-weight:700;line-height:1.4;color:var(--ink);padding:0 30px;white-space:nowrap}
+.el{position:absolute;left:0;top:0;will-change:transform,opacity}
+.track{height:26px;border-radius:13px;background:rgba(23,18,17,.12);overflow:hidden}
+.track b{display:block;height:100%;border-radius:13px;background:var(--accent);float:right;width:0}
+.thumb{width:118px;height:118px;border-radius:50%;background:rgba(23,18,17,.90)}
+.card{border-radius:26px;background:#fff;box-shadow:0 12px 34px rgba(23,18,17,.11),0 0 0 2px rgba(23,18,17,.07);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.n1{font-weight:900;font-size:200px;line-height:1.25;letter-spacing:-2px}
+.n2{font-weight:900;font-size:104px;line-height:1.3}
+.n3{font-weight:900;font-size:64px;line-height:1.4}
+.mid{font-weight:700;font-size:42px;line-height:1.5}
+.sml{font-weight:700;font-size:30px;line-height:1.5;color:var(--grey)}
+.cell{position:absolute;border-radius:10px;background:rgba(23,18,17,.10)}
 .cell.on{background:var(--accent)}
-.cell.cn{background:#C8452F}
-.rowlab{font-weight:700;font-size:38px;line-height:1.6}
+.cell.cn{background:var(--red)}
+.rowlab{font-weight:700;font-size:40px;line-height:1.5;color:var(--ink)}
 """
 
 JS_HELP = """
@@ -90,6 +114,8 @@ const clamp=(x,a,b)=>x<a?a:(x>b?b:x);
 const ease=p=>p<0?0:(p>1?1:(p*p*(3-2*p)));
 const seg=(t,a,b)=>clamp((t-a)/(b-a||1e-6),0,1);
 const lerp=(a,b,p)=>a+(b-a)*p;
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(Math.round(n)).split('').map(d=>/[0-9]/.test(d)?AR[+d]:d).join('').replace(/,/g,'٬');
 function el(cls,parent,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;(parent||stage).appendChild(d);return d;}
 function box(e,x,y,w,h){e.style.left=x+'px';e.style.top=y+'px';if(w!=null)e.style.width=w+'px';if(h!=null)e.style.height=h+'px';return e;}
 function show(e,on){e.style.opacity=on?1:0;return e;}
@@ -97,16 +123,23 @@ function put(e,x,y,s,o){e.style.transform='translate('+x+'px,'+y+'px) scale('+(s
 """
 
 JS_WORLD = """
-// the world: an endless feed sliding up behind the paper, never resolving into anything readable
-const feeds=[document.querySelector('.feed.l'),document.querySelector('.feed.r')];
-const cards=[];
-feeds.forEach((f,side)=>{for(let k=0;k<9;k++){const c=document.createElement('i');
-  if(k%3===0)c.className='wide';f.appendChild(c);cards.push({el:c,side:side,k:k});}});
+// the world: an endless feed sliding up behind the paper, never resolving into anything readable.
+// three columns of cards, each with a media block and two lines that are lines and never words.
+const feed=document.querySelector('.feed'), CARDS=[];
+for(let col=0;col<3;col++){
+  for(let k=0;k<7;k++){
+    const c=document.createElement('i'), s1=document.createElement('s'), s2=document.createElement('s');
+    const h=(k+col)%3===0?260:190;
+    s1.style.top=(h-78)+'px'; s1.style.right='56px'; s2.style.top=(h-46)+'px'; s2.style.right='110px';
+    c.appendChild(s1); c.appendChild(s2);
+    c.style.width='300px'; c.style.height=h+'px'; c.style.left=(20+col*352)+'px';
+    feed.appendChild(c); CARDS.push({el:c,col:col,k:k,pitch:h+34});
+  }
+}
 function drawWorld(t){
-  cards.forEach(c=>{
-    const pitch=196, span=pitch*9, y=((c.k*pitch - t*26)%span+span)%span - 160;
+  CARDS.forEach(c=>{
+    const span=c.pitch*7, y=((c.k*c.pitch - t*(20+c.col*7))%span+span)%span - 300;
     c.el.style.transform='translateY('+y.toFixed(1)+'px)';
-    c.el.style.opacity=(0.55+0.45*Math.sin(t*0.7+c.k)).toFixed(2);
   });
 }
 """
@@ -114,120 +147,141 @@ function drawWorld(t){
 
 def js_lines():
     return r"""
-// ---- one object, recomposed: the track. Every line draws from (t - its own shot start), never from a keyframe.
-const S = {};                                   // element handles, created once
-function mkTrack(y,h){const w=el('el track',stage);w.style.top=y+'px';w.style.left='40px';w.style.width='720px';
-  if(h)w.style.height=h+'px';const f=document.createElement('b');w.appendChild(f);return {w:w,f:f};}
-const T1=mkTrack(200), T2=mkTrack(330), T3=mkTrack(470);
-const THUMB=box(el('el thumb',stage),0,0,96,96);
-const CARD_A=box(el('el card',stage,'<div class="big">٨ ثواني</div><div class="sml">ثانية</div>'),0,0,300,240);
-const CARD_B=box(el('el card',stage,'<div class="big">٩ ثواني</div>'),0,0,300,240);
-const READ=el('el big',stage,'0');
-const CH1=box(el('el card',stage,'<div class="mid">BBC</div>'),0,0,250,150);
-const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,300,190);
-const CH3=box(el('el card',stage,'<div class="mid">Statistic Brain</div>'),0,0,290,150);
-const CONN=el('el',stage,'<svg width="800" height="40"><line x1="800" y1="20" x2="800" y2="20" stroke="#7C28E4" stroke-width="6" stroke-linecap="round"/></svg>');
-const NAT=box(el('el card',stage,'<div class="mid">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,420,210);
-const NATL=el('el mid',stage,'القدرة نفسها على الانتباه');
-const CELLS=[];for(let i=0;i<71;i++){const c=el('el cell',stage);CELLS.push(c);}
-const COUNT=el('el big',stage,'٠');
+// ---- one object, recomposed: the track. Each shot names its renderer (b.r) and its group span (b.g0..b.g1),
+// so state that runs across a line's shots (a grid filling, a meter rising) is continuous while local motion restarts.
+const stage=document.getElementById('stage');
+function track(h,w){const e=el('el track',stage);box(e,0,0,w||700,h||26);const f=document.createElement('b');e.appendChild(f);
+  return {w:e,f:f};}
+const T1=track(), T2=track(), T3=track();
+const THUMB=box(el('el thumb',stage),0,0,118,118);
+const ZERO=el('el n1',stage,'٠٪');
+const CARD_A=box(el('el card',stage,'<div class="n3">٨ ثواني</div>'),0,0,340,190);
+const CARD_B=box(el('el card',stage,'<div class="n3">٩ ثواني</div>'),0,0,340,190);
+const READ=el('el n2',stage,'٠');
+const CH1=box(el('el card',stage,'<div class="mid">BBC</div>'),0,0,700,140);
+const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,700,170);
+const CH3=box(el('el card',stage,'<div class="mid">Statistic Brain</div>'),0,0,700,140);
+const CONN=el('el',stage,'<svg width="60" height="300"><line x1="30" y1="0" x2="30" y2="0" stroke="#7C28E4" stroke-width="7" stroke-linecap="round"/></svg>');
+const NAT=box(el('el card',stage,'<div class="n3">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,700,240);
+const NATL=el('el mid',stage,'');
+const CELLS=[];for(let i=0;i<71;i++){CELLS.push(el('el cell',stage));}
+const COUNT=el('el n2',stage,'٠');
 const STAMP=el('el mid',stage,'ارتباط ≠ سببية');
-const AX1=el('el rowlab',stage,'انتباه'), V1=el('el big',stage,'٠');
-const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el big',stage,'−0.15');
-const BORE=el('el',stage,'<div style="width:150px;height:420px;border-radius:18px;background:rgba(23,18,17,.10);position:relative"><b style="position:absolute;bottom:0;left:0;width:100%;height:0;background:#C8452F;border-radius:18px;display:block"></b></div>');
-const CHECK=el('el',stage,'<svg width="220" height="220"><path d="M30 118 L92 176 L196 52" fill="none" stroke="#2E7D32" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const AX1=el('el rowlab',stage,'انتباه'), V1=el('el n2',stage,'٠');
+const AX2=el('el rowlab',stage,'ذاكرة'), V2=el('el n2',stage,'−0.15');
+const ZLINE=el('el track',stage);box(ZLINE,0,0,700,8);
+const TRIALS=[];for(let i=0;i<7;i++){TRIALS.push(el('el',stage,'<div style="width:700px;height:52px;border-radius:14px;background:rgba(23,18,17,.12);overflow:hidden"><b style="display:block;height:100%;width:0;background:#7C28E4"></b></div>'));}
+const BORE=el('el',stage,'<div style="width:150px;height:470px;border-radius:20px;background:rgba(23,18,17,.10);position:relative;overflow:hidden"><b style="position:absolute;bottom:0;left:0;width:100%;height:0;background:#C8452F;display:block"></b></div>');
+const BORELAB=el('el sml',stage,'ملل');
+const CHECK=el('el',stage,'<svg width="260" height="260"><path d="M36 140 L110 208 L228 62" fill="none" stroke="#2E7D32" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const ALL=[THUMB,ZERO,CARD_A,CARD_B,READ,CH1,CH2,CH3,CONN,NAT,NATL,COUNT,STAMP,AX1,AX2,V1,V2,ZLINE,BORE,BORELAB,CHECK];
 
-function hideAll(){[T1,T2,T3].forEach(o=>{o.w.style.opacity=0;o.f.style.width='0px';});
-  [THUMB,CARD_A,CARD_B,READ,CH1,CH2,CH3,CONN,NAT,NATL,COUNT,STAMP,AX1,AX2,V1,V2,BORE,CHECK]
-    .forEach(e=>e.style.opacity=0);CELLS.forEach(c=>c.style.opacity=0);}
+function hideAll(){
+  [T1,T2,T3].forEach(o=>{o.w.style.opacity=0;o.f.style.width='0px';});
+  ALL.forEach(e=>e.style.opacity=0);
+  CELLS.forEach(c=>{c.style.opacity=0;c.className='el cell';});
+  TRIALS.forEach(t=>{t.style.opacity=0;t.querySelector('b').style.width='0px';});
+}
 
-function line1(t,b){                                   // the claim, and a thumb about to watch
-  const p=seg(t,b.t0,b.t1), q=ease(p);
-  const sh=Math.sin((t-b.t0)*22)*2.2*Math.max(0,1-p*1.6);
-  show(T1.w,1); put(T1.w,sh,0,1,1); T1.f.style.width='0px';
-  const ty=lerp(-150, 60, q);
-  put(THUMB, 560+sh*1.4, 130+ty, lerp(1.15,.92,q), 1);
-}
-function line2(t,b){                                   // the number, and the fish it is compared to
-  const p=seg(t,b.t0,b.t1), q=ease(p);
-  show(T1.w,1); put(T1.w,0,0,1,1); T1.f.style.width=(lerp(0,0.18,q)*720)+'px';
-  put(CARD_A, lerp(20,90,q), 120, 1, 1); put(CARD_B, lerp(470,420,q), 150, 1, 1);
-  const s=1+0.35*ease(seg(p,0.45,0.95)); CARD_A.style.transform+=' scale('+s+')';
-  show(READ,1); READ.textContent=String(Math.round(lerp(0,8,q))); put(READ, 300, 380, 1, 1);
-}
-function line3(t,b){                                   // the chain of re-quotes, drawn right to left
-  const p=seg(t,b.t0,b.t1), q=ease(p);
-  show(CH1,1);show(CH2,1);show(CH3,1);show(CONN,1);
-  put(CH1, 20, 40, 1, 1); put(CH2, 250, 210, 1, 1); put(CH3, 470, 400, 1, 1);
-  const ln=CONN.querySelector('line'), len=760*q;
-  ln.setAttribute('x1', 780); ln.setAttribute('x2', 780-len);
-  const lock=k=>1+0.04*Math.max(0,1-Math.abs(seg(p,0.3+k*0.2,0.42+k*0.2)-0.5)*2);
+const R={};
+R.claim=(t,b)=>{                                   // the claim, and a thumb about to watch
+  const p=seg(t,b.g0,b.g1), q=ease(p);
+  const shake=Math.sin((t-b.t0)*20)*3*Math.max(0,1-p*1.4);
+  show(ZERO,1); put(ZERO, 190, 350, 1, 1);
+  show(T1.w,1); put(T1.w, shake*1.5, 300, 1, 1);
+  put(THUMB, 300+shake*1.6, lerp(-170,225,q), lerp(1.2,.94,q), 1);
+};
+R.num=(t,b)=>{                                     // the number, and the fish it is compared to
+  const p=seg(t,b.g0,b.g1), q=ease(p);
+  show(CARD_A,1); show(CARD_B,1);
+  put(CARD_A, lerp(-90,20,q), 20, 1, 1);
+  put(CARD_B, lerp(610,380,q), 80, 1, 1);
+  const s=1+0.22*ease(seg(p,0.45,0.95)); CARD_A.style.transform+=' scale('+s+')';
+  show(T1.w,1); put(T1.w, 0, 300, 1, 1); T1.f.style.width=(700*0.08*q)+'px';
+  show(READ,1); READ.textContent=ar(lerp(0,8,q)); put(READ, 240, 300, 1, 1);
+};
+R.chain=(t,b)=>{                                   // the chain of re-quotes, drawn top to bottom
+  const p=seg(t,b.g0,b.g1), q=ease(p);
+  show(CH1,1); show(CH2,1); show(CH3,1); show(CONN,1);
+  put(CH1, 0, 0, 1, 1); put(CH2, 0, 180, 1, 1); put(CH3, 0, 400, 1, 1);
+  put(CONN, 330, 140, 1, 1);
+  const ln=CONN.querySelector('line'); ln.setAttribute('y2', 260*q);
+  const lock=k=>{const a=seg(p,0.15+k*0.25,0.32+k*0.25); return 1+0.05*Math.max(0,1-Math.abs(a-0.6)*2.5);};
   CH1.style.transform+=' scale('+lock(0)+')'; CH2.style.transform+=' scale('+lock(1)+')'; CH3.style.transform+=' scale('+lock(2)+')';
-}
-function line4(t,b){                                   // the science holds
-  const p=seg(t,b.t0,b.t1), q=ease(p);
+};
+R.nature=(t,b)=>{                                  // the science holds
+  const p=seg(t,b.g0,b.g1), q=ease(p);
   show(NAT,1); show(NATL,1);
-  put(NAT, 190, lerp(-160,60,q), 1, 1);
-  const typed=Math.round(seg(p,0.35,0.95)*20);
-  NATL.textContent='القدرة نفسها على الانتباه'.slice(0,Math.max(0,typed));
-  put(NATL, 190, 300, 1, 1);
-}
-function line5(t,b){                                   // 71 studies, 98,000 people
-  const p=seg(t,b.t0,b.t1), q=ease(p);
+  put(NAT, 0, lerp(-240,30,q), 1, 1);
+  const txt='القدرة نفسها على الانتباه مش بتقل';
+  NATL.textContent=txt.slice(0,Math.round(seg(p,0.4,0.95)*txt.length));
+  put(NATL, 0, 330, 1, 1);
+};
+R.grid=(t,b)=>{                                    // 71 studies, 98,000 people
+  const p=seg(t,b.g0,b.g1), q=ease(p);
   CELLS.forEach((c,i)=>{const col=i%10, row=Math.floor(i/10);
-    box(c, 40+col*72, 20+row*72, 52, 52); show(c, i/71<q?1:0);});
-  show(COUNT,1); COUNT.textContent=Math.round(lerp(0,98000,q)).toLocaleString('en-US').replace(/,/g,'٬');
-  put(COUNT, 40, 540, 1, 1);
-}
-function line6(t,b){                                   // what that review actually measured
-  const p=seg(t,b.t0,b.t1), q=ease(p);
+    box(c, 0+col*72, 0+row*72, 58, 58);
+    const lit=(i/71)<q; c.className='el cell'+(lit?' on':''); show(c, lit?1:0.30);});
+  show(COUNT,1); COUNT.textContent=ar(lerp(0,98000,q)); put(COUNT, 80, 500, 1, 1);
+};
+R.grid14=(t,b)=>{                                  // what that review actually measured
+  const p=seg(t,b.g0,b.g1), q=ease(p);
   CELLS.forEach((c,i)=>{const col=i%10, row=Math.floor(i/10);
-    box(c, 40+col*72, 20+row*72, 52, 52); c.className='el cell';
-    const lit=i%5===0;                                   // 14 of 71, spread the way the studies were
-    show(c, lit?1:Math.max(0,1-q*1.5)); if(lit&&i<70)c.classList.add('cn');});
-  show(STAMP,1); put(STAMP, 40, 560, lerp(1.4,1,ease(seg(p,0.4,0.8))), seg(p,0.35,0.7));
-}
-function line7(t,b){                                   // the study that measured the phone
-  const p=seg(t,b.t0,b.t1), q=ease(p);
-  show(T1.w,1); put(T1.w,0,0,1,1); T1.f.style.width='0px';
-  show(AX1,1);show(V1,1);show(AX2,1);show(V2,1);
-  put(AX1, 20, 20, 1, 1); put(V1, 520, 20, 1, 1);
-  put(AX2, 20, 220, 1, 1); put(V2, 500, 220+lerp(-120,0,q), 1, 1);
-  V1.style.color = q>0.5?'#74706B':'#171211';
-}
-function line8(t,b){                                   // seven swipes, and the boredom that builds
-  const p=seg(t,b.t0,b.t1), q=ease(p);
-  show(T2.w,1); put(T2.w,0,0,1,1); T2.f.style.width=(720*(1-seg((t*7)%1,0.85,1)))+'px';
-  show(T3.w,1); put(T3.w,0,140,1,1); T3.f.style.width=(720*q)+'px';
-  show(BORE,1); put(BORE, 620, 20, 1, 1);
-  const fill=Math.round(q*7)/7; BORE.querySelector('b').style.height=(fill*420)+'px';
-}
-function line9(t,b){                                   // the turn: one of them finishes
-  const p=seg(t,b.t0,b.t1), q=ease(p);
-  show(T1.w,1); show(T2.w,1); put(T2.w,0,240,1,0.35);
-  put(T1.w,0,0,1,1); T1.f.style.width=(720*Math.min(1,q*1.05))+'px';
-  show(READ,1); READ.textContent=q>0.98?'١٠٠٪':''; put(READ, 250, 60, 1, 1);
-}
-function line10(t,b){                                  // the only instruction
-  const p=seg(t,b.t0,b.t1);
-  show(T1.w,1); put(T1.w,0,0,1,1); T1.f.style.width='720px';
-  show(CHECK,1); const draw=ease(seg(p,0.05,0.55));
-  const path=CHECK.querySelector('path'); const L=path.getTotalLength();
+    box(c, 0+col*72, 0+row*72, 58, 58);
+    const lit=(i%5===0)&&i<70;
+    c.className='el cell'+(lit?' cn':''); show(c, lit?1:Math.max(0,0.9-q*1.3));});
+  show(STAMP,1); put(STAMP, 90, 520, lerp(1.3,1,ease(seg(p,0.3,0.7))), seg(p,0.25,0.55));
+};
+R.rows=(t,b)=>{                                    // the study that measured the phone
+  const p=seg(t,b.g0,b.g1), q=ease(p);
+  show(ZLINE,1); put(ZLINE, 0, 290, 1, 1);
+  show(AX1,1); show(V1,1); show(AX2,1); show(V2,1);
+  put(AX1, 360, 70, 1, 1); put(V1, 30, 50, 1, 1);
+  put(AX2, 340, 330, 1, 1);
+  put(V2, 20, 320+lerp(-150,0,q), 1, 1);
+  const grey=q>0.45?'#74706B':'#171211';
+  V1.style.color=grey; AX1.style.color=grey;
+};
+R.trials=(t,b)=>{                                  // the experiment: seven trials, twelve hundred people
+  const p=seg(t,b.g0,b.g1), q=ease(p);
+  TRIALS.forEach((r,i)=>{box(r, 0, i*74, 700, 52); show(r,1);
+    r.querySelector('b').style.width=(700*ease(seg(p, i/7*0.85, i/7*0.85+0.15)))+'px';});
+  show(READ,1); READ.textContent=ar(lerp(0,1200,q)); put(READ, 150, 520, 1, 1);
+};
+R.reset=(t,b)=>{                                   // a bar that returns to zero on every swipe, and the boredom
+  const p=seg(t,b.g0,b.g1), q=ease(p);
+  const cyc=(t*0.85)%1;
+  show(T2.w,1); put(T2.w, 0, 120, 1, 1); T2.f.style.width=(460*(1-ease(seg(cyc,0.7,1))))+'px';
+  show(T3.w,1); put(T3.w, 0, 260, 1, 1); T3.f.style.width=(460*q)+'px';
+  show(BORE,1); put(BORE, 520, 0, 1, 1);
+  BORE.querySelector('b').style.height=(Math.round(q*7)/7*470)+'px';
+  show(BORELAB,1); put(BORELAB, 550, 500, 1, 1);
+};
+R.finish=(t,b)=>{                                  // the turn: one of them finishes
+  const p=seg(t,b.g0,b.g1), q=ease(p);
+  show(T2.w,1); put(T2.w, 0, 120, 1, 0.30);
+  show(T3.w,1); put(T3.w, 0, 210, 1, 0.30);
+  show(T1.w,1); put(T1.w, 0, 320, 1, 1); T1.f.style.width=(700*Math.min(1,q*1.02))+'px';
+  show(READ,1); READ.textContent=q>0.94?'١٠٠٪':ar(Math.round(q*100)); put(READ, 250, 380, 1, 1);
+};
+R.done=(t,b)=>{                                    // the only instruction
+  const p=seg(t,b.g0,b.g1);
+  show(T1.w,1); put(T1.w, 0, 300+Math.sin(p*Math.PI*2)*2.5, 1, 1); T1.f.style.width='700px';
+  show(CHECK,1); const draw=ease(seg(p,0.04,0.5));
+  const path=CHECK.querySelector('path'), L=path.getTotalLength();
   path.style.strokeDasharray=L; path.style.strokeDashoffset=L*(1-draw);
-  put(CHECK, 290, -110, 1, 1);
-  put(T1.w, 0, Math.sin(p*Math.PI*2)*2, 1, 1);
-}
-
-const LINES={1:line1,2:line2,3:line3,4:line4,5:line5,6:line6,7:line7,8:line8,9:line9,10:line10};
+  put(CHECK, 240, 10, 1, 1);
+  show(READ,1); READ.textContent='١٠٠٪'; put(READ, 240, 380, 1, 0.9);
+};
 
 function setTime(t){
   t=Math.max(0,Math.min(T-0.001,t));
   let b=BEATS[BEATS.length-1];
   for(const x of BEATS){ if(t>=x.t0&&t<x.t1){b=x;break;} }
-  document.getElementById('hl').textContent=b.hl;
+  document.getElementById('hl').textContent=(b.hl||[]).join(' ');
   document.getElementById('cap').textContent=b.cap;
   hideAll(); drawWorld(t);
-  (LINES[b.line]||function(){})(t,b);
+  (R[b.r]||function(){})(t,b);
 }
 window.setTime=setTime;
 """
@@ -236,11 +290,12 @@ window.setTime=setTime;
 def build():
     html = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>brainrot</title><style>%s</style></head><body>
-<div id="world"><div class="feed l"></div><div class="feed r"></div></div>
+<div id="world"><div class="feed"></div></div>
 <div id="sheet"></div>
 <div id="hdr">@mesh3arf.official</div><div id="dots"><b></b><b></b><b></b></div>
 <div id="hl"></div><div id="stage"></div><div id="cap"></div>
-<script>const BEATS=%s;const T=%s;</script>
+<script>const BEATS = %s;
+const T = %s;</script>
 <script>%s%s%s</script>
 </body></html>""" % (CSS, json.dumps(beats, ensure_ascii=False), FILM_END, JS_HELP, JS_WORLD, js_lines())
     open(os.path.join(P, "film.html"), "w", encoding="utf-8").write(html)
