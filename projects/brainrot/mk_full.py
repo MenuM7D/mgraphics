@@ -71,7 +71,7 @@ CSS = """
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Black.ttf');font-weight:900}
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Bold.ttf');font-weight:700}
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Medium.ttf');font-weight:500}
-:root{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;--red:#C8452F}
+html,body{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;--red:#C8452F}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground);color:var(--ink)}
 body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
@@ -82,10 +82,11 @@ body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smooth
 .feed i s{position:absolute;display:block;left:16px;right:16px;height:14px;border-radius:7px;background:#CFC2B0}
 #sheet{position:absolute;left:180px;top:100px;width:720px;height:1370px;background:var(--ground);
        border-radius:30px;box-shadow:0 24px 70px rgba(23,18,17,.13), 0 0 0 2px rgba(23,18,17,.06)}
-#hdr{position:absolute;top:161px;left:180px;width:720px;text-align:center;font-size:44px;font-weight:700;
+#dots{display:none}  /* the strip's three-dot state is declared and hidden; the channel's own logo dots are #logo */
+#logo{position:absolute;top:169px;left:226px;display:flex;gap:21px}
+#logo b{width:24px;height:24px;border-radius:50%;background:var(--ink);display:block;opacity:.85}
+#handle{position:absolute;top:161px;left:180px;width:720px;text-align:center;font-size:44px;font-weight:700;
      color:var(--grey);direction:ltr}
-#dots{position:absolute;top:169px;left:226px;display:flex;gap:21px}
-#dots b{width:24px;height:24px;border-radius:50%;background:var(--ink);display:block;opacity:.85}
 #hl{position:absolute;left:190px;top:390px;width:700px;text-align:center;font-weight:900;
     font-size:56px;line-height:1.62;color:var(--ink)}
 #stage{position:absolute;left:190px;top:700px;width:700px;height:600px}
@@ -161,7 +162,7 @@ const READ=el('el n2',stage,'٠');
 const CH1=box(el('el card',stage,'<div class="mid">BBC</div>'),0,0,700,140);
 const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,700,170);
 const CH3=box(el('el card',stage,'<div class="mid">Statistic Brain</div>'),0,0,700,140);
-const CONN=el('el',stage,'<svg width="60" height="300"><line x1="30" y1="0" x2="30" y2="0" stroke="#7C28E4" stroke-width="7" stroke-linecap="round"/></svg>');
+const CONN=el('el',stage,'<div style="width:7px;height:0;border-radius:4px;background:#7C28E4"></div>');
 const NAT=box(el('el card',stage,'<div class="n3">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,700,240);
 const NATL=el('el mid',stage,'');
 const CELLS=[];for(let i=0;i<71;i++){CELLS.push(el('el cell',stage));}
@@ -173,7 +174,7 @@ const ZLINE=el('el track',stage);box(ZLINE,0,0,700,8);
 const TRIALS=[];for(let i=0;i<7;i++){TRIALS.push(el('el',stage,'<div style="width:700px;height:52px;border-radius:14px;background:rgba(23,18,17,.12);overflow:hidden"><b style="display:block;height:100%;width:0;background:#7C28E4"></b></div>'));}
 const BORE=el('el',stage,'<div style="width:150px;height:470px;border-radius:20px;background:rgba(23,18,17,.10);position:relative;overflow:hidden"><b style="position:absolute;bottom:0;left:0;width:100%;height:0;background:#C8452F;display:block"></b></div>');
 const BORELAB=el('el sml',stage,'ملل');
-const CHECK=el('el',stage,'<svg width="260" height="260"><path d="M36 140 L110 208 L228 62" fill="none" stroke="#2E7D32" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const CHECK=el('el',stage,'<div style="position:relative;width:260px;height:260px"><b style="position:absolute;left:44px;top:118px;width:96px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(45deg);display:block"></b><b style="position:absolute;left:104px;top:96px;width:150px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(-45deg);display:block"></b></div>');
 const ALL=[THUMB,ZERO,CARD_A,CARD_B,READ,CH1,CH2,CH3,CONN,NAT,NATL,COUNT,STAMP,AX1,AX2,V1,V2,ZLINE,BORE,BORELAB,CHECK];
 
 function hideAll(){
@@ -205,7 +206,7 @@ R.chain=(t,b)=>{                                   // the chain of re-quotes, dr
   show(CH1,1); show(CH2,1); show(CH3,1); show(CONN,1);
   put(CH1, 0, 0, 1, 1); put(CH2, 0, 180, 1, 1); put(CH3, 0, 400, 1, 1);
   put(CONN, 330, 140, 1, 1);
-  const ln=CONN.querySelector('line'); ln.setAttribute('y2', 260*q);
+  CONN.firstChild.style.height=(260*q)+'px';
   const lock=k=>{const a=seg(p,0.15+k*0.25,0.32+k*0.25); return 1+0.05*Math.max(0,1-Math.abs(a-0.6)*2.5);};
   CH1.style.transform+=' scale('+lock(0)+')'; CH2.style.transform+=' scale('+lock(1)+')'; CH3.style.transform+=' scale('+lock(2)+')';
 };
@@ -268,8 +269,8 @@ R.done=(t,b)=>{                                    // the only instruction
   const p=seg(t,b.g0,b.g1);
   show(T1.w,1); put(T1.w, 0, 300+Math.sin(p*Math.PI*2)*2.5, 1, 1); T1.f.style.width='700px';
   show(CHECK,1); const draw=ease(seg(p,0.04,0.5));
-  const path=CHECK.querySelector('path'), L=path.getTotalLength();
-  path.style.strokeDasharray=L; path.style.strokeDashoffset=L*(1-draw);
+  const bars=CHECK.querySelectorAll('b');
+  bars.forEach((b,i)=>{b.style.transform='rotate('+(i? -45:45)+'deg) scaleX('+Math.max(0.001,draw*(i?1:0.85))+')';});
   put(CHECK, 240, 10, 1, 1);
   show(READ,1); READ.textContent='١٠٠٪'; put(READ, 240, 380, 1, 0.9);
 };
@@ -292,7 +293,7 @@ def build():
 <title>brainrot</title><style>%s</style></head><body>
 <div id="world"><div class="feed"></div></div>
 <div id="sheet"></div>
-<div id="hdr">@mesh3arf.official</div><div id="dots"><b></b><b></b><b></b></div>
+<div id="logo"><b></b><b></b><b></b></div><div id="handle">@mesh3arf.official</div>
 <div id="hl"></div><div id="stage"></div><div id="cap"></div>
 <script>const BEATS = %s;
 const T = %s;</script>

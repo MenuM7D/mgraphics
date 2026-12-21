@@ -3,7 +3,7 @@
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Black.ttf');font-weight:900}
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Bold.ttf');font-weight:700}
 @font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Medium.ttf');font-weight:500}
-:root{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;--red:#C8452F}
+html,body{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;--red:#C8452F}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground);color:var(--ink)}
 body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
@@ -14,10 +14,11 @@ body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smooth
 .feed i s{position:absolute;display:block;left:16px;right:16px;height:14px;border-radius:7px;background:#CFC2B0}
 #sheet{position:absolute;left:180px;top:100px;width:720px;height:1370px;background:var(--ground);
        border-radius:30px;box-shadow:0 24px 70px rgba(23,18,17,.13), 0 0 0 2px rgba(23,18,17,.06)}
-#hdr{position:absolute;top:161px;left:180px;width:720px;text-align:center;font-size:44px;font-weight:700;
+#dots{display:none}  /* the strip's three-dot state is declared and hidden; the channel's own logo dots are #logo */
+#logo{position:absolute;top:169px;left:226px;display:flex;gap:21px}
+#logo b{width:24px;height:24px;border-radius:50%;background:var(--ink);display:block;opacity:.85}
+#handle{position:absolute;top:161px;left:180px;width:720px;text-align:center;font-size:44px;font-weight:700;
      color:var(--grey);direction:ltr}
-#dots{position:absolute;top:169px;left:226px;display:flex;gap:21px}
-#dots b{width:24px;height:24px;border-radius:50%;background:var(--ink);display:block;opacity:.85}
 #hl{position:absolute;left:190px;top:390px;width:700px;text-align:center;font-weight:900;
     font-size:56px;line-height:1.62;color:var(--ink)}
 #stage{position:absolute;left:190px;top:700px;width:700px;height:600px}
@@ -42,7 +43,7 @@ body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smooth
 </style></head><body>
 <div id="world"><div class="feed"></div></div>
 <div id="sheet"></div>
-<div id="hdr">@mesh3arf.official</div><div id="dots"><b></b><b></b><b></b></div>
+<div id="logo"><b></b><b></b><b></b></div><div id="handle">@mesh3arf.official</div>
 <div id="hl"></div><div id="stage"></div><div id="cap"></div>
 <script>const BEATS = [{"t0": 0.3, "t1": 2.02, "g0": 0.3, "g1": 5.92, "line": 1, "shot": 1, "r": "claim", "hl": ["جملة كل يوم"], "cap": "فيه جملة بتتقال كل يوم"}, {"t0": 2.02, "t1": 3.66, "g0": 0.3, "g1": 5.92, "line": 1, "shot": 2, "r": "claim", "hl": ["التيك توك بوّظ مخك"], "cap": "التيك توك بوّظ مخك"}, {"t0": 3.66, "t1": 5.92, "g0": 0.3, "g1": 5.92, "line": 1, "shot": 3, "r": "claim", "hl": ["ومبقيتش تكمّل"], "cap": "ومبقيتش تقدر تكمّل فيديو طويل"}, {"t0": 5.92, "t1": 7.34, "g0": 5.92, "g1": 10.62, "line": 2, "shot": 4, "r": "num", "hl": ["الرقم اللي بيستدلوا بيه"], "cap": "والرقم اللي بيستدلوا بيه"}, {"t0": 7.34, "t1": 9.4, "g0": 5.92, "g1": 10.62, "line": 2, "shot": 5, "r": "num", "hl": ["٨ ثواني"], "cap": "مدى انتباهك بقى ٨ ثواني"}, {"t0": 9.4, "t1": 10.62, "g0": 5.92, "g1": 10.62, "line": 2, "shot": 6, "r": "num", "hl": ["أقل من سمكة ذهبية"], "cap": "أقل من سمكة ذهبية"}, {"t0": 10.62, "t1": 12.88, "g0": 10.62, "g1": 20.12, "line": 3, "shot": 7, "r": "chain", "hl": ["الرقم ده مش من بحث"], "cap": "الرقم ده مش من بحث"}, {"t0": 12.88, "t1": 14.32, "g0": 10.62, "g1": 20.12, "line": 3, "shot": 8, "r": "chain", "hl": ["BBC رجّعت السلسلة"], "cap": "BBC رجّعت السلسلة"}, {"t0": 14.32, "t1": 16.88, "g0": 10.62, "g1": 20.12, "line": 3, "shot": 9, "r": "chain", "hl": ["لتقرير Microsoft Canada ٢٠١٥"], "cap": "لتقرير Microsoft Canada سنة ٢٠١٥"}, {"t0": 16.88, "t1": 20.12, "g0": 10.62, "g1": 20.12, "line": 3, "shot": 10, "r": "chain", "hl": ["Statistic Brain"], "cap": "والتقرير نفسه ناقل عن Statistic Brain"}, {"t0": 20.12, "t1": 21.6, "g0": 20.12, "g1": 24.82, "line": 4, "shot": 11, "r": "nature", "hl": ["Nature، مايو ٢٠٢٦"], "cap": "وفي Nature في مايو ٢٠٢٦"}, {"t0": 21.6, "t1": 24.82, "g0": 20.12, "g1": 24.82, "line": 4, "shot": 12, "r": "nature", "hl": ["القدرة مش بتقل"], "cap": "القدرة نفسها على الانتباه مش بتقل"}, {"t0": 24.82, "t1": 28.26, "g0": 24.82, "g1": 32.88, "line": 5, "shot": 13, "r": "grid", "hl": ["Psychological Bulletin ٢٠٢٥"], "cap": "وأكبر مراجعة، Psychological Bulletin ٢٠٢٥"}, {"t0": 28.26, "t1": 30.8, "g0": 24.82, "g1": 32.88, "line": 5, "shot": 14, "r": "grid", "hl": ["٧١ دراسة و٩٨ ألف واحد"], "cap": "٧١ دراسة و٩٨ ألف واحد"}, {"t0": 30.8, "t1": 32.88, "g0": 24.82, "g1": 32.88, "line": 5, "shot": 15, "r": "grid", "hl": ["ارتباط بالاكتئاب والقلق"], "cap": "لقوا ارتباط بالاكتئاب والقلق"}, {"t0": 32.88, "t1": 35.44, "g0": 32.88, "g1": 40.62, "line": 6, "shot": 16, "r": "grid14", "hl": ["١٤ دراسة بس"], "cap": "بس جزء الانتباه كان ١٤ دراسة بس"}, {"t0": 35.44, "t1": 38.12, "g0": 32.88, "g1": 40.62, "line": 6, "shot": 17, "r": "grid14", "hl": ["كلها في الصين"], "cap": "كلها في الصين، وأغلبها بيقيس الإدمان"}, {"t0": 38.12, "t1": 40.62, "g0": 32.88, "g1": 40.62, "line": 6, "shot": 18, "r": "grid14", "hl": ["ارتباط مش سببية"], "cap": "وارتباط مش سببية"}, {"t0": 40.62, "t1": 43.32, "g0": 40.62, "g1": 49.5, "line": 7, "shot": 19, "r": "rows", "hl": ["دراسة على ٤٩٧ واحد"], "cap": "وفي ٢٠٢٦ دراسة على ٤٩٧ واحد"}, {"t0": 43.32, "t1": 45.0, "g0": 40.62, "g1": 49.5, "line": 7, "shot": 20, "r": "rows", "hl": ["بوقت استخدام من الجهاز"], "cap": "بوقت استخدام من الجهاز"}, {"t0": 45.0, "t1": 46.42, "g0": 40.62, "g1": 49.5, "line": 7, "shot": 21, "r": "rows", "hl": ["مفيش علاقة بالانتباه"], "cap": "مفيش علاقة بالانتباه"}, {"t0": 46.42, "t1": 49.5, "g0": 40.62, "g1": 49.5, "line": 7, "shot": 22, "r": "rows", "hl": ["اللي بيتفرج أكتر فاكر أقل"], "cap": "اللي ظهر: اللي بيتفرج أكتر فاكر أقل"}, {"t0": 49.5, "t1": 51.67, "g0": 49.5, "g1": 57.05, "line": 8, "shot": 23, "r": "trials", "hl": ["يبقى إيه اللي بيحصل؟"], "cap": "يبقى إيه اللي بيحصل؟"}, {"t0": 51.67, "t1": 54.67, "g0": 49.5, "g1": 57.05, "line": 8, "shot": 24, "r": "trials", "hl": ["تجربة JEP ٢٠٢٤"], "cap": "تجربة JEP ٢٠٢٤"}, {"t0": 54.67, "t1": 57.05, "g0": 49.5, "g1": 57.05, "line": 8, "shot": 25, "r": "trials", "hl": ["٧ تجارب و١٢٠٠ واحد"], "cap": "٧ تجارب و١٢٠٠ واحد"}, {"t0": 57.05, "t1": 59.93, "g0": 57.05, "g1": 61.11, "line": 8, "shot": 26, "r": "reset", "hl": ["بيحس بملل أكتر"], "cap": "اللي بيتنقل بين الفيديوهات بيحس بملل أكتر"}, {"t0": 59.93, "t1": 61.11, "g0": 57.05, "g1": 61.11, "line": 8, "shot": 27, "r": "reset", "hl": ["مش أقل"], "cap": "مش أقل"}, {"t0": 61.11, "t1": 62.61, "g0": 61.11, "g1": 64.45, "line": 9, "shot": 28, "r": "finish", "hl": ["مخك مش متعفّن"], "cap": "مخك مش متعفّن"}, {"t0": 62.61, "t1": 64.45, "g0": 61.11, "g1": 64.45, "line": 9, "shot": 29, "r": "finish", "hl": ["اللي بيتكسّر إنك تخلّص"], "cap": "اللي بيتكسّر إنك تخلّص"}, {"t0": 64.45, "t1": 68.05, "g0": 64.45, "g1": 68.05, "line": 9, "shot": 30, "r": "reset", "hl": ["بتسحب وتسيب قبل الآخر"], "cap": "بتسحب، اللي قدامك يبان ممل، وتسيب قبل الآخر"}, {"t0": 68.05, "t1": 69.33, "g0": 68.05, "g1": 72.01, "line": 10, "shot": 31, "r": "done", "hl": ["جرّب مرة واحدة"], "cap": "جرّب مرة واحدة"}, {"t0": 69.33, "t1": 72.01, "g0": 68.05, "g1": 72.01, "line": 10, "shot": 32, "r": "done", "hl": ["سيب الفيديو يخلّص"], "cap": "سيب الفيديو يخلّص من غير ما تلمس الشاشة"}];
 const T = 72.01;</script>
@@ -92,7 +93,7 @@ const READ=el('el n2',stage,'٠');
 const CH1=box(el('el card',stage,'<div class="mid">BBC</div>'),0,0,700,140);
 const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,700,170);
 const CH3=box(el('el card',stage,'<div class="mid">Statistic Brain</div>'),0,0,700,140);
-const CONN=el('el',stage,'<svg width="60" height="300"><line x1="30" y1="0" x2="30" y2="0" stroke="#7C28E4" stroke-width="7" stroke-linecap="round"/></svg>');
+const CONN=el('el',stage,'<div style="width:7px;height:0;border-radius:4px;background:#7C28E4"></div>');
 const NAT=box(el('el card',stage,'<div class="n3">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,700,240);
 const NATL=el('el mid',stage,'');
 const CELLS=[];for(let i=0;i<71;i++){CELLS.push(el('el cell',stage));}
@@ -104,7 +105,7 @@ const ZLINE=el('el track',stage);box(ZLINE,0,0,700,8);
 const TRIALS=[];for(let i=0;i<7;i++){TRIALS.push(el('el',stage,'<div style="width:700px;height:52px;border-radius:14px;background:rgba(23,18,17,.12);overflow:hidden"><b style="display:block;height:100%;width:0;background:#7C28E4"></b></div>'));}
 const BORE=el('el',stage,'<div style="width:150px;height:470px;border-radius:20px;background:rgba(23,18,17,.10);position:relative;overflow:hidden"><b style="position:absolute;bottom:0;left:0;width:100%;height:0;background:#C8452F;display:block"></b></div>');
 const BORELAB=el('el sml',stage,'ملل');
-const CHECK=el('el',stage,'<svg width="260" height="260"><path d="M36 140 L110 208 L228 62" fill="none" stroke="#2E7D32" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const CHECK=el('el',stage,'<div style="position:relative;width:260px;height:260px"><b style="position:absolute;left:44px;top:118px;width:96px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(45deg);display:block"></b><b style="position:absolute;left:104px;top:96px;width:150px;height:20px;border-radius:10px;background:#2E7D32;transform:rotate(-45deg);display:block"></b></div>');
 const ALL=[THUMB,ZERO,CARD_A,CARD_B,READ,CH1,CH2,CH3,CONN,NAT,NATL,COUNT,STAMP,AX1,AX2,V1,V2,ZLINE,BORE,BORELAB,CHECK];
 
 function hideAll(){
@@ -136,7 +137,7 @@ R.chain=(t,b)=>{                                   // the chain of re-quotes, dr
   show(CH1,1); show(CH2,1); show(CH3,1); show(CONN,1);
   put(CH1, 0, 0, 1, 1); put(CH2, 0, 180, 1, 1); put(CH3, 0, 400, 1, 1);
   put(CONN, 330, 140, 1, 1);
-  const ln=CONN.querySelector('line'); ln.setAttribute('y2', 260*q);
+  CONN.firstChild.style.height=(260*q)+'px';
   const lock=k=>{const a=seg(p,0.15+k*0.25,0.32+k*0.25); return 1+0.05*Math.max(0,1-Math.abs(a-0.6)*2.5);};
   CH1.style.transform+=' scale('+lock(0)+')'; CH2.style.transform+=' scale('+lock(1)+')'; CH3.style.transform+=' scale('+lock(2)+')';
 };
@@ -199,8 +200,8 @@ R.done=(t,b)=>{                                    // the only instruction
   const p=seg(t,b.g0,b.g1);
   show(T1.w,1); put(T1.w, 0, 300+Math.sin(p*Math.PI*2)*2.5, 1, 1); T1.f.style.width='700px';
   show(CHECK,1); const draw=ease(seg(p,0.04,0.5));
-  const path=CHECK.querySelector('path'), L=path.getTotalLength();
-  path.style.strokeDasharray=L; path.style.strokeDashoffset=L*(1-draw);
+  const bars=CHECK.querySelectorAll('b');
+  bars.forEach((b,i)=>{b.style.transform='rotate('+(i? -45:45)+'deg) scaleX('+Math.max(0.001,draw*(i?1:0.85))+')';});
   put(CHECK, 240, 10, 1, 1);
   show(READ,1); READ.textContent='١٠٠٪'; put(READ, 240, 380, 1, 0.9);
 };
