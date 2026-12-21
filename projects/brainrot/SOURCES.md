@@ -1,13 +1,15 @@
 # Sources
 
-This film carries one vendored file: the typeface. Everything on screen is drawn in CSS by `mk_full.py` - the sheet,
-the feed's cards, the track, the grid, the cards, the check - and no photograph, screenshot or generated image is used.
+This film has no image assets. Everything on screen is drawn in CSS by `mk_full.py` - the sheet, the feed's cards, the
+track, the grid, the cards, the check - and no photograph, screenshot or generated image is used anywhere in it.
 
-| asset | what it draws | source | licence | native size |
-| --- | --- | --- | --- | --- |
-| `fonts/NotoKufiArabic-Black.ttf` | the headline and the numerals, the heaviest weight | Noto Kufi Arabic, Google Fonts (https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic), carried over from the style lock | SIL Open Font License 1.1 | vector |
-| `fonts/NotoKufiArabic-Bold.ttf` | the captions, the card labels and the handle | same family | SIL Open Font License 1.1 | vector |
-| `fonts/NotoKufiArabic-Medium.ttf` | the secondary lines | same family | SIL Open Font License 1.1 | vector |
+## The typeface
+
+`fonts/NotoKufiArabic-Black.ttf`, `fonts/NotoKufiArabic-Bold.ttf` and `fonts/NotoKufiArabic-Medium.ttf`: Noto Kufi
+Arabic, from Google Fonts (https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic), under the SIL Open Font License
+1.1. It is the style lock's own face, carried over from film 2 rather than chosen again. It lives under `fonts/`, not
+`assets/`, because this repo's asset gate records images and this film has none - a font is the type, not an asset in
+the shot.
 
 The Latin words in this film (BBC, Microsoft Canada, Statistic Brain, Nature, Psychological Bulletin, JEP) are set in
 the same family's fallback, because they are names the script keeps in Latin, not icons.

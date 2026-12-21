@@ -96,9 +96,9 @@ strings = sorted({b["hl"][0] for b in beats} | {b["cap"] for b in beats} | frag 
                   "٩٨٬٠٠٠ واحد", "١٤ دراسة", "٤٩٧ واحد", "١٢٠٠ واحد", "٧ تجارب"})
 
 CSS = """
-@font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Black.ttf');font-weight:900}
-@font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Bold.ttf');font-weight:700}
-@font-face{font-family:'Noto Kufi Arabic';src:url('assets/fonts/NotoKufiArabic-Medium.ttf');font-weight:500}
+@font-face{font-family:'Noto Kufi Arabic';src:url('fonts/NotoKufiArabic-Black.ttf');font-weight:900}
+@font-face{font-family:'Noto Kufi Arabic';src:url('fonts/NotoKufiArabic-Bold.ttf');font-weight:700}
+@font-face{font-family:'Noto Kufi Arabic';src:url('fonts/NotoKufiArabic-Medium.ttf');font-weight:500}
 html,body{--ground:#FEFAF4;--ink:#171211;--accent:#7C28E4;--chip:#F7F0E7;--grey:#74706B;--red:#C8452F}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground);color:var(--ink)}
