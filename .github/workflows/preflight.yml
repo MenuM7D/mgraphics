@@ -48,9 +48,20 @@ jobs:
               echo "- \`$p\`: mix rebuild **skipped: missing source**" >> "$GITHUB_STEP_SUMMARY"
               continue
             fi
-            [ "$rc" -eq 0 ] || exit "$rc"
-            python3 "$gen"
-            git diff --exit-code -- "$p/sound/cues.json"
+            if [ "$rc" -ne 0 ]; then
+              echo "::error file=$p::tools/project_sources.py refused $p for sound/gen.py (exit $rc)"
+              exit "$rc"
+            fi
+            if ! python3 "$gen"; then
+              echo "::error file=$p::sound/gen.py failed on a clean checkout - the mix it rebuilds is not reproducible here"
+              exit 1
+            fi
+            if ! git diff --quiet -- "$p/sound/cues.json"; then
+              echo "::error file=$p::sound/gen.py rewrote $p/sound/cues.json - the cue table is not reproducible on this runner"
+              git --no-pager diff -- "$p/sound/cues.json" | head -60
+              echo "python: $(python --version 2>&1)  ffmpeg: $(ffmpeg -version 2>&1 | head -1)"
+              exit 1
+            fi
           done
       - name: the film that ships is the film mk.py writes
         # Per project, and only where its sources are in the checkout: the same skip-and-record rule as the mix step.
