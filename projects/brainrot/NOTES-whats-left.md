@@ -60,3 +60,11 @@
    what shape it expects (film 2's manifest.json may be the real input, not SOURCES.md).
 Encode is verified: 4320 frames / 72.000 s, no irregular pts, frames either side of all three concat joins match their
 source at 44.4-45.5 dB, audio has no silent window at any join.
+
+## Text-overlap gate: where it stands (12:53)
+The gate exists (gates/text_overlap_gate.py, committed ec8c7af) and it found the owner's three plus eight more.
+Green now: line 7's rows (one state per cut), line 3's chain cards, line 5's grid counter, line 2's readout.
+Red now: «Psychological Bulletin ٢٠٢٥» (CITE at stage y -55, i.e. above the grid) still touches the grid's top row
+at 32.36 s in 728 px2 chunks. The citation needs its own band that the grid's drift cannot reach: either raise it to
+y -110 (abs 590, below the headline which ends at 571) or drop the grid's drift to 0 and keep the cells inside 0..408.
+Then: full gate green -> re-render the three stretches -> clip + gate output to main -> full render.

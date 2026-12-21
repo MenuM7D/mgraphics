@@ -104,9 +104,9 @@ body{font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;-webkit-font-smooth
       display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 .n1{font-weight:900;font-size:200px;line-height:1.25;letter-spacing:-2px}
 .n2{font-weight:900;font-size:104px;line-height:1.3}
-.n3{font-weight:900;font-size:64px;line-height:1.4}
-.mid{font-weight:700;font-size:42px;line-height:1.5}
-.sml{font-weight:700;font-size:30px;line-height:1.3;color:var(--grey)}
+.n3{font-weight:900;font-size:64px;line-height:1.6}
+.mid{font-weight:700;font-size:42px;line-height:1.7}
+.sml{font-weight:700;font-size:30px;line-height:1.3;color:var(--grey);margin-top:26px}
 .cell{position:absolute;border-radius:10px;background:rgba(23,18,17,.10)}
 .cell.on{background:var(--accent)}
 .cell.cn{background:var(--red)}
@@ -163,10 +163,10 @@ const CARD_A=box(el('el card',stage,'<div class="n3">٨ ثواني</div>'),0,0,3
 const CARD_B=box(el('el card',stage,'<div class="n3">٩ ثواني</div>'),0,0,340,190);
 const READ=el('el n2',stage,'٠');
 const CH1=box(el('el card',stage,'<div class="mid">BBC</div>'),0,0,700,140);
-const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,700,170);
+const CH2=box(el('el card',stage,'<div class="mid">Microsoft Canada</div><div class="sml">٢٠١٥</div>'),0,0,700,240);
 const CH3=box(el('el card',stage,'<div class="mid">Statistic Brain</div>'),0,0,700,140);
 const CONN=el('el',stage,'<div style="width:7px;height:0;border-radius:4px;background:#7C28E4"></div>');
-const NAT=box(el('el card',stage,'<div class="n3">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,700,240);
+const NAT=box(el('el card',stage,'<div class="n3">Nature</div><div class="sml">٦ مايو ٢٠٢٦</div>'),0,0,700,380);
 const NATL=el('el mid',stage,'');
 const CELLS=[];for(let i=0;i<71;i++){CELLS.push(el('el cell',stage));}
 const COUNT=el('el n2',stage,'٠');
@@ -208,7 +208,7 @@ R.num=(t,b)=>{                                     // the number, and the fish i
   put(CARD_B, lerp(610,380,q), 80, 1, 1);
   const s=1+0.22*ease(seg(p,0.45,0.95)); CARD_A.style.transform+=' scale('+s+')';
   show(T1.w,1); put(T1.w, 0, 300, 1, 1); T1.f.style.width=(700*0.08*q)+'px';
-  show(READ,1); READ.textContent=ar(lerp(0,8,q)); put(READ, 240, 300, 1, 1);
+  show(READ,1); READ.textContent=ar(lerp(0,8,q)); put(READ, 240, 350, 1, 1);
 };
 R.chain=(t,b)=>{                                   // the chain of re-quotes: one card per cut, the line drawn on the words
   const p=seg(t,b.t0,b.t1), sh=b.shot;
@@ -252,7 +252,7 @@ R.grid=(t,b)=>{                                    // 71 studies: the frame, the
   COUNT.textContent = sh>=18 ? ar(lerp(0,98000, ease(seg(t,b.g0+0.9,b.g1-0.2)))) : (sh>=17 ? '٧١' : '');
   put(COUNT, 480, 430+lerp(20,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
   show(CITE, sh>=16?1:0);
-  put(CITE, 100, 592, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
+  put(CITE, 90, -55, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
 };
 
 R.grid14=(t,b)=>{                                  // what that review actually measured
