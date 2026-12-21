@@ -208,7 +208,7 @@ R.num=(t,b)=>{                                     // the number, and the fish i
   put(CARD_B, lerp(610,380,q), 80, 1, 1);
   const s=1+0.22*ease(seg(p,0.45,0.95)); CARD_A.style.transform+=' scale('+s+')';
   show(T1.w,1); put(T1.w, 0, 300, 1, 1); T1.f.style.width=(700*0.08*q)+'px';
-  show(READ,1); READ.textContent=ar(lerp(0,8,q)); put(READ, 240, 350, 1, 1);
+  show(READ,1); READ.textContent=ar(lerp(0,8,q)); put(READ, 240, 390, 1, 1);
 };
 R.chain=(t,b)=>{                                   // the chain of re-quotes: one card per cut, the line drawn on the words
   const p=seg(t,b.t0,b.t1), sh=b.shot;
@@ -252,7 +252,7 @@ R.grid=(t,b)=>{                                    // 71 studies: the frame, the
   COUNT.textContent = sh>=18 ? ar(lerp(0,98000, ease(seg(t,b.g0+0.9,b.g1-0.2)))) : (sh>=17 ? '٧١' : '');
   put(COUNT, 480, 430+lerp(20,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
   show(CITE, sh>=16?1:0);
-  put(CITE, 90, -55, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
+  put(CITE, 90, -105, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
 };
 
 R.grid14=(t,b)=>{                                  // what that review actually measured
