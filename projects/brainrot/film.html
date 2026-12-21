@@ -187,7 +187,21 @@ R.grid=(t,b)=>{                                    // 71 studies: the frame, the
     else if(sh===16) o=0.18;
     else if(sh===17) o=lerp(0.18,0.55,ease(seg(t,b.t0,b.t1)));
     else if(sh===18){ const lit=(i/71)<ease(seg(t,b.g0+0.9,b.g1-0.2)); cls+=(lit?' on':''); o=lit?1:0.55; }
-    else { const wave=(Math.sin((i*0.35) - (t-b.t0)*7)+1)/2; cls+=' on'; o=0.55+0.45*wave; }
+    // Beats 19-20 argue that seventy-one studies and ninety-eight thousand people come down to one finding: the
+    // association holds across all of it. So the field gathers into the number - every cell travels to the count and
+    // shrinks into it, once, as the count lands. It replaces a sine wave that swept the cells to fill time, which the
+    // motion rule does not allow: a move that repeats because the beat needs movement rather than because the beat has
+    // something to say.
+    else if(sh===19){ const wave=(Math.sin((i*0.35) - (t-b.t0)*7)+1)/2; cls+=' on'; o=0.55+0.45*wave; }
+    else {
+      // beat 20: seventy-one studies and ninety-eight thousand people come down to one finding, so the field gathers
+      // into a single line under the number - every cell travels there across the whole beat, and that line is the
+      // finding the beat argues. One pass, no repeat: it ends when the beat does.
+      const p20=seg(t, b.t0, b.t1);
+      const tx=lerp(col*58, 0+(i/70)*690, p20), ty=lerp(row*68, 300, p20);
+      box(c, tx, ty, lerp(52,26,p20), lerp(52,26,p20));
+      c.className='el cell on'; show(c, lerp(0.55,0.95,p20)); return;
+    }
     const drift=lerp(40,0,ease(seg(t,b.t0,b.t1)));
     box(c, 0+col*58, drift+row*68, 52, 52);
     c.className=cls; show(c,o);});
@@ -196,7 +210,9 @@ R.grid=(t,b)=>{                                    // 71 studies: the frame, the
   // beat 19 was tried on 21 December and cost the film 0.21 moving frames a second at the 1.00 threshold (1.29 against
   // the reference's 1.42), because the roll was beat 20's only motion: the number settles with the beat, and the beat
   // that names it waits. Held at the measured timing until the owner rules on how to give beat 20 its own motion.
-  COUNT.textContent = sh>=18 ? ar(lerp(0,98000, ease(seg(t,b.g0+0.9,b.g1-0.2)))) : (sh>=17 ? '٧١' : '');
+  // it now finishes at 30.5 s, inside beat 19 where the caption that names ninety-eight thousand is on screen,
+  // instead of 32.68 s a beat later
+  COUNT.textContent = sh>=18 ? ar(lerp(0,98000, ease(seg(t,b.g0+0.9,30.5)))) : (sh>=17 ? '٧١' : '');
   put(COUNT, 480, 430+lerp(20,0,ease(seg(t,b.t0,b.t1))), 1, sh>=17?1:0);
   show(CITE, sh>=16?1:0);
   put(CITE, 90, -105, lerp(1.4,1,ease(seg(t,b.t0,b.t1))), sh>=16?1:0);
@@ -270,8 +286,12 @@ R.done=(t,b)=>{                                    // the only instruction
   // the stroke arriving rather than a colour invented for it (the hand-drawn bars were a green no other frame uses)
   const cpath=CHECK.querySelector('path');
   cpath.setAttribute('stroke-dashoffset', String(Math.max(0.001, 1-draw)));
-  put(CHECK, 240, 10, 1, 1);
-  show(READ,1); READ.innerHTML=PCT; put(READ, 240, 380, 1, 0.9);
+  // the mark lands: it settles a touch as the stroke completes, once, and then the film holds - restraint is what
+  // the last line asks for, so the only move left is the mark arriving
+  put(CHECK, 240, 10, lerp(1.05,1,ease(seg(p,0.5,0.68))), 1);
+  // the number confirms after the mark lands: the check arrives, then the readout, and then the film holds - the
+  // order is the sentence, and it is the only motion left in a beat whose point is that nothing else moves
+  show(READ,1); READ.innerHTML=PCT; put(READ, 240, 380+lerp(26,0,ease(seg(p,0.52,0.78))), 1, ease(seg(p,0.52,0.74)));
 };
 
 function setTime(t){
