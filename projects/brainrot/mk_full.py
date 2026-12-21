@@ -293,7 +293,10 @@ R.grid14=(t,b)=>{                                  // what that review actually 
     box(c, 0+col*58, 0+row*68, 52, 52);
     const lit=(i%5===0)&&i<70;
     c.className='el cell'+(lit?' cn':''); show(c, lit?1:Math.max(0,0.9-q*1.3));});
-  show(STAMP,1); put(STAMP, 90, 520, lerp(1.3,1,ease(seg(p,0.3,0.7))), seg(p,0.25,0.55));
+  // A stamp is a hit, not a dissolve: it used to fade in over 2.3 s, so for the whole first shot of this scene it sat
+  // at 18% opacity - on the page and unreadable, which the contrast gate measured at 1.48:1. It now lands in a third of
+  // a second, at the moment it is introduced, and the scale settles with it.
+  show(STAMP,1); put(STAMP, 90, 520, lerp(1.3,1,ease(seg(p,0.3,0.42))), seg(p,0.25,0.33));
 };
 R.rows=(t,b)=>{                                    // the study that measured the phone: one state per cut, nothing carried
   const sh=b.shot;

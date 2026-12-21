@@ -54,6 +54,41 @@ def _js(t):
 
 
 def measure(project, film, t):
+    """The same measurement, cached per (page bytes, instant).
+
+    Every text gate asks the page once per sampled instant, and one sample costs a browser launch. A 72 s film sampled
+    four times a shot is 156 launches, which is longer than a single check should take and made the gates hard to run
+    again after a change. The page's own bytes are part of the key: a changed film misses the cache, so nothing stale is
+    ever read back, and a gate re-run on an unchanged page is instant. This is a cache of a measurement, not a shortcut
+    around one.
+    """
+    import hashlib
+    page = os.path.join(project, film)
+    try:
+        h = hashlib.sha1(open(page, "rb").read()).hexdigest()[:16]
+    except OSError:
+        h = "nopage"
+    cdir = os.path.join(project, "build", "layout_cache")
+    cpath = os.path.join(cdir, "%s_%.3f.json" % (h, float(t)))
+    if os.path.exists(cpath):
+        try:
+            with open(cpath, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            pass
+    boxes = _measure_live(project, film, t)
+    try:
+        os.makedirs(cdir, exist_ok=True)
+        tmp = cpath + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(boxes, f)
+        os.replace(tmp, cpath)
+    except OSError:
+        pass
+    return boxes
+
+
+def _measure_live(project, film, t):
     # a project built on the locked engine has no render.py of its own and no env.json: measure it with the engine's
     # renderer, which is the same one the film was drawn with
     renderer = os.path.join(project, "render.py")
