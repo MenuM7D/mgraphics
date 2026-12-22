@@ -123,3 +123,22 @@ not reach into a film that is kept as reference. What it checks is unchanged, an
 linted, so nothing can hide by staying undeclared. **No second skip
 mechanism exists and none may be added:** if a film should stop being measured, it is archived in `projects/status.json`
 with its evidence, and both tools follow that one line.
+
+## 10. A project never names a file by an absolute path
+
+**22 December 2026.** `projects/wa_tg_senses/sound/gen.py` read its voice from
+`/downloads/speech-20261219-122729-91077178.wav` — a path that existed on the machine the film was built on and on no
+other. The project declared no sources, so `tools/project_sources.py` called it ready, the mix step ran on a runner,
+and it died there. The job went red under a message about the coverage step, because nothing in the run could see that
+a path had been assumed.
+
+A path is not a source declaration. What a project needs from outside the repo it declares in `sources.json` and reads
+relative to itself, or from an environment variable the workflow sets — `MG_VOICE` for a take, `VO7_SEGMENTS` for a
+segment file. Then a checkout without the file says **skipped: missing source** instead of failing, and the same code
+runs on a laptop and on a runner.
+
+`gates/absolute_path_gate.py` enforces it on every current project: it reads the project's own code, config, script and
+page files and fails any path that starts inside somebody's home, downloads, mounted volume or another machine's drive.
+`/tmp` and `/var` are scratch and are allowed: they exist everywhere and a project may write its own log there. The
+gate is proved against a fixture that names `/downloads/voice.wav`, and it is declared in `gates/needs.py` like every
+other gate.

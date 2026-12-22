@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure the voice: beat boundaries on the real pauses, word times across each measured span, and the envelope.
 
-    python3 timing.py /downloads/voice.wav [--asr /tmp/words.json]
+    python3 timing.py voice.wav [--asr /tmp/words.json]
 
 Same method as the locked one (docs/STYLE_LOCK.md 5): a beat boundary is the midpoint of a measured pause in the
 voice itself, and word times inside each measured speech span are distributed by character weight. The recogniser

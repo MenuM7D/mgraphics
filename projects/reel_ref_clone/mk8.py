@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build film8.html from the template + the measured VO segments."""
-import json, re
+import json, os, re
 
-SEG = json.load(open("/downloads/work/vo7/vo7_segments.json"))
+SEG = json.load(open(os.environ.get("VO7_SEGMENTS") or "vo7_segments.json"))
 BEATS_T = [0.000, 4.370, 10.160, 15.920, 19.750, 26.370, 31.940, 35.640, 37.440]
 
 DISPLAY = [

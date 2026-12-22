@@ -17,6 +17,8 @@ The owner's rule (2026-12-12): the fixture runs the gates that apply to it, and 
 film is a failure, not a footnote.
 """
 NEEDS = {
+    # reads the project's own files, so it runs on a checkout with nothing built
+    "absolute_path_gate.py": {"all": []},
     "assets_gate.py":        {"all": ["config.json"]},
     "band_gate.py":          {"all": ["build/timeline.json"], "any": [["build/hf/compositions"]]},
     "camera_gate.py":        {"all": ["scenes/*.html"]},

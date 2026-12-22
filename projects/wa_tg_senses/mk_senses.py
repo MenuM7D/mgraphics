@@ -7,12 +7,13 @@ Standalone, 9:16. Picture only here; the mix is muxed later.
 Sentence timing is measured from the take's own pauses. There is no word-level timing: the captions and
 headlines arrive with their sentence and hold, they are never placed on a guessed word.
 """
-import json, subprocess, sys
+import json, os, subprocess, sys
 from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-WAV = Path("/downloads/speech-20261219-122729-91077178.wav")
+# the take sits beside the project, declared in sources.json; MG_VOICE overrides it for a build from elsewhere
+WAV = Path(os.environ.get("MG_VOICE") or (HERE / "voice.wav"))
 FPS = 60
 W, H = 1080, 1920
 

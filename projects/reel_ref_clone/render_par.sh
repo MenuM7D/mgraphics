@@ -26,7 +26,7 @@ while [ $i -lt ${#todo[@]} ]; do
   for ((k=i; k<i+PAR && k<${#todo[@]}; k++)); do
     r=${todo[$k]}; s=${r%%:*}; e=${r##*:}
     port=$((9333+idx))
-    CDP_PORT=$port python3 render.py --html "$HTML" --dur "$DUR" --fps "$FPS" --start "$s" --end "$e" --out "/tmp/ch_$s" --env /downloads/work/vo7/env_voice.json >/tmp/ch_$s.log 2>&1 &
+    CDP_PORT=$port python3 render.py --html "$HTML" --dur "$DUR" --fps "$FPS" --start "$s" --end "$e" --out "/tmp/ch_$s" --env ${1:-env.json} >/tmp/ch_$s.log 2>&1 &
     pids+=($!); ranges+=("$r"); idx=$((idx+1))
   done
   for p in "${pids[@]}"; do wait "$p"; done

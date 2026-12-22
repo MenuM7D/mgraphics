@@ -147,6 +147,14 @@ jobs:
           if python gates/no_progress_gate.py --project fixtures/negative/progress_rail; then
             echo "::error::no_progress_gate passed a clip whose only content is a growing progress bar"; exit 1
           fi
+          # a project that reads its voice from one machine's downloads folder is the fault that broke this job
+          absdir=$(mktemp -d)
+          mkdir -p "$absdir/abs"
+          printf 'from pathlib import Path\nWAV = Path("/downloads/voice.wav")\n' > "$absdir/abs/gen.py"
+          if python gates/absolute_path_gate.py --project "$absdir/abs"; then
+            echo "::error::absolute_path_gate passed a project that reads a file from /downloads"; exit 1
+          fi
+          echo "absolute_path_gate blocked the project that named /downloads/voice.wav"
       - name: the motion-sound negatives fail for the expected reason
         shell: bash
         run: |

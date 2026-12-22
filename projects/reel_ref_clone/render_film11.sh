@@ -26,7 +26,7 @@ for ((s=0; s<N; s+=CHUNK)); do
     echo "chunk $s-$e state mismatch, re-rendering"
   fi
   tmp=$(mktemp -d)
-  python3 render.py --html "$HTML" --dur "$DUR" --fps "$FPS" --start "$s" --end "$e" --out "$tmp" --env /downloads/work/vo7/env_voice.json >/dev/null
+  python3 render.py --html "$HTML" --dur "$DUR" --fps "$FPS" --start "$s" --end "$e" --out "$tmp" --env ${1:-env.json} >/dev/null
   cp "$tmp"/*.png "$FRAMES"/; rm -rf "$tmp"
   have=$(ls "$FRAMES"/f*.png 2>/dev/null | awk -F'f' -v a="$s" -v b="$e" '{n=$NF+0; if(n>=a && n<b) c++} END{print c+0}')
   if [ "$have" -ne "$want" ]; then echo "chunk $s-$e got $have frames, wanted $want"; exit 1; fi

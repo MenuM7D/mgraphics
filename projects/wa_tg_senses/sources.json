@@ -4,7 +4,8 @@
  ],
  "needed_by": {
   "voice.wav": [
-   "sound/gen.py"
+   "sound/gen.py",
+   "mk_senses.py"
   ]
  }
 }
