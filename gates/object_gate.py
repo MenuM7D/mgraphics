@@ -17,6 +17,7 @@ import os
 import re
 import sys
 
+import _decl
 import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,6 +51,10 @@ def main():
     if not beats:
         beats = sorted({int(m) for m in re.findall(r'\.b(\d+)\b', src)})
     if len(beats) < 2:
+        if _decl.is_full_frame(os.path.join(ROOT, PROJECT)):
+            print("SKIP object: this film declares its shots in gates/declaration.json and carries no stage-object "
+                  "beats in the page, so there is no per-beat object to measure here")
+            return 77
         print("FAIL object: found %d beats in the film - a stage-object film declares one object per beat" % len(beats))
         return 1
 

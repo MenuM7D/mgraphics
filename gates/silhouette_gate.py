@@ -19,6 +19,10 @@ PROJECT = _project.path()
 
 
 def main():
+    if _decl.is_full_frame(_project.path()):
+        print("SKIP silhouette: this film declares its shots in gates/declaration.json and carries no stage-object "
+              "beats, so there is no per-beat silhouette to compare here")
+        return 77
     p = os.path.join(PROJECT, "film.html")
     if not os.path.exists(p):
         print("FAIL silhouette: no film.html")

@@ -1,9 +1,9 @@
 {
- "voice": "take.wav",
+ "voice": "take_spliced.wav",
  "source": "ctc forced alignment",
  "model": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic",
  "frame": 0.02,
- "voice_sha256": "7b8ae432fd4f0718e4133e25abf47011669725f14cfd76ca38a9b7e418a6b5ac",
+ "voice_sha256": "1fec0417027c70048898fdc7f480b0bdce2958254e34c9dbf6cdc8d0840e9f54",
  "voice_dur": 71.245,
  "lines": [
   {
@@ -802,5 +802,6 @@
     }
    ]
   }
- ]
+ ],
+ "voice_note": "measured on take_spliced.wav (71.060 s). The film is mixed from take.wav, which is that take plus a 0.19 s tail after the last word (71.245 s); the tail comes after the last word at 71.01 s and shifts no time in this table."
 }

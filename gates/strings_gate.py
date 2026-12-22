@@ -1,5 +1,6 @@
 """GATE strings-approved: no on-screen Arabic string may appear that was not reviewed."""
 import json, os, re, sys
+import _decl
 import _project
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -38,6 +39,13 @@ def current():
                     m = " ".join(m.split()).strip(" .-")
                     if len(m) > 1:
                         out.add(m)
+    # A full-frame film declares its shots and the sentence each one says in gates/declaration.json: that is where
+    # its on-screen words are, and the same rule reads them there rather than passing over nothing.
+    for shot in (_decl.shots(_project.path()) or []):
+        for m in ARABIC_RUN.findall(shot.get("sentence") or ""):
+            m = " ".join(m.split()).strip(" .-")
+            if len(m) > 1:
+                out.add(m)
     return out
 
 

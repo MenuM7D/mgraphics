@@ -33,3 +33,12 @@ def shots(project):
             "generated_by": d.get("generated_by") or "",
         })
     return out or None
+
+
+def is_full_frame(project):
+    """A film that declares its shots in gates/declaration.json instead of carrying stage-object beats in the page.
+
+    The gates that measure a stage-object film (one object per beat, a silhouette per beat, a drawn element per
+    anchor) have nothing to read in such a film, and measuring nothing is not a verdict: they stand down and say so.
+    """
+    return bool(shots(project))

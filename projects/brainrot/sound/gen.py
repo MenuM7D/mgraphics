@@ -44,7 +44,7 @@ for c in plan["sfx"]:
         "motion": c.get("motion"),
         "family": c.get("family"),
         "event": motions[c["motion"]].get("label") if c.get("motion") is not None else None,
-        "source": "projects/brainrot/mix.py, engine/sfx.py mix over the motion table's plan",
+        "source": "sound/gen.py",   # the file that declares this table, as every other project names it
         "licence": "original work synthesised by engine/synth.py from sound/motion_sound.json, no third-party sample",
     })
 

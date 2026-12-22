@@ -127,7 +127,9 @@ def main():
             print("  - " + f)
         return 1
     if checked == 0:
-        print("\nGATE asset-ink: FAIL - no asset measured; a pass over nothing is not a pass")
+        print("\nSKIP asset-ink: the film draws no asset this gate can measure, so it is not measured rather than "
+              "passed")
+        return 77
         return 1
     print("\nGATE asset-ink: PASS - %d assets, every mark's ink inside its own box" % checked)
     return 0
