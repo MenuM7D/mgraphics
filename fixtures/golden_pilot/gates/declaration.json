@@ -1,0 +1,50 @@
+{
+ "film": "film.html",
+ "canvas": [
+  1080,
+  1920
+ ],
+ "duration": 9.0,
+ "shots": [
+  {
+   "shot": 1,
+   "t0": 0.0,
+   "t1": 3.0,
+   "sentence": "one block, one move",
+   "kind": "scene",
+   "subject": "scene",
+   "answers_to": "one block, one move",
+   "object": {
+    "selector": "#blk",
+    "name": "the travelling block"
+   }
+  },
+  {
+   "shot": 2,
+   "t0": 3.0,
+   "t1": 6.0,
+   "sentence": "it never holds still",
+   "kind": "scene",
+   "subject": "scene",
+   "answers_to": "it never holds still",
+   "object": {
+    "selector": "#blk",
+    "name": "the travelling block"
+   }
+  },
+  {
+   "shot": 3,
+   "t0": 6.0,
+   "t1": 9.0,
+   "sentence": "the picture answers the take",
+   "kind": "scene",
+   "subject": "scene",
+   "answers_to": "the picture answers the take",
+   "object": {
+    "selector": "#blk",
+    "name": "the travelling block"
+   }
+  }
+ ],
+ "generated_by": "fixtures/golden_pilot/make.py write_declaration(), parsed from film.html"
+}

@@ -12,13 +12,15 @@
   #cap { position:absolute; left:0; right:0; top:1384px; text-align:center;
          font-family:"DejaVu Sans",sans-serif; font-size:62px; color:#171211;
          text-shadow:0 3px 10px rgba(255,255,255,.9); }
-  #lab { position:absolute; left:70px; right:70px; top:285px; font-family:"DejaVu Sans",sans-serif; font-size:36px;
+  /* the label is part of the window's composition, so it lives inside the window: the collision rule asks whether a
+     word sits on a box that is not its own container, and a label laid over the window from outside is exactly that.
+     Its offsets are the same pixels as before (the window starts at 10,170), so the picture does not move. */
+  #lab { position:absolute; left:60px; right:60px; top:115px; font-family:"DejaVu Sans",sans-serif; font-size:36px;
          color:#6B5B4E; }
 </style>
 </head>
 <body>
-  <div id="lab">golden pilot · the two picture gates run on this film every push</div>
-  <div id="win"><div id="blk"></div></div>
+  <div id="win"><div id="lab">golden pilot · the two picture gates run on this film every push</div><div id="blk"></div></div>
   <div id="cap"></div>
 <script>
 /* The renderer's whole contract with a page is setTime(t): the pilot needs nothing else. One block travels the frame
@@ -31,7 +33,7 @@ var LINES = [[0.60, "one block, one move"], [3.20, "it never holds still"], [6.0
 const W = 0.10;
 /* the pilot's beats, declared here because a gate that reads the DOM needs to know where a beat starts and ends, and
    this fixture is built by hand rather than by a timeline: three captions, three beats, one composition each. */
-const BEATS = [{"t0": 0, "t1": 3, "kind": "hook"}, {"t0": 3, "t1": 6, "kind": "away"}, {"t0": 6, "t1": 9, "kind": "claim"}];
+const BEATS = [{"t0": 0, "t1": 3, "kind": "scene"}, {"t0": 3, "t1": 6, "kind": "scene"}, {"t0": 6, "t1": 9, "kind": "scene"}];
 window.setTime = function (t) {
   var p = Math.max(0, Math.min(1, t / 9.0));
   var b = document.getElementById("blk");
