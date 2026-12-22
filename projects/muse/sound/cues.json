@@ -1,0 +1,840 @@
+{
+ "film": "muse",
+ "note": "the mix that shipped, cue for cue, with the motion family each cue belongs to",
+ "cues": [
+  {
+   "t": 0.0,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "tick"
+  },
+  {
+   "t": 0.0,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 1.72,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 1.772,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 3.62,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 3.672,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 4.641,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 4.666,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 5.32,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 5.372,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 7.56,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 7.612,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 9.72,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 9.772,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 10.725,
+   "kind": "card",
+   "gain": 0.135,
+   "family": "tail"
+  },
+  {
+   "t": 12.02,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 12.072,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 13.8,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 13.852,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 15.6,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 15.652,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 17.34,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 17.392,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 20.06,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 20.112,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 22.78,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 22.832,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 24.92,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 24.972,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 26.72,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 26.772,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 28.316,
+   "kind": "tick",
+   "gain": 0.095,
+   "family": "crack"
+  },
+  {
+   "t": 29.4,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 29.452,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 31.64,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 31.692,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 33.5,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 33.552,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 36.02,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 36.072,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 37.24,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 37.292,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 39.24,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 39.292,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 39.828,
+   "kind": "whoosh",
+   "gain": 0.089,
+   "family": "whoosh"
+  },
+  {
+   "t": 39.948,
+   "kind": "card",
+   "gain": 0.031,
+   "family": "whoosh"
+  },
+  {
+   "t": 42.5,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 42.552,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 42.952,
+   "kind": "slam",
+   "gain": 0.1,
+   "family": "impact"
+  },
+  {
+   "t": 42.952,
+   "kind": "tick",
+   "gain": 0.04,
+   "family": "impact"
+  },
+  {
+   "t": 42.972,
+   "kind": "boom",
+   "gain": 0.059,
+   "family": "impact"
+  },
+  {
+   "t": 43.74,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 43.792,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 46.017,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 46.042,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 46.272,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 46.306,
+   "kind": "riser",
+   "gain": 0.074,
+   "family": "riser"
+  },
+  {
+   "t": 46.306,
+   "kind": "card",
+   "gain": 0.021,
+   "family": "riser"
+  },
+  {
+   "t": 48.057,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 48.082,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 48.312,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 50.177,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 50.202,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 50.432,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 50.949,
+   "kind": "slam",
+   "gain": 0.1,
+   "family": "impact"
+  },
+  {
+   "t": 50.949,
+   "kind": "tick",
+   "gain": 0.04,
+   "family": "impact"
+  },
+  {
+   "t": 50.969,
+   "kind": "boom",
+   "gain": 0.059,
+   "family": "impact"
+  },
+  {
+   "t": 51.117,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 51.142,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 51.372,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 52.594,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 53.817,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 53.842,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 54.072,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 54.575,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 55.997,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 56.022,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 56.252,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 58.597,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 58.622,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 58.683,
+   "kind": "whoosh",
+   "gain": 0.089,
+   "family": "whoosh"
+  },
+  {
+   "t": 58.803,
+   "kind": "card",
+   "gain": 0.031,
+   "family": "whoosh"
+  },
+  {
+   "t": 58.852,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 60.277,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 60.302,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 60.532,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 62.317,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 62.342,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 62.572,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 63.617,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 63.642,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 63.872,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 64.877,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 64.902,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 65.132,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 66.73,
+   "kind": "tick",
+   "gain": 0.095,
+   "family": "crack"
+  },
+  {
+   "t": 67.817,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 67.842,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 68.072,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 68.777,
+   "kind": "tick",
+   "gain": 0.095,
+   "family": "crack"
+  },
+  {
+   "t": 69.317,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 69.342,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 69.572,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 70.922,
+   "kind": "tick",
+   "gain": 0.095,
+   "family": "crack"
+  },
+  {
+   "t": 71.857,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 71.882,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 72.112,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 73.837,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 73.862,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 74.092,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 74.857,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 74.882,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 75.112,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 76.237,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 76.262,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 76.492,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 79.517,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 79.542,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 79.772,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 81.317,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 81.342,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 81.572,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 83.507,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 83.532,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 83.762,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 84.617,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 84.642,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 84.872,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 85.891,
+   "kind": "downer",
+   "gain": 0.178,
+   "family": "subdrop"
+  },
+  {
+   "t": 86.977,
+   "kind": "tick",
+   "gain": 0.047,
+   "family": "knock"
+  },
+  {
+   "t": 87.002,
+   "kind": "pop",
+   "gain": 0.104,
+   "family": "knock"
+  },
+  {
+   "t": 87.232,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 89.36,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 89.412,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 92.24,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 92.292,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 93.76,
+   "kind": "whoosh",
+   "gain": 0.085,
+   "family": "swish"
+  },
+  {
+   "t": 93.812,
+   "kind": "tick",
+   "gain": 0.12,
+   "family": "tick"
+  },
+  {
+   "t": 94.304,
+   "kind": "card",
+   "gain": 0.135,
+   "family": "tail"
+  }
+ ]
+}
