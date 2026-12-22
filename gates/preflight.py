@@ -367,10 +367,15 @@ def main():
         downs = [(g, s2, why) for (g, s2), why in sorted(STANDDOWN.items()) if s2 in subjects]
         for g, s2, why in downs:
             print("STAND-DOWN (documented, not a pass): %s on %s - %s" % (g, s2, why))
+        # The verdict also goes out as an annotation, because this line is the only place the name of the gate that
+        # failed is written, and the job page is where it is read from: a red step that says "exit code 1" and
+        # nothing else sends someone to a log they may not be able to open.
         if never:
             print("COVERAGE: FAIL - %d gate(s) never ran anywhere: %s" % (len(never), ", ".join(never)))
+            print("::error::COVERAGE: %d gate(s) never ran anywhere: %s" % (len(never), ", ".join(never)))
         if failed:
             print("COVERAGE: FAIL - %d gate(s) failed: %s" % (len(failed), ", ".join(failed)))
+            print("::error::COVERAGE: %d gate(s) failed: %s" % (len(failed), ", ".join(failed)))
         if never or failed:
             return 1
         print("COVERAGE: PASS - %d gates, every one ran on at least one subject, nothing failed" % len(gates))
