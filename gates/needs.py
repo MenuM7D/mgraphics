@@ -24,7 +24,7 @@ NEEDS = {
     "caption_line_gate.py":  {"all": ["caption_chunks.json"]},
     "glyph_gate.py":         {"all": ["film.html"]},
     "reason_gate.py":        {"all": ["film.html", "gates/declaration.json"]},
-    "silhouette_gate.py":    {"all": ["film.html", "gates/declaration.json"]},
+    "silhouette_gate.py":    {"all": ["film.html"]},
     "text_overlap_gate.py":  {"all": ["film.html", "gates/declaration.json"]},
     "hold_gate.py":          {"all": ["caption_chunks.json", "gates/declaration.json"]},
     "movers_gate.py":        {"all": ["build/motions.json"]},
