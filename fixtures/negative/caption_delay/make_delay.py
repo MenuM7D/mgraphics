@@ -23,6 +23,11 @@ import subprocess
 import sys
 import tempfile
 
+# ceilings that end a hang instead of letting the job sit in it (22 December: ten minutes, browser open,
+# no verdict)
+FRAMES_TIMEOUT_S = 900
+ENCODE_TIMEOUT_S = 180
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PILOT = os.path.join(REPO, "fixtures", "golden_pilot")
@@ -48,14 +53,21 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         frames = os.path.join(tmp, "frames")
         os.makedirs(frames)
-        subprocess.run(["node", os.path.join(REPO, "gates", "frames.mjs"), os.path.join(outdir, "film.html"),
-                        str(int(DUR)), str(FPS), frames, str(W), str(H)], check=True)
+        try:
+            subprocess.run(["node", os.path.join(REPO, "gates", "frames.mjs"), os.path.join(outdir, "film.html"),
+                            str(int(DUR)), str(FPS), frames, str(W), str(H)], check=True, timeout=FRAMES_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            sys.exit("REFUSED: the capturer did not finish in %d s and was killed - the fixture is not measured "
+                     "rather than left hanging" % FRAMES_TIMEOUT_S)
         n = len(glob.glob(os.path.join(frames, "*.png")))
         if n < 500:
             sys.exit("REFUSED: the capturer produced %d frames, a 9 s 60 fps film needs 540" % n)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(frames, "%04d.png"),
-                        "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p",
-                        os.path.join(outdir, "master.mp4")], check=True)
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i",
+                            os.path.join(frames, "%04d.png"), "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p",
+                            os.path.join(outdir, "master.mp4")], check=True, timeout=ENCODE_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            sys.exit("REFUSED: the encoder did not finish in %d s and was killed" % ENCODE_TIMEOUT_S)
     print("built %s: every caption opens %+.0f ms %s the word it declares (%s)"
           % (outdir, delay_ms, "after" if delay_ms > 0 else "before",
              ", ".join("%.2f" % t for t, _ in moved)))
