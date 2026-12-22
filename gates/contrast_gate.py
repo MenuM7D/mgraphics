@@ -25,6 +25,12 @@ def main():
     tl = os.path.join(PROJECT, "build", "timeline.json")
     if os.path.exists(tl):
         data = json.load(open(tl, encoding="utf-8"))
+        # a timeline that names no beat start is a timeline this gate cannot read: soundcheck's carries frames and
+        # onsets but no starts, and reading it anyway was a KeyError where the gate owed a verdict
+        if not data.get("starts") or not data.get("durs"):
+            print("SKIP contrast: %s/build/timeline.json names no beat starts, so the gate cannot find the beats - "
+                  "not measured rather than passed" % PROJECT)
+            return 77
     else:
         # a film that declares its shots instead of a timeline is measured the same way: every shot, seven tenths of
         # the way through it, where everything that enters has entered

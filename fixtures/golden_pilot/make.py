@@ -155,9 +155,9 @@ def main():
     write_declaration()
     out = os.path.join(HERE, "master.mp4")
     with tempfile.TemporaryDirectory() as tmp:
-        # the frames are kept: fill, flash and shot_enter measure the rendered picture, and a subject that deletes
-        # its own frames is a subject those gates can never measure
-        frames = os.path.join(BUILD, "frames")
+        # the frames are kept where the gates read them - <fixture>/frames - because fill, flash and shot_enter
+        # measure the rendered picture, and a subject that deletes its own frames is one they can never measure
+        frames = os.path.join(HERE, "frames")
         os.makedirs(frames, exist_ok=True)
         for old in glob.glob(os.path.join(frames, "*.png")):
             os.unlink(old)
