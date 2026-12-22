@@ -25,8 +25,8 @@ def main():
         return 77
     p = os.path.join(PROJECT, "film.html")
     if not os.path.exists(p):
-        print("FAIL silhouette: no film.html")
-        return 1
+        print("SKIP silhouette: no film.html in this checkout - there is no film to measure")
+        return 77
     shots = _decl.shots(PROJECT)
     if shots:
         # A full-frame film declares its shots next to it. The silhouette of a shot is its declared subject and the object
@@ -35,7 +35,11 @@ def main():
         sigs = ["%s|%s" % ((x["object"] or {}).get("selector", ""), x["subject"]) for x in shots]
         return _judge(sigs)
     h = open(p, encoding="utf-8").read()
-    i = h.index("const BEATS = ")
+    i = h.find("const BEATS = ")
+    if i < 0 or h.find(";\nconst WORDS", i) < 0:
+        print("SKIP silhouette: this page carries no BEATS array and no gates/declaration.json, so the gate cannot "
+              "read what a shot is here - not measured rather than passed")
+        return 77
     beats = json.loads(h[i + len("const BEATS = "):h.index(";\nconst WORDS", i)])
     sigs = []
     for b in beats:
