@@ -10,6 +10,7 @@ a delivery would.
     python3 fixtures/golden_pilot/make.py            # -> fixtures/golden_pilot/master.mp4
 """
 import glob
+import json
 import os
 import re
 import subprocess
@@ -76,7 +77,35 @@ def build_audio(out):
     return out
 
 
+
+def write_timeline():
+    """The pilot's beats, read out of its own page - no browser, no render.
+
+    The six picture gates that measure where a beat starts need two things: the page, and build/timeline.json. No
+    subject in a checkout carried both, so those gates could not run anywhere and the coverage said so. The beats
+    are already declared in the page (const BEATS = [{t0, t1, ...}]), so the timeline is a parse of that array:
+    starts, durations, total, and the frame rate the film is rendered at.
+    """
+    src = open(os.path.join(HERE, "film.html"), encoding="utf-8").read()
+    m = re.search(r"const BEATS\s*=\s*(\[.*?\]);", src, re.S)
+    if not m:
+        sys.exit("REFUSED: film.html declares no BEATS array, so there is no timeline to write")
+    beats = json.loads(m.group(1))
+    starts = [float(b["t0"]) for b in beats]
+    ends = [float(b["t1"]) for b in beats]
+    durs = [round(e - s0, 3) for s0, e in zip(starts, ends)]
+    out = {"fps": 60, "durs": durs, "starts": starts, "lead": [0.0] * len(starts),
+           "total": round(sum(durs), 3), "env": [], "ons": [0.0], "beats": beats,
+           "generated_by": "fixtures/golden_pilot/make.py write_timeline(), parsed from film.html"}
+    build = os.path.join(HERE, "build")
+    os.makedirs(build, exist_ok=True)
+    json.dump(out, open(os.path.join(build, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("timeline: %d beats, starts %s, durs %s, total %.2f s"
+          % (len(beats), starts, durs, out["total"]))
+    return out
+
 def main():
+    write_timeline()
     out = os.path.join(HERE, "master.mp4")
     with tempfile.TemporaryDirectory() as tmp:
         frames = os.path.join(tmp, "frames")
