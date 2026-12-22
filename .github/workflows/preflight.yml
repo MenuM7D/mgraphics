@@ -356,26 +356,6 @@ jobs:
           grep -Eq 'integrated loudness is -2[0-9]\.[0-9]+ LUFS, the target is -14' "$tmp/out"
           echo "loudness_gate passed the pilot and refused the same film 8 dB under it"
 
-      - name: the sync gate refuses captions that open off their word, and names the direction
-        # The controlled case the owner asked for: the pilot with only its captions moved, declared on the words. The
-        # gate has to refuse it and print the offset with the sign it measured, +250 late and -250 early, never the
-        # other way round.
-        run: |
-          set -e
-          tmp=$(mktemp -d)
-          trap 'rm -rf "$tmp"' EXIT
-          for pair in "250 late" "-250 early"; do
-            delay="${pair%% *}"
-            word="${pair##* }"
-            python3 fixtures/negative/caption_delay/make_delay.py "$tmp/d$delay" "$delay"
-            rc=0
-            python3 gates/word_shot_sync_gate.py --project "$tmp/d$delay" > "$tmp/r$delay" 2>&1 || rc=$?
-            cat "$tmp/r$delay"
-            test "$rc" -eq 1
-            grep -Eq "[+-]2[0-9]0 ms $word" "$tmp/r$delay"
-          done
-          echo "word_shot_sync refused the late pilot and the early pilot, each with its own signed offset"
-
       - name: the collision gate refuses type that a card has been laid over
         # The failure the owner rejected: the title's second line was still on screen, still inside the frame, and
         # unreadable because a card sat on it. Bounds gates cannot see it and motion gates cannot either. The proof film
@@ -486,3 +466,65 @@ jobs:
             free -m 2>/dev/null | head -2 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  render-negatives:
+    name: render-negatives (the controlled failures the gates are proved against)
+    # These are the two 540-frame captures of the pilot with its captions moved, and the gate that has to refuse
+    # each one. They read the pilot's page and its alignment, never the render job's build output, so they run on
+    # their own runner beside render-gates instead of after it: same commands, same subjects, same verdicts, and
+    # ~4 minutes of wall clock that used to be spent waiting for a browser.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.49.0-jammy
+    env:
+      MG_NODE_PREFIX: /opt/mg-node
+      MG_HYPERFRAMES: /opt/mg-node/node_modules/.bin/hyperframes
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: node new enough for the tools the gates drive
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.20"
+      - name: toolchain in the image
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq python3 python3-pip ffmpeg
+          python3 -m pip install --quiet numpy scipy pillow websocket-client
+      - name: the browser the image ships, and the node measurers' tools
+        run: |
+          set -e
+          chrome="$(ls -d /ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null | head -1)"
+          if [ -z "$chrome" ]; then
+            echo "::error::the playwright image has no chromium where this expects it"
+            ls /ms-playwright || true
+            exit 1
+          fi
+          ln -sf "$chrome" /usr/bin/google-chrome
+          ln -sf "$chrome" /usr/bin/google-chrome-stable
+          /usr/bin/google-chrome --version
+          mkdir -p "$MG_NODE_PREFIX"
+          npm install --prefix "$MG_NODE_PREFIX" --no-audit --no-fund --loglevel=error puppeteer-core@25 hyperframes@0.10.20
+          node -e "console.log('puppeteer-core ' + require(process.env.MG_NODE_PREFIX + '/node_modules/puppeteer-core/package.json').version)"
+          "$MG_HYPERFRAMES" --version
+      - name: the sync gate refuses captions that open off their word, and names the direction
+        # The controlled case the owner asked for: the pilot with only its captions moved, declared on the words. The
+        # gate has to refuse it and print the offset with the sign it measured, +250 late and -250 early, never the
+        # other way round.
+        run: |
+          set -e
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          for pair in "250 late" "-250 early"; do
+            delay="${pair%% *}"
+            word="${pair##* }"
+            python3 fixtures/negative/caption_delay/make_delay.py "$tmp/d$delay" "$delay"
+            rc=0
+            python3 gates/word_shot_sync_gate.py --project "$tmp/d$delay" > "$tmp/r$delay" 2>&1 || rc=$?
+            cat "$tmp/r$delay"
+            test "$rc" -eq 1
+            grep -Eq "[+-]2[0-9]0 ms $word" "$tmp/r$delay"
+          done
+          echo "word_shot_sync refused the late pilot and the early pilot, each with its own signed offset"
