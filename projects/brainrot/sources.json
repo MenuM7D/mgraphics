@@ -1,0 +1,4 @@
+{
+ "sources": ["build/motions.json"],
+ "needed_by": {"build/motions.json": ["sound/gen.py"]}
+}
