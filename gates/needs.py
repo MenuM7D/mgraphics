@@ -36,7 +36,7 @@ NEEDS = {
     "edge_clip_gate.py":     {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
     "fill_gate.py":          {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
     "frame_fit_gate.py":     {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
-    "safe_area_gate.py":     {"all": ["film.html", "style.tokens.json"], "stage": "render", "browser": True},
+    "safe_area_gate.py":     {"all": ["film.html"], "stage": "render", "browser": True},
     "decoration_under_text_gate.py": {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
     "voice_gate.py":         {"all": ["take.wav"], "any": [["build/mix.wav"]], "stage": "render"},
     # reads the project's own files, so it runs on a checkout with nothing built
