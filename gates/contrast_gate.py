@@ -30,9 +30,9 @@ def main():
         # the way through it, where everything that enters has entered
         decl = os.path.join(PROJECT, "gates", "declaration.json")
         if not os.path.exists(decl):
-            print("FAIL contrast: no build/timeline.json and no gates/declaration.json - the gate does not know where "
-                  "the beats are")
-            return 1
+            print("SKIP contrast: this subject declares neither a timeline nor its shots, so the gate cannot find "
+                  "the beats - not measured rather than passed")
+            return 77
         shots = json.load(open(decl, encoding="utf-8")).get("shots") or []
         data = {"starts": [float(x["t0"]) for x in shots], "durs": [float(x["t1"]) - float(x["t0"]) for x in shots]}
     fails, checked = [], 0

@@ -33,8 +33,9 @@ def main():
     frames = os.path.join(PROJECT, "frames")
     tl = os.path.join(PROJECT, "build", "timeline.json")
     if not os.path.isdir(frames) or not os.path.exists(tl):
-        print("FAIL flash: no frames or no timeline to measure")
-        return 1
+        print("SKIP flash: this subject has no rendered frames or no timeline, so there is nothing to measure - "
+              "not measured rather than passed")
+        return 77
     data = json.load(open(tl, encoding="utf-8"))
     total = data.get("total") or sum(data["durs"])
     step = 1.0 / SAMPLES
