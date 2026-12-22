@@ -163,6 +163,10 @@ def main():
             os.unlink(old)
         subprocess.run(["node", os.path.join(REPO, "gates", "frames.mjs"),
                         os.path.join(HERE, "film.html"), str(int(DUR)), "60", frames, "1080", "1920"], check=True)
+        # the gates read f%05d.png - the naming every other film's frames carry - so the capture's 0000.png is
+        # renamed on the way in rather than leaving three gates with nothing to find
+        for f in sorted(glob.glob(os.path.join(frames, "[0-9]" * 4 + ".png"))):
+            os.rename(f, os.path.join(frames, "f%05d.png" % int(os.path.basename(f)[:4])))
         n = len(glob.glob(os.path.join(frames, "*.png")))
         write_provenance(n)
         if n < 500:
