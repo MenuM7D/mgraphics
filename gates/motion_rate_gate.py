@@ -35,11 +35,14 @@ def main():
     import glob
     import subprocess
     import numpy as np
-    mp4s = sorted(glob.glob(os.path.join(PROJECT, "*.mp4")))
+    mp4s = sorted(glob.glob(os.path.join(PROJECT, "*.mp4")) + glob.glob(os.path.join(PROJECT, "out", "*.mp4")))
     if not mp4s:
         print("FAIL motion-rate: no mp4 in the project - nothing has been delivered to measure")
         return 1
-    mp4 = mp4s[-1]
+    # the file that ships: a project that keeps its master in out/ is measured there, and the review encode that
+    # sits next to it is not the film
+    master = os.path.join(PROJECT, "out", "master.mp4")
+    mp4 = master if os.path.exists(master) else mp4s[-1]
     # full resolution, streamed: a 3 px move of a 4 px rule is a real change at 1080 wide and invisible at 270.
     # Only the previous frame is kept in memory, so the whole film costs two frames of RAM.
     w, h = 1080, 1920
