@@ -20,6 +20,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 DUR = 9.0
+BUILD = os.path.join(HERE, "build")
 # The level is the one gates/loudness_gate.py measures on a delivered film, which is the one the owner set for a mix:
 # the reference film reads mean -13.8 dB and peak -1.0 dB on volumedetect, and a delivery has to sit within 1.5 dB of
 # that mean with its peak under the ceiling. Integrated LUFS is a different meter - this same pink noise normalised to
@@ -97,9 +98,8 @@ def write_timeline():
     out = {"fps": 60, "durs": durs, "starts": starts, "lead": [0.0] * len(starts),
            "total": round(sum(durs), 3), "env": [], "ons": [0.0], "beats": beats,
            "generated_by": "fixtures/golden_pilot/make.py write_timeline(), parsed from film.html"}
-    build = os.path.join(HERE, "build")
-    os.makedirs(build, exist_ok=True)
-    json.dump(out, open(os.path.join(build, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.makedirs(BUILD, exist_ok=True)
+    json.dump(out, open(os.path.join(BUILD, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("timeline: %d beats, starts %s, durs %s, total %.2f s"
           % (len(beats), starts, durs, out["total"]))
     return out
@@ -146,9 +146,8 @@ def write_provenance(frames):
     out = {"mode": "delivery", "frames": int(frames), "html": "film.html",
            "at": datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
            "renderer": "gates/frames.mjs capture of film.html at 1080x1920, 60 fps, every frame, no --eval"}
-    b = os.path.join(HERE, "build")
-    os.makedirs(b, exist_ok=True)
-    json.dump(out, open(os.path.join(b, "render-provenance.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.makedirs(BUILD, exist_ok=True)
+    json.dump(out, open(os.path.join(BUILD, "render-provenance.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("provenance: mode delivery, %d frames" % int(frames))
 
 def main():
@@ -158,7 +157,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         # the frames are kept: fill, flash and shot_enter measure the rendered picture, and a subject that deletes
         # its own frames is a subject those gates can never measure
-        frames = os.path.join(build, "frames")
+        frames = os.path.join(BUILD, "frames")
         os.makedirs(frames, exist_ok=True)
         for old in glob.glob(os.path.join(frames, "*.png")):
             os.unlink(old)
