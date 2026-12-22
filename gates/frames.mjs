@@ -53,7 +53,9 @@ for (let i = 0; i < n; i++) {
     const root = document.getElementById("root");
     window.__timelines[root.dataset.compositionId].seek(tt);
   }, t, seek);
-  await p.screenshot({path: `${outdir}/${String(i).padStart(4, "0")}.png`});
+  // optimizeForSpeed makes the PNG encoder spend its time on speed instead of on ratio. PNG is lossless either way,
+  // so the pixels are the same pixels: the flag changes how many bytes they take to write, not what they are.
+  await p.screenshot({path: `${outdir}/${String(i).padStart(4, "0")}.png`, type: "png", optimizeForSpeed: true});
 }
 console.log("frames " + n + " from " + file);
 await b.close();
