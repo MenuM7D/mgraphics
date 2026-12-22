@@ -20,6 +20,7 @@ import os
 import re
 import sys
 
+import _motions
 import _project
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -89,10 +90,9 @@ def main():
             window = {e[1] for e in ev if 0 <= e[0] - t <= 0.17}
             if triple <= window:
                 beats_with_triple += 1
-        motion_plan = os.path.join(PROJECT, "build", "motions.json")
         from_table = False
-        if os.path.exists(motion_plan):
-            mp = json.load(open(motion_plan, encoding="utf-8"))
+        mp = _motions.plan(PROJECT)
+        if mp is not None:
             tbl = json.load(open(os.path.join(ROOT, "sound", "motion_sound.json"), encoding="utf-8"))
             fams = set(tbl["families"])
             cues = mp.get("sfx", [])

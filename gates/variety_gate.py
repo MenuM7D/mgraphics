@@ -27,7 +27,11 @@ EXEMPT = {"tick"}
 
 
 def main():
-    plan = _motions.plan()
+    plan = _motions.plan() or _motions.declared()
+    if plan is None:
+        print("SKIP: no readable motion plan in this checkout - build/motions.json is a build output, and "
+              "sound/cues.json declares the mix only, so this gate is not measured here")
+        return 77
     if plan is None:
         print("SKIP - not measured: no build/motions.json, so there is no cue plan to count")
         return 77

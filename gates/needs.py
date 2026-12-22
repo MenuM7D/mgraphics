@@ -17,6 +17,28 @@ The owner's rule (2026-12-12): the fixture runs the gates that apply to it, and 
 film is a failure, not a footnote.
 """
 NEEDS = {
+    # the film-3 gates, carried in by the merge without a declaration: what each one reads, and which stage runs it.
+    # A gate that reads only committed files runs in the source job; one that measures frames or the running page
+    # runs where a film exists, and a browser gate runs alone.
+    "asset_ink_gate.py":     {"all": ["film.html", "gates/declaration.json"]},
+    "caption_line_gate.py":  {"all": ["caption_chunks.json"]},
+    "glyph_gate.py":         {"all": ["film.html"]},
+    "reason_gate.py":        {"all": ["film.html", "gates/declaration.json"]},
+    "silhouette_gate.py":    {"all": ["film.html", "gates/declaration.json"]},
+    "text_overlap_gate.py":  {"all": ["film.html", "gates/declaration.json"]},
+    "hold_gate.py":          {"all": ["caption_chunks.json", "gates/declaration.json"]},
+    "movers_gate.py":        {"all": ["build/motions.json"]},
+    "cut_overlap_gate.py":   {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
+    "flash_gate.py":         {"all": ["build/timeline.json"], "stage": "render"},
+    "still_gate.py":         {"all": ["build/timeline.json"], "stage": "render"},
+    "pops_gate.py":          {"all": ["film.html"], "stage": "render"},
+    "shot_enter_gate.py":    {"all": ["film.html"], "stage": "render"},
+    "edge_clip_gate.py":     {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
+    "fill_gate.py":          {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
+    "frame_fit_gate.py":     {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
+    "safe_area_gate.py":     {"all": ["film.html", "style.tokens.json"], "stage": "render", "browser": True},
+    "decoration_under_text_gate.py": {"all": ["film.html", "build/timeline.json"], "stage": "render", "browser": True},
+    "voice_gate.py":         {"all": ["take.wav"], "any": [["build/mix.wav"]], "stage": "render"},
     # reads the project's own files, so it runs on a checkout with nothing built
     "absolute_path_gate.py": {"all": []},
     "assets_gate.py":        {"all": ["config.json"]},
