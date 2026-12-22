@@ -87,6 +87,9 @@ NEEDS = {
     "library_gate.py":       {"all": ["gates/motion.json"]},
     "manifest_gate.py":      {"all": []},
     "motion_rate_gate.py":   {"all": ["gates/motion_rate.json"], "any": [["*.mp4"]], "stage": "render"},
+    # the board a caption counts has to be countable on the picture: eleven lit cells for «١١ لغة», and the cell
+    # the shot points at must read as off
+    "language_board_gate.py": {"all": ["gates/language_board.json"], "any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "no_state_gate.py":      {"all": ["scenes/*.html"]},
     "no_progress_gate.py":   {"any": [["*.mp4"], ["out/*.mp4"]], "stage": "render"},
     "object_chain_gate.py":  {"all": ["scenes/*.html"]},

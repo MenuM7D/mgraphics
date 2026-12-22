@@ -1,0 +1,23 @@
+{
+ "grid": {
+  "x": 60,
+  "y": 755,
+  "pitch_x": 74,
+  "pitch_y": 44,
+  "cell_w": 64,
+  "cell_h": 42,
+  "cols": 9,
+  "rows": 8
+ },
+ "expected_lit": 11,
+ "marked_index": 71,
+ "lit_delta": 18,
+ "why": "the shot at 84.9-89.4 s says the Arabic language is not among the eleven the model ships, over a 72-cell board; the board must show exactly eleven lit cells and the cell it marks as Arabic must be off",
+ "sample_ts": [
+  86.0,
+  88.4
+ ],
+ "lit_step": 30,
+ "max_warmth": -2.5,
+ "core_margin": 10
+}

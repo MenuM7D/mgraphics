@@ -1,0 +1,21 @@
+{
+ "min": {
+  "logo": 128,
+  "icon": 96,
+  "screenshot": 720,
+  "photo": 720,
+  "product": 480
+ },
+ "assets": {
+  "bg": {
+   "file": "assets/bg.png",
+   "kind": "photo",
+   "w": 1080,
+   "h": 1920,
+   "display_px": 540,
+   "source": "generated for this film from its own palette (no third-party image)",
+   "library": "project's own work"
+  }
+ },
+ "note": "The backdrop is the only raster; every icon and the Meta logo are vendored SVG."
+}
