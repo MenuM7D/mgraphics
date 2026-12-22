@@ -327,6 +327,13 @@ def main():
                     row[g] = "record"
                     continue
                 row[g] = {0: "pass", 77: "skip"}.get(rc, "FAIL")
+                # the number, where the person reading the job page is looking: a gate that failed says on which
+                # subject and with which line, and a gate that stood down says why - both are the gate's own words
+                first = next((ln.strip() for ln in out.splitlines() if ln.strip().startswith(("FAIL", "SKIP"))), "")
+                if rc == 77:
+                    print("::notice::%s on %s: %s" % (g, subj, first[:400]))
+                elif rc not in (0,) and not recorded(g, subj):
+                    print("::error::%s on %s: %s" % (g, subj, first[:400]))
             return subj, row, "\n".join(log)
 
         # a cold runner can lose the very first browser boot of a step, and every measurer boots its own: warm one up

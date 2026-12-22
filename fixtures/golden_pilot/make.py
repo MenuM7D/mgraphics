@@ -104,15 +104,68 @@ def write_timeline():
           % (len(beats), starts, durs, out["total"]))
     return out
 
+
+def write_declaration():
+    """The pilot declares its shots, because the gates that read a shot read this file.
+
+    Every row is the pilot's own data: the beats are its BEATS array, the sentence is the caption line that is on
+    screen during that beat, the object is the block the page moves (#blk). Nothing here is written to make a gate
+    pass - a gate that finds a fault in this pilot is finding a fault in the pilot.
+    """
+    src = open(os.path.join(HERE, "film.html"), encoding="utf-8").read()
+    mb = re.search(r"const BEATS\s*=\s*(\[.*?\]);", src, re.S)
+    ml = re.search(r"var LINES\s*=\s*(\[.*?\]);", src, re.S)
+    if not mb:
+        sys.exit("REFUSED: film.html declares no BEATS array")
+    beats = json.loads(mb.group(1))
+    lines = json.loads(ml.group(1)) if ml else []
+    shots = []
+    for i, b in enumerate(beats, start=1):
+        t0, t1 = float(b["t0"]), float(b["t1"])
+        on = [txt for t, txt in lines if t0 <= float(t) < t1]
+        shots.append({
+            "shot": i, "t0": t0, "t1": t1,
+            "sentence": on[0] if on else "",
+            "kind": b.get("kind") or "",
+            "subject": b.get("kind") or "block",
+            "answers_to": on[0] if on else "",
+            "object": {"selector": "#blk", "name": "the travelling block"},
+        })
+    out = {"film": "film.html", "canvas": [1080, 1920], "duration": DUR, "shots": shots,
+           "generated_by": "fixtures/golden_pilot/make.py write_declaration(), parsed from film.html"}
+    d = os.path.join(HERE, "gates")
+    os.makedirs(d, exist_ok=True)
+    json.dump(out, open(os.path.join(d, "declaration.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("declaration: %d shot(s), sentences %s" % (len(shots), [x["sentence"][:20] for x in shots]))
+    return out
+
+
+def write_provenance(frames):
+    """The pilot is rendered by a delivery render - every frame captured, then encoded - so it says so."""
+    import datetime
+    out = {"mode": "delivery", "frames": int(frames), "html": "film.html",
+           "at": datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+           "renderer": "gates/frames.mjs capture of film.html at 1080x1920, 60 fps, every frame, no --eval"}
+    b = os.path.join(HERE, "build")
+    os.makedirs(b, exist_ok=True)
+    json.dump(out, open(os.path.join(b, "render-provenance.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("provenance: mode delivery, %d frames" % int(frames))
+
 def main():
     write_timeline()
+    write_declaration()
     out = os.path.join(HERE, "master.mp4")
     with tempfile.TemporaryDirectory() as tmp:
-        frames = os.path.join(tmp, "frames")
-        os.makedirs(frames)
+        # the frames are kept: fill, flash and shot_enter measure the rendered picture, and a subject that deletes
+        # its own frames is a subject those gates can never measure
+        frames = os.path.join(build, "frames")
+        os.makedirs(frames, exist_ok=True)
+        for old in glob.glob(os.path.join(frames, "*.png")):
+            os.unlink(old)
         subprocess.run(["node", os.path.join(REPO, "gates", "frames.mjs"),
                         os.path.join(HERE, "film.html"), str(int(DUR)), "60", frames, "1080", "1920"], check=True)
         n = len(glob.glob(os.path.join(frames, "*.png")))
+        write_provenance(n)
         if n < 500:
             sys.exit("REFUSED: the capturer produced %d frames, a 9 s 60 fps film needs 540" % n)
         silent = os.path.join(tmp, "silent.mp4")
