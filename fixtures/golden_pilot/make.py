@@ -173,7 +173,7 @@ def main():
             sys.exit("REFUSED: the capturer produced %d frames, a 9 s 60 fps film needs 540" % n)
         silent = os.path.join(tmp, "silent.mp4")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "60",
-                        "-i", os.path.join(frames, "%04d.png"), "-c:v", "libx264", "-crf", "20",
+                        "-i", os.path.join(frames, "f%05d.png"), "-c:v", "libx264", "-crf", "20",
                         "-pix_fmt", "yuv420p", silent], check=True)
         audio = build_audio(os.path.join(tmp, "audio.wav"))
         def mux(track):
