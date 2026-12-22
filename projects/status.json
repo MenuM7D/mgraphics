@@ -67,6 +67,10 @@
   "wa_tg_sketch2": {
    "status": "archived",
    "reason": "a sketch carried in by the film-3 merge: alignment reports, a build folder and notes, no mk.py and no declared sources, and the film that shipped is projects/brainrot. Kept as the record of the sketch it is and not measured."
+  },
+  "muse": {
+   "status": "current",
+   "reason": "film 4, Meta Muse Realtime Voice: the booth world (mic on the desk, a wall of slots behind glass), 47 shots on his own script, one take"
   }
  }
 }
