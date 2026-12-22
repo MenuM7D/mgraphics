@@ -5,8 +5,18 @@
 <title>golden pilot</title>
 <style>
   html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#FBF3EA; }
+  /* the frame is filled with picture, the way every delivered film is: a warm ramp under the same two glows the
+     shipped films use, painted under everything. Without it the pilot was paper with a card on it, and a gate that
+     measures whether the frame is filled read a card, not a picture (main, 22 Dec 2026). */
+  body::before { content:""; position:absolute; inset:0; z-index:0;
+    background:radial-gradient(120% 80% at 78% 8%, rgba(255,196,140,0.40), rgba(255,222,196,0.10) 45%, rgba(254,250,244,0) 70%),
+               radial-gradient(90% 60% at 12% 96%, rgba(255,214,170,0.32), rgba(254,250,244,0) 62%),
+               linear-gradient(180deg,#FDF3E6 0%,#F6DFC2 45%,#EBCB9F 75%,#DFBB8B 100%); }
+  /* the window stays the clipping box, and it is a light veil over the ground rather than an opaque plate: a plate
+     five steps from the paper colour hides the picture inside it, which is what the card was doing. Its box, radius
+     and clipping are unchanged. */
   #win { position:absolute; left:10px; top:170px; width:1060px; height:1430px; overflow:hidden; border-radius:28px;
-         background:#F6EDE3; }
+         background:rgba(255,252,246,0.14); }
   #blk { position:absolute; width:620px; height:620px; border-radius:44px;
          background:linear-gradient(160deg,#8B3BF0,#5A18B8); box-shadow:0 30px 60px rgba(90,55,30,.22); }
   #cap { position:absolute; left:0; right:0; top:1384px; text-align:center;
