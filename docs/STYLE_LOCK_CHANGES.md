@@ -18,7 +18,7 @@ cut SFX already sat on the scene changes and the project is built on cuts. Asked
 built on was of a cut followed by a frozen frame, and the lock read it as a rejection of cuts. It was not. The lock
 was over-read; this entry records the correction rather than deleting the history.
 
-**Source:** owner's Telegram messages to Instinct, 2026-12-23 00:43 (id 224692692) and 01:39 (id 224709959).
+**Source:** owner's Telegram messages to Instinct, 2026-12-23 00:43 (id 224301636), 01:37 (id 224692692) and 01:39 (id 224709959).
 
 ## Added
 
