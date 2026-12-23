@@ -40,7 +40,7 @@ then narration in `audio/a1.wav`, words in `script/s1.txt`, the world and scenes
   sitting on the 36.5-56.4% band, caption 45 px, mono 30 px. There is no 132 px hero line in this style.
   (`docs/STYLE_LOCK.md` 1 and 4 hold the bands and why.)
 - Every beat names its depth device. Every frame is full to its edges. Nothing sits still for more than 2.5 s
-  without new information, a camera move or a new element; **never a cut** (STYLE_LOCK 2).
+  without new information, a camera move or a new element; **a cut is legal at a beat boundary** and must land as a visible change within 200 ms, with no frozen frame beside it (STYLE_LOCK 2).
 - One light across the film; the place may change, the light does not.
 - Nothing on screen without a reason in the script.
 
