@@ -4,6 +4,22 @@ The style was locked on 2026-12-10 on the film the owner approved («جامد ج
 that was added, rewritten, stamped or kept on purpose, with one line of why. `docs/STYLE_LOCK.md` holds the rules;
 `projects/starter/style.json` holds the numbers; `docs/SFX_REGISTRY.md` holds the sounds.
 
+## 2026-12-23 - cuts are legal at a beat boundary
+
+| path | what changed and why |
+| --- | --- |
+| `docs/STYLE_LOCK.md` 2 | the heading and the rule were "Transitions: continuity, never a cut". Amended: a beat boundary may be a cut, the picture must change on the cut frame itself, the change must land within 200 ms (`gates/cut_overlap_gate.py`), and nothing may freeze beside a cut. Where a boundary is not a cut, the measured continuity window still applies unchanged. The intro sentence "this one never cuts" is gone. |
+| `AGENTS.md` | the design line said "never a cut (STYLE_LOCK 2)"; it now says a cut is legal at a beat boundary and must land as a visible change within 200 ms. |
+
+**Why.** On 2026-12-23 the owner watched the Muse film and said «مفيش كاتات خالص ف الفيديو صح راجعو كدا وقولي» and
+then «الSFX بتاعت الكاتات محطوطه ع تغيرات المشاهد والمشروع المفروض معتمد علكاتات وكدا فا راجع الدنيا كدا وظبطها»: the
+cut SFX already sat on the scene changes and the project is built on cuts. Asked directly, he answered
+«ايوا انا اصلا مطلبتش نلغي الكاتات» - he never asked for cuts to be removed. The 2026-12-10 rejection the lock was
+built on was of a cut followed by a frozen frame, and the lock read it as a rejection of cuts. It was not. The lock
+was over-read; this entry records the correction rather than deleting the history.
+
+**Source:** owner's Telegram messages to Instinct, 2026-12-23 00:43 (id 224692692) and 01:39 (id 224709959).
+
 ## Added
 
 | path | why |

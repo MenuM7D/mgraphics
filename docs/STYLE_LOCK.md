@@ -12,7 +12,8 @@ film adds to it instead of forking a look. Four clauses changed on his notes: th
 change is a cut (2.5), the trigger and phrase rules (2.6), and the object replacing the fixed card (1b).
 
 What this replaces: the eight-reference-film grammar this repo was built on. That grammar cut on the beat and put
-captions at the top; this one never cuts and puts the caption in a pill at 71.5%. Anything in the repo that still
+captions at the top; this one puts the caption in a pill at 71.5% and cuts only on a beat boundary (amended
+2026-12-23, section 2). Anything in the repo that still
 teaches the old grammar is listed as superseded in `docs/STYLE_LOCK_CHANGES.md`.
 
 ## 1. Layout, 1080x1920 at 60 fps
@@ -46,12 +47,29 @@ Palette, measured off the approved film: ground `#FEFAF4` to `#F8DFCB` (168 deg 
 radial washes), ink `#171211`, accent `#7C28E4`, card `#FEFBFA`, chip `#F7F0E7`, tick `#2E7D32`, unspoken caption
 word `rgb(201,190,180)`.
 
-## 2. Transitions: continuity, never a cut
+## 2. Cuts and transitions
+
+**Amended 2026-12-23: a cut at a beat boundary is legal.** Asked whether the film should cut at all, the owner said
+«ايوا انا اصلا مطلبتش نلغي الكاتات» - he never asked for cuts to be removed. The 2026-12-10 rejection this section
+was written from was of a build that cut and then held a frozen frame; the frozen frame is what he rejected, not the
+cut. The rule is now:
+
+- A beat boundary may be a **cut**: the picture changes on the cut frame itself, with no fade, dissolve or morph.
+- A cut must land as a visible change **within 200 ms** of the boundary, measured by `gates/cut_overlap_gate.py`.
+- **Nothing freezes beside a cut.** The three frames either side must each move (the gate's FROZEN clause). A shot
+  that has already stopped moving when the next one arrives is the defect.
+- The room may take a new light state on the cut frame. Whole-frame luminance is not a target: a composition change
+  that moves luminance (a dark panel to a light wall) is what a cut looks like, and is not a flash.
+- Where a beat boundary is **not** a cut, the continuity rule measured below still applies exactly as written.
+
+Measured on the Muse film (2026-12-23), eleven beat boundaries as cuts: every one changes the picture within 200 ms
+(200 ms window 6.3-9.2 against a film median of 0.25) and no side freezes; frame-to-frame change across each cut
+6.0-9.3, against 0.003-0.11 before the cuts existed.
 
 Measured on the reference first: across its 86 s the largest single-frame change is 2.96% of pixels and the four
 biggest scene changes run 9-14 frames at 30 fps, which is 0.30-0.47 s with a median of 0.40 s. There are no cuts in
-it at all. Our first build cut at every beat (2.5-3.2% of the frame in one 60 fps frame, then a frozen frame), and
-that is what the owner rejected.
+it at all. Our first build cut at every beat (2.5-3.2% of the frame in one 60 fps frame) and then held a frozen
+frame; the frozen frame is what the owner rejected (see the 2026-12-23 amendment above).
 
 The rule, and how it is built:
 
