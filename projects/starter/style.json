@@ -195,11 +195,17 @@
   "engine": "Achird",
   "natural": true,
   "speed": 1.0,
-  "master_lufs": -16,
+  "master_lufs": -14,
+  "master_lufs_reason": "the master target is -14 LUFS integrated and -1 dBTP, from the owner's decision of 2026-12-12 recorded in docs/SOUND_IDENTITY.md 1.6 (YouTube and Spotify normalise to -14; the -1 dBTP ceiling is EBU R 128's). Changed 2026-12-28, value and reason together: this file said -16 for nine days after the target changed, and every delivered film since has been mastered to the new one.",
+  "master_lufs_superseded": {
+   "value": -16,
+   "note": "the pre-2026-12-12 target. Kept so the change is visible in the file rather than silently overwritten: the approved film of 2026-12-10 was mastered to it, and its measurement sits below."
+  },
   "ceiling_dbtp": -1.5,
   "approved_measured": {
    "lufs": -16.81,
-   "dbtp": -0.82
+   "dbtp": -0.82,
+   "note": "measured on the 2026-12-10 approved film, which is the pre-12-December target. Delivered films after the change measure -14.6 and -13.4 LUFS, both inside gates/loudness_gate.py's -15 to -13 window."
   },
   "word_timing": "from the voice file itself, distributed by character weight across each measured speech span"
  },
