@@ -95,7 +95,9 @@
  "transitions": {
   "default": {
    "kind": "sequential cross-fade",
-   "no_hard_cuts": true,
+   "no_hard_cuts": false,
+   "no_hard_cuts_reason": "cuts became legal at a beat boundary on 2026-12-23, see docs/STYLE_LOCK.md section 2 as amended: a cut must land as a visible change within 200 ms and nothing may freeze beside it. This file kept saying true after the lock changed, so a film built from it was cut-free and compliant by the letter while the delivered film cut at eleven beat boundaries. Changed 2026-12-28, value and reason together.",
+   "revisit": "when STYLE_LOCK section 2 changes again, or when a delivered film cuts in a way gates/cut_overlap_gate.py does not catch",
    "window_s": 0.36,
    "half_window_s": 0.18,
    "headline_out_s": 0.18,
@@ -111,7 +113,8 @@
    ],
    "fade_median_s": 0.4,
    "max_single_frame_change_pct": 2.96,
-   "cuts_in_86s": 0
+   "cuts_in_86s": 0,
+   "cuts_in_86s_note": "the pre-amendment reference: zero cuts in the 86 s reel is what the old rule was written from, and it is a measurement, not a rule. Film 4 (Muse, 2026-12-23) cut at eleven beat boundaries."
   },
   "measured_approved_film": {
    "max_single_frame_step_pct": [
