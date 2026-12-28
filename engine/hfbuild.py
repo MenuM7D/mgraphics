@@ -69,6 +69,17 @@ def channel_css(st):
     out.append(f"  --hero-px: {ts.get('hero_px', 132)}px; --small-px: {ts.get('small_px', 44)}px;")
     out.append(f"  --latin-px: {(fonts.get('latin') or {}).get('size_px', 44)}px;")
     cap = st.get("caption") or {}
+    # The caption's band is the pill, and the pill is the authority (style.json layout.caption_pill,
+    # measured on the approved film and re-measured on delivered frames 2026-12-28). A missing key is an
+    # error, not a default: the old 270 px fallback put a caption 1100 px from its band and produced a film.
+    pill = (st.get("layout") or {}).get("caption_pill") or {}
+    if cap:
+        if pill.get("top_px") is not None:
+            cap = dict(cap, top_px=pill["top_px"])
+        elif cap.get("top_px") is None:
+            raise SystemExit("hf: style.json has a caption block but no caption top: set layout.caption_pill.top_px "
+                             "(the pill, measured on the approved film) or caption.top_px explicitly. "
+                             "A silent default is how a caption lands 1100 px from its band.")
     # A caption colour is not a style choice, it is a contrast decision: the channel default is white because the
     # channel ground is dark. On a light ground white captions vanish (seen on the cream chain demo), so when the
     # ground is light and no colour was written down, the caption takes the palette's ink.
@@ -82,7 +93,7 @@ def channel_css(st):
             light = False
         ink = pal["fg"] if light else "#FFFFFF"
     out.append(f"  --caption-px: {(fonts.get('caption') or {}).get('size_px', 60)}px;"
-               f" --caption-top: {cap.get('top_px', 270)}px; --caption-ink: {ink};")
+               f" --caption-top: {cap['top_px']}px; --caption-ink: {ink};")
     out.append("}")
     used = {}
     for role in ("display", "caption", "small", "latin"):

@@ -194,8 +194,14 @@
   "sigSpeed": 500
  },
  "caption": {
-  "y": 1385,
   "approvedOutsideBox": true,
-  "reason": "the caption track sits at y 1385, above where Instagram's own caption block starts for organic Reels. The content box 269-1248 is the ads figure and is deliberately stricter; a boosted cut would need the caption moved."
+  "band": {
+   "deferTo": "projects/starter/style.json layout.caption_pill (top_px, height_px)",
+   "margin_px": 12,
+   "why": "the exemption covers the caption pill's own box plus a margin. It used to carry an absolute y of 1385, a gate constant wearing a position's name: the pill actually sits at 1372, measured on three frames of the delivered wa_tg_brainrot.mp4 on 2026-12-28, so the old window was one pixel from missing the thing it exists to exempt."
+  },
+  "checked": "2026-12-28",
+  "revisit": "the first post of any month, or any published reel whose own caption sits closer to the frame edge than the pill does",
+  "reason": "the caption pill is a documented system element outside the content box, above where Instagram's own caption block starts for organic Reels. The content box 269-1248 is the ads figure and is deliberately stricter; a boosted cut would need the caption moved. The pill's position lives in style.json; this file says the exemption exists and how wide its margin is."
  }
 }

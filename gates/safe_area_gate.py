@@ -27,7 +27,28 @@ def main():
     # The caption track is a documented system element outside the content box, recorded in the tokens with its
     # reason. This reads that decision; it is not a switch that turns the gate off - any other text is still measured.
     cap = tk.get("caption") or {}
-    cap_y = cap.get("y") if cap.get("approvedOutsideBox") else None
+    # The exemption is the caption pill's own box plus a margin, not an absolute y. The pill's position is
+    # style.json's layout.caption_pill (measured on the approved film and on delivered frames); the tokens say
+    # only that the exemption exists and how wide the margin is. An absolute here is how the window ended up
+    # one pixel from the real pill at 1372 while carrying 1385.
+    band = None
+    if cap.get("approvedOutsideBox"):
+        pill = {}
+        for pj in (os.path.join(PROJECT, "style.json"), os.path.join(ROOT, "projects", "starter", "style.json")):
+            try:
+                with open(pj, encoding="utf-8") as f:
+                    pill = (json.load(f).get("layout") or {}).get("caption_pill") or {}
+            except (OSError, ValueError):
+                pill = {}
+            if pill.get("top_px") is not None:
+                break
+        if pill.get("top_px") is None:
+            print("FAIL safe-area: the tokens exempt the caption pill but no layout.caption_pill.top_px is in the "
+                  "project style or the starter - the exemption cannot be placed")
+            return 1
+        m = int((cap.get("band") or {}).get("margin_px", 12))
+        band = (int(pill["top_px"]) - m, int(pill["top_px"]) + int(pill.get("height_px", 0)) + m)
+    cap_y = band
     # The identity strip is a documented system element too, and the tokens already carry its gap: safe.handleGap is the
     # band above the content box that the channel's own strip occupies in every film. On 20 Dec 2026 this gate read a
     # full-frame film for the first time and failed the strip, which sits where the lock puts it. The band is read from
@@ -50,7 +71,7 @@ def main():
                     continue
                 b = dict(b, **(b.get("ink") or {}))
                 checked += 1
-                if cap_y is not None and abs(b["y"] - cap_y) <= 12:
+                if cap_y is not None and cap_y[0] <= b["y"] <= cap_y[1]:
                     exempt += 1
                     continue
                 if strip_band and strip_band[0] <= b["y"] < strip_band[1]:
@@ -60,8 +81,8 @@ def main():
                     fails.append("beat %d %.2fs: «%s» at (%d,%d %dx%d) is outside the safe box x %d-%d y %d-%d"
                                  % (i, t, b["text"][:24], b["x"], b["y"], b["w"], b["h"], x1, x2, y1, y2))
     if exempt:
-        print("NOTE safe-area: %d caption boxes at y %s skipped - tokens caption.approvedOutsideBox, reason recorded"
-              % (exempt, cap_y))
+        print("NOTE safe-area: %d caption boxes in the pill band y %s skipped - tokens caption.approvedOutsideBox, "
+              "pill from style.json layout.caption_pill" % (exempt, cap_y))
     if exempt_strip:
         print("NOTE safe-area: %d identity-strip boxes in the band y %s skipped - tokens safe.handleGap, the strip is "
               "a documented system element" % (exempt_strip, strip_band))
