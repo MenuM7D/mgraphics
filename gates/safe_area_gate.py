@@ -29,8 +29,10 @@ def main():
     cap = tk.get("caption") or {}
     # The exemption is the caption pill's own box plus a margin, not an absolute y. The pill's position is
     # style.json's layout.caption_pill (measured on the approved film and on delivered frames); the tokens say
-    # only that the exemption exists and how wide the margin is. An absolute here is how the window ended up
-    # one pixel from the real pill at 1372 while carrying 1385.
+    # only that the exemption exists and how wide the margin is. The old absolute 1385 was the caption text's
+    # ink top as this gate measures it (b["y"] is the ink rect, not the element rect), i.e. a snapshot of the
+    # offset between the pill's top at 1372 and its text: right while the pill's height and the type metrics
+    # held, silently wrong the moment either moved.
     band = None
     if cap.get("approvedOutsideBox"):
         pill = {}

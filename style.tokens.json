@@ -198,7 +198,7 @@
   "band": {
    "deferTo": "projects/starter/style.json layout.caption_pill (top_px, height_px)",
    "margin_px": 12,
-   "why": "the exemption covers the caption pill's own box plus a margin. It used to carry an absolute y of 1385, a gate constant wearing a position's name: the pill actually sits at 1372, measured on three frames of the delivered wa_tg_brainrot.mp4 on 2026-12-28, so the old window was one pixel from missing the thing it exists to exempt."
+   "why": "the exemption covers the caption pill's own box plus a margin. It used to carry an absolute y of 1385, which was the caption text's ink top as the gate measured it (a DOM Range over the caption text, not the pill's box): the pill sits at 1372 and the ink starts about 13 px inside it, so 1385 was a snapshot of that offset. It was right while the pill's height and the caption's type metrics held, and it would have drifted silently the moment either changed. The band now derives from the pill's own box, measured on three frames of the delivered wa_tg_brainrot.mp4 on 2026-12-28."
   },
   "checked": "2026-12-28",
   "revisit": "the first post of any month, or any published reel whose own caption sits closer to the frame edge than the pill does",
