@@ -82,3 +82,29 @@ One authority per number, and the other file **deriving from it or deferring to 
 it: two files pointing at each other with no winner is the state described above. Where the two sources were
 produced differently, the one measured against delivered films wins over the one that reasoned about the outside
 world, and the loser says so in its own text.
+
+## The family these belong to: a number that is right for reasons nothing records
+
+The six above are disagreements between files. There is a second pattern underneath them, and it is the one worth
+naming because each of these constants was **correct when it was written**:
+
+- `style.tokens.json`'s `caption.y: 1385` was the caption text's **ink top** as the gate measures it, not the pill's
+  position: the pill sits at 1372 and its ink starts about 13 px inside. Right while the pill's height and the
+  caption's type metrics held; it would have drifted silently the moment either changed, and the gate would have
+  gone on passing films whose caption had moved.
+- `style.json`'s `master_lufs: -16` was the master target until 2026-12-12, when the owner moved it to -14. Right for
+  nine days after it stopped being the target, because nothing in the file recorded when it was set or by what.
+- `transitions.default.no_hard_cuts: true` was the rule until 2026-12-23, when the lock changed. Right for five days
+  after the delivered film started cutting, because the change landed on a branch that never reached main.
+
+The shared shape is not "a number that is wrong". It is **a number that is right for reasons nothing records**: a
+derived quantity written down as an absolute, a target with no date, a rule with no pointer to its amendment. Every
+one of them passes its own check until the thing it was derived from moves, and then it keeps passing.
+
+What prevents it, and what these fixes did:
+- derive from the source of truth rather than restating it (`caption.y` became the pill's box plus a margin);
+- date the value and name the revisit condition (`checked`, `revisit`, `master_lufs_reason`);
+- keep the superseded value with a note rather than deleting it, so the change is visible in the file
+  (`master_lufs_superseded`, `cuts_in_86s_note`);
+- and make a missing input an error instead of a default (`--caption-top` with no pill now raises instead of
+  emitting 270).
