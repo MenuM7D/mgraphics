@@ -108,3 +108,36 @@ What prevents it, and what these fixes did:
   (`master_lufs_superseded`, `cuts_in_86s_note`);
 - and make a missing input an error instead of a default (`--caption-top` with no pill now raises instead of
   emitting 270).
+
+## The same family, fourth shape: a measure of quantity standing in for a measure of share
+
+Recorded 2026-12-29 from the duplication pass. Not fixed: these are written down so the next person does not have to
+rediscover them, and the first one needs a measurement against a rendered film before any constant moves.
+
+**1. `gates/boundary_gate.py` decides "an entrance happened" from the mean absolute per-pixel difference between
+consecutive frames over a window at each clip boundary, and requires a peak of at least 3 grey levels. The denominator
+is the whole 1080x1920 frame.** Measured on a rendered frame of this style, the entire stick figure is 10,680 ink
+pixels, **0.52% of the frame**, at 237 grey levels of contrast. If the whole figure appeared at once the mean frame
+difference would be **1.22** against a threshold of 3, so a scene whose entrance *is* the figure appearing on empty
+paper scores no entrance at all. To reach 3 an entrance would need about 2.4x the figure's area to change at once: a
+background swap, a second figure, a full-width prop or a camera move. For scale, two frames of the same film five
+seconds apart measure 15.83, and two frames of a walking figure an eighth of a second apart measure 1.17 to 1.35 - the
+threshold sits almost exactly where a stick figure's own entrance sits.
+
+The fix, when it is made: grade the changed **area** rather than the frame mean - the share of pixels changing by more
+than 30 grey levels must exceed 0.3%, since a walking figure alone measures 0.54 to 0.62 and an entrance should beat
+it. **Before changing the constant, verify against a real rendered film:** if the gate has never fired on a film whose
+entrance is a figure appearing, that is the proof; if it has fired, the arithmetic above is missing something and that
+matters more than the constant.
+
+**2. `gates/similarity_gate.py`** takes a Jaccard over feature tokens, which makes a sparse film and a rich one
+incomparable: the same shot vocabulary scores differently only because one film has more tokens to intersect.
+
+**3. The caption gate's 48-character cap** stands in for a width test, so it does not change with font size: a line
+that fits at 45 px can overflow at 85 px and still pass.
+
+**4. The VO duration estimate** divides word count by 2.55 words per second, a constant that has never been calibrated
+against the measured takes it is used to predict.
+
+The shape is the same as the rest of this document: a quantity standing in for a share, a token count standing in for
+a comparison, a character count standing in for a width, a words-per-second guess standing in for a measurement.
